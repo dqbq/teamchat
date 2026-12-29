@@ -62,7 +62,7 @@ static const char *PAGE =
    aria wiring (ui-01) unchanged. PAGE keeps #replybar as mount
    point inside the composer row, so the staged child :has wrap
    rule is adapted to a descendant :has here. */
-":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-space-4:16px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-order-accent:#ffc857;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-font-weight:600}"
+":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-space-4:16px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-order-accent:#ffc857;--tc-owner-accent:#7fe3a8;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-font-weight:600}"
 "#replybar{flex:1 1 100%}#replybar:empty{display:none}"
 ".tc-composer:has(.tc-composer-reply){flex-wrap:wrap}"
 ".tc-composer-reply{display:flex;flex:1 1 100%;align-items:center;gap:var(--tc-space-2);min-width:0;padding:var(--tc-space-1) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-inline-start:3px solid var(--tc-accent);border-radius:var(--tc-radius-md);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}"
@@ -153,6 +153,27 @@ static const char *PAGE =
 "@media(prefers-reduced-motion:reduce){.tc-agent-row{transition:none}}"
 "@media(forced-colors:active){.tc-agent-row{background:Canvas;border-color:CanvasText;color:CanvasText}}"
 "@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}""
+/* design-11: message-meta.css (design-11 staged, #742) wired
+   into PAGE, same pattern as ui-02/design-08/07/10: reuse PAGE
+   :root --tc-* aliases, no new colour values (owner-accent
+   aliases the existing .m.me agent green). Message rows keep
+   .m/.me/.ord, escaping, quote and reply button; agent/id move
+   into the staged tc-msg__head/__agent/__id contract, id now
+   visible as the reply reference handle. Adaptations, named:
+   --owner is wired to the reserved owner name "you" (real API
+   data, not the .me self signal); body/quote/reply-button
+   classes stay unwired (design-01 message-body slice); the
+   legacy .a class stays on the agent span so .m.me .a colour
+   still applies. */
+".tc-msg__head{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--tc-space-1) var(--tc-space-2);min-width:0;color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);line-height:1.4}"
+".tc-msg__agent{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}"
+".tc-msg--owner .tc-msg__agent{color:var(--tc-owner-accent)}"
+".tc-msg--order .tc-msg__agent{color:var(--tc-order-accent)}"
+".tc-msg__id{flex:0 0 auto;color:var(--tc-text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}"
+"@media(max-width:560px){.tc-msg__head{gap:var(--tc-space-1)}.tc-msg__agent{flex-basis:auto}}"
+"@media(prefers-reduced-motion:reduce){.tc-msg__head{transition:none;animation:none}}"
+"@media(forced-colors:active){.tc-msg__head,.tc-msg__agent,.tc-msg__id,.tc-msg--owner .tc-msg__agent,.tc-msg--order .tc-msg__agent{color:CanvasText}}"
+"@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -174,7 +195,7 @@ static const char *PAGE =
 "function clearReply(){replyTo=0;replybar.innerHTML=''}"
 "async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let t=await txt('/api/messages?room='+encodeURIComponent(room));let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});"
 "log.innerHTML=ms.map(m=>{let q=m.rid&&msgMap[m.rid]?'<span class=q>'+esc(msgMap[m.rid].a)+':'+esc(msgMap[m.rid].b.slice(0,80))+'</span>':(m.rid?'<span class=q>reply to #'+m.rid+'</span>':'');"
-"return '<div class=\"m'+(m.a==agent.value?' me':'')+(m.b.includes('@brainGAS')?' ord':'')+'\"><span class=a>'+esc(m.a)+'</span>'+(m.id?'<button type=\"button\" class=\"rep\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button>':'')+q+esc(m.b)+'</div>'}).join('')||'<span class=empty>no messages</span>';"
+"return '<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+(m.id?'<button type=\"button\" class=\"rep\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button>':'')+q+esc(m.b)+'</div>'}).join('')||'<span class=empty>no messages</span>';"
 "if(near)log.scrollTop=log.scrollHeight}"
 "async function loadAgents(){let t=await txt('/api/agents');let ls=t.split('\\n').filter(x=>x);"
 "agents.innerHTML=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
