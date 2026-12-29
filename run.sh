@@ -244,3 +244,8 @@ python3 tests/ceng06_message_times.py
 # cursor vs absent, limit scanned-row shortening + clamps,
 # url-decoded and duplicate room parameters
 python3 tests/test02_message_times_edge.py
+
+# DB pragma guard module (db-01): connection pragmas db.c intends,
+# read-only audit (WAL/busy_timeout/synchronous/foreign_keys)
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_pragma_guard_test tests/db_pragma_guard_test.c src/db/pragma_guard.c -lsqlite3
+/tmp/db_pragma_guard_test
