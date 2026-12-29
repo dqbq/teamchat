@@ -1,0 +1,93 @@
+/* teamchat mobile UX module — design-04.
+   Reusable layout contract only: no raw colours, no component internals.
+   Consumes design-10 tokens (src/design/tokens.css). PAGE wiring is a
+   separate ui step; class names below are the public contract. */
+
+.tc-layout {
+  display: grid;
+  grid-template-columns: var(--tc-sidebar-w) minmax(0, 1fr) var(--tc-sidebar-w);
+  grid-template-areas: "rooms chat panel";
+  min-height: 100dvh;
+}
+.tc-layout__rooms { grid-area: rooms; min-width: 0; }
+.tc-layout__chat  { grid-area: chat;  min-width: 0; display: flex; flex-direction: column; }
+.tc-layout__panel { grid-area: panel; min-width: 0; }
+
+.tc-composer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--tc-space-3);
+  padding-bottom: calc(var(--tc-space-3) + env(safe-area-inset-bottom));
+  background: var(--tc-surface);
+  border-top: 1px solid var(--tc-border);
+}
+.tc-composer input,
+.tc-composer button,
+.tc-tabbar button,
+.tc-drawer button {
+  min-height: var(--tc-tap-min);
+  min-width: var(--tc-tap-min);
+}
+.tc-composer :focus-visible,
+.tc-tabbar :focus-visible,
+.tc-drawer :focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+.tc-tabbar { display: none; }
+.tc-drawer { width: var(--tc-drawer-w); max-width: 100vw; }
+
+@media (max-width: 760px) {
+  /* Chat first: owner orders/replies are the primary surface.
+     Rooms and panel become drawer/tab content, never a column
+     squeezing chat (design-06/07/08 panels). */
+  .tc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "chat";
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .tc-layout__rooms,
+  .tc-layout__panel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--tc-drawer-w);
+    max-width: 100vw;
+    overflow-y: auto;
+    background: var(--tc-surface);
+    border-right: 1px solid var(--tc-border);
+    transform: translateX(-100%);
+    transition: transform var(--tc-motion-badge) ease;
+    z-index: 20;
+  }
+  .tc-layout__panel { inset: 0 0 0 auto; border-right: 0; border-left: 1px solid var(--tc-border); transform: translateX(100%); }
+  .tc-layout__rooms[data-open="true"],
+  .tc-layout__panel[data-open="true"] { transform: translateX(0); }
+
+  .tc-tabbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: var(--tc-header-h);
+    background: var(--tc-surface);
+    border-top: 1px solid var(--tc-border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tc-tabbar button[aria-selected="true"] {
+    color: var(--tc-accent);
+    font-weight: 700;
+  }
+  .tc-row { min-height: var(--tc-row-min); }
+  /* Status badge (design-02): wrap, never truncate the label. */
+  .tc-badge { white-space: normal; overflow-wrap: anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-layout__rooms,
+  .tc-layout__panel { transition: none; }
+}
+@media (forced-colors: active) {
+  .tc-layout__rooms,
+  .tc-layout__panel,
+  .tc-composer,
+  .tc-tabbar { border-color: currentColor; }
+}
