@@ -400,6 +400,16 @@ tc_error tc_messages_search(tc_handle *h, long room_id,
         view.agent_name = col_text(st, 4);
         view.body = col_text(st, 5);
         view.created = col_text(st, 6);
+        count++;
+        if (cb(ctx, &view) != 0) break; /* early stop is not an error */
+    }
+    sqlite3_finalize(st);
+    free(pattern);
+    if (out_count) *out_count = count;
+    if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
+    return TC_OK;
+}
+
 tc_error tc_rooms_by_activity(tc_handle *h, long limit,
                               tc_room_activity_cb cb, void *ctx,
                               long *out_count) {
@@ -435,7 +445,6 @@ tc_error tc_rooms_by_activity(tc_handle *h, long limit,
         if (cb(ctx, &view) != 0) break; /* early stop is not an error */
     }
     sqlite3_finalize(st);
-    free(pattern);
     if (out_count) *out_count = count;
     if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
     return TC_OK;
