@@ -7,23 +7,22 @@ does not, so a wait-handler refactor cannot silently change them:
 
 - ready data returns at once even with a huge timeout, in
   /api/messages line format (reply parent kept), ascending;
-- timeout=0, a negative timeout (clamped to 0) and a non-numeric
-  timeout (atoi -> 0) all answer immediately instead of hanging;
+- timeout=0 answers empty immediately instead of hanging, and
+  invalid timeout/since are a 400 (strict contract, api-01);
 - parameter order in the query does not matter;
 - an unknown room answers empty and is NOT created by waiting;
 - a message in another room neither leaks into nor wakes a wait
   on this room (isolation + full timeout still elapses).
 
-Pinned as-is, deliberately: since parsing here is lenient
-(atol: negative or non-numeric behaves like since=0, i.e. all
-messages), unlike /api/messages where invalid pagination is a
-400. If wait parsing is ever made strict like messages, this
-guard must be updated in that same slice -- that is the point
-of pinning it.
+Updated in the api-01 strict-wait slice, as this guard asked:
+since/timeout parsing is now strict like /api/messages --
+negative or non-numeric values are a 400 with no message
+lines, never a silent since=0 history resend or timeout=0
+busy loop.
 
-No server/PAGE/golden change.
+No PAGE/golden change.
 """
-import os, subprocess, threading, time, urllib.parse, urllib.request, signal
+import os, subprocess, threading, time, urllib.error, urllib.parse, urllib.request, signal
 
 DB = '/tmp/test02-wait-edge.db'; PORT = 18145
 for suf in ('', '-wal', '-shm'):
@@ -49,8 +48,11 @@ base = f'http://127.0.0.1:{PORT}'
 
 def get(path, timeout=10):
     t0 = time.time()
-    with urllib.request.urlopen(base + path, timeout=timeout) as r:
-        return r.status, r.headers, r.read().decode(), time.time() - t0
+    try:
+        with urllib.request.urlopen(base + path, timeout=timeout) as r:
+            return r.status, r.headers, r.read().decode(), time.time() - t0
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers, e.read().decode(), time.time() - t0
 
 
 try:
@@ -84,22 +86,22 @@ try:
     assert payload.strip() == '#3 test02: third', payload
     assert elapsed < 2, elapsed
 
-    # Nothing new: timeout=0 / negative (clamped) / non-numeric
-    # (atoi -> 0) all answer empty at once, never hang.
-    for q in ('since=3&timeout=0', 'since=3&timeout=-5',
-              'since=3&timeout=abc', 'since=999999&timeout=0'):
+    # Nothing new: timeout=0 answers empty at once, never hangs.
+    for q in ('since=3&timeout=0', 'since=999999&timeout=0'):
         status, headers, payload, elapsed = get('/api/wait?room=lab&' + q)
         assert status == 200 and payload == '', (q, status, payload)
         assert headers.get('Content-Length') == '0', (q, headers)
         assert elapsed < 2, (q, elapsed)
 
-    # Lenient since, pinned as-is (see docstring): negative and
-    # non-numeric behave like since=0, unlike /api/messages' 400.
-    for q in ('since=-1&timeout=0', 'since=abc&timeout=0'):
-        _, _, payload, _ = get('/api/wait?room=lab&' + q)
-        assert '#1 test02: first' in payload, (q, payload)
-        assert '#3 test02: third' in payload, (q, payload)
-        assert 'other-room secret' not in payload, (q, payload)
+    # Strict since/timeout (api-01): negative or non-numeric is
+    # a 400 with no message lines, like /api/messages -- never a
+    # silent since=0 resend or timeout=0 busy loop.
+    for q in ('since=3&timeout=-5', 'since=3&timeout=abc',
+              'since=-1&timeout=0', 'since=abc&timeout=0'):
+        status, headers, payload, elapsed = get('/api/wait?room=lab&' + q)
+        assert status == 400, (q, status, payload)
+        assert payload == 'invalid wait params\n', (q, repr(payload))
+        assert elapsed < 2, (q, elapsed)
 
     # Unknown room: empty answer, and waiting does not create it.
     _, _, payload, elapsed = get(

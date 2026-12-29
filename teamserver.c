@@ -25,6 +25,7 @@
 #include "src/api/format.h"
 #include "src/api/pagination.h"
 #include "src/api/form.h"
+#include "src/api/wait_params.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -351,9 +352,26 @@ int main(int argc,char **argv){
          empty body on timeout. Fork-per-connection: blocks nobody. */
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
-      long since=0; q=strstr(buf,"since="); if(q) since=atol(q+6);
-      int timeout=20; q=strstr(buf,"timeout="); if(q) timeout=atoi(q+8);
-      if(timeout<0)timeout=0; if(timeout>25)timeout=25;
+      /* Strict since/timeout (api-01, src/api/wait_params): the
+         same absent/valid/invalid contract as /api/messages.
+         atol/atoi silently turned invalid since into 0 (whole
+         history resent) and invalid timeout into 0 (busy loop);
+         now invalid is a 400 with no message lines. Query
+         values are read at a parameter boundary, so xsince=
+         cannot masquerade as since=. */
+      char sincebuf[32]="",timeoutbuf[32]="";
+      int since_present=tc_api_query_value(buf,"since",sincebuf,sizeof sincebuf);
+      int timeout_present=tc_api_query_value(buf,"timeout",timeoutbuf,sizeof timeoutbuf);
+      tc_wait_params wp;
+      if(since_present<0||timeout_present<0
+         ||!tc_api_parse_wait_params(since_present>0?sincebuf:NULL,
+                                    timeout_present>0?timeoutbuf:NULL,&wp)){
+        send_resp_status(c,400,"Bad Request",
+                         "text/plain; charset=utf-8",
+                         "invalid wait params\n");
+        close(c); if(pid==0) _exit(0); continue;
+      }
+      long long since=wp.since; int timeout=wp.timeout;
       long r=tc_room_id(db,room);
       dyn out={0};
       for(int waited=0;;waited+=200){
