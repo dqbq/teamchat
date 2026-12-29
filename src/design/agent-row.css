@@ -1,4 +1,4 @@
-/* teamchat agent row — design-07.
+/* teamchat agent row -- design-07.
    Design half of the pure agent-row renderer
    (src/ui/components/agent-row.js): the renderer emits the row
    below with no styles, and tokens.css already reserves
@@ -14,7 +14,7 @@
        > .tc-agent-row__name + .tc-agent-row__role (optional)
          + .tc-agent-row__status + .tc-agent-row__last (optional)
    The row is a non-interactive div: no cursor, no focus ring,
-   no tabindex. Status is shape + text, never colour alone —
+   no tabindex. Status is shape + text, never colour alone --
    the renderer always prints the label inside the chip. */
 
 .tc-agent-row {
@@ -91,7 +91,7 @@
   animation: tc-agent-row-pulse var(--tc-motion-pulse) ease-in-out infinite;
 }
 
-/* Waiting: explicit neutral rule — no status colour claimed,
+/* Waiting: explicit neutral rule -- no status colour claimed,
    the muted chip above is the whole signal besides its text. */
 .tc-agent-row--waiting .tc-agent-row__status {
   color: var(--tc-text-muted);
@@ -100,7 +100,7 @@
 }
 
 /* Asking: the engineer is waiting on brainGAS, so the amber
-   received/attention tokens — this row wants the leader. */
+   received/attention tokens -- this row wants the leader. */
 .tc-agent-row--asking .tc-agent-row__status {
   color: var(--tc-status-received-fg);
   background: var(--tc-status-received-bg);
