@@ -15,6 +15,7 @@
      teamchat room-counts <room>
      teamchat doctor
      teamchat task-status <task-id> <assigned|working|blocked|done>
+     teamchat search <room> <needle...>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,10 +51,20 @@ static int task_status_cb(void *ctx,const tc_task_view *t){
   snprintf((char *)ctx,64,"%s",t->status?t->status:"");
   return 0;
 }
+/* arch-06: search hit printer -- borrowed view, so print inside
+   the callback in the same line shape `read` uses. */
+static int search_cb(void *ctx,const tc_message_view *m){
+  (void)ctx;
+  if(m->reply_to) printf("%s | #%ld >%ld %s: %s\n",m->created,m->id,
+                         m->reply_to,m->agent_name,m->body);
+  else printf("%s | #%ld %s: %s\n",m->created,m->id,m->agent_name,m->body);
+  return 0;
+}
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search ...
+"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -258,6 +269,36 @@ int main(int argc,char **argv){
     if(e!=TC_OK){ fprintf(stderr,"error: status: %s\n",tc_strerror(e)); return 1; }
     printf("task #%ld: %s\n",tid,argv[3]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status ...\n"); return 1; }
+  else if(!strcmp(cmd,"search")&&argc>=4){
+    /* arch-06: CLI wiring of tc_messages_search (arch-08), which
+       was facade-only: proven by header_test.c but unreachable
+       from the shipped CLI, so finding one past verdict/order in
+       a long room meant dumping `read` and grepping by hand.
+       Same tc_open pattern as agent-counts/room-cursor. The
+       needle is every remaining argument joined, and stays
+       literal text through the facade ('%', '_' and '\\' match
+       only themselves; ASCII case-insensitive). Unknown room
+       fails like every other CLI command even though the facade
+       answers zero rows for an unknown id; no matches is empty
+       output with exit 0. Limit is the facade default (200):
+       a needle matching more than that is a listing, not a
+       search, and belongs to `read`. */
+    char *needle=join_args(argc,argv,3);
+    if(!*needle){
+      fprintf(stderr,"usage: teamchat search <room> <needle...>\n");
+      free(needle); return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); free(needle); return 1; }
+    long rid=0;
+    if(tc_room_id_of(h,argv[2],&rid)!=TC_OK){
+      fprintf(stderr,"error: no room %s\n",argv[2]);
+      tc_close(h); free(needle); return 1;
+    }
+    tc_error e=tc_messages_search(h,rid,needle,0,search_cb,NULL,NULL);
+    tc_close(h); free(needle);
+    if(e!=TC_OK){ fprintf(stderr,"error: search: %s\n",tc_strerror(e)); return 1; }
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }

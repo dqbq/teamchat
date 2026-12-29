@@ -137,6 +137,7 @@ python3 tests/api01_route_guard_edge.py
 python3 tests/api02_agent_counts_cli.py
 python3 tests/arch06_room_cursor_cli.py
 python3 tests/arch07_room_counts_cli.py
+python3 tests/arch06_search_cli.py
 python3 tests/arch03_doctor_cli.py
 python3 tests/arch10_task_status_cli.py
 python3 tests/test02_wait_edge.py
