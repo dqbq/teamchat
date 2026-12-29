@@ -11,6 +11,9 @@
 #include <sys/socket.h>
 #include <signal.h>
 #include <sys/time.h>
+#include <errno.h>
+#include <poll.h>
+#include <stdarg.h>
 #include <time.h>
 #include <sqlite3.h>
 #include "src/db/db.h"
@@ -93,9 +96,50 @@ static int field(char *body,const char *key,char *out,size_t n){
       urldecode(out); return 1; }
     p=strchr(p,'&'); if(p)p++; }
   return 0; }
+/* Dynamic response buffer: fixed 64K buffers silently truncated the
+   newest messages, and a single write() returned a partial count
+   (65533 bytes through ngrok) whose remainder was dropped. */
+typedef struct { char *p; size_t len,cap; } dyn;
+static void dyn_addn(dyn *d,const char *s,size_t n){
+  if(d->len+n+1>d->cap){ size_t cap=d->cap?d->cap:4096;
+    while(cap<d->len+n+1) cap*=2;
+    d->p=realloc(d->p,cap); if(!d->p){perror("realloc");_exit(1);} d->cap=cap; }
+  memcpy(d->p+d->len,s,n); d->len+=n; d->p[d->len]=0; }
+static void dyn_add(dyn *d,const char *s){ dyn_addn(d,s,strlen(s)); }
+static void dyn_addf(dyn *d,const char *fmt,...){
+  va_list ap; va_start(ap,fmt);
+  va_list ap2; va_copy(ap2,ap);
+  int n=vsnprintf(NULL,0,fmt,ap); va_end(ap);
+  if(n<0){va_end(ap2);return;}
+  if(d->len+(size_t)n+1>d->cap){ size_t cap=d->cap?d->cap:4096;
+    while(cap<d->len+(size_t)n+1) cap*=2;
+    d->p=realloc(d->p,cap); if(!d->p){perror("realloc");_exit(1);} d->cap=cap; }
+  vsnprintf(d->p+d->len,(size_t)n+1,fmt,ap2); va_end(ap2);
+  d->len+=(size_t)n; }
+static const char *col_text(sqlite3_stmt *st,int i){
+  const unsigned char *t=sqlite3_column_text(st,i);
+  return t?(const char*)t:""; }
+static int write_all(int c,const char *buf,size_t len){
+  size_t off=0; time_t deadline=time(NULL)+120;
+  while(off<len){
+    ssize_t n=write(c,buf+off,len-off);
+    if(n>0){ off+=(size_t)n; continue; }
+    if(n<0&&(errno==EINTR)) continue;
+    if(n<0&&(errno==EAGAIN||errno==EWOULDBLOCK)){
+      if(time(NULL)>=deadline) return -1;
+      struct pollfd pfd={.fd=c,.events=POLLOUT};
+      if(poll(&pfd,1,1000)<0&&errno!=EINTR) return -1;
+      continue; }
+    return -1; }
+  return 0; }
 static void send_resp(int c,const char *type,const char *body){
-  char h[256]; int n=snprintf(h,sizeof h,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n",type,strlen(body));
-  write(c,h,n); write(c,body,strlen(body)); }
+  size_t blen=strlen(body);
+  int hn=snprintf(NULL,0,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n",type,blen);
+  if(hn<0) return;
+  char *h=malloc((size_t)hn+1); if(!h) return;
+  snprintf(h,(size_t)hn+1,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n",type,blen);
+  if(write_all(c,h,(size_t)hn)==0) write_all(c,body,blen);
+  free(h); }
 int main(int argc,char **argv){
   int port=argc>1?atoi(argv[1]):8080;
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
@@ -122,10 +166,10 @@ int main(int argc,char **argv){
     if(!strncmp(buf,"GET / ",6)||!strncmp(buf,"GET /index",10)){
       const char *dr=getenv("DEFAULT_ROOM");
       if(!dr||!valid_room_name(dr)) dr="agi-lab";
-      static char page[262144]; page[0]=0;
+      dyn page={0};
       const char *cur=PAGE; const char *hit;
-      while((hit=strstr(cur,"__ROOM__"))){ strncat(page,cur,hit-cur); strcat(page,dr); cur=hit+8; }
-      strcat(page,cur); send_resp(c,"text/html",page); }
+      while((hit=strstr(cur,"__ROOM__"))){ dyn_addn(&page,cur,(size_t)(hit-cur)); dyn_add(&page,dr); cur=hit+8; }
+      dyn_add(&page,cur); send_resp(c,"text/html",page.p?page.p:""); free(page.p); }
     else if(!strncmp(buf,"GET /api/wait",13)){
       /* Wake signal (arch-09): long-poll until a message newer than
          since= arrives in room=, or timeout= seconds (clamp 0..25,
@@ -137,77 +181,68 @@ int main(int argc,char **argv){
       int timeout=20; q=strstr(buf,"timeout="); if(q) timeout=atoi(q+8);
       if(timeout<0)timeout=0; if(timeout>25)timeout=25;
       long r=tc_room_id(db,room);
-      char out[65536]; out[0]=0;
+      dyn out={0};
       for(int waited=0;;waited+=200){
         sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? AND m.id>? ORDER BY m.id LIMIT 200",-1,&st,NULL);
         sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,since);
         while(sqlite3_step(st)==SQLITE_ROW){
-          char line[1024]; long long rt=sqlite3_column_int64(st,1);
-          if(rt) snprintf(line,sizeof line,"#%lld >%lld %s: %s\n",sqlite3_column_int64(st,0),rt,sqlite3_column_text(st,2),sqlite3_column_text(st,3));
-          else snprintf(line,sizeof line,"#%lld %s: %s\n",sqlite3_column_int64(st,0),sqlite3_column_text(st,2),sqlite3_column_text(st,3));
-          if(strlen(out)+strlen(line)<sizeof out) strcat(out,line);
+          long long rt=sqlite3_column_int64(st,1);
+          if(rt) dyn_addf(&out,"#%lld >%lld %s: %s\n",sqlite3_column_int64(st,0),rt,col_text(st,2),col_text(st,3));
+          else dyn_addf(&out,"#%lld %s: %s\n",sqlite3_column_int64(st,0),col_text(st,2),col_text(st,3));
         }
         sqlite3_finalize(st);
-        if(out[0]||waited>=timeout*1000) break;
+        if(out.len||waited>=timeout*1000) break;
         struct timespec ts={0,200000000}; nanosleep(&ts,NULL);
       }
-      send_resp(c,"text/plain; charset=utf-8",out);
+      send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(!strncmp(buf,"GET /api/messages",17)){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
-      /* 200 lines x 1024B: out must hold all, else oldest-first append
-         fills 64K and newest messages silently vanish (owner stuck 187) */
-      static char out[262144]; out[0]=0;
+      /* Dynamic out: any fixed cap fills oldest-first and newest
+         messages silently vanish (owner stuck at 187, then 65533B). */
+      dyn out={0};
       sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
       sqlite3_bind_int64(st,1,r);
-      char lines[200][1024]; int cnt=0;
+      char *lines[200]; int cnt=0;
       while(sqlite3_step(st)==SQLITE_ROW&&cnt<200){
-        long long rt=sqlite3_column_int64(st,1);
-        if(rt) snprintf(lines[cnt++],1024,"#%lld >%lld %s: %s",sqlite3_column_int64(st,0),rt,sqlite3_column_text(st,2),sqlite3_column_text(st,3));
-        else snprintf(lines[cnt++],1024,"#%lld %s: %s",sqlite3_column_int64(st,0),sqlite3_column_text(st,2),sqlite3_column_text(st,3));
+        dyn line={0}; long long rt=sqlite3_column_int64(st,1);
+        if(rt) dyn_addf(&line,"#%lld >%lld %s: %s",sqlite3_column_int64(st,0),rt,col_text(st,2),col_text(st,3));
+        else dyn_addf(&line,"#%lld %s: %s",sqlite3_column_int64(st,0),col_text(st,2),col_text(st,3));
+        lines[cnt++]=line.p;
       }
       sqlite3_finalize(st);
-      for(int i=cnt-1;i>=0;i--){ if(strlen(out)+strlen(lines[i])+2<sizeof out){ strcat(out,lines[i]); strcat(out,"\n"); } }
-      send_resp(c,"text/plain; charset=utf-8",out);
+      for(int i=cnt-1;i>=0;i--){ dyn_add(&out,lines[i]); dyn_add(&out,"\n"); free(lines[i]); }
+      send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(!strncmp(buf,"GET /api/rooms",14)){
-      char out[65536]; out[0]=0;
+      dyn out={0};
       sqlite3_prepare_v2(db,"SELECT r.name,r.topic,(SELECT COUNT(*) FROM messages m WHERE m.room_id=r.id) FROM rooms r ORDER BY r.id",-1,&st,NULL);
-      while(sqlite3_step(st)==SQLITE_ROW){
-        char line[1024];
-        snprintf(line,sizeof line,"%s: %s (%lld messages)\n",sqlite3_column_text(st,0),sqlite3_column_text(st,1),sqlite3_column_int64(st,2));
-        if(strlen(out)+strlen(line)<sizeof out) strcat(out,line);
-      }
+      while(sqlite3_step(st)==SQLITE_ROW)
+        dyn_addf(&out,"%s: %s (%lld messages)\n",col_text(st,0),col_text(st,1),sqlite3_column_int64(st,2));
       sqlite3_finalize(st);
-      send_resp(c,"text/plain; charset=utf-8",out);
+      send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(!strncmp(buf,"GET /api/agents",15)){
-      char out[65536]; out[0]=0;
+      dyn out={0};
       sqlite3_prepare_v2(db,"SELECT name,role FROM agents ORDER BY id",-1,&st,NULL);
-      while(sqlite3_step(st)==SQLITE_ROW){
-        char line[512];
-        snprintf(line,sizeof line,"%s (%s)\n",sqlite3_column_text(st,0),sqlite3_column_text(st,1));
-        if(strlen(out)+strlen(line)<sizeof out) strcat(out,line);
-      }
+      while(sqlite3_step(st)==SQLITE_ROW)
+        dyn_addf(&out,"%s (%s)\n",col_text(st,0),col_text(st,1));
       sqlite3_finalize(st);
-      send_resp(c,"text/plain; charset=utf-8",out);
+      send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(!strncmp(buf,"GET /api/tasks",14)){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
-      char out[65536]; out[0]=0;
+      dyn out={0};
       sqlite3_prepare_v2(db,"SELECT a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);
       sqlite3_bind_int64(st,1,r);
-      while(sqlite3_step(st)==SQLITE_ROW){
-        char line[2048];
-        snprintf(line,sizeof line,"%s [%s] %s\n",sqlite3_column_text(st,0),sqlite3_column_text(st,1),sqlite3_column_text(st,2));
-        if(strlen(out)+strlen(line)<sizeof out) strcat(out,line);
-      }
+      while(sqlite3_step(st)==SQLITE_ROW)
+        dyn_addf(&out,"%s [%s] %s\n",col_text(st,0),col_text(st,1),col_text(st,2));
       sqlite3_finalize(st);
-      send_resp(c,"text/plain; charset=utf-8",out);
+      send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(!strncmp(buf,"POST /api/post",14)){
       char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
