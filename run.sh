@@ -158,6 +158,10 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_reply_integrity_test tests/securi
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_health_test tests/db_health_test.c src/db/health.c -lsqlite3
 /tmp/db_health_test
 
+# DB index guard module (db-01): required indexes exact, read-only
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_index_guard_test tests/db_index_guard_test.c src/db/index_guard.c -lsqlite3
+/tmp/db_index_guard_test
+
 # Security route guard (security-02): exact route match, 404/405 verdicts
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_route_guard_test tests/security_route_guard_test.c src/security/route_guard.c
 /tmp/security_route_guard_test
