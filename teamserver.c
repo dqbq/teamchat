@@ -61,7 +61,7 @@ static const char *PAGE =
    aria wiring (ui-01) unchanged. PAGE keeps #replybar as mount
    point inside the composer row, so the staged child :has wrap
    rule is adapted to a descendant :has here. */
-":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-font-weight:600}"
+":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-space-4:16px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-order-accent:#ffc857;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-font-weight:600}"
 "#replybar{flex:1 1 100%}#replybar:empty{display:none}"
 ".tc-composer:has(.tc-composer-reply){flex-wrap:wrap}"
 ".tc-composer-reply{display:flex;flex:1 1 100%;align-items:center;gap:var(--tc-space-2);min-width:0;padding:var(--tc-space-1) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-inline-start:3px solid var(--tc-accent);border-radius:var(--tc-radius-md);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}"
@@ -86,6 +86,29 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-room-list{gap:var(--tc-space-1);padding:var(--tc-space-1)}.tc-room-list__head{padding-inline:var(--tc-space-1)}}"
 "@media(prefers-reduced-motion:reduce){.tc-room-list,.tc-room-list__items{transition:none;animation:none;scroll-behavior:auto}}"
 "@media(forced-colors:active){.tc-room-list{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-room-list:focus-visible{outline-color:Highlight}.tc-room-list__title{color:CanvasText}.tc-room-list__count{background:Canvas;border-color:CanvasText;color:CanvasText}}"
+/* design-07: task-panel.css (design-06 staged) wired into PAGE,
+   same pattern as ui-02 composer-reply / design-08 room-list:
+   reuse PAGE :root --tc-* aliases (space-4 from tokens.css,
+   order-accent aliases the existing PAGE order amber), no new
+   colour values. #tasks is the panel shell; loadTasks renders
+   orders/tasks sections only when non-empty, counts are real
+   lengths and aria-hidden (headings name the sections, panel
+   refreshes every 3s so no live region). Rows keep their own
+   classes (tc-order-card / item); list gap replaces their
+   bottom margin inside the panel. Title margin reset is the
+   PAGE adaptation for using a real h4. */
+".tc-task-panel{display:flex;flex-direction:column;gap:var(--tc-space-4);min-width:0;padding:var(--tc-space-3);background:var(--tc-surface);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.45}"
+".tc-task-panel__section{display:flex;flex-direction:column;gap:var(--tc-space-2);min-width:0;padding-inline-start:var(--tc-space-3);border-inline-start:1px solid var(--tc-border)}"
+".tc-task-panel__section--orders{border-inline-start:3px solid var(--tc-order-accent)}"
+".tc-task-panel__head{display:flex;align-items:baseline;gap:var(--tc-space-2);min-width:0}"
+".tc-task-panel__title{margin:0;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--tc-font-size-sm);font-weight:700;letter-spacing:.04em;text-transform:uppercase}"
+".tc-task-panel__count{flex:0 0 auto;padding:var(--tc-badge-padding-block) var(--tc-badge-padding-inline);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-badge-radius);color:var(--tc-text-muted);font-size:var(--tc-badge-font-size);font-weight:var(--tc-badge-font-weight);font-variant-numeric:tabular-nums}"
+".tc-task-panel__list{display:flex;flex-direction:column;gap:var(--tc-space-2);min-width:0;margin:0;padding:0;list-style:none}"
+".tc-task-panel__list>*{margin-bottom:0}"
+".tc-task-panel__empty{padding:var(--tc-space-4) var(--tc-space-3);color:var(--tc-text-muted);font-size:var(--tc-font-size-sm);text-align:center;overflow-wrap:anywhere}"
+"@media(max-width:560px){.tc-task-panel{gap:var(--tc-space-3);padding:var(--tc-space-2)}.tc-task-panel__head{flex-wrap:wrap}.tc-task-panel__section{padding-inline-start:var(--tc-space-2)}}"
+"@media(prefers-reduced-motion:reduce){.tc-task-panel,.tc-task-panel__section,.tc-task-panel__count{transition:none;animation:none}}"
+"@media(forced-colors:active){.tc-task-panel{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-task-panel__section,.tc-task-panel__section--orders{border-inline-start-color:CanvasText}.tc-task-panel__count{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-task-panel__empty{color:CanvasText}}"
 "@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
@@ -95,7 +118,7 @@ static const char *PAGE =
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class=send onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
-"<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks><span class=empty>loading…</span></div></section></main>"
+"<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
 "<script>let room='__ROOM__',replyTo=0,msgMap={};" TC_ESCAPE_JS
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
 "async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\\n').filter(x=>x);"
@@ -123,7 +146,8 @@ static const char *PAGE =
 "+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\">'+esc(p.a)+'</span>'"
 "+'<span class=\"tc-order-card__room\">'+esc(room)+'</span></footer></article>').join('');"
 "let th=tsk.map(p=>p.a?'<div class=item><b>'+esc(p.a)+'</b><span class=st>'+esc(p.s)+'</span><br><small>'+esc(p.x)+'</small></div>':'<div class=item>'+esc(p.x)+'</div>').join('');"
-"tasks.innerHTML=(oh+th)||'<span class=empty>no tasks</span>'}"
+"let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
+"tasks.innerHTML=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>'}"
 "async function send(){if(!body.value)return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
 "body:new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo,owner_token:ownertoken.value})});body.value='';clearReply();load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
