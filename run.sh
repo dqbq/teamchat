@@ -98,6 +98,7 @@ node tests/reply_context_css.test.js
 node tests/empty_state_css.test.js
 node tests/order_card_css.test.js
 node tests/room_header_css.test.js
+node tests/message_meta_css.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

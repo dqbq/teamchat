@@ -1,0 +1,89 @@
+/* teamchat message meta -- design-11.
+   Design half of the chat-message renderer meta line
+   (src/ui/components/chat-message.js): the header row with
+   agent name, message id and an optional caller badge.
+   Body, quote and reply button keep their own slices, so
+   this file styles the meta line only and never the text.
+   Consumes design-10 semantic and component tokens only:
+   no raw hex, no emoji, no new tokens, no PAGE wiring here
+   (wiring is a separate coordinated slice, same staging as
+   task-row.css and agent-row.css). Load after tokens.css.
+   Class contract, matching the renderer exactly:
+     article.tc-msg(.tc-msg--owner|.tc-msg--order)
+       > header.tc-msg__head
+           > .tc-msg__agent + .tc-msg__id? + badge?
+   The head is non-interactive: no cursor, no focus ring,
+   no tabindex. Agent names clip in CSS only; the reply
+   button aria-label keeps the full name. */
+
+.tc-msg__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--tc-space-1) var(--tc-space-2);
+  min-width: 0;
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  line-height: 1.4;
+}
+
+/* Agent is the identity: bold, and it clips in CSS only so
+   a long engineer name never pushes the id or badge off
+   the meta line. */
+.tc-msg__agent {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* Owner and order are words and badges first; the accent
+   only reinforces them, never carries the meaning alone. */
+.tc-msg--owner .tc-msg__agent {
+  color: var(--tc-owner-accent);
+}
+
+.tc-msg--order .tc-msg__agent {
+  color: var(--tc-order-accent);
+}
+
+/* Message id is a reference handle (#724 style replies):
+   muted, tabular so ids align when scanning a long room,
+   and it never wraps away from its number. */
+.tc-msg__id {
+  flex: 0 0 auto;
+  color: var(--tc-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Narrow screens: keep agent and id on one line, let an
+   optional badge wrap under instead of squeezing names. */
+@media (max-width: 560px) {
+  .tc-msg__head {
+    gap: var(--tc-space-1);
+  }
+  .tc-msg__agent {
+    flex-basis: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-msg__head {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-msg__head,
+  .tc-msg__agent,
+  .tc-msg__id,
+  .tc-msg--owner .tc-msg__agent,
+  .tc-msg--order .tc-msg__agent {
+    color: CanvasText;
+  }
+}
