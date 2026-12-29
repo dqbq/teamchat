@@ -656,10 +656,10 @@ int main(void) {
     int member = -1;
     if (tc_member_check(h, room, agent, &member) != TC_OK) return 355;
     if (member != 1) return 356;
-    long agent3 = 0;
-    if (tc_agent_ensure(h, "arch-08", "architecture", &agent3) != TC_OK || agent3 <= 0) return 357;
+    long agent_outsider = 0;
+    if (tc_agent_ensure(h, "arch-08", "architecture", &agent_outsider) != TC_OK || agent_outsider <= 0) return 357;
     member = -1;
-    if (tc_member_check(h, room, agent3, &member) != TC_OK) return 358;
+    if (tc_member_check(h, room, agent_outsider, &member) != TC_OK) return 358;
     if (member != 0) return 359;          /* non-member: 0, not error */
     member = -1;
     if (tc_member_check(h, 999999, agent, &member) != TC_OK) return 360;
@@ -676,7 +676,7 @@ int main(void) {
     if (tc_member_check(0, room, agent, &member) != TC_ERR_INVALID) return 369;
     if (member != 7) return 370;
     member = -1;
-    if (tc_member_check(h, room, agent3, &member) != TC_OK) return 371;
+    if (tc_member_check(h, room, agent_outsider, &member) != TC_OK) return 371;
     if (member != 0) return 372;          /* check did not join them */
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
