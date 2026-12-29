@@ -1,0 +1,16 @@
+'use strict';
+const assert = require('assert');
+const c = require('../src/ui/components/composer.js');
+assert.strictEqual(c.canSend({ value: 'hi' }), true);
+assert.strictEqual(c.canSend({ value: '   ' }), false);
+assert.strictEqual(c.canSend({ value: 'abcd', limit: 3 }), false);
+assert.strictEqual(c.canSend({ value: 'hi', sending: true }), false);
+let h = c.renderComposer({ value: '<b>"x"</b>', replyTo: 42 });
+assert.ok(h.includes('&lt;b&gt;&quot;x&quot;&lt;/b&gt;'));
+assert.ok(h.includes('Replying to #42'));
+assert.ok(!h.includes('style='));
+h = c.renderComposer({ value: 'abcd', limit: 3 });
+assert.ok(h.includes('is-over') && h.includes('disabled'));
+h = c.renderComposer({ value: 'hi', sending: true });
+assert.ok(h.includes('aria-busy="true"') && h.includes('Sending'));
+console.log('composer-ok');
