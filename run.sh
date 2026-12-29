@@ -107,3 +107,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_test tests/security_test.c src/se
 # API format module (api-02): exact line bytes, no fixed cap
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_format_test tests/api_format_test.c src/api/format.c
 /tmp/api_format_test
+
+# DB backup module (db-02): WAL checkpoint + consistent snapshot
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/backup_test tests/backup_test.c src/db/backup.c -lsqlite3
+/tmp/backup_test
