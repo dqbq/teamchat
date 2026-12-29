@@ -1,0 +1,102 @@
+/* teamchat composer reply strip -- design-03.
+   Staged design half for the composer reply context: the pure
+   renderer already emits these classes (src/ui/components/
+   composer.js, opts.replyTo) but no stylesheet styled them, so
+   the strip fell back to unstyled inline PAGE defaults. This
+   file is the token-based contract the wiring slice loads.
+   Consumes semantic and component tokens only: no raw hex, no
+   emoji, no new tokens, no PAGE wiring here (wiring is a
+   separate coordinated slice, same staging as room-header.css
+   and message-body.css). Load after tokens.css and after
+   composer.css.
+   Class contract, matching the renderer exactly:
+     form.tc-composer
+       > .tc-composer-reply
+           ("Replying to #<id>" text)
+           + button.tc-composer-reply-clear
+   The reply id is words and digits, never colour alone: the
+   accent edge is a cue, the text carries the meaning. The
+   clear control is a real button with an aria-label in the
+   renderer; here it only gains size and focus treatment. */
+
+/* The composer is a single flex row; when a reply strip is
+   present it must take its own full-width line above the
+   input instead of squeezing the textarea. Scoped with :has
+   so a composer without a reply is untouched. */
+.tc-composer:has(> .tc-composer-reply) {
+  flex-wrap: wrap;
+}
+
+.tc-composer-reply {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: var(--tc-space-2);
+  min-width: 0;
+  padding: var(--tc-space-1) var(--tc-space-3);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-border);
+  border-inline-start: 3px solid var(--tc-accent);
+  border-radius: var(--tc-radius-md);
+  color: var(--tc-text-muted);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Clear sits at the inline end, away from the reply text, so
+   a thumb reaching for Send never lands on it by adjacency. */
+.tc-composer-reply-clear {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  min-height: var(--tc-tap-min);
+  min-width: var(--tc-tap-min);
+  padding: var(--tc-space-1) var(--tc-space-2);
+  background: var(--tc-surface);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-sm);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--tc-motion-badge);
+}
+
+.tc-composer-reply-clear:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Narrow screens: keep the strip full width, tighten padding
+   so the reply id and clear control stay on one line. */
+@media (max-width: 560px) {
+  .tc-composer-reply {
+    padding: var(--tc-space-1) var(--tc-space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-composer-reply-clear {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-composer-reply {
+    background: Canvas;
+    border-color: CanvasText;
+    border-inline-start-color: Highlight;
+    color: CanvasText;
+  }
+  .tc-composer-reply-clear {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+  .tc-composer-reply-clear:focus-visible {
+    outline-color: Highlight;
+  }
+}
