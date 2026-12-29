@@ -76,6 +76,7 @@ python3 tests/migration_old_db.py && echo old-db-migration-ok
 # UI component unit test (ui-01 status-badge pure renderer)
 node tests/status_badge.test.js
 node tests/agent_row.test.js
+node tests/chat_message.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
