@@ -175,6 +175,25 @@ static const char *PAGE =
 "@media(prefers-reduced-motion:reduce){.tc-msg__head{transition:none;animation:none}}"
 "@media(forced-colors:active){.tc-msg__head,.tc-msg__agent,.tc-msg__id,.tc-msg--owner .tc-msg__agent,.tc-msg--order .tc-msg__agent{color:CanvasText}}"
 "@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
+/* design-09: task-row.css (design-09 staged) wired into PAGE
+   Engineer tasks, same pattern as ui-02/design-08/design-07/
+   design-10/design-01: reuse PAGE :root --tc-* aliases, no
+   new colour values. Owner orders keep order-card; engineer
+   rows stay plain, status is muted words, never a badge or
+   colour alone. Adaptations, named: staged --tc-surface
+   aliases the card background itself, so rows use
+   --tc-surface-raised (the old .item PAGE colour); min-height
+   is the staged --tc-row-min value as a literal, like
+   room-row/agent-row 48px, until tokens.css loads; panel list
+   gap replaces the old .item margin. Day-divider stays
+   staged: /api/messages carries no date, none faked. */
+".tc-task-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--tc-space-1) var(--tc-space-2);min-height:48px;min-width:0;padding:var(--tc-space-2) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.45}"
+".tc-task-row__agent{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}"
+".tc-task-row__status{flex:0 0 auto;color:var(--tc-text-muted);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums;white-space:nowrap}"
+".tc-task-row__task{flex:1 1 160px;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}"
+"@media(max-width:560px){.tc-task-row{padding:var(--tc-space-2)}.tc-task-row__task{flex-basis:100%}}"
+"@media(prefers-reduced-motion:reduce){.tc-task-row{transition:none}}"
+"@media(forced-colors:active){.tc-task-row{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-task-row__status{color:CanvasText}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -211,7 +230,7 @@ static const char *PAGE =
 "+'<p class=\"tc-order-card__text\">'+esc(p.x)+'</p>'"
 "+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\">'+esc(p.a)+'</span>'"
 "+'<span class=\"tc-order-card__room\">'+esc(room)+'</span></footer></article>').join('');"
-"let th=tsk.map(p=>p.a?'<div class=item><b>'+esc(p.a)+'</b><span class=st>'+esc(p.s)+'</span><br><small>'+esc(p.x)+'</small></div>':'<div class=item>'+esc(p.x)+'</div>').join('');"
+"let th=tsk.map(p=>p.a?'<div class="tc-task-row" aria-label="'+esc(p.a+', '+p.s+': '+p.x)+'"><span class="tc-task-row__agent">'+esc(p.a)+'</span>'+(p.s?'<span class="tc-task-row__status">'+esc(p.s)+'</span>':'')+'<span class="tc-task-row__task">'+esc(p.x)+'</span></div>':'<div class="tc-task-row"><span class="tc-task-row__task">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
 "tasks.innerHTML=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>'}"
 "async function send(){if(!body.value)return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
