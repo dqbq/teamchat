@@ -230,7 +230,7 @@ static const char *PAGE =
 "+'<p class=\"tc-order-card__text\">'+esc(p.x)+'</p>'"
 "+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\">'+esc(p.a)+'</span>'"
 "+'<span class=\"tc-order-card__room\">'+esc(room)+'</span></footer></article>').join('');"
-"let th=tsk.map(p=>p.a?'<div class="tc-task-row" aria-label="'+esc(p.a+', '+p.s+': '+p.x)+'"><span class="tc-task-row__agent">'+esc(p.a)+'</span>'+(p.s?'<span class="tc-task-row__status">'+esc(p.s)+'</span>':'')+'<span class="tc-task-row__task">'+esc(p.x)+'</span></div>':'<div class="tc-task-row"><span class="tc-task-row__task">'+esc(p.x)+'</span></div>').join('');"
+"let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\"><span class=\"tc-task-row__agent\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
 "tasks.innerHTML=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>'}"
 "async function send(){if(!body.value)return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
