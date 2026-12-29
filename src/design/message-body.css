@@ -1,0 +1,190 @@
+/* teamchat message body -- design-01.
+   Design half of the pure chat-message renderer
+   (src/ui/components/chat-message.js), body side only: the
+   article surface, body text, quoted-reply button and reply
+   button. The meta line (.tc-msg__head / __agent / __id) is
+   design-11 message-meta.css in this rotation, so it is not
+   restated here. Consumes design-10 semantic and component
+   tokens only: no raw hex, no emoji, no new tokens, no PAGE
+   wiring here (wiring is a separate coordinated slice, same
+   staging as agent-row.css, order-card.css and task-row.css).
+   Load after tokens.css.
+   Class contract, matching the renderer exactly:
+     article.tc-msg (.tc-msg--owner / .tc-msg--order)
+       > header.tc-msg__head        (design-11, not here)
+       > button.tc-msg__quote?      (jump to replied message)
+           > .tc-msg__quote-id + .tc-msg__quote-agent?
+             + .tc-msg__quote-body?
+       > p.tc-msg__body
+       > button.tc-msg__reply?      (start a reply)
+   Owner and order states change the inline-start edge and its
+   width, never colour alone, so they survive forced-colors.
+   Body and quote text wrap or clip in CSS only; the renderer
+   data is never truncated. */
+
+.tc-msg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tc-space-2);
+  min-width: 0;
+  padding: var(--tc-space-3);
+  background: var(--tc-surface);
+  border: 1px solid var(--tc-border);
+  border-inline-start: 3px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.45;
+}
+
+/* Owner messages carry the owner accent on a wider edge; an
+   order carries the order accent wider still, so the two
+   states differ by width as well as hue. */
+.tc-msg--owner {
+  border-inline-start: 4px solid var(--tc-owner-accent);
+}
+
+.tc-msg--order {
+  border-inline-start: 6px solid var(--tc-order-accent);
+  background: var(--tc-surface-raised);
+}
+
+/* Body text wraps in CSS only, never truncated in JS, so
+   mixed Bangla/English messages and long unbroken tokens
+   (URLs, ids, code-like text) cannot widen the chat column
+   or be cut mid-grapheme in data. */
+.tc-msg__body {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The quote is a real button (jump to the replied message),
+   styled as a quiet inset strip: muted, one clipped line,
+   full tap height, visible focus. Its aria-label carries
+   the full target; clipping here is presentation only. */
+.tc-msg__quote {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tc-space-2);
+  min-height: var(--tc-tap-min);
+  min-width: 0;
+  padding: var(--tc-space-1) var(--tc-space-2);
+  background: var(--tc-bg);
+  border: 1px solid var(--tc-border);
+  border-inline-start: 3px solid var(--tc-accent);
+  border-radius: var(--tc-radius-sm);
+  color: var(--tc-text-muted);
+  font: inherit;
+  font-size: var(--tc-font-size-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.tc-msg__quote:hover {
+  color: var(--tc-text);
+  border-color: var(--tc-accent);
+}
+
+.tc-msg__quote:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 1px;
+}
+
+.tc-msg__quote-id {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tc-msg__quote-agent {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* Quoted body clips to one line in CSS only; the original
+   message keeps its full text. */
+.tc-msg__quote-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Reply is a quiet text button, not a filled call to action:
+   the composer send stays the one loud control. It keeps a
+   full tap target and aligns to the inline end. */
+.tc-msg__reply {
+  align-self: flex-end;
+  min-width: var(--tc-tap-min);
+  min-height: var(--tc-tap-min);
+  padding: var(--tc-space-1) var(--tc-space-3);
+  background: transparent;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-pill);
+  color: var(--tc-text-muted);
+  font: inherit;
+  font-size: var(--tc-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-msg__reply:hover {
+  color: var(--tc-text);
+  border-color: var(--tc-accent);
+}
+
+.tc-msg__reply:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Narrow screens: tighter padding, reply stays a full tap
+   target and stretches so it is easy to hit one-handed. */
+@media (max-width: 560px) {
+  .tc-msg {
+    padding: var(--tc-space-2);
+  }
+  .tc-msg__reply {
+    align-self: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-msg,
+  .tc-msg__quote,
+  .tc-msg__reply {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-msg {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+  .tc-msg--owner {
+    border-inline-start: 4px solid CanvasText;
+  }
+  .tc-msg--order {
+    border-inline-start: 6px solid CanvasText;
+  }
+  .tc-msg__quote,
+  .tc-msg__reply {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+  .tc-msg__quote:focus-visible,
+  .tc-msg__reply:focus-visible {
+    outline-color: Highlight;
+  }
+}
