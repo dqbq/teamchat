@@ -11,6 +11,7 @@
      teamchat read <room>
      teamchat agents | rooms | tasks <room> | evolve <room>
      teamchat agent-counts <agent>
+     teamchat room-cursor <room>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,7 +41,7 @@ static void need_room_agent(const char *room,const char *agent,long *rid,long *a
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -129,6 +130,25 @@ int main(int argc,char **argv){
     printf("%s: %ld messages, %ld tasks, %ld rooms\n",
            argv[2],c.messages,c.tasks,c.rooms);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts ...\n"); return 1; }
+  else if(!strcmp(cmd,"room-cursor")&&argc>=3){
+    /* arch-06: CLI wiring of tc_latest_message_id (0.16.0, db-01
+       #818) through tc_open/tc_room_id_of, api-02 agent-counts
+       pattern: the facade answers 0 for an unknown room id, but
+       the CLI names a room, so an unknown name fails like every
+       other CLI command; an existing empty room prints cursor 0,
+       a valid since_id for tc_messages_since. */
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    long rid=0;
+    if(tc_room_id_of(h,argv[2],&rid)!=TC_OK){
+      fprintf(stderr,"error: no room %s\n",argv[2]); tc_close(h); return 1;
+    }
+    long latest=0;
+    tc_error e=tc_latest_message_id(h,rid,&latest);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: cursor: %s\n",tc_strerror(e)); return 1; }
+    printf("%s: latest #%ld\n",argv[2],latest);
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
