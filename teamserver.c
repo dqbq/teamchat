@@ -40,7 +40,7 @@ static const char *PAGE =
 "<button class=send onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks><span class=empty>loading…</span></div></section></main>"
-"<script>let room='__ROOM__';const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));"
+"<script>let room='__ROOM__';const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));"
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
 "async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\n').filter(x=>x);"
 "rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
@@ -84,7 +84,7 @@ int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(sqlite3_open(path,&db)!=SQLITE_OK){ fprintf(stderr,"db open failed\n"); return 1; }
   char *err=NULL;
-  sqlite3_exec(db,"CREATE TABLE IF NOT EXISTS agents(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,role TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
+  sqlite3_exec(db,"PRAGMA journal_mode=WAL;PRAGMA busy_timeout=5000;PRAGMA synchronous=NORMAL;CREATE TABLE IF NOT EXISTS agents(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,role TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
     "CREATE TABLE IF NOT EXISTS rooms(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,topic TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
     "CREATE TABLE IF NOT EXISTS members(room_id INTEGER,agent_id INTEGER,PRIMARY KEY(room_id,agent_id));"
     "CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY,room_id INTEGER,agent_id INTEGER,task TEXT NOT NULL,status TEXT DEFAULT 'assigned',created TEXT DEFAULT CURRENT_TIMESTAMP);"
@@ -130,7 +130,7 @@ int main(int argc,char **argv){
       while(sqlite3_step(st)==SQLITE_ROW&&cnt<200)
         snprintf(lines[cnt++],1024,"%s: %s",sqlite3_column_text(st,0),sqlite3_column_text(st,1));
       sqlite3_finalize(st);
-      for(int i=cnt-1;i>=0;i--){ strcat(out,lines[i]); strcat(out,"\n"); }
+      for(int i=cnt-1;i>=0;i--){ if(strlen(out)+strlen(lines[i])+2<sizeof out){ strcat(out,lines[i]); strcat(out,"\n"); } }
       send_resp(c,"text/plain; charset=utf-8",out);
     }
     else if(!strncmp(buf,"GET /api/rooms",14)){
