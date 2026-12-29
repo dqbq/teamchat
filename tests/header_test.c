@@ -14,6 +14,20 @@ static int collect(void *ctx, const tc_message_view *m) {
     return s->stop_after && s->n >= s->stop_after;
 }
 
+struct seen_agent_messages { long ids[8]; long rooms[8]; long replies[8];
+                             long n; long stop_after; };
+static int collect_agent_message(void *ctx, const tc_message_view *m) {
+    struct seen_agent_messages *s = ctx;
+    if (s->n < 8) {
+        s->ids[s->n] = m->id;
+        s->rooms[s->n] = m->room_id;
+        s->replies[s->n] = m->reply_to;
+    }
+    s->n++;
+    if (!m->agent_name[0] || !m->body[0]) return 99;
+    if (m->room_id <= 0 || m->agent_id <= 0) return 99;
+    return s->stop_after && s->n >= s->stop_after;
+}
 struct seen_tasks { long ids[8]; char statuses[8][16]; long n; long stop_after; };
 static int collect_task(void *ctx, const tc_task_view *t) {
     struct seen_tasks *s = ctx;
@@ -466,6 +480,37 @@ int main(void) {
     if (tc_count_agent(h, -1, &ac) != TC_ERR_INVALID) return 246;
     if (tc_count_agent(h, agent, 0) != TC_ERR_INVALID) return 247;
     if (tc_count_agent(0, agent, &ac) != TC_ERR_INVALID) return 248;
+    /* Messages-for-agent: arch-03 (member of lab + agi-lab)
+     * replies in lab after msg4 in agi-lab, so his listing
+     * crosses rooms in posting order and names each room.
+     * Arch-01's three lab messages stay his alone. */
+    long msg5 = 0;
+    if (tc_message_post(h, room, agent2, "cross room reply", msg, &msg5) != TC_OK || msg5 <= msg4) return 249;
+    struct seen_agent_messages said = {{0}, {0}, {0}, 0, 0};
+    if (tc_messages_for_agent(h, agent2, 0, collect_agent_message, &said, &count) != TC_OK) return 250;
+    if (count != 2 || said.n != 2) return 251;
+    if (said.ids[0] != msg4 || said.rooms[0] != room2 || said.replies[0] != 0) return 252;
+    if (said.ids[1] != msg5 || said.rooms[1] != room || said.replies[1] != msg) return 253;
+    struct seen_agent_messages his_msgs = {{0}, {0}, {0}, 0, 0};
+    if (tc_messages_for_agent(h, agent, 0, collect_agent_message, &his_msgs, &count) != TC_OK) return 254;
+    if (count != 3 || his_msgs.n != 3) return 255;    /* arch-03 messages excluded */
+    if (his_msgs.ids[0] != msg || his_msgs.ids[1] != msg2 || his_msgs.ids[2] != msg3) return 256;
+    if (his_msgs.rooms[0] != room || his_msgs.rooms[2] != room) return 257;
+    struct seen_agent_messages mlim2 = {{0}, {0}, {0}, 0, 0};
+    if (tc_messages_for_agent(h, agent, 1, collect_agent_message, &mlim2, &count) != TC_OK) return 258;
+    if (count != 1 || mlim2.ids[0] != msg) return 259; /* limit, oldest first */
+    struct seen_agent_messages mstop3 = {{0}, {0}, {0}, 0, 1};
+    if (tc_messages_for_agent(h, agent, 0, collect_agent_message, &mstop3, &count) != TC_OK) return 260;
+    if (count != 1 || mstop3.n != 1) return 261;       /* early stop, still TC_OK */
+    struct seen_agent_messages mnone3 = {{0}, {0}, {0}, 0, 0};
+    if (tc_messages_for_agent(h, agent3, 0, collect_agent_message, &mnone3, &count) != TC_OK) return 262;
+    if (count != 0 || mnone3.n != 0) return 263;       /* real agent, no messages: empty */
+    if (tc_messages_for_agent(h, 999999, 0, collect_agent_message, &mnone3, &count) != TC_OK) return 264;
+    if (count != 0 || mnone3.n != 0) return 265;       /* absent agent: empty */
+    if (tc_messages_for_agent(h, 0, 0, collect_agent_message, &mnone3, &count) != TC_ERR_INVALID) return 266;
+    if (tc_messages_for_agent(h, agent, -1, collect_agent_message, &mnone3, &count) != TC_ERR_INVALID) return 267;
+    if (tc_messages_for_agent(h, agent, 0, 0, 0, &count) != TC_ERR_INVALID) return 268;
+    if (tc_messages_for_agent(0, agent, 0, collect_agent_message, &mnone3, &count) != TC_ERR_INVALID) return 269;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

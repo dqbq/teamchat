@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 14
+#define TC_VERSION_MINOR 15
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.14.0"
+#define TC_VERSION_STRING "0.15.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -305,6 +305,24 @@ typedef struct tc_agent_counts {
 
 tc_error tc_count_agent(tc_handle *h, long agent_id,
                         tc_agent_counts *out);
+
+/* Messages-for-agent listing (arch-04): completes the
+ * agent-centric trio -- tc_rooms_for_agent says where an agent
+ * belongs and tc_tasks_for_agent what it carries, but what it
+ * has said across rooms still needed a room-by-room walk of
+ * tc_messages_since. Reuses the borrowed
+ * tc_message_view/tc_message_cb of tc_messages_since (strings
+ * valid only inside the callback, room_id in the view says
+ * where each message lives, reply_to preserved, early stop is
+ * TC_OK, limit 0 means default 200, capped at 1000, out_count
+ * (may be NULL) receives how many rows were visited). Ascending
+ * by message id (posting order across rooms). Unknown agent, or
+ * an agent with no messages, yields TC_OK with zero visited,
+ * matching the other listings; other agents' messages never
+ * appear. */
+tc_error tc_messages_for_agent(tc_handle *h, long agent_id,
+                               long limit, tc_message_cb cb,
+                               void *ctx, long *out_count);
 
 #ifdef __cplusplus
 }
