@@ -22,6 +22,7 @@
 #include "src/security/route_guard.h"
 #include "src/security/owner_token.h"
 #include "src/security/reply_integrity.h"
+#include "src/security/content_length.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -515,22 +516,14 @@ static int ascii_ieq(const char *a,const char *b,size_t n){
   }
   return 1;
 }
+/* Strict length verdict (security-02, src/security/content_length):
+   duplicate differing values, trailing junk, signs and empty
+   values are -2 (invalid), never last-wins or prefix-parsed;
+   absent is -1. Dispatch refuses -2 on any route and a POST
+   with no declared length, instead of parsing whatever body
+   bytes arrived first. */
 static long header_content_length(const char *buf,size_t hlen){
-  long cl=-1;
-  for(size_t i=0;i<hlen;i++){
-    if(i&&buf[i-1]!='\n') continue;
-    if(i+15>hlen||!ascii_ieq(buf+i,"content-length:",15)) continue;
-    const char *p=buf+i+15;
-    while(*p==' '||*p=='\t') p++;
-    if(*p<'0'||*p>'9') return -2;
-    long v=0;
-    while(*p>='0'&&*p<='9'){
-      if(v>1000000) return 1000001;
-      v=v*10+(*p-'0'); p++;
-    }
-    cl=v;
-  }
-  return cl;
+  return tc_security_content_length(buf,hlen);
 }
 static int header_expect_continue(const char *buf,size_t hlen){
   for(size_t i=0;i+12<=hlen;i++)
@@ -636,7 +629,12 @@ int main(int argc,char **argv){
     if(n<=0){close(c); if(pid==0)_exit(0); continue;}
     char method[16],target[2048];
     parse_request_line(buf,method,sizeof method,target,sizeof target);
-    if(route_ok(method,target,"/","GET")
+    if(content_length==-2)
+      /* Ambiguous/malformed declared length: refuse before any
+         handler reads a body whose extent is a guess. */
+      send_resp_status(c,400,"Bad Request","text/plain",
+                       "invalid content-length\n");
+    else if(route_ok(method,target,"/","GET")
        ||route_ok(method,target,"/index","GET")
        ||route_ok(method,target,"/index.html","GET")){
       const char *dr=getenv("DEFAULT_ROOM");
@@ -873,6 +871,12 @@ int main(int argc,char **argv){
       int status=200; const char *resp="ok";
       if(content_length>TC_SECURITY_MAX_BODY){
         status=413; resp="body too large\n";
+      }else if(content_length<0){
+        /* No declared length (absent header, chunked body):
+           there is no extent to complete against, so parsing
+           the first packet's bytes would be a guess. PAGE
+           fetch and curl -d always declare a length. */
+        status=400; resp="incomplete body\n";
       }else if(!request_complete){
         status=400; resp="incomplete body\n";
       }else if(!tc_api_form_field(body,"room",room,sizeof room)
