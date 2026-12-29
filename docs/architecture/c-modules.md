@@ -31,6 +31,19 @@ include/      public header: version, errors, opaque handle; no sqlite/socket le
    core/api, format. New domain SQL in core, new schema in db.
 6. One module per push where possible, golden fixtures unchanged, CI
    green on exact commit, verdict posted in room.
+7. `src/api/` formats and paginates only: no storage, no core/db
+   headers, no socket, no env. `src/loss/` is pure arithmetic over
+   its own types: no storage, socket, env, or sibling-module headers.
+8. `src/security/` decides, entry points act: no socket/HTTP/PAGE, no
+   core/db/api/ui/design headers, and no `getenv` — the configured
+   owner token is passed in by the entry point, never read (or
+   logged) inside the module. `reply_integrity` is the single named
+   exception allowed `sqlite3`, because it audits stored `reply_to`.
+9. `src/security/consttime` is the only secret comparison. It stays
+   pure (no early-exit compare calls, no I/O) and `owner_token`
+   delegates to it; route/method names are not secrets and are not
+   bound by this rule. Rules 7–9 are machine-checked by
+   `tests/module_boundaries.py` alongside rules 1–4.
 
 ## Migration order
 

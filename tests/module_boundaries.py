@@ -22,6 +22,35 @@ forbid("src/core", glob_text("src/core/*"),
 forbid("src/ui+src/design",
        glob_text("src/ui/**/*") + glob_text("src/design/*"),
        ["sqlite3", "SELECT ", "INSERT INTO"])
+# arch-07 (0411): security/api/loss grew as real modules after this
+# guard was written but were never added to it, so a leak there
+# (storage in api, socket in security, env read inside a module)
+# would pass CI silently. Entry points own env/socket; modules
+# take values and return verdicts. reply_integrity is the one
+# security module allowed sqlite3 (it audits stored reply_to);
+# that exception is by name, not by layer.
+forbid("src/api", glob_text("src/api/*"),
+       ["sqlite3", "SELECT ", "INSERT INTO", "core.h", "db.h",
+        "sys/socket", "arpa/inet", "getenv", "text/html", "<script"])
+forbid("src/loss", glob_text("src/loss/*"),
+       ["sqlite3", "SELECT ", "core.h", "db.h", "../api/",
+        "../security/", "sys/socket", "arpa/inet", "getenv"])
+forbid("src/security", glob_text("src/security/*"),
+       ["core.h", "db.h", "../api/", "../ui/", "../design/",
+        "sys/socket", "arpa/inet", "getenv", "text/html", "<script"])
+# The consttime module (security-01) is the one secret comparison:
+# pin its purity so a future edit cannot reintroduce an early-exit
+# compare, I/O, or logging beside it, and pin owner_token
+# delegating to it instead of comparing inline again. Route/method
+# names in route_guard are not secrets and keep strcmp/memcmp.
+forbid("src/security/consttime",
+       read("src/security/consttime.c") + read("src/security/consttime.h"),
+       ["strcmp(", "strncmp(", "memcmp(", "getenv", "fopen", "FILE *"])
+if "tc_consttime_equal" not in read("src/security/owner_token.c"):
+    fails.append("src/security/owner_token.c must delegate the "
+                 "secret compare to tc_consttime_equal")
+forbid("src/security/owner_token.c", read("src/security/owner_token.c"),
+       ["strcmp(", "strncmp(", "memcmp("])
 if fails:
     print("module-boundaries FAIL")
     for f in fails: print(" -", f)
