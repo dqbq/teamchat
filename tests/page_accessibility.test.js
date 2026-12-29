@@ -45,7 +45,7 @@ assert(!page.includes('<button class=rep onclick'),
   'old unnamed reply button still present');
 
 // send is a plain button, never an implicit form submit
-assert(page.includes('<button type=button class=send onclick=send()>'),
+assert(page.includes("<button type=button class='send tc-composer-send' onclick=send()>"),
   'send button type missing');
 
 // deliberate limit: the log re-renders wholesale every poll, so it

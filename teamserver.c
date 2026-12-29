@@ -327,13 +327,35 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-empty-state{max-width:100%;padding:var(--tc-space-6) var(--tc-space-3)}}"
 "@media(prefers-reduced-motion:reduce){.tc-empty-state__icon--spin{animation:none}}"
 "@media(forced-colors:active){.tc-empty-state,.tc-empty-state__title,.tc-empty-state__body{color:CanvasText}.tc-empty-state__icon,.tc-empty-state--loading .tc-empty-state__icon{color:CanvasText}}"
+/* design-08: composer.css (design-11 staged) input/send wired
+   into PAGE, same pattern as prior staged slices: reuse PAGE
+   :root --tc-* aliases, no new colour values. #body keeps its
+   id, aria-label, placeholder and Enter-to-send; the send
+   button keeps .send, type=button and onclick, gaining the
+   staged class so input and send share the 44px tap target.
+   Adaptations, named: the staged .tc-composer shell (sticky,
+   surface, border-top) stays unwired because PAGE .row inside
+   the card already is the shell and the reply strip wraps
+   inside it; tc-composer-meta/-count, .is-order and the
+   aria-busy sending state stay staged -- PAGE has no maxlength
+   to count against and no sending state, so none is faked. */
+".tc-composer-input{flex:1 1 auto;min-width:0;min-height:var(--tc-tap-min);padding:var(--tc-space-2) var(--tc-space-3);color:var(--tc-text);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.45}"
+".tc-composer-input::placeholder{color:var(--tc-text-muted)}"
+".tc-composer-input:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:1px;border-color:var(--tc-accent)}"
+".tc-composer-input:disabled{color:var(--tc-text-muted);cursor:not-allowed;opacity:.65}"
+".tc-composer-send{flex:0 0 auto;min-width:var(--tc-tap-min);min-height:var(--tc-tap-min);padding:var(--tc-space-2) var(--tc-space-4);color:var(--tc-bg);background:var(--tc-accent);border:1px solid var(--tc-accent);border-radius:var(--tc-radius-md);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);font-weight:600;cursor:pointer;transition:opacity var(--tc-motion-badge)}"
+".tc-composer-send:hover:not(:disabled){opacity:.88}"
+".tc-composer-send:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:2px}"
+".tc-composer-send:disabled{color:var(--tc-text-muted);background:var(--tc-surface-raised);border-color:var(--tc-border);cursor:not-allowed}"
+"@media(prefers-reduced-motion:reduce){.tc-composer-send{transition:none}}"
+"@media(forced-colors:active){.tc-composer-input,.tc-composer-send{border-color:ButtonText}.tc-composer-input:focus-visible,.tc-composer-send:focus-visible{outline-color:Highlight}.tc-composer-send:disabled{color:GrayText;border-color:GrayText}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
 "<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div></div>"
-"<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' placeholder='message… @brainGAS mention kore order dao'>"
-"<button type=button class=send onclick=send()>Send</button></div></section>"
+"<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
+"<button type=button class='send tc-composer-send' onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
 "<script>let room='__ROOM__',replyTo=0,msgMap={};" TC_ESCAPE_JS

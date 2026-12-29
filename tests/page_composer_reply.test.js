@@ -89,7 +89,7 @@ assert(page.includes('<button type="button" class="rep tc-msg__action ' +
   'tc-msg__action--reply" ' +
   `aria-label="Reply to message '+m.id+' from '+esc(m.a)+'"`),
   'reply button accessible name missing');
-assert(page.includes('<button type=button class=send onclick=send()>'),
+assert(page.includes("<button type=button class='send tc-composer-send' onclick=send()>"),
   'send button type missing');
 assert(!page.includes('id=log role=log') &&
        !page.includes('id=log aria-live'),
