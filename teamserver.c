@@ -133,7 +133,7 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-room-row{padding:var(--tc-space-2)}}"
 "@media(prefers-reduced-motion:reduce){.tc-room-row{transition:none}}"
 "@media(forced-colors:active){.tc-room-row--active{border-color:currentColor}.tc-room-row:focus-visible{outline-color:Highlight}}"
-"/* design-01: agent-row.css (design-07 staged) wired into PAGE
+/* design-01: agent-row.css (design-07 staged) wired into PAGE
    Agents panel, same pattern as ui-02/design-08/design-07/
    design-10: reuse PAGE :root --tc-* aliases, no new colour
    values. /api/agents lines are "name (role)" only, so rows
@@ -152,7 +152,7 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-agent-row__role{display:none}}"
 "@media(prefers-reduced-motion:reduce){.tc-agent-row{transition:none}}"
 "@media(forced-colors:active){.tc-agent-row{background:Canvas;border-color:CanvasText;color:CanvasText}}"
-"@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}""
+"@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
 /* design-11: message-meta.css (design-11 staged, #742) wired
    into PAGE, same pattern as ui-02/design-08/07/10: reuse PAGE
    :root --tc-* aliases, no new colour values (owner-accent
