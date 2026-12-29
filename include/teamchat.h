@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 21
+#define TC_VERSION_MINOR 22
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.21.0"
+#define TC_VERSION_STRING "0.22.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -461,6 +461,23 @@ tc_error tc_task_set_status(tc_handle *h, long task_id,
  * checking membership never creates it. */
 tc_error tc_member_check(tc_handle *h, long room_id,
                          long agent_id, int *out);
+
+/* Membership removal (arch-09): the leaving half of the
+ * membership write facade. tc_member_ensure joins and
+ * tc_member_check asks, but a consumer could never remove an
+ * agent from a room without dropping to internal SQL. Mirror
+ * of ensure, so idempotent: removing a non-member, or naming
+ * an absent room/agent, is TC_OK -- the goal state "not a
+ * member" already holds, matching tc_member_check answering 0
+ * for the same ids. Only the members row is deleted: the
+ * room, the agent, and their messages/tasks are untouched,
+ * and tc_member_ensure can re-join the agent afterwards.
+ * After removal tc_message_post refuses the agent with
+ * TC_ERR_NOT_MEMBER, exactly as for any non-member. Invalid
+ * arguments (NULL handle, non-positive id) are
+ * TC_ERR_INVALID and change nothing. */
+tc_error tc_member_remove(tc_handle *h, long room_id,
+                          long agent_id);
 
 #ifdef __cplusplus
 }

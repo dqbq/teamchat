@@ -827,3 +827,18 @@ tc_error tc_member_check(tc_handle *h, long room_id,
     *out = (rc == SQLITE_ROW) ? 1 : 0;
     return TC_OK;
 }
+
+tc_error tc_member_remove(tc_handle *h, long room_id,
+                          long agent_id) {
+    if (!h || !h->db || room_id <= 0 || agent_id <= 0)
+        return TC_ERR_INVALID;
+    /* Domain write lives in core (tc_remove_member); verify the
+     * goal state afterwards, as tc_member_ensure does, so a
+     * silently failed delete is TC_ERR_STORAGE, never a false
+     * TC_OK. A non-member/absent id already satisfies the goal
+     * state, which is what makes removal idempotent. */
+    if (!tc_remove_member(h->db, room_id, agent_id))
+        return TC_ERR_STORAGE;
+    return tc_is_member(h->db, room_id, agent_id)
+               ? TC_ERR_STORAGE : TC_OK;
+}

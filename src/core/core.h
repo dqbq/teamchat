@@ -13,6 +13,9 @@ long tc_ensure_agent(sqlite3 *db, const char *name, const char *role);
 long tc_ensure_room(sqlite3 *db, const char *name, const char *topic);
 void tc_ensure_member(sqlite3 *db, long room_id, long agent_id);
 int tc_is_member(sqlite3 *db, long room_id, long agent_id);
+/* Remove membership row only; 1 when the delete ran (whether or
+   not a row existed), 0 on storage failure. */
+int tc_remove_member(sqlite3 *db, long room_id, long agent_id);
 /* Assign: membership + task row (default status). */
 void tc_assign(sqlite3 *db, long room_id, long agent_id, const char *task);
 /* Task with explicit status (e.g. owner order). Returns task id. */

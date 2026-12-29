@@ -35,6 +35,13 @@ void tc_ensure_member(sqlite3 *db,long room_id,long agent_id){
   sqlite3_bind_int64(st,1,room_id); sqlite3_bind_int64(st,2,agent_id);
   sqlite3_step(st); sqlite3_finalize(st);
 }
+int tc_remove_member(sqlite3 *db,long room_id,long agent_id){
+  sqlite3_stmt *st;
+  if(sqlite3_prepare_v2(db,"DELETE FROM members WHERE room_id=? AND agent_id=?",-1,&st,NULL)!=SQLITE_OK) return 0;
+  sqlite3_bind_int64(st,1,room_id); sqlite3_bind_int64(st,2,agent_id);
+  int rc=sqlite3_step(st); sqlite3_finalize(st);
+  return rc==SQLITE_DONE;
+}
 int tc_is_member(sqlite3 *db,long room_id,long agent_id){
   sqlite3_stmt *st; int found=0;
   if(sqlite3_prepare_v2(db,"SELECT 1 FROM members WHERE room_id=? AND agent_id=?",-1,&st,NULL)!=SQLITE_OK) return 0;

@@ -678,6 +678,53 @@ int main(void) {
     member = -1;
     if (tc_member_check(h, room, agent_outsider, &member) != TC_OK) return 371;
     if (member != 0) return 372;          /* check did not join them */
+    /* Membership removal (arch-09): join the outsider, remove
+     * them, and the room must refuse their posts again. Only
+     * the members row goes: room message/task counts are
+     * unchanged across join+remove, the sibling member stays,
+     * removal is idempotent (non-member/absent ids are TC_OK,
+     * mirroring ensure), invalid calls change nothing, and
+     * ensure re-joins afterwards. */
+    tc_room_counts counts_before = {-1, -1, -1};
+    if (tc_count_room(h, room, &counts_before) != TC_OK) return 373;
+    if (tc_member_ensure(h, room, agent_outsider) != TC_OK) return 374;
+    member = -1;
+    if (tc_member_check(h, room, agent_outsider, &member) != TC_OK) return 375;
+    if (member != 1) return 376;          /* joined */
+    tc_agent_counts outsider_counts = {-1, -1, -1};
+    if (tc_count_agent(h, agent_outsider, &outsider_counts) != TC_OK) return 377;
+    if (outsider_counts.rooms != 1) return 378;
+    if (tc_member_remove(h, room, agent_outsider) != TC_OK) return 379;
+    member = -1;
+    if (tc_member_check(h, room, agent_outsider, &member) != TC_OK) return 380;
+    if (member != 0) return 381;          /* removed */
+    if (tc_count_agent(h, agent_outsider, &outsider_counts) != TC_OK) return 382;
+    if (outsider_counts.rooms != 0) return 383;
+    tc_room_counts counts_after = {-1, -1, -1};
+    if (tc_count_room(h, room, &counts_after) != TC_OK) return 384;
+    if (counts_after.messages != counts_before.messages) return 385;
+    if (counts_after.tasks != counts_before.tasks) return 386;
+    if (counts_after.members != counts_before.members) return 387;
+    long removed_post = 0;
+    if (tc_message_post(h, room, agent_outsider, "after removal", 0,
+                        &removed_post) != TC_ERR_NOT_MEMBER) return 388;
+    if (tc_member_remove(h, room, agent_outsider) != TC_OK) return 389;
+    if (tc_member_remove(h, 999999, agent_outsider) != TC_OK) return 390;
+    if (tc_member_remove(h, room, 999999) != TC_OK) return 391;
+    if (tc_member_remove(h, 0, agent) != TC_ERR_INVALID) return 392;
+    if (tc_member_remove(h, room, -1) != TC_ERR_INVALID) return 393;
+    if (tc_member_remove(0, room, agent) != TC_ERR_INVALID) return 394;
+    member = -1;
+    if (tc_member_check(h, room, agent, &member) != TC_OK) return 395;
+    if (member != 1) return 396;          /* sibling untouched */
+    if (tc_member_ensure(h, room, agent_outsider) != TC_OK) return 397;
+    member = -1;
+    if (tc_member_check(h, room, agent_outsider, &member) != TC_OK) return 398;
+    if (member != 1) return 399;          /* re-joined */
+    if (tc_member_remove(h, room, agent_outsider) != TC_OK) return 400;
+    member = -1;
+    if (tc_member_check(h, room, agent_outsider, &member) != TC_OK) return 401;
+    if (member != 0) return 402;          /* cycle repeats cleanly */
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;
