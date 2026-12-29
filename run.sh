@@ -77,6 +77,7 @@ python3 tests/migration_old_db.py && echo old-db-migration-ok
 node tests/status_badge.test.js
 node tests/agent_row.test.js
 node tests/chat_message.test.js
+node tests/room_row.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
