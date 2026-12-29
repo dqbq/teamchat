@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "../src/security/escape.h"
+#include "../src/security/escape_js.h"
 
 static int fails = 0;
 #define CHECK(cond) do { \
@@ -56,6 +57,25 @@ int main(void) {
   /* cap 1: only the NUL fits. */
   char one[1] = {'z'};
   CHECK(tc_escape_html(one, sizeof one, "abc") == 3 && one[0] == '\0');
+
+  /* PAGE wiring parity: the JS esc() teamserver.c splices into
+     PAGE (TC_ESCAPE_JS) must define esc and carry exactly the
+     entities tc_escape_html emits, one per escaped char, so the
+     C and JS truths cannot drift apart. */
+  CHECK(strstr(TC_ESCAPE_JS, "const esc=") != NULL);
+  CHECK(strstr(TC_ESCAPE_JS, "/[&<>]/g") != NULL);
+  CHECK(strstr(TC_ESCAPE_JS, "/\"/g") != NULL);
+  CHECK(strstr(TC_ESCAPE_JS, "/'/g") != NULL);
+  {
+    const char *chars = "&<>\"'";
+    for (int i = 0; chars[i]; i++) {
+      char one_in[2] = {chars[i], '\0'};
+      char entity[16];
+      tc_escape_html(entity, sizeof entity, one_in);
+      CHECK(entity[0] == '&');
+      CHECK(strstr(TC_ESCAPE_JS, entity) != NULL);
+    }
+  }
 
   if (fails) { printf("security-escape FAIL %d\n", fails); return 1; }
   printf("security-escape-ok\n");

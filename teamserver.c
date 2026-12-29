@@ -19,6 +19,7 @@
 #include "src/db/db.h"
 #include "src/core/core.h"
 #include "src/security/security.h"
+#include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
 static sqlite3 *db;
@@ -54,7 +55,7 @@ static const char *PAGE =
 "<button class=send onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks><span class=empty>loading…</span></div></section></main>"
-"<script>let room='__ROOM__',replyTo=0,msgMap={};const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\"/g,'&quot;').replace(/'/g,'&#39;');"
+"<script>let room='__ROOM__',replyTo=0,msgMap={};" TC_ESCAPE_JS
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
 "async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\\n').filter(x=>x);"
 "rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"

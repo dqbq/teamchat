@@ -1,10 +1,11 @@
 /* security/escape: pure HTML/quote escaping, single truth.
-   No I/O, no allocation. PAGE and components still carry their
-   own copies today; wiring them to this module is a separate
-   slice (golden freeze). Until then this contract is pinned by
-   tests/security_escape_test.c so the copies have one truth to
-   be checked against instead of drifting apart (design-05
-   parity concern, security-01 #413). */
+   No I/O, no allocation. PAGE is wired to this module: its JS
+   esc() definition lives in escape_js.h beside this header and
+   teamserver.c splices it into PAGE unchanged (golden freeze).
+   UI components still carry their own copies; wiring those is
+   their owners' slice. tests/security_escape_test.c pins this
+   contract and the C/JS entity parity so the copies cannot
+   drift apart silently (design-05 parity concern, #413). */
 #ifndef TC_SECURITY_ESCAPE_H
 #define TC_SECURITY_ESCAPE_H
 
