@@ -71,6 +71,7 @@ cli(db, 'init')
 check_full_schema(db)
 cli(db, 'agent', 'prover', 'mathematics')
 cli(db, 'room', 'lab', 'upgrade lab')
+cli(db, 'assign', 'lab', 'prover', 'first task')
 cli(db, 'post', 'lab', 'prover', 'first after zero byte')
 read = cli(db, 'read', 'lab')
 assert '#1 prover: first after zero byte' in read, read
