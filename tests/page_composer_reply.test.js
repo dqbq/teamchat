@@ -85,7 +85,8 @@ assert(page.includes("id=body aria-label='Message'"),
   'composer input lost accessible name');
 assert(page.includes(`(n==room?' aria-current="true"':'')`),
   'current room is not aria-current');
-assert(page.includes('<button type="button" class="rep" ' +
+assert(page.includes('<button type="button" class="rep tc-msg__action ' +
+  'tc-msg__action--reply" ' +
   `aria-label="Reply to message '+m.id+' from '+esc(m.a)+'"`),
   'reply button accessible name missing');
 assert(page.includes('<button type=button class=send onclick=send()>'),

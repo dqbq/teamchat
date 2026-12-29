@@ -83,7 +83,8 @@ assert(root[1].includes('--tc-owner-accent:#7fe3a8'),
 // handler, quote; prior wiring intact, log not a live region
 assert(page.includes(`txt('/api/messages?room='`),
   'load endpoint changed');
-assert(page.includes(`class="rep" aria-label="Reply to message '+m.id+` +
+assert(page.includes(`class="rep tc-msg__action tc-msg__action--reply" ` +
+  `aria-label="Reply to message '+m.id+` +
   `' from '+esc(m.a)+'" onclick=setReply('+m.id+')>reply</button>'`),
   'reply button aria/handler lost');
 assert(page.includes('<label>Name <input id=agent'),

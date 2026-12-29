@@ -37,7 +37,8 @@ assert(page.includes(`aria-label="Room '+esc(n)+(n==room?', current':'')`),
 
 // reply buttons mirror chat-message.js: distinct name per message,
 // agent escaped (esc also escapes quotes, so the attribute is safe)
-assert(page.includes('<button type="button" class="rep" ' +
+assert(page.includes('<button type="button" class="rep tc-msg__action ' +
+  'tc-msg__action--reply" ' +
   `aria-label="Reply to message '+m.id+' from '+esc(m.a)+'"`),
   'reply button accessible name missing or unescaped');
 assert(!page.includes('<button class=rep onclick'),

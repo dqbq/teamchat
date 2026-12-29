@@ -194,6 +194,29 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-task-row{padding:var(--tc-space-2)}.tc-task-row__task{flex-basis:100%}}"
 "@media(prefers-reduced-motion:reduce){.tc-task-row{transition:none}}"
 "@media(forced-colors:active){.tc-task-row{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-task-row__status{color:CanvasText}}"
+/* design-04: message-actions.css (design-02 staged, #881)
+   wired into PAGE message rows, same pattern as ui-02/
+   design-08/07/10/01/11/09: reuse PAGE :root --tc-* aliases,
+   no new colour values. The .rep reply button keeps its
+   legacy class, aria-label, escaping and setReply handler;
+   it gains the staged tc-msg__action/--reply contract inside
+   a tc-msg__actions row after the body, so the action reads
+   after the message it acts on. Label stays the word reply,
+   never colour/icon alone; actions stay visible, no
+   hover-only reveal. Body/quote classes stay staged for the
+   design-01 message-body slice; day-divider stays staged
+   until /api/messages carries real date data. */
+".tc-msg__actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tc-space-1) var(--tc-space-2);min-width:0;margin-top:var(--tc-space-1);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);line-height:1.45}"
+".tc-msg__action{display:inline-flex;align-items:center;gap:var(--tc-space-1);min-height:var(--tc-tap-min);min-width:var(--tc-tap-min);padding:var(--tc-space-1) var(--tc-space-3);background:transparent;border:1px solid var(--tc-border);border-radius:var(--tc-radius-pill);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-weight:600;cursor:pointer;transition:background-color var(--tc-motion-badge),color var(--tc-motion-badge)}"
+".tc-msg__action:hover{background:var(--tc-surface-raised);color:var(--tc-text)}"
+".tc-msg__action:active{background:var(--tc-surface);color:var(--tc-text)}"
+".tc-msg__action:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:2px}"
+".tc-msg__action--reply{border-color:var(--tc-accent);color:var(--tc-text)}"
+".tc-msg__action[aria-pressed=true]{background:var(--tc-surface-raised);color:var(--tc-text);box-shadow:inset 0 0 0 1px var(--tc-accent)}"
+".tc-msg__action:disabled{color:var(--tc-text-muted);cursor:not-allowed;opacity:.6}"
+"@media(max-width:560px){.tc-msg__actions{flex-basis:100%}.tc-msg__action{flex:1 1 auto;justify-content:center}}"
+"@media(prefers-reduced-motion:reduce){.tc-msg__action{transition:none}}"
+"@media(forced-colors:active){.tc-msg__action{background:ButtonFace;border-color:ButtonText;color:ButtonText}.tc-msg__action--reply{border-color:Highlight}.tc-msg__action[aria-pressed=true]{box-shadow:inset 0 0 0 2px Highlight}.tc-msg__action:focus-visible{outline-color:Highlight}.tc-msg__action:disabled{color:GrayText;border-color:GrayText}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -215,7 +238,7 @@ static const char *PAGE =
 "function clearReply(){replyTo=0;replybar.innerHTML=''}"
 "async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let t=await txt('/api/messages?room='+encodeURIComponent(room));let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});"
 "log.innerHTML=ms.map(m=>{let q=m.rid&&msgMap[m.rid]?'<span class=q>'+esc(msgMap[m.rid].a)+':'+esc(msgMap[m.rid].b.slice(0,80))+'</span>':(m.rid?'<span class=q>reply to #'+m.rid+'</span>':'');"
-"return '<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+(m.id?'<button type=\"button\" class=\"rep\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button>':'')+q+esc(m.b)+'</div>'}).join('')||'<span class=empty>no messages</span>';"
+"return '<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+esc(m.b)+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')||'<span class=empty>no messages</span>';"
 "if(near)log.scrollTop=log.scrollHeight}"
 "async function loadAgents(){let t=await txt('/api/agents');let ls=t.split('\\n').filter(x=>x);"
 "agents.innerHTML=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
