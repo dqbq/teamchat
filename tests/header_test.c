@@ -585,6 +585,39 @@ int main(void) {
     if (osent.messages_missing_room != 1 || osent.dangling_replies != 3) return 310;
     if (osent.members_missing_agent != 7 || osent.total != 28) return 311;
     if (tc_db_orphan_check(h, 0) != TC_ERR_INVALID) return 312;
+    /* Replies to a message (arch-09): msg was answered directly
+     * by msg2 and msg5. A nested reply to msg2 must not appear
+     * in msg's listing (direct children only) but must be the
+     * sole entry of msg2's. Unanswered/absent ids are TC_OK
+     * with zero visited, matching the other listings. */
+    long msg6 = 0;
+    if (tc_message_post(h, room, agent, "nested reply", msg2, &msg6) != TC_OK || msg6 <= msg5) return 313;
+    struct seen_agent_messages kids = {{0}, {0}, {0}, 0, 0};
+    if (tc_replies_to_message(h, msg, 0, collect_agent_message, &kids, &count) != TC_OK) return 314;
+    if (count != 2 || kids.n != 2) return 315;
+    if (kids.ids[0] != msg2 || kids.ids[1] != msg5) return 316;
+    if (kids.replies[0] != msg || kids.replies[1] != msg) return 317;
+    if (kids.rooms[0] != room || kids.rooms[1] != room) return 318;
+    struct seen_agent_messages grand = {{0}, {0}, {0}, 0, 0};
+    if (tc_replies_to_message(h, msg2, 0, collect_agent_message, &grand, &count) != TC_OK) return 319;
+    if (count != 1 || grand.n != 1 || grand.ids[0] != msg6) return 320;
+    if (grand.replies[0] != msg2) return 321;
+    struct seen_agent_messages rlim = {{0}, {0}, {0}, 0, 0};
+    if (tc_replies_to_message(h, msg, 1, collect_agent_message, &rlim, &count) != TC_OK) return 322;
+    if (count != 1 || rlim.ids[0] != msg2) return 323; /* limit, oldest first */
+    struct seen_agent_messages rstop = {{0}, {0}, {0}, 0, 1};
+    if (tc_replies_to_message(h, msg, 0, collect_agent_message, &rstop, &count) != TC_OK) return 324;
+    if (count != 1 || rstop.n != 1) return 325;       /* early stop, still TC_OK */
+    struct seen_agent_messages rnone = {{0}, {0}, {0}, 0, 0};
+    if (tc_replies_to_message(h, msg3, 0, collect_agent_message, &rnone, &count) != TC_OK) return 326;
+    if (count != 0 || rnone.n != 0) return 327;       /* unanswered: empty */
+    if (tc_replies_to_message(h, 999999, 0, collect_agent_message, &rnone, &count) != TC_OK) return 328;
+    if (count != 0 || rnone.n != 0) return 329;       /* absent message: empty */
+    if (tc_replies_to_message(h, 0, 0, collect_agent_message, &rnone, &count) != TC_ERR_INVALID) return 330;
+    if (tc_replies_to_message(h, -1, 0, collect_agent_message, &rnone, &count) != TC_ERR_INVALID) return 331;
+    if (tc_replies_to_message(h, msg, -1, collect_agent_message, &rnone, &count) != TC_ERR_INVALID) return 332;
+    if (tc_replies_to_message(h, msg, 0, 0, 0, &count) != TC_ERR_INVALID) return 333;
+    if (tc_replies_to_message(0, msg, 0, collect_agent_message, &rnone, &count) != TC_ERR_INVALID) return 334;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

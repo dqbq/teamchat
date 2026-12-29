@@ -742,5 +742,40 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
               r.tasks_missing_agent + r.members_missing_room +
               r.members_missing_agent;
     *out = r;
+
+tc_error tc_replies_to_message(tc_handle *h, long message_id,
+                               long limit, tc_message_cb cb,
+                               void *ctx, long *out_count) {
+    if (!h || !h->db || message_id <= 0 || limit < 0 || !cb)
+        return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    /* Direct children only: reply_to = the named message, never
+     * a recursive walk -- depth is the caller's decision. */
+    const char *sql =
+        "SELECT m.id,m.room_id,m.agent_id,COALESCE(m.reply_to,0),"
+        "a.name,m.body,COALESCE(m.created,'') "
+        "FROM messages m JOIN agents a ON a.id=m.agent_id "
+        "WHERE m.reply_to=? ORDER BY m.id LIMIT ?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, message_id);
+    sqlite3_bind_int64(st, 2, clamp_limit(limit));
+    long count = 0;
+    int rc;
+    while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
+        tc_message_view view;
+        view.id = (long)sqlite3_column_int64(st, 0);
+        view.room_id = (long)sqlite3_column_int64(st, 1);
+        view.agent_id = (long)sqlite3_column_int64(st, 2);
+        view.reply_to = (long)sqlite3_column_int64(st, 3);
+        view.agent_name = col_text(st, 4);
+        view.body = col_text(st, 5);
+        view.created = col_text(st, 6);
+        count++;
+        if (cb(ctx, &view) != 0) break; /* early stop is not an error */
+    }
+    sqlite3_finalize(st);
+    if (out_count) *out_count = count;
+    if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
     return TC_OK;
 }

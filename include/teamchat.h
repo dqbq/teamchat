@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 18
+#define TC_VERSION_MINOR 19
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.18.0"
+#define TC_VERSION_STRING "0.19.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -407,6 +407,25 @@ typedef struct tc_db_orphans {
  * verdict in *out, TC_ERR_STORAGE means the audit itself
  * could not run. Read-only: repairs nothing. */
 tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out);
+
+/* Replies to a message (arch-09): the thread-children half of
+ * the read facade. tc_message_get reads one row and every view
+ * carries reply_to, but "who answered this message" still needed
+ * a room walk filtering reply_to by hand. Direct replies only --
+ * a reply to a reply belongs to that reply's listing, not this
+ * one, so a caller building a thread recurses explicitly and
+ * controls its own depth. Reuses the borrowed tc_message_view /
+ * tc_message_cb of tc_messages_since (strings valid only inside
+ * the callback, room_id in the view says where each reply
+ * lives, early stop is TC_OK, limit 0 means default 200, capped
+ * at 1000, out_count (may be NULL) receives how many rows were
+ * visited). Ascending by message id (posting order). A message
+ * with no replies, or an absent message id, yields TC_OK with
+ * zero visited, matching the other listings; invalid arguments
+ * are TC_ERR_INVALID. */
+tc_error tc_replies_to_message(tc_handle *h, long message_id,
+                               long limit, tc_message_cb cb,
+                               void *ctx, long *out_count);
 
 #ifdef __cplusplus
 }
