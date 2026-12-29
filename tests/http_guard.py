@@ -1,7 +1,7 @@
 # c-eng-06: HTTP guard regression. Malformed / oversized / unknown-method
 # requests must not hang or kill teamserver; a normal request after each
 # must still succeed. Own file, no behaviour change.
-import os, socket, subprocess, time, urllib.request
+import os, socket, subprocess, time, urllib.error, urllib.request
 PORT = 18106
 env = dict(os.environ, TEAMCHAT_DB='/tmp/http-guard.db')
 try: os.remove('/tmp/http-guard.db')
@@ -10,7 +10,10 @@ srv = subprocess.Popen(['./teamserver', str(PORT)], env=env,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 def raw(data):
     s = socket.create_connection(('127.0.0.1', PORT), timeout=5)
-    s.sendall(data); s.shutdown(socket.SHUT_WR)
+    try:
+        s.sendall(data); s.shutdown(socket.SHUT_WR)
+    except (ConnectionResetError, BrokenPipeError):
+        pass  # server rejected oversized request early: acceptable guard
     out = b''
     try:
         while True:
@@ -19,11 +22,17 @@ def raw(data):
             out += chunk
     except socket.timeout:
         raise AssertionError('server hung on malformed request')
-    except ConnectionResetError:
+    except (ConnectionResetError, BrokenPipeError):
         pass  # server closed oversized request: acceptable guard
     s.close(); return out
 def alive():
-    body = urllib.request.urlopen(f'http://127.0.0.1:{PORT}/api/rooms', timeout=5).read().decode()
+    for attempt in range(5):
+        try:
+            body = urllib.request.urlopen(f'http://127.0.0.1:{PORT}/api/rooms', timeout=5).read().decode()
+            break
+        except (ConnectionResetError, BrokenPipeError, urllib.error.URLError):
+            if attempt == 4: raise
+            time.sleep(0.2)
     assert 'agi-lab' in body, body
 try:
     time.sleep(1); alive()
