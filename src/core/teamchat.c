@@ -622,3 +622,20 @@ tc_error tc_messages_for_agent(tc_handle *h, long agent_id,
     if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
     return TC_OK;
 }
+
+tc_error tc_latest_message_id(tc_handle *h, long room_id,
+                              long *out_id) {
+    if (!h || !h->db || room_id <= 0 || !out_id)
+        return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT COALESCE(MAX(id),0) FROM messages WHERE room_id=?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, room_id);
+    int rc = sqlite3_step(st);
+    if (rc != SQLITE_ROW) { sqlite3_finalize(st); return TC_ERR_STORAGE; }
+    *out_id = (long)sqlite3_column_int64(st, 0);
+    sqlite3_finalize(st);
+    return TC_OK;
+}

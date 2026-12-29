@@ -511,6 +511,25 @@ int main(void) {
     if (tc_messages_for_agent(h, agent, -1, collect_agent_message, &mnone3, &count) != TC_ERR_INVALID) return 267;
     if (tc_messages_for_agent(h, agent, 0, 0, 0, &count) != TC_ERR_INVALID) return 268;
     if (tc_messages_for_agent(0, agent, 0, collect_agent_message, &mnone3, &count) != TC_ERR_INVALID) return 269;
+    /* Latest message id: lab's newest is msg5 (cross-room reply,
+     * posted after msg4), agi-lab's is msg4 -- per-room cursor,
+     * not the global max. Empty/unknown room is TC_OK with 0,
+     * a valid since_id; invalid arguments are TC_ERR_INVALID. */
+    long latest = -1;
+    if (tc_latest_message_id(h, room, &latest) != TC_OK) return 270;
+    if (latest != msg5) return 271;
+    if (tc_latest_message_id(h, room2, &latest) != TC_OK) return 272;
+    if (latest != msg4) return 273;                /* room isolation */
+    long empty_room = 0;
+    if (tc_room_ensure(h, "empty-room", "no messages", &empty_room) != TC_OK) return 274;
+    if (tc_latest_message_id(h, empty_room, &latest) != TC_OK) return 275;
+    if (latest != 0) return 276;                   /* empty room: 0 */
+    if (tc_latest_message_id(h, 999999, &latest) != TC_OK) return 277;
+    if (latest != 0) return 278;                   /* absent room: 0 */
+    if (tc_latest_message_id(h, 0, &latest) != TC_ERR_INVALID) return 279;
+    if (tc_latest_message_id(h, -1, &latest) != TC_ERR_INVALID) return 280;
+    if (tc_latest_message_id(h, room, 0) != TC_ERR_INVALID) return 281;
+    if (tc_latest_message_id(0, room, &latest) != TC_ERR_INVALID) return 282;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

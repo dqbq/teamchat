@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 15
+#define TC_VERSION_MINOR 16
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.15.0"
+#define TC_VERSION_STRING "0.16.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -323,6 +323,19 @@ tc_error tc_count_agent(tc_handle *h, long agent_id,
 tc_error tc_messages_for_agent(tc_handle *h, long agent_id,
                                long limit, tc_message_cb cb,
                                void *ctx, long *out_count);
+
+/* Latest message id in a room (db-01): the poll cursor, without
+ * walking tc_rooms_by_activity (every room) or tc_messages_since
+ * (the rows themselves). A caller resuming a room, or checking
+ * whether anything is new since the id it last saw, needs only
+ * this one number -- ids are insertion order and never tie, so
+ * it is also the room's newest message. Empty or unknown room
+ * yields TC_OK with *out_id == 0, matching the listings and
+ * tc_rooms_by_activity's last_message_id convention (0 is a
+ * valid since_id for tc_messages_since). out_id must not be
+ * NULL; invalid arguments are TC_ERR_INVALID. */
+tc_error tc_latest_message_id(tc_handle *h, long room_id,
+                              long *out_id);
 
 #ifdef __cplusplus
 }
