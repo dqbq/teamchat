@@ -30,8 +30,12 @@ assert(page.includes('</style><a class=tc-skip-link href=#body>' +
 assert(page.includes("id=body aria-label='Message'"),
   'skip link target #body lost its accessible name');
 // rest of accessibility.css stays staged, not half-wired
+// (selector/markup forms only: the PAGE comment names them)
 for (const cls of ['tc-sr-only', 'tc-tap-target']) {
-  assert(!page.includes(cls), cls + ' wired outside its own slice');
+  assert(!page.includes('.' + cls + '{') &&
+         !page.includes('class=' + cls) &&
+         !page.includes('class="' + cls),
+    cls + ' wired outside its own slice');
 }
 
 // PAGE style wires the staged selector: hidden until focus
