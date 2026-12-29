@@ -30,8 +30,10 @@ assert(page.includes("esc(p.x)"), 'order text not escaped');
 assert(page.includes("esc('Owner order: '+p.x)"), 'aria-label not escaped');
 assert(!page.includes('data-jump-to'), 'PAGE fakes a jump hook without an order id');
 
-// engineer tasks keep the previous rendering; empty state unchanged
-assert(page.includes('class=item'), 'engineer task rows dropped');
+// engineer tasks render the tc-task-row contract (design-09
+// wiring superseded the old .item rendering); empty state unchanged
+assert(page.includes('tc-task-row__agent'), 'engineer task rows dropped');
+assert(page.includes('tc-task-row__task'), 'engineer task text dropped');
 assert(page.includes('no tasks'), 'empty state dropped');
 
 console.log('page-order-card-ok');
