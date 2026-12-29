@@ -555,6 +555,36 @@ int main(void) {
     if (sentinel.integrity_errors != 7 || sentinel.fk_violations != 8) return 294;
     if (sentinel.schema_version != 9 || sentinel.user_version != 10) return 295;
     if (tc_db_integrity_check(h, 0) != TC_ERR_INVALID) return 296;
+    /* Orphan audit (arch-05): every row here was written through
+     * the facade (which refuses non-members and neutralises
+     * dangling replies), so all seven counts and the total must
+     * be zero -- including dangling_replies, since msg2/msg5
+     * reply to the existing opener msg. A second call agrees:
+     * the audit is read-only. Orphaned rows cannot be created
+     * through the public API, so the nonzero path is for legacy
+     * or hand-edited databases; what this pins is the healthy
+     * verdict and the invalid-argument contract. */
+    tc_db_orphans orph = {-1, -1, -1, -1, -1, -1, -1, -1};
+    if (tc_db_orphan_check(h, &orph) != TC_OK) return 297;
+    if (orph.messages_missing_room != 0) return 298;
+    if (orph.messages_missing_agent != 0) return 299;
+    if (orph.dangling_replies != 0) return 300;
+    if (orph.tasks_missing_room != 0) return 301;
+    if (orph.tasks_missing_agent != 0) return 302;
+    if (orph.members_missing_room != 0) return 303;
+    if (orph.members_missing_agent != 0) return 304;
+    if (orph.total != 0) return 305;
+    tc_db_orphans orph2 = {-1, -1, -1, -1, -1, -1, -1, -1};
+    if (tc_db_orphan_check(h, &orph2) != TC_OK) return 306;
+    if (orph2.total != orph.total) return 307;
+    if (orph2.dangling_replies != orph.dangling_replies) return 308;
+    /* Invalid arguments leave *out untouched (sentinel kept),
+     * matching tc_db_integrity_check. */
+    tc_db_orphans osent = {1, 2, 3, 4, 5, 6, 7, 28};
+    if (tc_db_orphan_check(0, &osent) != TC_ERR_INVALID) return 309;
+    if (osent.messages_missing_room != 1 || osent.dangling_replies != 3) return 310;
+    if (osent.members_missing_agent != 7 || osent.total != 28) return 311;
+    if (tc_db_orphan_check(h, 0) != TC_ERR_INVALID) return 312;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

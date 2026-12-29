@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 17
+#define TC_VERSION_MINOR 18
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.17.0"
+#define TC_VERSION_STRING "0.18.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -373,6 +373,40 @@ typedef struct tc_db_integrity {
  * still TC_OK -- the check succeeded, the verdict is in *out;
  * TC_ERR_STORAGE means the check itself could not run. */
 tc_error tc_db_integrity_check(tc_handle *h, tc_db_integrity *out);
+
+/* Orphan audit (arch-05): the internal half db-02's integrity
+ * check explicitly leaves open. foreign_key_check reports
+ * nothing on databases created before the tables declared
+ * REFERENCES, so fk_violations == 0 can false-reassure on a
+ * legacy file while rows point at rooms/agents that no longer
+ * exist -- rows the JOIN-based listings then silently hide.
+ * This read-only audit counts those rows directly, table by
+ * table, so a caller (or a future CLI doctor) can trust a zero.
+ * A NULL room_id/agent_id counts as orphaned: the schema allows
+ * it, but no listing can ever show such a row. dangling_replies
+ * counts messages whose reply_to names a message that does not
+ * exist (reply_to == 0 is a normal opener, never counted);
+ * tc_message_post already neutralises dangling/cross-room
+ * replies to 0, so a nonzero count means legacy or hand-edited
+ * rows. total is the sum of every field above it. */
+typedef struct tc_db_orphans {
+    long messages_missing_room;
+    long messages_missing_agent;
+    long dangling_replies;
+    long tasks_missing_room;
+    long tasks_missing_agent;
+    long members_missing_room;
+    long members_missing_agent;
+    long total; /* sum of the seven counts above */
+} tc_db_orphans;
+
+/* Fill *out with the audit above. Same contract as
+ * tc_db_integrity_check: out must not be NULL and is written
+ * only on TC_OK (sentinel preserved on TC_ERR_INVALID /
+ * TC_ERR_STORAGE); orphans found is still TC_OK with the
+ * verdict in *out, TC_ERR_STORAGE means the audit itself
+ * could not run. Read-only: repairs nothing. */
+tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out);
 
 #ifdef __cplusplus
 }

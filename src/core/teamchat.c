@@ -700,3 +700,47 @@ tc_error tc_db_integrity_check(tc_handle *h, tc_db_integrity *out) {
     *out = r;
     return TC_OK;
 }
+
+tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
+    if (!h || !h->db || !out) return TC_ERR_INVALID;
+    /* LEFT JOIN ... IS NULL, not foreign_key_check: legacy
+     * databases whose tables declare no REFERENCES report no FK
+     * violations even with orphaned rows, and a NULL room/agent
+     * id is orphaned too (no JOIN listing can show it). Fixed
+     * literal SQL only, no caller input. Build into a local
+     * first so *out is written only when every count ran. */
+    tc_db_orphans r;
+    r.messages_missing_room = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages m "
+        "LEFT JOIN rooms r ON r.id=m.room_id WHERE r.id IS NULL", 0);
+    r.messages_missing_agent = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages m "
+        "LEFT JOIN agents a ON a.id=m.agent_id WHERE a.id IS NULL", 0);
+    r.dangling_replies = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages m "
+        "LEFT JOIN messages p ON p.id=m.reply_to "
+        "WHERE COALESCE(m.reply_to,0) > 0 AND p.id IS NULL", 0);
+    r.tasks_missing_room = count_rows(h->db,
+        "SELECT COUNT(*) FROM tasks t "
+        "LEFT JOIN rooms r ON r.id=t.room_id WHERE r.id IS NULL", 0);
+    r.tasks_missing_agent = count_rows(h->db,
+        "SELECT COUNT(*) FROM tasks t "
+        "LEFT JOIN agents a ON a.id=t.agent_id WHERE a.id IS NULL", 0);
+    r.members_missing_room = count_rows(h->db,
+        "SELECT COUNT(*) FROM members m "
+        "LEFT JOIN rooms r ON r.id=m.room_id WHERE r.id IS NULL", 0);
+    r.members_missing_agent = count_rows(h->db,
+        "SELECT COUNT(*) FROM members m "
+        "LEFT JOIN agents a ON a.id=m.agent_id WHERE a.id IS NULL", 0);
+    if (r.messages_missing_room < 0 || r.messages_missing_agent < 0 ||
+        r.dangling_replies < 0 || r.tasks_missing_room < 0 ||
+        r.tasks_missing_agent < 0 || r.members_missing_room < 0 ||
+        r.members_missing_agent < 0)
+        return TC_ERR_STORAGE;
+    r.total = r.messages_missing_room + r.messages_missing_agent +
+              r.dangling_replies + r.tasks_missing_room +
+              r.tasks_missing_agent + r.members_missing_room +
+              r.members_missing_agent;
+    *out = r;
+    return TC_OK;
+}
