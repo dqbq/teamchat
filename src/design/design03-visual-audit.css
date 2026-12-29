@@ -1,0 +1,100 @@
+/* design-03 visual audit/fix layer (upgrade-lab #411, owner-approved clone).
+ *
+ * Audit verdict, checked against main PAGE (teamserver.c) and visual.css:
+ *  1. PAGE still carries raw palette values for body/header/card/room/
+ *     message/owner/order/input/button/item/status. None of those values
+ *     match tokens.css semantic values, so PAGE and component CSS drift.
+ *  2. PAGE owner state (.m.me) is colour + alignment only; order state
+ *     (.m.ord) is a coloured left border only. Neither has a text label,
+ *     outline style, or forced-colors distinction in PAGE.
+ *  3. visual.css already fixes the component side: owner = thicker left
+ *     border, order = left border + dashed outline. This file does not
+ *     copy that layer; it adds only the missing audit guards below.
+ *  4. Focus visibility exists in visual.css/accessibility.css but PAGE
+ *     buttons/rooms/inputs define no :focus-visible rule of their own.
+ *
+ * Rules for this layer: design-10 semantic tokens only, no raw hex, no
+ * new tokens, no emoji, no PAGE edit. Wiring slice must replace PAGE raw
+ * values with tokens and add the label chips; until then this file is
+ * not live in PAGE and claims no visual change there.
+ */
+
+/* State label chip: owner/order must be readable as text, never colour
+   alone (design-02 badge rule, design-09 accessibility). */
+.tc-state-label {
+  display: inline-block;
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 0 var(--tc-space-2);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-pill);
+  color: var(--tc-text);
+  background: var(--tc-surface);
+  white-space: nowrap;
+}
+.tc-state-label--owner {
+  border-left: var(--tc-space-1) solid var(--tc-owner-accent);
+}
+.tc-state-label--order {
+  border-left: var(--tc-space-1) solid var(--tc-order-accent);
+  outline: 1px dashed var(--tc-order-accent);
+  outline-offset: calc(-1 * var(--tc-space-1));
+}
+
+/* Audit guard: any surface using owner/order accent must also carry a
+   non-colour cue. These modifiers are the contract wiring checks. */
+.tc-audit-owner-cue {
+  border-left: var(--tc-space-1) solid var(--tc-owner-accent);
+}
+.tc-audit-order-cue {
+  border-left: var(--tc-space-1) solid var(--tc-order-accent);
+  outline: 1px dashed var(--tc-order-accent);
+  outline-offset: calc(-1 * var(--tc-space-1));
+}
+
+/* Interactive audit guard: rooms, buttons and inputs get the same
+   token focus ring components already use (design-09/design-11). */
+.tc-audit-focusable:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Muted text guard: secondary text uses the muted token on surface
+   tokens only; pairing it with accent backgrounds is a wiring error. */
+.tc-audit-muted {
+  color: var(--tc-text-muted);
+  background: var(--tc-surface);
+  font-size: var(--tc-font-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-state-label,
+  .tc-audit-owner-cue,
+  .tc-audit-order-cue {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-state-label,
+  .tc-audit-muted {
+    border-color: currentColor;
+    color: CanvasText;
+    background: Canvas;
+  }
+  .tc-state-label--owner,
+  .tc-audit-owner-cue {
+    border-left-color: currentColor;
+  }
+  .tc-state-label--order,
+  .tc-audit-order-cue {
+    border-left-color: currentColor;
+    outline-color: currentColor;
+  }
+  .tc-audit-focusable:focus-visible {
+    outline-color: Highlight;
+  }
+}
