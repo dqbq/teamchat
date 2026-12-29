@@ -18,6 +18,9 @@ env = dict(os.environ, TEAMCHAT_DB=DB)
 subprocess.run(['./teamchat', 'init'], env=env, check=True, capture_output=True)
 subprocess.run(['./teamchat', 'agent', 'ceng06', 'engineer'], env=env, check=True, capture_output=True)
 subprocess.run(['./teamchat', 'room', 'lab', 'lab'], env=env, check=True, capture_output=True)
+# assign makes ceng06 a room member; CLI post refuses non-members
+subprocess.run(['./teamchat', 'assign', 'lab', 'ceng06', 'time check'],
+               env=env, check=True, capture_output=True)
 for i in range(1, 6):
     subprocess.run(['./teamchat', 'post', 'lab', 'ceng06', f'msg {i}'],
                    env=env, check=True, capture_output=True)
