@@ -197,6 +197,37 @@ int main(void) {
     if (tot.messages != 2 || tot.tasks != 2) return 96;
     if (tc_count_totals(h, 0) != TC_ERR_INVALID) return 97;
     if (tc_count_totals(0, &tot) != TC_ERR_INVALID) return 98;
+    /* Single-entity getters: by id, callback exactly once, absent
+     * id is NOT_FOUND with no callback (unlike empty listings). */
+    struct seen_rooms got_room = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_room_get(h, room, collect_room, &got_room) != TC_OK) return 99;
+    if (got_room.n != 1 || got_room.ids[0] != room) return 100;
+    if (strcmp(got_room.names[0], "lab") != 0 || got_room.counts[0] != 2) return 101;
+    struct seen_rooms got_room2 = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_room_get(h, room2, collect_room, &got_room2) != TC_OK) return 102;
+    if (got_room2.n != 1 || strcmp(got_room2.names[0], "agi-lab") != 0) return 103;
+    if (got_room2.counts[0] != 0) return 104;
+    struct seen_rooms no_room = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_room_get(h, 999999, collect_room, &no_room) != TC_ERR_NOT_FOUND) return 105;
+    if (no_room.n != 0) return 106;                   /* callback not invoked */
+    if (tc_room_get(h, 0, collect_room, &no_room) != TC_ERR_INVALID) return 107;
+    if (tc_room_get(h, room, 0, 0) != TC_ERR_INVALID) return 108;
+    if (tc_room_get(0, room, collect_room, &no_room) != TC_ERR_INVALID) return 109;
+    struct seen_agents got_agent = {{0}, {0}, {{0}}, {{0}}, 0, 0};
+    if (tc_agent_get(h, agent, collect_agent, &got_agent) != TC_OK) return 110;
+    if (got_agent.n != 1 || got_agent.ids[0] != agent) return 111;
+    if (strcmp(got_agent.names[0], "arch-01") != 0) return 112;
+    if (strcmp(got_agent.roles[0], "architecture") != 0 || got_agent.counts[0] != 2) return 113;
+    struct seen_agents got_agent2 = {{0}, {0}, {{0}}, {{0}}, 0, 0};
+    if (tc_agent_get(h, agent2, collect_agent, &got_agent2) != TC_OK) return 114;
+    if (got_agent2.n != 1 || strcmp(got_agent2.names[0], "arch-03") != 0) return 115;
+    if (got_agent2.counts[0] != 0) return 116;
+    struct seen_agents no_agent = {{0}, {0}, {{0}}, {{0}}, 0, 0};
+    if (tc_agent_get(h, 999999, collect_agent, &no_agent) != TC_ERR_NOT_FOUND) return 117;
+    if (no_agent.n != 0) return 118;                  /* callback not invoked */
+    if (tc_agent_get(h, -1, collect_agent, &no_agent) != TC_ERR_INVALID) return 119;
+    if (tc_agent_get(h, agent, 0, 0) != TC_ERR_INVALID) return 120;
+    if (tc_agent_get(0, agent, collect_agent, &no_agent) != TC_ERR_INVALID) return 121;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

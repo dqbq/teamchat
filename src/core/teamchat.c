@@ -301,3 +301,53 @@ tc_error tc_count_totals(tc_handle *h, tc_totals *out) {
     *out = t;
     return TC_OK;
 }
+
+tc_error tc_room_get(tc_handle *h, long room_id,
+                     tc_room_cb cb, void *ctx) {
+    if (!h || !h->db || room_id <= 0 || !cb) return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT r.id,r.name,r.topic,COALESCE(r.created,''),"
+        "(SELECT COUNT(*) FROM messages m WHERE m.room_id=r.id) "
+        "FROM rooms r WHERE r.id=?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, room_id);
+    int rc = sqlite3_step(st);
+    if (rc == SQLITE_DONE) { sqlite3_finalize(st); return TC_ERR_NOT_FOUND; }
+    if (rc != SQLITE_ROW) { sqlite3_finalize(st); return TC_ERR_STORAGE; }
+    tc_room_view view;
+    view.id = (long)sqlite3_column_int64(st, 0);
+    view.name = col_text(st, 1);
+    view.topic = col_text(st, 2);
+    view.created = col_text(st, 3);
+    view.message_count = (long)sqlite3_column_int64(st, 4);
+    cb(ctx, &view); /* exactly once; return ignored, nothing to stop */
+    sqlite3_finalize(st);
+    return TC_OK;
+}
+
+tc_error tc_agent_get(tc_handle *h, long agent_id,
+                      tc_agent_cb cb, void *ctx) {
+    if (!h || !h->db || agent_id <= 0 || !cb) return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT a.id,a.name,a.role,COALESCE(a.created,''),"
+        "(SELECT COUNT(*) FROM messages m WHERE m.agent_id=a.id) "
+        "FROM agents a WHERE a.id=?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, agent_id);
+    int rc = sqlite3_step(st);
+    if (rc == SQLITE_DONE) { sqlite3_finalize(st); return TC_ERR_NOT_FOUND; }
+    if (rc != SQLITE_ROW) { sqlite3_finalize(st); return TC_ERR_STORAGE; }
+    tc_agent_view view;
+    view.id = (long)sqlite3_column_int64(st, 0);
+    view.name = col_text(st, 1);
+    view.role = col_text(st, 2);
+    view.created = col_text(st, 3);
+    view.message_count = (long)sqlite3_column_int64(st, 4);
+    cb(ctx, &view); /* exactly once; return ignored, nothing to stop */
+    sqlite3_finalize(st);
+    return TC_OK;
+}

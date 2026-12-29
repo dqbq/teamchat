@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 6
+#define TC_VERSION_MINOR 7
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.6.0"
+#define TC_VERSION_STRING "0.7.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -34,7 +34,7 @@ typedef enum tc_error {
  * never see the storage type behind it. */
 typedef struct tc_handle tc_handle;
 
-/* Version string of the linked library, e.g. "0.6.0". Never NULL. */
+/* Version string of the linked library, e.g. "0.7.0". Never NULL. */
 const char *tc_version_string(void);
 
 /* Human-readable text for an error code. Never NULL; unknown codes
@@ -188,6 +188,21 @@ typedef struct tc_totals {
 /* Count every room/agent/message/task in the library. out must
  * not be NULL. */
 tc_error tc_count_totals(tc_handle *h, tc_totals *out);
+
+/* Single-entity getters (arch-06): the by-id half of the read
+ * facade. Listing finds many, counting totals them, but a caller
+ * holding one id (from tc_room_id_of / a message view) had no way
+ * to fetch that row without walking a listing. Same borrowed-view
+ * contract: the view strings are valid only inside the callback,
+ * which is invoked exactly once on success; its return value is
+ * ignored (there is nothing to stop early). Unlike the listings,
+ * an absent id is TC_ERR_NOT_FOUND and the callback is not
+ * invoked: asking for one named row that does not exist is a
+ * failure, matching tc_room_id_of / tc_agent_id_of. */
+tc_error tc_room_get(tc_handle *h, long room_id,
+                     tc_room_cb cb, void *ctx);
+tc_error tc_agent_get(tc_handle *h, long agent_id,
+                      tc_agent_cb cb, void *ctx);
 
 #ifdef __cplusplus
 }
