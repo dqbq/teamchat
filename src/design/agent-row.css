@@ -1,0 +1,141 @@
+/* teamchat agent row — design-07.
+   Design half of the pure agent-row renderer
+   (src/ui/components/agent-row.js): the renderer emits the row
+   below with no styles, and tokens.css already reserves
+   --tc-agent-row-h for it. This file gives the roster row its
+   surface so name, role, status and last-active read as one
+   engineer, not four loose spans. Consumes design-10 semantic
+   and component tokens only: no raw hex, no emoji, no new
+   tokens, no PAGE wiring here (wiring is a separate coordinated
+   slice, same staging as reply-context.css). Load after
+   tokens.css.
+   Class contract, matching the renderer exactly:
+     div.tc-agent-row.tc-agent-row--working|waiting|asking
+       > .tc-agent-row__name + .tc-agent-row__role (optional)
+         + .tc-agent-row__status + .tc-agent-row__last (optional)
+   The row is a non-interactive div: no cursor, no focus ring,
+   no tabindex. Status is shape + text, never colour alone —
+   the renderer always prints the label inside the chip. */
+
+.tc-agent-row {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-2);
+  min-height: var(--tc-agent-row-h);
+  min-width: 0;
+  padding: var(--tc-space-2) var(--tc-space-3);
+  background: var(--tc-surface);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.4;
+}
+
+/* Name is the identity: it takes the free space and clips in
+   CSS only; the row aria-label keeps the full name and role. */
+.tc-agent-row__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.tc-agent-row__role {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+
+/* Status chip reuses the design-02 badge geometry so a roster
+   status and an order status are the same object on screen. */
+.tc-agent-row__status {
+  flex: 0 0 auto;
+  padding: var(--tc-badge-padding-block) var(--tc-badge-padding-inline);
+  border: var(--tc-badge-border-width) solid var(--tc-border);
+  border-radius: var(--tc-badge-radius);
+  background: var(--tc-surface-raised);
+  color: var(--tc-text-muted);
+  font-size: var(--tc-badge-font-size);
+  font-weight: var(--tc-badge-font-weight);
+  line-height: var(--tc-badge-line-height);
+  white-space: nowrap;
+  transition: color var(--tc-motion-badge),
+              background-color var(--tc-motion-badge),
+              border-color var(--tc-motion-badge);
+}
+
+/* Last-active is a clock reading: tabular digits so rows do
+   not jitter as times tick over. */
+.tc-agent-row__last {
+  flex: 0 0 auto;
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Working: the blue working tokens, chip pulses like the
+   design-02 working badge so activity is visible at a glance. */
+.tc-agent-row--working .tc-agent-row__status {
+  color: var(--tc-status-working-fg);
+  background: var(--tc-status-working-bg);
+  border-color: var(--tc-status-working-border);
+  animation: tc-agent-row-pulse var(--tc-motion-pulse) ease-in-out infinite;
+}
+
+/* Waiting: explicit neutral rule — no status colour claimed,
+   the muted chip above is the whole signal besides its text. */
+.tc-agent-row--waiting .tc-agent-row__status {
+  color: var(--tc-text-muted);
+  background: var(--tc-surface-raised);
+  border-color: var(--tc-border);
+}
+
+/* Asking: the engineer is waiting on brainGAS, so the amber
+   received/attention tokens — this row wants the leader. */
+.tc-agent-row--asking .tc-agent-row__status {
+  color: var(--tc-status-received-fg);
+  background: var(--tc-status-received-bg);
+  border-color: var(--tc-status-received-border);
+}
+
+@keyframes tc-agent-row-pulse { 50% { opacity: .55; } }
+
+/* Narrow screens: role yields first (aria-label keeps it),
+   name, status and last-active stay on one roster line. */
+@media (max-width: 560px) {
+  .tc-agent-row__role {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-agent-row__status {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-agent-row {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+  .tc-agent-row__status {
+    background: Canvas;
+    border-color: ButtonText;
+    color: CanvasText;
+  }
+  .tc-agent-row--asking .tc-agent-row__status {
+    border-color: Highlight;
+  }
+}

@@ -78,6 +78,7 @@ python3 tests/partial_migration.py
 # UI component unit test (ui-01 status-badge pure renderer)
 node tests/status_badge.test.js
 node tests/agent_row.test.js
+node tests/agent_row_css.test.js
 node tests/chat_message.test.js
 node tests/room_row.test.js
 node tests/layout_css.test.js
