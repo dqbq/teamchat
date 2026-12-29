@@ -11,6 +11,7 @@
 #include <sys/socket.h>
 #include <signal.h>
 #include <sys/time.h>
+#include <time.h>
 #include <sqlite3.h>
 #include "src/db/db.h"
 #include "src/core/core.h"
