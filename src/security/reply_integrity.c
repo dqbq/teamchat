@@ -1,5 +1,6 @@
 /* security/reply_integrity implementation: see the header. */
 #include "reply_integrity.h"
+#include <stddef.h>
 
 int tc_security_reply_valid(sqlite3 *db, long room_id, long reply_to) {
   sqlite3_stmt *st;
