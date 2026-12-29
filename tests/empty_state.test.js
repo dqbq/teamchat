@@ -59,7 +59,8 @@ assert(h.includes('&lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;'), h);
 assert(h.includes('&lt;i&gt;Go&lt;/i&gt;'), h);
 
 // source contract: pure renderer, no fetch/DOM/raw colour/emoji hooks
-const src = fs.readFileSync(__dirname + '/../src/design/empty-state.js', 'utf8');
+const src = fs.readFileSync(__dirname + '/../src/design/empty-state.js', 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, ''); // comments may cite issue ids like #538
 assert(!/fetch\s*\(|document\.|#[0-9a-fA-F]{3,8}\b/.test(src), 'impure or raw colour');
 
 console.log('empty-state-ok');
