@@ -26,6 +26,7 @@
 #include "src/api/pagination.h"
 #include "src/api/form.h"
 #include "src/api/wait_params.h"
+#include "src/api/message_time.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -335,7 +336,8 @@ static void parse_request_line(const char *buf,char *method,size_t mn,
 static int route_wrong_method(const char *method,const char *target){
   static const struct { const char *route,*allowed; } routes[]={
     {"/","GET"},{"/index","GET"},{"/index.html","GET"},
-    {"/api/wait","GET"},{"/api/messages","GET"},{"/api/rooms","GET"},
+    {"/api/wait","GET"},{"/api/messages","GET"},{"/api/message-times","GET"},
+    {"/api/rooms","GET"},
     {"/api/agents","GET"},{"/api/tasks","GET"},{"/api/post","POST"},
   };
   for(size_t i=0;i<sizeof routes/sizeof routes[0];i++)
@@ -468,6 +470,54 @@ int main(int argc,char **argv){
         char *lines[TC_PAGE_LIMIT_MAX]; int cnt=0;
         while(sqlite3_step(st)==SQLITE_ROW&&cnt<page.limit){
           lines[cnt++]=tc_api_message_line(sqlite3_column_int64(st,0),sqlite3_column_int64(st,1),col_text(st,2),col_text(st,3));
+        }
+        sqlite3_finalize(st);
+        for(int i=cnt-1;i>=0;i--) dyn_add_owned(&out,lines[i]);
+      }
+      send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
+      }
+    }
+    else if(route_ok(method,target,"/api/message-times","GET")){
+      /* Message times (c-eng-06): the date data behind the staged
+         day-divider (design-09 #899). /api/messages golden bytes
+         carry no date and stay frozen; this sibling route serves
+         "#<id> <iso-utc>" per message under the same since/limit
+         contract (absent = latest 200, since = id>since ASC,
+         limit alone = latest N, invalid = 400, no lines). UTC
+         on the wire: local-day grouping is the client's job, a
+         UTC date label would mis-group near local midnight.
+         A stored created that fails strict validation is omitted
+         (tc_api_message_time_line returns NULL), never faked;
+         limit counts rows scanned, as in /api/messages. */
+      char room[128]="agi-lab"; char *q=strstr(buf,"room=");
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
+      long r=tc_room_id(db,room);
+      char sincebuf[32]="",limitbuf[32]="";
+      int since_present=tc_api_query_value(buf,"since",sincebuf,sizeof sincebuf);
+      int limit_present=tc_api_query_value(buf,"limit",limitbuf,sizeof limitbuf);
+      tc_pagination page;
+      int page_ok=tc_api_parse_pagination(
+          since_present>0?sincebuf:NULL,
+          limit_present>0?limitbuf:NULL,&page);
+      if(!page_ok||since_present<0||limit_present<0){
+        send_resp_status(c,400,"Bad Request",
+                         "text/plain; charset=utf-8",
+                         "invalid pagination\n");
+      }else{
+      dyn out={0};
+      if(page.since_state==TC_PAGE_VALID){
+        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.created,'') FROM messages m WHERE m.room_id=? AND m.id>? ORDER BY m.id LIMIT ?",-1,&st,NULL);
+        sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,page.since);
+        sqlite3_bind_int(st,3,page.limit);
+        while(sqlite3_step(st)==SQLITE_ROW)
+          dyn_add_owned(&out,tc_api_message_time_line(sqlite3_column_int64(st,0),col_text(st,1)));
+        sqlite3_finalize(st);
+      }else{
+        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.created,'') FROM messages m WHERE m.room_id=? ORDER BY m.id DESC LIMIT ?",-1,&st,NULL);
+        sqlite3_bind_int64(st,1,r); sqlite3_bind_int(st,2,page.limit);
+        char *lines[TC_PAGE_LIMIT_MAX]; int cnt=0;
+        while(sqlite3_step(st)==SQLITE_ROW&&cnt<page.limit){
+          lines[cnt++]=tc_api_message_time_line(sqlite3_column_int64(st,0),col_text(st,1));
         }
         sqlite3_finalize(st);
         for(int i=cnt-1;i>=0;i--) dyn_add_owned(&out,lines[i]);
