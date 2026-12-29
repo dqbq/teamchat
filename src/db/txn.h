@@ -28,4 +28,18 @@ int tc_txn_rollback(sqlite3 *db);
 /* 1 when a transaction is open on this connection, else 0. */
 int tc_txn_in_transaction(sqlite3 *db);
 
+/* Savepoints: partial rollback inside an open transaction, so one
+   failed sub-write need not discard the whole outer write.
+   Names are identifiers only ([A-Za-z_][A-Za-z0-9_]*, max 64
+   chars); anything else is SQLITE_MISUSE, never interpolated.
+   All three require an open transaction (SQLITE_MISUSE outside).
+   rollback_to undoes work after the savepoint but keeps both the
+   transaction and the savepoint open: release it afterwards to
+   discard it, or roll back to it again. release merges the
+   savepoint (and any savepoints opened after it) into the outer
+   transaction. Unknown names return SQLite's error code. */
+int tc_txn_savepoint(sqlite3 *db, const char *name);
+int tc_txn_release(sqlite3 *db, const char *name);
+int tc_txn_rollback_to(sqlite3 *db, const char *name);
+
 #endif
