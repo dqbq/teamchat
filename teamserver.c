@@ -110,6 +110,29 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-task-panel{gap:var(--tc-space-3);padding:var(--tc-space-2)}.tc-task-panel__head{flex-wrap:wrap}.tc-task-panel__section{padding-inline-start:var(--tc-space-2)}}"
 "@media(prefers-reduced-motion:reduce){.tc-task-panel,.tc-task-panel__section,.tc-task-panel__count{transition:none;animation:none}}"
 "@media(forced-colors:active){.tc-task-panel{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-task-panel__section,.tc-task-panel__section--orders{border-inline-start-color:CanvasText}.tc-task-panel__count{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-task-panel__empty{color:CanvasText}}"
+/* design-10: room-row.css (design-06 staged) wired into PAGE,
+   same pattern as ui-02/design-08/design-07: reuse PAGE :root
+   --tc-* aliases, no new colour values. Room buttons keep
+   .room/.on, data-n, aria-current, aria-label, escaping and
+   pick(); name/topic move into __main/__name/__topic spans so
+   long names clip in CSS only. Adaptations, named: staged
+   --tc-muted is not a tokens.css token, so __topic uses the
+   existing --tc-text-muted alias; hover/active use the
+   surface-raised/border aliases (the old .room hover/active
+   PAGE colours) because staged --tc-surface aliases the card
+   background itself and would vanish; __unread/--attention
+   stay staged until /api/rooms carries unread data, no fake
+   counts. */
+".tc-room-row{display:flex;align-items:center;gap:var(--tc-space-2);width:100%;min-height:48px;min-width:0;padding:var(--tc-space-2) var(--tc-space-3);background:transparent;border:1px solid transparent;border-radius:var(--tc-radius-md);color:var(--tc-text);font:inherit;text-align:left;cursor:pointer}"
+".tc-room-row:hover{background:var(--tc-surface-raised)}"
+".tc-room-row:focus-visible{outline:2px solid var(--tc-accent);outline-offset:2px}"
+".tc-room-row--active{background:var(--tc-border);border-color:var(--tc-border);font-weight:700}"
+".tc-room-row__main{display:flex;flex-direction:column;min-width:0;flex:1}"
+".tc-room-row__name,.tc-room-row__topic{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+".tc-room-row__topic{color:var(--tc-text-muted);font-size:var(--tc-font-size-sm);font-weight:400}"
+"@media(max-width:560px){.tc-room-row{padding:var(--tc-space-2)}}"
+"@media(prefers-reduced-motion:reduce){.tc-room-row{transition:none}}"
+"@media(forced-colors:active){.tc-room-row--active{border-color:currentColor}.tc-room-row:focus-visible{outline-color:Highlight}}"
 "@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
@@ -124,7 +147,7 @@ static const char *PAGE =
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
 "async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\\n').filter(x=>x);"
 "roomcount.textContent=ls.length;rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
-"return '<button type=\"button\" class=\"room'+(n==room?' on':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"># '+esc(n)+'<small>'+esc(l.slice(n.length+1).trim())+'</small></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
+"return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(l.slice(n.length+1).trim())+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
 "function pick(n){room=n;title.textContent=n;load();loadRooms();loadTasks()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
