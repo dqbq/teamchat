@@ -1,0 +1,119 @@
+/* teamchat reply context bar — design-03.
+   Design half of the reply bar: the pure renderer already exists
+   (src/ui/components/reply-bar.js, design-05) and the live PAGE still
+   carries ad-hoc inline colours for these classes. This file is the
+   token-based stylesheet that PAGE extraction will load instead, so
+   reply context follows the same tokens as composer and empty-state.
+   Consumes design-10 semantic/component tokens only: no raw hex, no
+   emoji, no PAGE wiring here (wiring is a separate slice). Load after
+   tokens.css. Class contract, matching the renderer exactly:
+     .tc-reply-bar > .tc-reply-bar__label + .tc-reply-bar__agent
+                   + .tc-reply-bar__quote? + .tc-reply-bar__cancel
+   The quote is clipped by CSS ellipsis only, never truncated in JS,
+   so mixed Bangla/English text is never cut mid-grapheme in data. */
+
+.tc-reply-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-2);
+  margin-top: var(--tc-space-3);
+  padding: var(--tc-space-1) var(--tc-space-3);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-border);
+  border-inline-start: 3px solid var(--tc-accent);
+  border-radius: var(--tc-radius-md);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  line-height: 1.45;
+}
+
+.tc-reply-bar__label {
+  flex: 0 0 auto;
+  color: var(--tc-text-muted);
+  white-space: nowrap;
+}
+
+.tc-reply-bar__agent {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 32ch;
+  overflow: hidden;
+  color: var(--tc-accent);
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Preview: one clipped line. min-width 0 lets flex shrink it instead
+   of pushing the cancel button off the bar on narrow screens. */
+.tc-reply-bar__quote {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tc-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tc-reply-bar__cancel {
+  flex: 0 0 auto;
+  min-width: var(--tc-tap-min);
+  min-height: var(--tc-tap-min);
+  padding: var(--tc-space-1) var(--tc-space-3);
+  color: var(--tc-text);
+  background: transparent;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-sm);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--tc-motion-badge) ease;
+}
+
+.tc-reply-bar__cancel:hover {
+  background: var(--tc-surface);
+}
+
+.tc-reply-bar__cancel:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Narrow screens: the quote drops to its own full-width line rather
+   than being squeezed between label, agent and cancel into a few
+   characters of preview. */
+@media (max-width: 560px) {
+  .tc-reply-bar {
+    flex-wrap: wrap;
+  }
+  .tc-reply-bar__quote {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .tc-reply-bar__cancel {
+    margin-inline-start: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-reply-bar__cancel {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-reply-bar {
+    background: Canvas;
+    border-color: CanvasText;
+    border-inline-start-color: Highlight;
+  }
+  .tc-reply-bar__agent {
+    color: CanvasText;
+  }
+  .tc-reply-bar__cancel {
+    border-color: ButtonText;
+  }
+  .tc-reply-bar__cancel:focus-visible {
+    outline-color: Highlight;
+  }
+}
