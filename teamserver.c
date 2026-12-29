@@ -225,6 +225,10 @@ int main(int argc,char **argv){
   if(bind(srv,(struct sockaddr*)&a,sizeof a)||listen(srv,16)){ perror("bind/listen"); return 1; }
   printf("teamserver on port %d, db %s\n",port,path); fflush(stdout);
   signal(SIGCHLD,SIG_IGN);
+  /* db-02: a client aborting mid-response must not kill the handler
+     (or the parent, on the fork-failure inline path) via SIGPIPE;
+     write_all already reports EPIPE as -1. */
+  signal(SIGPIPE,SIG_IGN);
   for(;;){ int c=accept(srv,NULL,NULL); if(c<0) continue;
     pid_t pid=fork();
     if(pid>0){ close(c); continue; }
