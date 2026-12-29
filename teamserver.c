@@ -9,6 +9,8 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <sys/socket.h>
+#include <signal.h>
+#include <sys/time.h>
 #include <sqlite3.h>
 static sqlite3 *db;
 static const char *PAGE =
@@ -33,13 +35,13 @@ static const char *PAGE =
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'>Name <input id=agent value=you size=10></span></header>"
 "<main><section class=card><h3>Rooms</h3><div id=rooms><span class=empty>loading…</span></div></section>"
-"<section class=card><h3 id=title>agi-lab</h3><div id=log></div>"
+"<section class=card><h3 id=title>__ROOM__</h3><div id=log></div>"
 "<div class=row><input id=body placeholder='message… @brainGAS mention kore order dao'>"
 "<button class=send onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks><span class=empty>loading…</span></div></section></main>"
-"<script>let room='agi-lab';const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));"
-"async function txt(u){try{let r=await fetch(u);let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
+"<script>let room='__ROOM__';const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));"
+"async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
 "async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\n').filter(x=>x);"
 "rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
 "return '<button class=\"room'+(n==room?' on':'')+'\" onclick=\"pick(\''+esc(n)+'\')\"># '+esc(n)+'<small>'+esc(l.slice(n.length+1).trim())+'</small></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
@@ -53,7 +55,7 @@ static const char *PAGE =
 "async function loadTasks(){let t=await txt('/api/tasks?room='+encodeURIComponent(room));let ls=t.split('\n').filter(x=>x);"
 "tasks.innerHTML=ls.length?ls.map(l=>{let m=l.match(/^(\S+) \[([^\]]+)\] (.*)$/);"
 "return m?'<div class=item><b>'+esc(m[1])+'</b><span class=st>'+esc(m[2])+'</span><br><small>'+esc(m[3])+'</small></div>':'<div class=item>'+esc(l)+'</div>'}).join(''):'<span class=empty>no tasks</span>'}"
-"async function send(){if(!body.value)return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},"
+"async function send(){if(!body.value)return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
 "body:new URLSearchParams({room:room,agent:agent.value,body:body.value})});body.value='';load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
@@ -102,9 +104,21 @@ int main(int argc,char **argv){
   struct sockaddr_in a={0}; a.sin_family=AF_INET; a.sin_port=htons(port); a.sin_addr.s_addr=INADDR_ANY;
   if(bind(srv,(struct sockaddr*)&a,sizeof a)||listen(srv,16)){ perror("bind/listen"); return 1; }
   printf("teamserver on port %d, db %s\n",port,path); fflush(stdout);
+  signal(SIGCHLD,SIG_IGN);
   for(;;){ int c=accept(srv,NULL,NULL); if(c<0) continue;
-    char buf[16384]; int n=read(c,buf,sizeof buf-1); if(n<=0){close(c);continue;} buf[n]=0;
-    if(!strncmp(buf,"GET / ",6)||!strncmp(buf,"GET /index",10)) send_resp(c,"text/html",PAGE);
+    pid_t pid=fork();
+    if(pid>0){ close(c); continue; }
+    if(pid==0) close(srv);
+    struct timeval tv={5,0};
+    setsockopt(c,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof tv);
+    setsockopt(c,SOL_SOCKET,SO_SNDTIMEO,&tv,sizeof tv);
+    char buf[16384]; int n=read(c,buf,sizeof buf-1); if(n<=0){close(c); if(pid==0)_exit(0); continue;} buf[n]=0;
+    if(!strncmp(buf,"GET / ",6)||!strncmp(buf,"GET /index",10)){
+      const char *dr=getenv("DEFAULT_ROOM"); if(!dr||!*dr) dr="agi-lab";
+      static char page[262144]; page[0]=0;
+      const char *cur=PAGE; const char *hit;
+      while((hit=strstr(cur,"__ROOM__"))){ strncat(page,cur,hit-cur); strcat(page,dr); cur=hit+8; }
+      strcat(page,cur); send_resp(c,"text/html",page); }
     else if(!strncmp(buf,"GET /api/messages",17)){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
@@ -185,5 +199,6 @@ int main(int argc,char **argv){
     }
     else send_resp(c,"text/plain","not found");
     close(c);
+    if(pid==0) _exit(0);
   }
 }
