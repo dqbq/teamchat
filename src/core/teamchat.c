@@ -805,3 +805,25 @@ tc_error tc_task_set_status(tc_handle *h, long task_id,
     if (rc != SQLITE_DONE) return TC_ERR_STORAGE;
     return changed > 0 ? TC_OK : TC_ERR_NOT_FOUND;
 }
+
+tc_error tc_member_check(tc_handle *h, long room_id,
+                         long agent_id, int *out) {
+    if (!h || !h->db || room_id <= 0 || agent_id <= 0 || !out)
+        return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    /* Point query on the members table itself, not a listing
+     * walk: the answer stays exact however large the room is.
+     * An absent room/agent simply matches no row, which is the
+     * same 0 a non-member gets. */
+    const char *sql =
+        "SELECT 1 FROM members WHERE room_id=? AND agent_id=? LIMIT 1";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, room_id);
+    sqlite3_bind_int64(st, 2, agent_id);
+    int rc = sqlite3_step(st);
+    sqlite3_finalize(st);
+    if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
+    *out = (rc == SQLITE_ROW) ? 1 : 0;
+    return TC_OK;
+}

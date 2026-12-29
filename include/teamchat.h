@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 20
+#define TC_VERSION_MINOR 21
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.20.0"
+#define TC_VERSION_STRING "0.21.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -446,6 +446,21 @@ tc_error tc_replies_to_message(tc_handle *h, long message_id,
  * agent and text are untouched. */
 tc_error tc_task_set_status(tc_handle *h, long task_id,
                             const char *status);
+
+/* Membership point query (arch-08): tc_message_post enforces
+ * membership (TC_ERR_NOT_MEMBER) and tc_members_in_room lists
+ * it, but a consumer asking about one agent in one room had to
+ * walk that listing -- and past its 1000-row cap the walk can
+ * miss a real member and answer wrong. This asks the members
+ * table directly: *out is 1 when agent_id is a member of
+ * room_id, 0 when it is not. A non-member, an absent room and
+ * an absent agent are all TC_OK with *out == 0, matching the
+ * listings (asking about membership is not a failure; the
+ * NOT_MEMBER verdict belongs to posting). out must not be
+ * NULL; on TC_ERR_INVALID *out is left untouched. Read-only:
+ * checking membership never creates it. */
+tc_error tc_member_check(tc_handle *h, long room_id,
+                         long agent_id, int *out);
 
 #ifdef __cplusplus
 }
