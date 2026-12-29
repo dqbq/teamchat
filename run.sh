@@ -219,3 +219,7 @@ python3 tests/api01_wait_params.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/ceng06_message_time_test tests/ceng06_message_time_test.c src/api/message_time.c
 /tmp/ceng06_message_time_test
 python3 tests/ceng06_message_times.py
+# Message-times edges (test-02): cross-room isolation, since=0
+# cursor vs absent, limit scanned-row shortening + clamps,
+# url-decoded and duplicate room parameters
+python3 tests/test02_message_times_edge.py
