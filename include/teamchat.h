@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 16
+#define TC_VERSION_MINOR 17
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.16.0"
+#define TC_VERSION_STRING "0.17.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -336,6 +336,43 @@ tc_error tc_messages_for_agent(tc_handle *h, long agent_id,
  * NULL; invalid arguments are TC_ERR_INVALID. */
 tc_error tc_latest_message_id(tc_handle *h, long room_id,
                               long *out_id);
+
+/* Database integrity (db-02): the facade could read and write
+ * every row but could not answer "is this database healthy, and
+ * what schema is it on" -- a corrupted or pre-migration file
+ * only surfaced later as scattered TC_ERR_STORAGE. This is a
+ * read-only audit: it runs no writes, repairs nothing, and
+ * leaves the schema cookie unchanged, so it is safe to call on
+ * a live handle before trusting counts/listings from it. */
+typedef struct tc_db_integrity {
+    long integrity_errors; /* PRAGMA integrity_check rows other
+                              than "ok"; 0 means page/B-tree
+                              structure is sound (SQLite caps
+                              the report, so this is a floor,
+                              not an exact corruption census) */
+    long fk_violations;    /* PRAGMA foreign_key_check rows; 0
+                              on old databases whose tables
+                              declare no foreign keys, so this
+                              complements, not replaces, the
+                              internal orphan audit */
+    long schema_version;   /* SQLite schema cookie: changes on
+                              every schema change (migration),
+                              > 0 once the schema exists; use
+                              it to detect a schema change, not
+                              as an ordered release number */
+    long user_version;     /* application version slot; the
+                              library does not set it yet, so 0
+                              means unset/pre-versioning, not
+                              "version zero of the schema" */
+} tc_db_integrity;
+
+/* Fill *out with the audit above. out must not be NULL and is
+ * written only on TC_OK: on TC_ERR_INVALID / TC_ERR_STORAGE it
+ * keeps whatever the caller put there, never stale half-results
+ * presented as fresh. A database with integrity_errors > 0 is
+ * still TC_OK -- the check succeeded, the verdict is in *out;
+ * TC_ERR_STORAGE means the check itself could not run. */
+tc_error tc_db_integrity_check(tc_handle *h, tc_db_integrity *out);
 
 #ifdef __cplusplus
 }

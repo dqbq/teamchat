@@ -5,6 +5,7 @@
 #include "core.h"
 #include "../db/db.h"
 #include <stdlib.h>
+#include <string.h>
 
 struct tc_handle { sqlite3 *db; };
 
@@ -637,5 +638,65 @@ tc_error tc_latest_message_id(tc_handle *h, long room_id,
     if (rc != SQLITE_ROW) { sqlite3_finalize(st); return TC_ERR_STORAGE; }
     *out_id = (long)sqlite3_column_int64(st, 0);
     sqlite3_finalize(st);
+    return TC_OK;
+}
+
+/* One single-integer PRAGMA (schema_version / user_version).
+ * The SQL is always a fixed literal from below, never caller
+ * input. Returns 0 on success, -1 when the check cannot run. */
+static int pragma_long(sqlite3 *db, const char *sql, long *out) {
+    sqlite3_stmt *st = NULL;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL) != SQLITE_OK)
+        return -1;
+    int rc = sqlite3_step(st);
+    if (rc == SQLITE_ROW)
+        *out = (long)sqlite3_column_int64(st, 0);
+    sqlite3_finalize(st);
+    return rc == SQLITE_ROW ? 0 : -1;
+}
+
+/* Count rows of a fixed-literal PRAGMA. When ok_row is set, a
+ * row reading exactly "ok" is the healthy verdict of
+ * integrity_check and is not counted; every other row is one
+ * reported problem. Returns 0 on success, -1 on failure. */
+static int pragma_count(sqlite3 *db, const char *sql, int ok_row,
+                        long *out) {
+    sqlite3_stmt *st = NULL;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL) != SQLITE_OK)
+        return -1;
+    long n = 0;
+    int rc;
+    while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
+        if (ok_row) {
+            const char *row = col_text(st, 0);
+            if (strcmp(row, "ok") == 0) continue;
+        }
+        n++;
+    }
+    sqlite3_finalize(st);
+    if (rc != SQLITE_DONE) return -1;
+    *out = n;
+    return 0;
+}
+
+tc_error tc_db_integrity_check(tc_handle *h, tc_db_integrity *out) {
+    if (!h || !h->db || !out) return TC_ERR_INVALID;
+    /* Build into a local first: *out is written only when every
+     * check ran, so a failure never leaves half-fresh numbers
+     * behind for the caller to mistake for a verdict. */
+    tc_db_integrity r;
+    if (pragma_count(h->db, "PRAGMA integrity_check", 1,
+                     &r.integrity_errors) != 0)
+        return TC_ERR_STORAGE;
+    if (pragma_count(h->db, "PRAGMA foreign_key_check", 0,
+                     &r.fk_violations) != 0)
+        return TC_ERR_STORAGE;
+    if (pragma_long(h->db, "PRAGMA schema_version",
+                    &r.schema_version) != 0)
+        return TC_ERR_STORAGE;
+    if (pragma_long(h->db, "PRAGMA user_version",
+                    &r.user_version) != 0)
+        return TC_ERR_STORAGE;
+    *out = r;
     return TC_OK;
 }
