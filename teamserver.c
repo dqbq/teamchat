@@ -20,6 +20,7 @@
 #include "src/core/core.h"
 #include "src/security/security.h"
 #include "src/security/route_guard.h"
+#include "src/security/owner_token.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -54,7 +55,8 @@ static const char *PAGE =
 ".tc-reply-bar__cancel:hover{background:#2b3468}.tc-reply-bar__cancel:focus-visible{outline:2px solid #8fd0ff;outline-offset:2px}"
 "@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
-"<span style='margin-left:auto'>Name <input id=agent value=you size=10></span></header>"
+"<span style='margin-left:auto'>Name <input id=agent value=you size=10> "
+"<input id=ownertoken type=password size=14 autocomplete=off placeholder='owner token (if set)'></span></header>"
 "<main><section class=card><h3>Rooms</h3><div id=rooms><span class=empty>loading…</span></div></section>"
 "<section class=card><h3 id=title>__ROOM__</h3><div id=log></div>"
 "<div id=replybar></div>"
@@ -91,7 +93,7 @@ static const char *PAGE =
 "let th=tsk.map(p=>p.a?'<div class=item><b>'+esc(p.a)+'</b><span class=st>'+esc(p.s)+'</span><br><small>'+esc(p.x)+'</small></div>':'<div class=item>'+esc(p.x)+'</div>').join('');"
 "tasks.innerHTML=(oh+th)||'<span class=empty>no tasks</span>'}"
 "async function send(){if(!body.value)return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
-"body:new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo})});body.value='';clearReply();load();loadTasks();loadRooms()}"
+"body:new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo,owner_token:ownertoken.value})});body.value='';clearReply();load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
@@ -349,13 +351,24 @@ int main(int argc,char **argv){
     }
     else if(route_ok(method,target,"/api/post","POST")){
       char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
-      char room[128],agent[128],text[4096],rtbuf[32]="0";
+      char room[128],agent[128],text[4096],rtbuf[32]="0",presented[160]="";
       if(field(body,"room",room,sizeof room)&&field(body,"agent",agent,sizeof agent)&&field(body,"body",text,sizeof text)){
         canonicalize(room); canonicalize(agent); canonicalize(text);
+        field(body,"owner_token",presented,sizeof presented);
         /* security-02: coordinator/owner-role names are not
-           claimable over the public endpoint (src/security). */
+           claimable over the public endpoint (src/security).
+           security-01: the owner name ("you": reserved yet public-
+           allowed) additionally needs the configured owner token
+           when TEAMCHAT_OWNER_TOKEN is set; unset/invalid config
+           stays fail-open so the owner is never locked out. The
+           presented token is only compared, never stored/logged. */
+        int is_owner_name=tc_security_is_reserved_agent(agent)
+                          &&tc_security_public_post_allowed(agent);
         if(room[0]&&agent[0]&&text[0]&&tc_security_public_post_allowed(agent)
-           &&tc_security_body_allowed(strlen(body))){
+           &&tc_security_body_allowed(strlen(body))
+           &&tc_owner_token_post_allowed(is_owner_name,
+                                        getenv("TEAMCHAT_OWNER_TOKEN"),
+                                        presented[0]?presented:NULL)){
         long ag=tc_ensure_agent(db,agent,"guest");
         long r=tc_ensure_room(db,room,"chat");
         tc_ensure_member(db,r,ag);

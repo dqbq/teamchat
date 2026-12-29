@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c src/core/core.c src/security/reply_integrity.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -126,6 +126,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_test tests/security_test.c src/se
 /tmp/security_test
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/owner_token_test tests/owner_token_test.c src/security/owner_token.c
 /tmp/owner_token_test
+python3 tests/owner_token_wiring.py
 
 # API format module (api-02): exact line bytes, no fixed cap
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_format_test tests/api_format_test.c src/api/format.c

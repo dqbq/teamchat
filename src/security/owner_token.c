@@ -35,3 +35,10 @@ tc_owner_decision tc_owner_token_decide(const char *configured,
     }
     return diff == 0 ? TC_OWNER_ALLOW : TC_OWNER_DENY;
 }
+
+int tc_owner_token_post_allowed(int is_owner_name,
+                                const char *configured,
+                                const char *presented) {
+    if (!is_owner_name) return 1;
+    return tc_owner_token_decide(configured, presented) != TC_OWNER_DENY;
+}

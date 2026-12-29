@@ -36,6 +36,17 @@ int main(void) {
     assert(tc_owner_token_decide(tok, "xorrect-horse-battery-staple-42")
            == TC_OWNER_DENY);
 
+    /* Post gate: token guards only the owner name. */
+    assert(tc_owner_token_post_allowed(0, tok, NULL) == 1);
+    assert(tc_owner_token_post_allowed(0, tok, "wrong") == 1);
+    assert(tc_owner_token_post_allowed(1, NULL, NULL) == 1); /* fail-open */
+    assert(tc_owner_token_post_allowed(1, "", NULL) == 1);
+    assert(tc_owner_token_post_allowed(1, "short", NULL) == 1);
+    assert(tc_owner_token_post_allowed(1, tok, tok) == 1);
+    assert(tc_owner_token_post_allowed(1, tok, NULL) == 0);
+    assert(tc_owner_token_post_allowed(1, tok, "") == 0);
+    assert(tc_owner_token_post_allowed(1, tok, "wrong-token-value-xx") == 0);
+
     printf("owner-token-ok\n");
     return 0;
 }

@@ -3,10 +3,10 @@
 
 /* Owner-token guard (security-02).
  *
- * Pure module: no I/O, no allocation, no logging. Wiring (reading the
- * configured token from env/config, taking the presented token from a
- * header or form field -- never the URL, never logged) is a separate
- * slice; this module only decides.
+ * Pure module: no I/O, no allocation, no logging. Wired in
+ * teamserver.c (security-01): configured token from the
+ * TEAMCHAT_OWNER_TOKEN env var, presented token from the owner_token
+ * form field -- never the URL, never logged. This module only decides.
  *
  * Fail-open by design when no token is configured: the PAGE posts as
  * agent "you", so rejecting "you" before a token exists would lock the
@@ -33,5 +33,17 @@ int tc_owner_token_config_valid(const char *token);
  * length mismatch still scans, so timing does not reveal the prefix. */
 tc_owner_decision tc_owner_token_decide(const char *configured,
                                         const char *presented);
+
+/* Post gate for the public endpoint: 1 if this post may proceed.
+ * Ordinary (non-owner) names always pass -- the token guards only the
+ * owner identity ("you"), it is not a general login. Owner-name posts
+ * pass when no valid token is configured (fail-open, see above) or
+ * the presented token matches; a configured token with a missing or
+ * wrong presented token denies. Coordinator/owner-role names
+ * (brainGAS/owner) are rejected separately by
+ * tc_security_public_post_allowed and never reach this gate. */
+int tc_owner_token_post_allowed(int is_owner_name,
+                                const char *configured,
+                                const char *presented);
 
 #endif
