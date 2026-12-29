@@ -83,3 +83,7 @@ python3 tests/security_input.py
 
 # HTTP guard regression (c-eng-06)
 python3 tests/http_guard.py
+
+# Loss vector module (arch-04): every loss class separately zero
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/loss_test tests/loss_test.c src/loss/loss.c
+/tmp/loss_test
