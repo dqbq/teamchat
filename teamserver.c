@@ -28,6 +28,7 @@
 #include "src/api/form.h"
 #include "src/api/wait_params.h"
 #include "src/api/message_time.h"
+#include "src/api/room_param.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -433,8 +434,19 @@ int main(int argc,char **argv){
          since= arrives in room=, or timeout= seconds (clamp 0..25,
          default 20). Returns new lines in /api/messages format,
          empty body on timeout. Fork-per-connection: blocks nobody. */
-      char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
+      /* room= at a query boundary only (api-02, src/api/room_param):
+         xroom= cannot masquerade, headers cannot supply room=,
+         empty/absent keeps the default, over-long is a 400 --
+         never a truncated prefix naming a different room. */
+      char room[128]="agi-lab";
+      int room_present=tc_api_room_param(target,room,sizeof room);
+      if(room_present>0) canonicalize(room);
+      if(room_present<0){
+        send_resp_status(c,400,"Bad Request",
+                         "text/plain; charset=utf-8",
+                         "invalid room param\n");
+        close(c); if(pid==0) _exit(0); continue;
+      }
       /* Strict since/timeout (api-01, src/api/wait_params): the
          same absent/valid/invalid contract as /api/messages.
          atol/atoi silently turned invalid since into 0 (whole
@@ -471,8 +483,19 @@ int main(int argc,char **argv){
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(route_ok(method,target,"/api/messages","GET")){
-      char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
+      /* room= at a query boundary only (api-02, src/api/room_param):
+         xroom= cannot masquerade, headers cannot supply room=,
+         empty/absent keeps the default, over-long is a 400 --
+         never a truncated prefix naming a different room. */
+      char room[128]="agi-lab";
+      int room_present=tc_api_room_param(target,room,sizeof room);
+      if(room_present>0) canonicalize(room);
+      if(room_present<0){
+        send_resp_status(c,400,"Bad Request",
+                         "text/plain; charset=utf-8",
+                         "invalid room param\n");
+        close(c); if(pid==0) _exit(0); continue;
+      }
       long r=tc_room_id(db,room);
       /* Dynamic out: any fixed cap fills oldest-first and newest
          messages silently vanish (owner stuck at 187, then 65533B).
@@ -528,8 +551,19 @@ int main(int argc,char **argv){
          A stored created that fails strict validation is omitted
          (tc_api_message_time_line returns NULL), never faked;
          limit counts rows scanned, as in /api/messages. */
-      char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
+      /* room= at a query boundary only (api-02, src/api/room_param):
+         xroom= cannot masquerade, headers cannot supply room=,
+         empty/absent keeps the default, over-long is a 400 --
+         never a truncated prefix naming a different room. */
+      char room[128]="agi-lab";
+      int room_present=tc_api_room_param(target,room,sizeof room);
+      if(room_present>0) canonicalize(room);
+      if(room_present<0){
+        send_resp_status(c,400,"Bad Request",
+                         "text/plain; charset=utf-8",
+                         "invalid room param\n");
+        close(c); if(pid==0) _exit(0); continue;
+      }
       long r=tc_room_id(db,room);
       char sincebuf[32]="",limitbuf[32]="";
       int since_present=tc_api_query_value(buf,"since",sincebuf,sizeof sincebuf);
@@ -581,8 +615,19 @@ int main(int argc,char **argv){
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(route_ok(method,target,"/api/tasks","GET")){
-      char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
+      /* room= at a query boundary only (api-02, src/api/room_param):
+         xroom= cannot masquerade, headers cannot supply room=,
+         empty/absent keeps the default, over-long is a 400 --
+         never a truncated prefix naming a different room. */
+      char room[128]="agi-lab";
+      int room_present=tc_api_room_param(target,room,sizeof room);
+      if(room_present>0) canonicalize(room);
+      if(room_present<0){
+        send_resp_status(c,400,"Bad Request",
+                         "text/plain; charset=utf-8",
+                         "invalid room param\n");
+        close(c); if(pid==0) _exit(0); continue;
+      }
       long r=tc_room_id(db,room);
       dyn out={0};
       sqlite3_prepare_v2(db,"SELECT t.id,a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);

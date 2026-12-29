@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/core/core.c src/security/reply_integrity.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -217,6 +217,13 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_form_test tests/api_form_test.c src/ap
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_wait_params_test tests/api_wait_params_test.c src/api/wait_params.c src/api/pagination.c
 /tmp/api_wait_params_test
 python3 tests/api01_wait_params.py
+
+# API room-param module (api-02): room= boundary-checked on
+# wait/messages/message-times/tasks, xroom= cannot masquerade,
+# header cannot supply room=, over-long room is a 400
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_room_param_test tests/api_room_param_test.c src/api/room_param.c src/api/form.c
+/tmp/api_room_param_test
+python3 tests/api02_room_param.py
 
 # API message-time module (c-eng-06): stored UTC created -> ISO wire
 # form for the staged day-divider, strict calendar validation, plus
