@@ -24,6 +24,7 @@
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
+#include "src/api/form.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -153,10 +154,6 @@ static const char *PAGE =
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
-static void urldecode(char *s){ char *r=s,*w=s;
-  while(*r){ if(*r=='+'){*w++=' ';r++;}
-    else if(*r=='%'&&r[1]&&r[2]){ char h[3]={r[1],r[2],0}; *w++=(char)strtol(h,NULL,16); r+=3; }
-    else *w++=*r++; } *w=0; }
 /* Plain-text API is line-oriented: control bytes in stored room/agent/body
    would let one post forge extra message lines. Canonicalize at the API
    boundary (UTF-8 bytes are preserved). */
@@ -172,13 +169,6 @@ static int valid_room_name(const char *s){
   }
   return 1;
 }
-static int field(char *body,const char *key,char *out,size_t n){
-  size_t k=strlen(key); char *p=body;
-  while(p){ if(!strncmp(p,key,k)&&p[k]=='='){ p+=k+1; char *e=strchr(p,'&');
-      size_t l=e?(size_t)(e-p):strlen(p); if(l>=n)l=n-1; memcpy(out,p,l); out[l]=0;
-      urldecode(out); return 1; }
-    p=strchr(p,'&'); if(p)p++; }
-  return 0; }
 /* Dynamic response buffer: fixed 64K buffers silently truncated the
    newest messages, and a single write() returned a partial count
    (65533 bytes through ngrok) whose remainder was dropped. */
@@ -217,22 +207,6 @@ static void send_resp_status(int c,int status,const char *reason,
   free(h); }
 static void send_resp(int c,const char *type,const char *body){
   send_resp_status(c,200,"OK",type,body); }
-/* Raw query value for key (api-01 pagination wiring): 1 present
-   (value copied, may be ""), 0 absent, -1 present but too long for
-   out — caller must treat -1 as invalid, never parse a truncated
-   prefix as a smaller valid number. Key must follow '?' or '&'
-   so e.g. xsince= does not masquerade as since=. */
-static int query_value(const char *buf,const char *key,char *out,size_t n){
-  size_t k=strlen(key);
-  for(const char *p=buf;*p;p++){
-    if((*p=='?'||*p=='&')&&!strncmp(p+1,key,k)&&p[1+k]=='='){
-      const char *v=p+1+k+1; size_t l=0;
-      while(v[l]&&v[l]!='&'&&v[l]!=' '&&v[l]!='\r'&&v[l]!='\n') l++;
-      if(l>=n) return -1;
-      memcpy(out,v,l); out[l]=0; return 1;
-    }
-  }
-  return 0; }
 /* Exact-route dispatch (api-02 wiring security-02's route_guard):
    copy method/target out of the request line without touching buf
    (handlers still scan buf for query/body). Oversized tokens fail
@@ -312,7 +286,7 @@ int main(int argc,char **argv){
          default 20). Returns new lines in /api/messages format,
          empty body on timeout. Fork-per-connection: blocks nobody. */
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
       long since=0; q=strstr(buf,"since="); if(q) since=atol(q+6);
       int timeout=20; q=strstr(buf,"timeout="); if(q) timeout=atoi(q+8);
       if(timeout<0)timeout=0; if(timeout>25)timeout=25;
@@ -333,7 +307,7 @@ int main(int argc,char **argv){
     }
     else if(route_ok(method,target,"/api/messages","GET")){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
       /* Dynamic out: any fixed cap fills oldest-first and newest
          messages silently vanish (owner stuck at 187, then 65533B).
@@ -345,8 +319,8 @@ int main(int argc,char **argv){
          with no message lines, so a client bug cannot silently
          resend the default page and double-count unread. */
       char sincebuf[32]="",limitbuf[32]="";
-      int since_present=query_value(buf,"since",sincebuf,sizeof sincebuf);
-      int limit_present=query_value(buf,"limit",limitbuf,sizeof limitbuf);
+      int since_present=tc_api_query_value(buf,"since",sincebuf,sizeof sincebuf);
+      int limit_present=tc_api_query_value(buf,"limit",limitbuf,sizeof limitbuf);
       tc_pagination page;
       int page_ok=tc_api_parse_pagination(
           since_present>0?sincebuf:NULL,
@@ -395,7 +369,7 @@ int main(int argc,char **argv){
     }
     else if(route_ok(method,target,"/api/tasks","GET")){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); tc_api_urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
       dyn out={0};
       sqlite3_prepare_v2(db,"SELECT t.id,a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);
@@ -408,9 +382,9 @@ int main(int argc,char **argv){
     else if(route_ok(method,target,"/api/post","POST")){
       char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
       char room[128],agent[128],text[4096],rtbuf[32]="0",presented[160]="";
-      if(field(body,"room",room,sizeof room)&&field(body,"agent",agent,sizeof agent)&&field(body,"body",text,sizeof text)){
+      if(tc_api_form_field(body,"room",room,sizeof room)&&tc_api_form_field(body,"agent",agent,sizeof agent)&&tc_api_form_field(body,"body",text,sizeof text)){
         canonicalize(room); canonicalize(agent); canonicalize(text);
-        field(body,"owner_token",presented,sizeof presented);
+        tc_api_form_field(body,"owner_token",presented,sizeof presented);
         /* security-02: coordinator/owner-role names are not
            claimable over the public endpoint (src/security).
            security-01: the owner name ("you": reserved yet public-
@@ -429,7 +403,7 @@ int main(int argc,char **argv){
         long ag=tc_ensure_agent(db,agent,"guest");
         long r=tc_ensure_room(db,room,"chat");
         tc_ensure_member(db,r,ag);
-        field(body,"reply_to",rtbuf,sizeof rtbuf);
+        tc_api_form_field(body,"reply_to",rtbuf,sizeof rtbuf);
         long newid=tc_post(db,r,ag,text,atol(rtbuf));
         if(strstr(text,"@brainGAS")){
           tc_add_task(db,r,bid,text,"order");

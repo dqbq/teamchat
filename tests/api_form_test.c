@@ -1,0 +1,62 @@
+/* arch-08: src/api/form pure-module guard. */
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "../src/api/form.h"
+
+static void dec(const char *in, const char *want)
+{
+    char buf[128];
+    snprintf(buf, sizeof buf, "%s", in);
+    tc_api_urldecode(buf);
+    assert(strcmp(buf, want) == 0);
+}
+
+int main(void)
+{
+    dec("hello+team", "hello team");
+    dec("%41%62%63", "Abc");
+    dec("%e2%82%ac", "\xe2\x82\xac"); /* UTF-8 bytes preserved */
+    dec("100%zz", "100%zz");          /* non-hex escape literal */
+    dec("a%00b", "a%00b");            /* NUL escape stays literal */
+    dec("trailing%", "trailing%");
+    dec("trailing%4", "trailing%4");
+    dec("", "");
+    tc_api_urldecode(NULL);           /* no-op, must not crash */
+
+    char out[64];
+    const char *body = "room=upgrade-lab&agent=arch-08&body=hi+there%21";
+    assert(tc_api_form_field(body, "room", out, sizeof out) == 1);
+    assert(strcmp(out, "upgrade-lab") == 0);
+    assert(tc_api_form_field(body, "body", out, sizeof out) == 1);
+    assert(strcmp(out, "hi there!") == 0);
+    /* Key must sit at a field boundary: "xroom" is not "room". */
+    assert(tc_api_form_field("xroom=no&room=yes", "room",
+                             out, sizeof out) == 1);
+    assert(strcmp(out, "yes") == 0);
+    assert(tc_api_form_field(body, "missing", out, sizeof out) == 0);
+    assert(tc_api_form_field(NULL, "room", out, sizeof out) == 0);
+    assert(tc_api_form_field(body, "room", out, 0) == 0);
+    /* Truncation keeps a terminated prefix, never overflows. */
+    char small[5];
+    assert(tc_api_form_field(body, "room", small, sizeof small) == 1);
+    assert(strcmp(small, "upgr") == 0);
+
+    const char *req = "GET /api/messages?room=lab&since=42&limit= HTTP/1.1";
+    assert(tc_api_query_value(req, "since", out, sizeof out) == 1);
+    assert(strcmp(out, "42") == 0);
+    assert(tc_api_query_value(req, "limit", out, sizeof out) == 1);
+    assert(strcmp(out, "") == 0);     /* present but empty */
+    assert(tc_api_query_value(req, "timeout", out, sizeof out) == 0);
+    /* xsince= must not masquerade as since=. */
+    assert(tc_api_query_value("GET /x?xsince=9 HTTP/1.1", "since",
+                              out, sizeof out) == 0);
+    /* Too long for out is -1, never a truncated valid prefix. */
+    char tiny[3];
+    assert(tc_api_query_value(req, "since", tiny, sizeof tiny) == 1);
+    assert(tc_api_query_value("GET /x?since=12345 HTTP/1.1", "since",
+                              tiny, sizeof tiny) == -1);
+
+    puts("api-form-ok");
+    return 0;
+}

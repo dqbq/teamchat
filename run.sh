@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/core/core.c src/security/reply_integrity.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c src/api/form.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -190,3 +190,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_consttime_test tests/security_con
 rm -f /tmp/test01-facade-edge.db
 cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/test01_facade_edge_test tests/test01_facade_edge_test.c src/core/teamchat.c src/core/core.c src/db/db.c src/security/reply_integrity.c -lsqlite3
 /tmp/test01_facade_edge_test
+
+# API form module (arch-08): urldecode/form-field/query-value single truth
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_form_test tests/api_form_test.c src/api/form.c
+/tmp/api_form_test
