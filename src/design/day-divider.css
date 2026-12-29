@@ -1,0 +1,91 @@
+/* teamchat day divider -- design-04.
+   Staged design half for the date separator between message
+   groups in a long room (Today / Yesterday / a date label).
+   No renderer consumes this yet: it defines the class contract
+   so a message-list grouping slice lands against stable tokens
+   instead of ad-hoc PAGE CSS. Consumes semantic and component
+   tokens only: no raw hex, no emoji, no new tokens, no PAGE
+   wiring here (wiring is a separate coordinated slice, same
+   staging as room-header.css and message-meta.css).
+   Load after tokens.css.
+   Class contract:
+     .tc-day-divider > .tc-day-divider__label
+   The divider is non-interactive: no cursor, no focus ring,
+   no tabindex. The label is words first; the rules either
+   side only guide the eye and never carry the date alone. */
+
+.tc-day-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-3);
+  min-width: 0;
+  margin-block: var(--tc-space-4);
+  color: var(--tc-text-muted);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  line-height: 1.4;
+}
+
+/* Hairlines either side of the label, from the border token
+   so light, dark and forced-colors themes stay in step. */
+.tc-day-divider::before,
+.tc-day-divider::after {
+  content: "";
+  flex: 1 1 auto;
+  min-width: var(--tc-space-4);
+  border-top: 1px solid var(--tc-border);
+}
+
+/* Date label: muted pill, tabular digits so dates align when
+   scanning, clips in CSS only so the full date stays in the
+   DOM and in any aria-label on the separator. */
+.tc-day-divider__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: var(--tc-badge-padding-block) var(--tc-badge-padding-inline);
+  background: var(--tc-surface);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-badge-radius);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Narrow screens: tighter gap and margin, label keeps the
+   centre and the hairlines shrink before the date clips. */
+@media (max-width: 560px) {
+  .tc-day-divider {
+    gap: var(--tc-space-2);
+    margin-block: var(--tc-space-3);
+  }
+  .tc-day-divider::before,
+  .tc-day-divider::after {
+    min-width: var(--tc-space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-day-divider,
+  .tc-day-divider__label {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-day-divider {
+    color: CanvasText;
+  }
+  .tc-day-divider::before,
+  .tc-day-divider::after {
+    border-top-color: CanvasText;
+  }
+  .tc-day-divider__label {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}
