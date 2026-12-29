@@ -89,3 +89,5 @@ python3 tests/http_guard.py
 # Loss vector module (arch-04): every loss class separately zero
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/loss_test tests/loss_test.c src/loss/loss.c
 /tmp/loss_test
+# Module boundary guard (arch-07): layers depend downward only
+python3 tests/module_boundaries.py
