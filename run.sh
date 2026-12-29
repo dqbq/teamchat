@@ -9,6 +9,7 @@ rm -f /tmp/teamchat-test.db; export TEAMCHAT_DB=/tmp/teamchat-test.db
 ./teamchat room lab "upgrade lab"
 ./teamchat assign lab prover "test task"
 ./teamchat post lab prover "hello team"
+./teamchat post lab prover @1 "reply to hello"
 ./teamchat read lab
 ./teamchat evolve lab
 echo OK
@@ -24,6 +25,7 @@ open('/tmp/page.js','w').write(script)
 for api in ('/api/rooms','/api/agents','/api/tasks?room=lab','/api/messages?room=lab'):
     body = urllib.request.urlopen('http://127.0.0.1:18099'+api).read().decode()
     assert body.strip(), api
+assert '#1' in urllib.request.urlopen('http://127.0.0.1:18099/api/messages?room=lab').read().decode()
 print('api smoke ok')
 PYEOF
 node --check /tmp/page.js && echo js-syntax-ok

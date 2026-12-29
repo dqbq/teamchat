@@ -36,19 +36,23 @@ static const char *PAGE =
 "<span style='margin-left:auto'>Name <input id=agent value=you size=10></span></header>"
 "<main><section class=card><h3>Rooms</h3><div id=rooms><span class=empty>loading…</span></div></section>"
 "<section class=card><h3 id=title>__ROOM__</h3><div id=log></div>"
+"<div id=replybar></div>"
 "<div class=row><input id=body placeholder='message… @brainGAS mention kore order dao'>"
 "<button class=send onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks><span class=empty>loading…</span></div></section></main>"
-"<script>let room='__ROOM__';const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\"/g,'&quot;').replace(/'/g,'&#39;');"
+"<script>let room='__ROOM__',replyTo=0,msgMap={};const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\"/g,'&quot;').replace(/'/g,'&#39;');"
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
 "async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\\n').filter(x=>x);"
 "rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
 "return '<button class=\"room'+(n==room?' on':'')+'\" data-n=\"'+esc(n)+'\" onclick=\"pick(this.dataset.n)\"># '+esc(n)+'<small>'+esc(l.slice(n.length+1).trim())+'</small></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
 "function pick(n){room=n;title.textContent=n;load();loadRooms();loadTasks()}"
-"async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let t=await txt('/api/messages?room='+encodeURIComponent(room));"
-"log.innerHTML=t.split('\\n').filter(x=>x).map(x=>{let i=x.indexOf(':');let a=x.slice(0,i),b=x.slice(i+1);"
-"return '<div class=\"m'+(a==agent.value?' me':'')+(b.includes('@brainGAS')?' ord':'')+'\"><span class=a>'+esc(a)+'</span>'+esc(b)+'</div>'}).join('')||'<span class=empty>no messages</span>';"
+"function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
+"function setReply(id){replyTo=id;let m=msgMap[id];replybar.style.display='block';replybar.innerHTML='reply to #'+id+' '+(m?esc(m.a)+':'+esc(m.b.slice(0,60)):'')+' <button class=rep onclick=clearReply()>cancel</button>';body.focus()}"
+"function clearReply(){replyTo=0;replybar.style.display='none';replybar.innerHTML=''}"
+"async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let t=await txt('/api/messages?room='+encodeURIComponent(room));let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});"
+"log.innerHTML=ms.map(m=>{let q=m.rid&&msgMap[m.rid]?'<span class=q>'+esc(msgMap[m.rid].a)+':'+esc(msgMap[m.rid].b.slice(0,80))+'</span>':(m.rid?'<span class=q>reply to #'+m.rid+'</span>':'');"
+"return '<div class=\"m'+(m.a==agent.value?' me':'')+(m.b.includes('@brainGAS')?' ord':'')+'\"><span class=a>'+esc(m.a)+'</span>'+(m.id?'<button class=rep onclick=setReply('+m.id+')>reply</button>':'')+q+esc(m.b)+'</div>'}).join('')||'<span class=empty>no messages</span>';"
 "if(near)log.scrollTop=log.scrollHeight}"
 "async function loadAgents(){let t=await txt('/api/agents');let ls=t.split('\\n').filter(x=>x);"
 "agents.innerHTML=ls.length?ls.map(l=>'<div class=item>'+esc(l)+'</div>').join(''):'<span class=empty>no agents api yet</span>'}"
@@ -56,7 +60,7 @@ static const char *PAGE =
 "tasks.innerHTML=ls.length?ls.map(l=>{let i=l.indexOf(' [');let j=l.indexOf('] ');"
 "return (i>0&&j>i)?'<div class=item><b>'+esc(l.slice(0,i))+'</b><span class=st>'+esc(l.slice(i+2,j))+'</span><br><small>'+esc(l.slice(j+2))+'</small></div>':'<div class=item>'+esc(l)+'</div>'}).join(''):'<span class=empty>no tasks</span>'}"
 "async function send(){if(!body.value)return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
-"body:new URLSearchParams({room:room,agent:agent.value,body:body.value})});body.value='';load();loadTasks();loadRooms()}"
+"body:new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo})});body.value='';clearReply();load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
@@ -93,6 +97,11 @@ int main(int argc,char **argv){
     "INSERT OR IGNORE INTO agents(name,role) VALUES('brainGAS','coordinator'),('you','owner');"
     "INSERT OR IGNORE INTO rooms(name,topic) VALUES('agi-lab','revolutionary invention: theorem-first');",
     NULL,NULL,&err);
+  { sqlite3_stmt *mst; sqlite3_prepare_v2(db,"PRAGMA table_info(messages)",-1,&mst,NULL); int has=0;
+    while(sqlite3_step(mst)==SQLITE_ROW)
+      if(!strcmp((const char*)sqlite3_column_text(mst,1),"reply_to")) has=1;
+    sqlite3_finalize(mst);
+    if(!has) sqlite3_exec(db,"ALTER TABLE messages ADD COLUMN reply_to INTEGER DEFAULT 0",NULL,NULL,NULL); }
   long rid=id_of("SELECT id FROM rooms WHERE name=?","agi-lab");
   long bid=id_of("SELECT id FROM agents WHERE name=?","brainGAS");
   long yid=id_of("SELECT id FROM agents WHERE name=?","you");
@@ -125,11 +134,14 @@ int main(int argc,char **argv){
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
       long r=id_of("SELECT id FROM rooms WHERE name=?",room);
       char out[65536]; out[0]=0;
-      sqlite3_prepare_v2(db,"SELECT a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
+      sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
       sqlite3_bind_int64(st,1,r);
       char lines[200][1024]; int cnt=0;
-      while(sqlite3_step(st)==SQLITE_ROW&&cnt<200)
-        snprintf(lines[cnt++],1024,"%s: %s",sqlite3_column_text(st,0),sqlite3_column_text(st,1));
+      while(sqlite3_step(st)==SQLITE_ROW&&cnt<200){
+        long long rt=sqlite3_column_int64(st,1);
+        if(rt) snprintf(lines[cnt++],1024,"#%lld >%lld %s: %s",sqlite3_column_int64(st,0),rt,sqlite3_column_text(st,2),sqlite3_column_text(st,3));
+        else snprintf(lines[cnt++],1024,"#%lld %s: %s",sqlite3_column_int64(st,0),sqlite3_column_text(st,2),sqlite3_column_text(st,3));
+      }
       sqlite3_finalize(st);
       for(int i=cnt-1;i>=0;i--){ if(strlen(out)+strlen(lines[i])+2<sizeof out){ strcat(out,lines[i]); strcat(out,"\n"); } }
       send_resp(c,"text/plain; charset=utf-8",out);
@@ -173,7 +185,7 @@ int main(int argc,char **argv){
     }
     else if(!strncmp(buf,"POST /api/post",14)){
       char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
-      char room[128],agent[128],text[4096];
+      char room[128],agent[128],text[4096],rtbuf[32]="0";
       if(field(body,"room",room,sizeof room)&&field(body,"agent",agent,sizeof agent)&&field(body,"body",text,sizeof text)&&text[0]){
         sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO agents(name,role) VALUES(?,'guest')",-1,&st,NULL);
         sqlite3_bind_text(st,1,agent,-1,SQLITE_TRANSIENT); sqlite3_step(st); sqlite3_finalize(st);
@@ -183,16 +195,20 @@ int main(int argc,char **argv){
         long ag=id_of("SELECT id FROM agents WHERE name=?",agent);
         sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO members VALUES(?,?)",-1,&st,NULL);
         sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,ag); sqlite3_step(st); sqlite3_finalize(st);
-        sqlite3_prepare_v2(db,"INSERT INTO messages(room_id,agent_id,body) VALUES(?,?,?)",-1,&st,NULL);
+        field(body,"reply_to",rtbuf,sizeof rtbuf);
+        sqlite3_prepare_v2(db,"INSERT INTO messages(room_id,agent_id,body,reply_to) VALUES(?,?,?,?)",-1,&st,NULL);
         sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,ag);
-        sqlite3_bind_text(st,3,text,-1,SQLITE_TRANSIENT); sqlite3_step(st); sqlite3_finalize(st);
+        sqlite3_bind_text(st,3,text,-1,SQLITE_TRANSIENT);
+        sqlite3_bind_int64(st,4,atol(rtbuf)); sqlite3_step(st); sqlite3_finalize(st);
+        long newid=sqlite3_last_insert_rowid(db);
         if(strstr(text,"@brainGAS")){
           sqlite3_prepare_v2(db,"INSERT INTO tasks(room_id,agent_id,task,status) VALUES(?,?,?,'order')",-1,&st,NULL);
           sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,bid);
           sqlite3_bind_text(st,3,text,-1,SQLITE_TRANSIENT); sqlite3_step(st); sqlite3_finalize(st);
-          sqlite3_prepare_v2(db,"INSERT INTO messages(room_id,agent_id,body) VALUES(?,?,?)",-1,&st,NULL);
+          sqlite3_prepare_v2(db,"INSERT INTO messages(room_id,agent_id,body,reply_to) VALUES(?,?,?,?)",-1,&st,NULL);
           sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,bid);
           sqlite3_bind_text(st,3,"order received, database-e save korechi. kaj shuru korchi.",-1,SQLITE_TRANSIENT);
+          sqlite3_bind_int64(st,4,newid);
           sqlite3_step(st); sqlite3_finalize(st);
         }
       }
