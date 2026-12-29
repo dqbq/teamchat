@@ -1,0 +1,130 @@
+/* teamchat message actions -- design-02.
+   Staged design half for the per-message action row (reply
+   today, more actions later). The PAGE .rep reply button is
+   still unstyled inline markup; this defines the class
+   contract so the wiring slice lands against stable tokens
+   instead of ad-hoc PAGE CSS. Consumes semantic and
+   component tokens only: no raw hex, no emoji, no new
+   tokens, no PAGE wiring here (wiring is a separate
+   coordinated slice, same staging as room-header.css and
+   message-meta.css). Load after tokens.css.
+   Class contract:
+     .tc-msg > .tc-msg__actions
+       > button.tc-msg__action (+ .tc-msg__action--reply?)
+   Every action carries a visible text label: owner/order
+   meaning is never colour alone, and an icon-only action
+   is not part of this contract. Actions stay visible (no
+   hover-only reveal) so touch and keyboard users reach the
+   same controls as mouse users. */
+
+.tc-msg__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tc-space-1) var(--tc-space-2);
+  min-width: 0;
+  margin-top: var(--tc-space-1);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  line-height: 1.45;
+}
+
+/* One action: a real tap target from the token, muted at
+   rest so the message body stays primary, full text colour
+   on hover. The label is words, never colour alone. */
+.tc-msg__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tc-space-1);
+  min-height: var(--tc-tap-min);
+  min-width: var(--tc-tap-min);
+  padding: var(--tc-space-1) var(--tc-space-3);
+  background: transparent;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-pill);
+  color: var(--tc-text-muted);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--tc-motion-badge),
+    color var(--tc-motion-badge);
+}
+
+.tc-msg__action:hover {
+  background: var(--tc-surface-raised);
+  color: var(--tc-text);
+}
+
+.tc-msg__action:active {
+  background: var(--tc-surface);
+  color: var(--tc-text);
+}
+
+.tc-msg__action:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Reply is the primary action: accent border, but the word
+   "Reply" in the label carries the meaning, not the hue. */
+.tc-msg__action--reply {
+  border-color: var(--tc-accent);
+  color: var(--tc-text);
+}
+
+/* Toggled-on action (e.g. reply target selected): raised
+   surface plus the pressed state in the DOM, so state is
+   announced, not only painted. */
+.tc-msg__action[aria-pressed="true"] {
+  background: var(--tc-surface-raised);
+  color: var(--tc-text);
+  box-shadow: inset 0 0 0 1px var(--tc-accent);
+}
+
+/* Disabled action stays legible and stops taking taps;
+   the reason belongs in nearby text, not in a tooltip. */
+.tc-msg__action:disabled {
+  color: var(--tc-text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Narrow screens: actions wrap under the body full-width
+   instead of squeezing the message text. */
+@media (max-width: 560px) {
+  .tc-msg__actions {
+    flex-basis: 100%;
+  }
+  .tc-msg__action {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-msg__action {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-msg__action {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+  .tc-msg__action--reply {
+    border-color: Highlight;
+  }
+  .tc-msg__action[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px Highlight;
+  }
+  .tc-msg__action:focus-visible {
+    outline-color: Highlight;
+  }
+  .tc-msg__action:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

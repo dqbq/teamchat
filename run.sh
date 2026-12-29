@@ -108,6 +108,7 @@ node tests/page_composer_reply.test.js
 node tests/page_room_list.test.js
 node tests/page_task_panel.test.js
 node tests/page_room_row.test.js
+node tests/message_actions_css.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
