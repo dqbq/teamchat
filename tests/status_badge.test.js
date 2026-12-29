@@ -1,0 +1,15 @@
+'use strict';
+const assert = require('assert');
+const { normalizeOrderStatus, renderStatusBadge } = require('../src/ui/components/status-badge.js');
+assert.strictEqual(normalizeOrderStatus('assigned'), 'received');
+assert.strictEqual(normalizeOrderStatus('in_progress'), 'working');
+assert.strictEqual(normalizeOrderStatus('completed'), 'done');
+assert.strictEqual(normalizeOrderStatus('bogus'), null);
+assert.strictEqual(renderStatusBadge({ status: 'bogus' }), '');
+const html = renderStatusBadge({ status: 'working', assignee: '<ui-01>' });
+assert(html.includes('tc-badge--working'), html);
+assert(html.includes('Working - &lt;ui-01&gt;'), html);
+assert(!html.includes('<ui-01>'), html);
+assert(html.includes('aria-label="Order status: Working, assigned to &lt;ui-01&gt;"'), html);
+assert(renderStatusBadge({ status: 'done' }).includes('>Done<'));
+console.log('status-badge-ok');
