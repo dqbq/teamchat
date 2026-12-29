@@ -13,6 +13,7 @@
      teamchat agent-counts <agent>
      teamchat room-cursor <room>
      teamchat doctor
+     teamchat task-status <task-id> <assigned|working|blocked|done>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,10 +40,18 @@ static void need_room_agent(const char *room,const char *agent,long *rid,long *a
   if(*rid<0){ fprintf(stderr,"error: no room %s\n",room); exit(1); }
   if(*aid<0){ fprintf(stderr,"error: no agent %s\n",agent); exit(1); }
 }
+/* arch-10: tc_task_get readback for task-status -- copies the
+   borrowed status out of callback scope so the CLI can refuse
+   to move an owner order (status "order" is a kind marker the
+   server stamps on @brainGAS orders, not a lifecycle state). */
+static int task_status_cb(void *ctx,const tc_task_view *t){
+  snprintf((char *)ctx,64,"%s",t->status?t->status:"");
+  return 0;
+}
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|doctor ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|doctor|task-status ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -95,9 +104,9 @@ int main(int argc,char **argv){
   }
   else if(!strcmp(cmd,"tasks")&&argc>=3){
     long rid=tc_room_id(db,argv[2]);
-    sqlite3_stmt *st=prep("SELECT a.name,t.task,t.status FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id");
+    sqlite3_stmt *st=prep("SELECT a.name,t.task,t.status,t.id FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id");
     sqlite3_bind_int64(st,1,rid);
-    while(sqlite3_step(st)==SQLITE_ROW) printf("%s [%s] %s\n",sqlite3_column_text(st,0),sqlite3_column_text(st,2),sqlite3_column_text(st,1));
+    while(sqlite3_step(st)==SQLITE_ROW) printf("%s [%s] [task#%lld] %s\n",sqlite3_column_text(st,0),sqlite3_column_text(st,2),sqlite3_column_int64(st,3),sqlite3_column_text(st,1));
     sqlite3_finalize(st);
   }
   else if(!strcmp(cmd,"evolve")&&argc>=3){
@@ -183,6 +192,47 @@ int main(int argc,char **argv){
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|doctor ...\n"); return 1; }
+  else if(!strcmp(cmd,"task-status")&&argc>=4){
+    /* arch-10: CLI wiring of tc_task_set_status (0.20.0, arch-01
+       #889), api-02/arch-06 facade pattern. The library keeps
+       status free-form caller vocabulary; the CLI is the edge
+       with a constrained vocabulary, so a typo ("workign")
+       cannot silently mint a new status bucket the PAGE task
+       parser ([a-z]+ status) would then misread. The id comes
+       from `tasks <room>` / /api/tasks [task#id]. An owner order
+       is refused: its status is a kind marker, not a state. */
+    static const char *const vocab[]={"assigned","working","blocked","done"};
+    char *end=NULL;
+    long tid=(argv[2][0]>='0'&&argv[2][0]<='9')?strtol(argv[2],&end,10):0;
+    if(tid<=0||!end||*end){
+      fprintf(stderr,"error: invalid task id %s\n",argv[2]); return 1;
+    }
+    int known=0;
+    for(size_t i=0;i<sizeof vocab/sizeof *vocab;i++)
+      if(!strcmp(argv[3],vocab[i])) known=1;
+    if(!known){
+      fprintf(stderr,"error: invalid status %s (assigned|working|blocked|done)\n",argv[3]);
+      return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    char current[64]="";
+    tc_error e=tc_task_get(h,tid,task_status_cb,current);
+    if(e==TC_ERR_NOT_FOUND){
+      fprintf(stderr,"error: no task #%ld\n",tid); tc_close(h); return 1;
+    }
+    if(e!=TC_OK){
+      fprintf(stderr,"error: task: %s\n",tc_strerror(e)); tc_close(h); return 1;
+    }
+    if(!strcmp(current,"order")){
+      fprintf(stderr,"error: task #%ld is an owner order, not an engineer task\n",tid);
+      tc_close(h); return 1;
+    }
+    e=tc_task_set_status(h,tid,argv[3]);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: status: %s\n",tc_strerror(e)); return 1; }
+    printf("task #%ld: %s\n",tid,argv[3]);
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|doctor|task-status ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }

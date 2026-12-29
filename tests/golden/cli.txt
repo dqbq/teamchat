@@ -10,6 +10,6 @@ assigned prover -> lab: test task
 brainGAS (coordinator)
 prover (mathematics)
 lab: upgrade lab (2 messages)
-prover [assigned] test task
+prover [assigned] [task#1] test task
 evolution report: room lab
   prover: 2 messages, 24 chars contributed
