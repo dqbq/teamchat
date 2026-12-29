@@ -27,10 +27,15 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 }
 
 // live markup: header wrapper + title heading, id and room
-// placeholder intact so pick() and __ROOM__ splice still work
+// placeholder intact so pick() and __ROOM__ splice still work.
+// #log no longer empty: design-05 (20b1f0c) intentionally wired
+// the loading empty-state as its initial content, pinned by
+// page_empty_state.test.js; header seam updated to match, not
+// weakened -- the loading child is asserted here too.
 assert(page.includes('<div class=tc-room-header>' +
   '<h3 id=title class=tc-room-header__title>__ROOM__</h3></div>' +
-  '<div id=log></div>'),
+  "<div id=log><div class='tc-empty-state " +
+  "tc-empty-state--loading' data-state=loading aria-busy=true>"),
   'room header title markup missing');
 assert(page.includes('function pick(n){room=n;title.textContent=n;'),
   'pick() title behaviour changed');
