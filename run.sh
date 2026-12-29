@@ -182,3 +182,9 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_route_guard_test tests/security_r
 # Security consttime module (security-01): secret compare, no early exit
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_consttime_test tests/security_consttime_test.c src/security/consttime.c
 /tmp/security_consttime_test
+
+# Facade edge guard (test-01): ensure idempotency, NULL/invalid
+# arguments, reply neutralisation, reopen persistence
+rm -f /tmp/test01-facade-edge.db
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/test01_facade_edge_test tests/test01_facade_edge_test.c src/core/teamchat.c src/core/core.c src/db/db.c src/security/reply_integrity.c -lsqlite3
+/tmp/test01_facade_edge_test
