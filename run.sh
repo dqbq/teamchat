@@ -79,3 +79,6 @@ node tests/status_badge.test.js
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
 python3 tests/security_input.py
+
+# HTTP guard regression (c-eng-06)
+python3 tests/http_guard.py
