@@ -64,7 +64,7 @@ static const char *PAGE =
    aria wiring (ui-01) unchanged. PAGE keeps #replybar as mount
    point inside the composer row, so the staged child :has wrap
    rule is adapted to a descendant :has here. */
-":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-space-4:16px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-order-accent:#ffc857;--tc-owner-accent:#7fe3a8;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-font-weight:600}"
+":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-space-4:16px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-order-accent:#ffc857;--tc-owner-accent:#7fe3a8;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-font-weight:600;--tc-header-h:56px;--tc-font-size-lg:16px}"
 "#replybar{flex:1 1 100%}#replybar:empty{display:none}"
 ".tc-composer:has(.tc-composer-reply){flex-wrap:wrap}"
 ".tc-composer-reply{display:flex;flex:1 1 100%;align-items:center;gap:var(--tc-space-2);min-width:0;padding:var(--tc-space-1) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-inline-start:3px solid var(--tc-accent);border-radius:var(--tc-radius-md);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}"
@@ -218,11 +218,28 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-msg__actions{flex-basis:100%}.tc-msg__action{flex:1 1 auto;justify-content:center}}"
 "@media(prefers-reduced-motion:reduce){.tc-msg__action{transition:none}}"
 "@media(forced-colors:active){.tc-msg__action{background:ButtonFace;border-color:ButtonText;color:ButtonText}.tc-msg__action--reply{border-color:Highlight}.tc-msg__action[aria-pressed=true]{box-shadow:inset 0 0 0 2px Highlight}.tc-msg__action:focus-visible{outline-color:Highlight}.tc-msg__action:disabled{color:GrayText;border-color:GrayText}}"
+/* ui-01: room-header.css (design-02 staged) wired into PAGE,
+   same pattern as ui-02/design-08/07/10/01/11/09/04: reuse
+   PAGE :root --tc-* aliases, no new colour values; header-h
+   and font-size-lg aliases added at their tokens.css values.
+   Only the title surface is wired: #title keeps its id and
+   pick() textContent behaviour, room name clips in CSS only.
+   Adaptations, named: wrapper is a div inside the card (the
+   staged header element is the page header's job), title
+   margin/text-transform reset because .card h3 styles panel
+   labels uppercase and a room name is an identifier, not a
+   label; __meta/__actions stay staged -- no fake message
+   count (room-list count is the real one) and no invented
+   header actions. */
+".tc-room-header{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tc-space-1) var(--tc-space-3);min-height:var(--tc-header-h);min-width:0;padding:var(--tc-space-2) var(--tc-space-4);background:var(--tc-surface);border-bottom:1px solid var(--tc-border);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.45}"
+".tc-room-header__title{margin:0;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--tc-font-size-lg);font-weight:600;text-transform:none;letter-spacing:normal}"
+"@media(max-width:560px){.tc-room-header{padding:var(--tc-space-2) var(--tc-space-3)}}"
+"@media(forced-colors:active){.tc-room-header{background:Canvas;border-bottom-color:CanvasText;color:CanvasText}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
-"<section class=card><h3 id=title>__ROOM__</h3><div id=log></div>"
+"<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title>__ROOM__</h3></div><div id=log></div>"
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class=send onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
