@@ -122,6 +122,7 @@ node tests/page_tokens_badge.test.js
 node tests/page_skip_link.test.js
 node tests/page_empty_state.test.js
 node tests/page_composer.test.js
+node tests/page_message_body.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

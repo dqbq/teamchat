@@ -9,8 +9,10 @@
    --owner is wired to the reserved owner name "you" (real API
    data, not the .me self signal) and --tc-owner-accent aliases
    the existing .m.me agent green, no new colour values;
-   body/quote/reply-button classes stay unwired until the
-   design-01 message-body slice. Static guard; CI judge. */
+   body/quote classes were unwired then; design-07 wired
+   them from message-body.css (guarded by
+   tests/page_message_body.test.js), reply-button class
+   still staged. Static guard; CI judge. */
 const assert = require('assert');
 const fs = require('fs');
 const page = fs.readFileSync('teamserver.c', 'utf8').replace(/\\"/g, '"');
@@ -35,8 +37,9 @@ assert(page.includes('<header class="tc-msg__head">' +
   'agent not in tc-msg__head/__agent spans');
 assert(page.includes(`'<span class="tc-msg__id">#'+m.id+'</span>'`),
   'message id not in tc-msg__id span');
-// body/quote/reply classes stay staged, not half-wired here
-for (const cls of ['tc-msg__body', 'tc-msg__quote', 'tc-msg__reply']) {
+// reply-button class stays staged (body/quote wired by
+// design-07 in its own slice, not half-wired here)
+for (const cls of ['tc-msg__reply']) {
   assert(!page.includes(cls), cls + ' wired outside its own slice');
 }
 

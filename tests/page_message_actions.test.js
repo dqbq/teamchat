@@ -28,16 +28,17 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 
 // live markup: actions row after quote/body, legacy .rep kept,
 // staged classes on the button, word label, aria + handler same
-assert(page.includes(`+'</header>'+q+esc(m.b)+(m.id?` +
+assert(page.includes(`+'</header>'+q+'<p class="tc-msg__body">` +
+  `'+esc(m.b)+'</p>'+(m.id?` +
   `'<div class="tc-msg__actions">` +
   `<button type="button" class="rep tc-msg__action ` +
   `tc-msg__action--reply" aria-label="Reply to message '+m.id+` +
   `' from '+esc(m.a)+'" onclick=setReply('+m.id+')>reply</button>` +
   `</div>':'')+'</div>'`),
   'reply action row missing tc-msg__actions/__action wiring');
-// body/quote stay staged, not half-wired here (day-divider
-// landed in its own design-03 slice with real date data)
-for (const cls of ['tc-msg__body', 'tc-msg__quote', 'tc-msg__reply']) {
+// reply-button class stays staged, not half-wired here
+// (body/quote landed in design-07's own message-body slice)
+for (const cls of ['tc-msg__reply']) {
   assert(!page.includes(cls), cls + ' wired outside its own slice');
 }
 

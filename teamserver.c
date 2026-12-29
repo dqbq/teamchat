@@ -349,6 +349,34 @@ static const char *PAGE =
 ".tc-composer-send:disabled{color:var(--tc-text-muted);background:var(--tc-surface-raised);border-color:var(--tc-border);cursor:not-allowed}"
 "@media(prefers-reduced-motion:reduce){.tc-composer-send{transition:none}}"
 "@media(forced-colors:active){.tc-composer-input,.tc-composer-send{border-color:ButtonText}.tc-composer-input:focus-visible,.tc-composer-send:focus-visible{outline-color:Highlight}.tc-composer-send:disabled{color:GrayText;border-color:GrayText}}"
+/* design-07: message-body.css (design-01 staged) body/quote
+   wired into PAGE, same pattern as prior staged slices: reuse
+   PAGE :root --tc-* tokens, no new colour values. Body moves
+   into a tc-msg__body paragraph (pre-wrap, so multi-line
+   messages keep their breaks; escaping unchanged) and the
+   quote strip gains the staged tc-msg__quote contract with
+   __quote-agent/__quote-body spans, legacy .q kept.
+   Adaptations, named: staged --tc-surface aliases the card
+   background itself, so the tc-msg surface uses
+   --tc-surface-raised (the old .m PAGE colour; .m.me still
+   wins on specificity); the quote stays a span, not the
+   staged button, because PAGE has no jump-to-message handler
+   and a fake interactive would lie -- so staged cursor,
+   hover and focus rules are dropped here; the staged
+   reply-button class stays staged, reply is already wired as
+   tc-msg__action (design-04). Owner/order edges keep the
+   staged 4px/6px widths, never colour alone. */
+".tc-msg{display:flex;flex-direction:column;gap:var(--tc-space-2);min-width:0;padding:var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-inline-start:3px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.45}"
+".tc-msg--owner{border-inline-start:4px solid var(--tc-owner-accent)}"
+".tc-msg--order{border-inline-start:6px solid var(--tc-order-accent);background:var(--tc-surface-raised)}"
+".tc-msg__body{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}"
+".tc-msg__quote{display:flex;align-items:baseline;gap:var(--tc-space-2);min-width:0;padding:var(--tc-space-1) var(--tc-space-2);background:var(--tc-bg);border:1px solid var(--tc-border);border-inline-start:3px solid var(--tc-accent);border-radius:var(--tc-radius-sm);color:var(--tc-text-muted);font-size:var(--tc-font-size-sm);text-align:start}"
+".tc-msg__quote-id{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap}"
+".tc-msg__quote-agent{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}"
+".tc-msg__quote-body{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}"
+"@media(max-width:560px){.tc-msg{padding:var(--tc-space-2)}}"
+"@media(prefers-reduced-motion:reduce){.tc-msg,.tc-msg__quote{transition:none}}"
+"@media(forced-colors:active){.tc-msg{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-msg--owner{border-inline-start:4px solid CanvasText}.tc-msg--order{border-inline-start:6px solid CanvasText}.tc-msg__quote{background:Canvas;border-color:CanvasText;color:CanvasText}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -371,8 +399,8 @@ static const char *PAGE =
 "function dayKeyOf(iso){let d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}"
 "function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
 "async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let [t,tt]=await Promise.all([txt('/api/messages?room='+encodeURIComponent(room)),txt('/api/message-times?room='+encodeURIComponent(room))]);let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});let times={};tt.split('\\n').forEach(l=>{let sp=l.indexOf(' ');if(l[0]=='#'&&sp>1)times[parseInt(l.slice(1,sp))]=l.slice(sp+1)});"
-"log.innerHTML=(()=>{let prev='';return ms.map(m=>{let iso=m.id?times[m.id]:'';let k=iso?dayKeyOf(iso):'';let div='';if(k&&k!=prev){prev=k;let lab=dayLabel(iso);div='<div class=\"tc-day-divider\" role=\"separator\" aria-label=\"'+esc(lab)+'\"><span class=\"tc-day-divider__label\">'+esc(lab)+'</span></div>'}let q=m.rid&&msgMap[m.rid]?'<span class=q>'+esc(msgMap[m.rid].a)+':'+esc(msgMap[m.rid].b.slice(0,80))+'</span>':(m.rid?'<span class=q>reply to #'+m.rid+'</span>':'');"
-"return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+esc(m.b)+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<div class=\"tc-empty-state tc-empty-state--empty\" data-state=\"empty\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M3 10h6l1.5 2h3L15 10h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><p class=\"tc-empty-state__title\">No messages yet</p><p class=\"tc-empty-state__body\">When something arrives, it will show up here.</p></div>';"
+"log.innerHTML=(()=>{let prev='';return ms.map(m=>{let iso=m.id?times[m.id]:'';let k=iso?dayKeyOf(iso):'';let div='';if(k&&k!=prev){prev=k;let lab=dayLabel(iso);div='<div class=\"tc-day-divider\" role=\"separator\" aria-label=\"'+esc(lab)+'\"><span class=\"tc-day-divider__label\">'+esc(lab)+'</span></div>'}let q=m.rid&&msgMap[m.rid]?'<span class=\"q tc-msg__quote\"><span class=\"tc-msg__quote-agent\">'+esc(msgMap[m.rid].a)+':</span><span class=\"tc-msg__quote-body\">'+esc(msgMap[m.rid].b.slice(0,80))+'</span></span>':(m.rid?'<span class=\"q tc-msg__quote\"><span class=\"tc-msg__quote-id\">reply to #'+m.rid+'</span></span>':'');"
+"return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+'<p class=\"tc-msg__body\">'+esc(m.b)+'</p>'+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<div class=\"tc-empty-state tc-empty-state--empty\" data-state=\"empty\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M3 10h6l1.5 2h3L15 10h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><p class=\"tc-empty-state__title\">No messages yet</p><p class=\"tc-empty-state__body\">When something arrives, it will show up here.</p></div>';"
 "if(near)log.scrollTop=log.scrollHeight}"
 "async function loadAgents(){let t=await txt('/api/agents');let ls=t.split('\\n').filter(x=>x);"
 "agents.innerHTML=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
