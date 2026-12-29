@@ -16,6 +16,7 @@
      teamchat doctor
      teamchat task-status <task-id> <assigned|working|blocked|done>
      teamchat search <room> <needle...>
+     teamchat member-check <room> <agent>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -63,7 +64,7 @@ static int search_cb(void *ctx,const tc_message_view *m){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -298,6 +299,35 @@ int main(int argc,char **argv){
     tc_close(h); free(needle);
     if(e!=TC_OK){ fprintf(stderr,"error: search: %s\n",tc_strerror(e)); return 1; }
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search ...\n"); return 1; }
+  else if(!strcmp(cmd,"member-check")&&argc>=4){
+    /* arch-10: CLI wiring of tc_member_check (0.21.0, arch-08
+       #979), which was facade-only: proven by header_test.c but
+       unreachable from the shipped CLI, so asking whether an
+       agent is assigned to a room still needed raw SQL or a
+       doomed post attempt. Same tc_open pattern as
+       agent-counts/room-counts: the facade answers 0 for an
+       absent room/agent id, but the CLI names both, so an
+       unknown name fails like every other CLI command. Exit
+       status is the verdict (0 member, 1 not member) so scripts
+       can gate on it without parsing, like doctor. Read-only:
+       checking never joins, so a non-member's later post is
+       still refused. */
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    long rid=0,aid=0;
+    if(tc_room_id_of(h,argv[2],&rid)!=TC_OK){
+      fprintf(stderr,"error: no room %s\n",argv[2]); tc_close(h); return 1;
+    }
+    if(tc_agent_id_of(h,argv[3],&aid)!=TC_OK){
+      fprintf(stderr,"error: no agent %s\n",argv[3]); tc_close(h); return 1;
+    }
+    int member=0;
+    tc_error e=tc_member_check(h,rid,aid,&member);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: member-check: %s\n",tc_strerror(e)); return 1; }
+    printf("%s in %s: %s\n",argv[3],argv[2],member?"member":"not member");
+    if(!member){ sqlite3_close(db); return 1; }
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }

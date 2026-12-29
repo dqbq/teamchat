@@ -144,6 +144,7 @@ python3 tests/arch07_room_counts_cli.py
 python3 tests/arch06_search_cli.py
 python3 tests/arch03_doctor_cli.py
 python3 tests/arch10_task_status_cli.py
+python3 tests/arch10_member_check_cli.py
 python3 tests/test02_wait_edge.py
 
 # Loss vector module (arch-04): every loss class separately zero
