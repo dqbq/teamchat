@@ -6,6 +6,11 @@
 #include <sqlite3.h>
 /* Open path, apply WAL/busy_timeout/synchronous/foreign_keys,
    create schema+indexes if absent, run migrations (reply_to).
-   Returns 0 on success, -1 on failure (db may be set for errmsg). */
+   Migration guard (db-02): PRAGMA user_version is checked
+   before any schema write -- 0 (legacy/pre-versioning)
+   migrates then stamps the supported version, the supported
+   version opens as-is, and a negative or newer version is
+   refused untouched. Returns 0 on success, -1 on failure
+   (db may be set for errmsg). */
 int tc_db_open(const char *path, sqlite3 **out);
 #endif

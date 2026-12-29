@@ -9,7 +9,8 @@ pattern). This guard seeds its own database through the CLI and
 pins:
 
 - a healthy database prints zero integrity/fk/orphan counts, a
-  live schema_version, user_version 0 (unset, documented), the
+  live schema_version, user_version 1 (stamped by the db-02
+  migration guard on open), the
   word healthy, and exits 0; a second run agrees exactly (the
   audit is read-only, it cannot move the cookie it reports);
 - hand-inserted orphan rows (a message in a missing room replying
@@ -55,7 +56,7 @@ assert m, out
 integ, fk, schema, user, orphans = (int(x) for x in m.groups())
 assert integ == 0 and fk == 0 and orphans == 0, out
 assert schema > 0, out
-assert user == 0, out
+assert user == 1, out
 assert 'doctor: healthy' in out, out
 assert 'messages_missing_room=0' in out, out
 assert 'dangling_replies=0' in out, out

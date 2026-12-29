@@ -533,7 +533,8 @@ int main(void) {
     /* DB integrity (db-02): this database was built entirely
      * through the facade, so the audit must report a sound
      * structure, no FK violations, a live schema cookie, and
-     * the still-unset user_version. A second call must agree
+     * user_version 1 stamped by the migration guard on open
+     * (db-02). A second call must agree
      * exactly -- the check is read-only, so it cannot move the
      * schema cookie it reports. */
     tc_db_integrity integ = {-1, -1, -1, -1};
@@ -541,7 +542,7 @@ int main(void) {
     if (integ.integrity_errors != 0) return 284;
     if (integ.fk_violations != 0) return 285;
     if (integ.schema_version <= 0) return 286;
-    if (integ.user_version != 0) return 287;   /* unset, documented */
+    if (integ.user_version != 1) return 287;   /* guard-stamped */
     tc_db_integrity integ2 = {-1, -1, -1, -1};
     if (tc_db_integrity_check(h, &integ2) != TC_OK) return 288;
     if (integ2.integrity_errors != integ.integrity_errors) return 289;

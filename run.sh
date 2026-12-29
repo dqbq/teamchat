@@ -74,6 +74,9 @@ kill $SRV
 # (CLI + server), init idempotent. Guards step-1 db module split.
 python3 tests/migration_old_db.py && echo old-db-migration-ok
 python3 tests/partial_migration.py
+# user_version migration guard (db-02): legacy stamps 1,
+# future/negative refused before any schema mutation
+python3 tests/db_user_version_guard.py
 
 # UI component unit test (ui-01 status-badge pure renderer)
 node tests/status_badge.test.js

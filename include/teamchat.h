@@ -360,10 +360,13 @@ typedef struct tc_db_integrity {
                               > 0 once the schema exists; use
                               it to detect a schema change, not
                               as an ordered release number */
-    long user_version;     /* application version slot; the
-                              library does not set it yet, so 0
-                              means unset/pre-versioning, not
-                              "version zero of the schema" */
+    long user_version;     /* application version slot, stamped
+                              by the migration guard on open
+                              (db-02): 1 is the schema this
+                              library writes; 0 on a handle
+                              means a legacy/pre-versioning
+                              file that has not been reopened
+                              since the guard landed */
 } tc_db_integrity;
 
 /* Fill *out with the audit above. out must not be NULL and is
