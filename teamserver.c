@@ -133,7 +133,26 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-room-row{padding:var(--tc-space-2)}}"
 "@media(prefers-reduced-motion:reduce){.tc-room-row{transition:none}}"
 "@media(forced-colors:active){.tc-room-row--active{border-color:currentColor}.tc-room-row:focus-visible{outline-color:Highlight}}"
-"@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
+"/* design-01: agent-row.css (design-07 staged) wired into PAGE
+   Agents panel, same pattern as ui-02/design-08/design-07/
+   design-10: reuse PAGE :root --tc-* aliases, no new colour
+   values. /api/agents lines are "name (role)" only, so rows
+   render __name/__role spans and aria-label from that real
+   data; __status/__last and --working/--waiting/--asking stay
+   staged until the API carries status/last-active, no fake
+   status claimed. Adaptations, named: staged --tc-surface
+   aliases the card background itself, so rows use
+   --tc-surface-raised (the old .item PAGE colour); min-height
+   is the staged --tc-agent-row-h value as a literal, like
+   room-row 48px, until tokens.css loads; margin-bottom keeps
+   the old .item list spacing (panel is not a flex list). */
+".tc-agent-row{display:flex;align-items:center;gap:var(--tc-space-2);min-height:48px;min-width:0;margin-bottom:var(--tc-space-2);padding:var(--tc-space-2) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.4}"
+".tc-agent-row__name{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}"
+".tc-agent-row__role{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--tc-text-muted);font-size:var(--tc-font-size-sm)}"
+"@media(max-width:560px){.tc-agent-row__role{display:none}}"
+"@media(prefers-reduced-motion:reduce){.tc-agent-row{transition:none}}"
+"@media(forced-colors:active){.tc-agent-row{background:Canvas;border-color:CanvasText;color:CanvasText}}"
+"@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}""
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -158,7 +177,8 @@ static const char *PAGE =
 "return '<div class=\"m'+(m.a==agent.value?' me':'')+(m.b.includes('@brainGAS')?' ord':'')+'\"><span class=a>'+esc(m.a)+'</span>'+(m.id?'<button type=\"button\" class=\"rep\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button>':'')+q+esc(m.b)+'</div>'}).join('')||'<span class=empty>no messages</span>';"
 "if(near)log.scrollTop=log.scrollHeight}"
 "async function loadAgents(){let t=await txt('/api/agents');let ls=t.split('\\n').filter(x=>x);"
-"agents.innerHTML=ls.length?ls.map(l=>'<div class=item>'+esc(l)+'</div>').join(''):'<span class=empty>no agents api yet</span>'}"
+"agents.innerHTML=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
+"return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>'}"
 "async function loadTasks(){let t=await txt('/api/tasks?room='+encodeURIComponent(room));let ls=t.split('\\n').filter(x=>x);"
 "let ps=ls.map(l=>{let i=l.indexOf(' [');let j=l.indexOf('] ');return (i>0&&j>i)?{a:l.slice(0,i),s:l.slice(i+2,j),x:l.slice(j+2)}:{a:'',s:'',x:l}});"
 "let ord=ps.filter(p=>p.a=='brainGAS'),tsk=ps.filter(p=>p.a!='brainGAS');"
