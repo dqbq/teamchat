@@ -12,6 +12,7 @@
 #include <signal.h>
 #include <sys/time.h>
 #include <sqlite3.h>
+#include "src/db/db.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -86,22 +87,10 @@ static long id_of(const char *sql,const char *v){
 int main(int argc,char **argv){
   int port=argc>1?atoi(argv[1]):8080;
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
-  if(sqlite3_open(path,&db)!=SQLITE_OK){ fprintf(stderr,"db open failed\n"); return 1; }
-  char *err=NULL;
-  sqlite3_exec(db,"PRAGMA journal_mode=WAL;PRAGMA busy_timeout=5000;PRAGMA synchronous=NORMAL;CREATE TABLE IF NOT EXISTS agents(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,role TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
-    "CREATE TABLE IF NOT EXISTS rooms(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,topic TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
-    "CREATE TABLE IF NOT EXISTS members(room_id INTEGER,agent_id INTEGER,PRIMARY KEY(room_id,agent_id));"
-    "CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY,room_id INTEGER,agent_id INTEGER,task TEXT NOT NULL,status TEXT DEFAULT 'assigned',created TEXT DEFAULT CURRENT_TIMESTAMP);"
-    "CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,room_id INTEGER,agent_id INTEGER,body TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
-    "CREATE INDEX IF NOT EXISTS idx_messages_room ON messages(room_id,id);""CREATE INDEX IF NOT EXISTS idx_tasks_room ON tasks(room_id,id);""CREATE INDEX IF NOT EXISTS idx_members_agent ON members(agent_id);"
-    "INSERT OR IGNORE INTO agents(name,role) VALUES('brainGAS','coordinator'),('you','owner');"
+  if(tc_db_open(path,&db)!=0){ fprintf(stderr,"db open failed\n"); return 1; }
+  sqlite3_exec(db,"INSERT OR IGNORE INTO agents(name,role) VALUES('brainGAS','coordinator'),('you','owner');"
     "INSERT OR IGNORE INTO rooms(name,topic) VALUES('agi-lab','revolutionary invention: theorem-first');",
-    NULL,NULL,&err);
-  { sqlite3_stmt *mst; sqlite3_prepare_v2(db,"PRAGMA table_info(messages)",-1,&mst,NULL); int has=0;
-    while(sqlite3_step(mst)==SQLITE_ROW)
-      if(!strcmp((const char*)sqlite3_column_text(mst,1),"reply_to")) has=1;
-    sqlite3_finalize(mst);
-    if(!has) sqlite3_exec(db,"ALTER TABLE messages ADD COLUMN reply_to INTEGER DEFAULT 0",NULL,NULL,NULL); }
+    NULL,NULL,NULL);
   long rid=id_of("SELECT id FROM rooms WHERE name=?","agi-lab");
   long bid=id_of("SELECT id FROM agents WHERE name=?","brainGAS");
   long yid=id_of("SELECT id FROM agents WHERE name=?","you");

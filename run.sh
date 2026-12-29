@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c -lsqlite3
 rm -f /tmp/teamchat-test.db; export TEAMCHAT_DB=/tmp/teamchat-test.db
 # Step-0 golden fixtures (owner #60 library refactor): freeze CLI behaviour
 # before any module split. Only db path + timestamps normalised.

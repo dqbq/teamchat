@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sqlite3.h>
+#include "src/db/db.h"
 
 static sqlite3 *db;
 static void die(const char *m){ fprintf(stderr,"error: %s: %s\n",m,sqlite3_errmsg(db)); exit(1); }
@@ -45,21 +46,7 @@ static void need_room_agent(const char *room,const char *agent,long *rid,long *a
 }
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
-  if(sqlite3_open(path,&db)!=SQLITE_OK) die("open");
-  exec_sql("PRAGMA journal_mode=WAL;PRAGMA busy_timeout=5000;PRAGMA synchronous=NORMAL;PRAGMA foreign_keys=ON;"
-    "CREATE TABLE IF NOT EXISTS agents(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,role TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
-    "CREATE TABLE IF NOT EXISTS rooms(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,topic TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
-    "CREATE TABLE IF NOT EXISTS members(room_id INTEGER REFERENCES rooms(id),agent_id INTEGER REFERENCES agents(id),PRIMARY KEY(room_id,agent_id));"
-    "CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY,room_id INTEGER REFERENCES rooms(id),agent_id INTEGER REFERENCES agents(id),task TEXT NOT NULL,status TEXT DEFAULT 'assigned',created TEXT DEFAULT CURRENT_TIMESTAMP);"
-    "CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,room_id INTEGER REFERENCES rooms(id),agent_id INTEGER REFERENCES agents(id),body TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
-    "CREATE INDEX IF NOT EXISTS idx_messages_room ON messages(room_id,id);""CREATE INDEX IF NOT EXISTS idx_tasks_room ON tasks(room_id,id);""CREATE INDEX IF NOT EXISTS idx_members_agent ON members(agent_id);");
-  { /* migration 1: messages.reply_to */
-    sqlite3_stmt *st=prep("PRAGMA table_info(messages)"); int has=0;
-    while(sqlite3_step(st)==SQLITE_ROW)
-      if(!strcmp((const char*)sqlite3_column_text(st,1),"reply_to")) has=1;
-    sqlite3_finalize(st);
-    if(!has) exec_sql("ALTER TABLE messages ADD COLUMN reply_to INTEGER DEFAULT 0");
-  }
+  if(tc_db_open(path,&db)!=0) die("open");
   if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
