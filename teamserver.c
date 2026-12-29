@@ -1,5 +1,5 @@
 /* teamserver: HTTP front-end for teamchat (C + SQLite).
-   Serves one static page; API: GET /api/messages?room=, POST /api/post
+   Serves one static page; API: GET /api/messages?room=, GET /api/wait?room=&since=&timeout=, POST /api/post
    body room=..&agent=..&body=.. (urlencoded). @brainGAS mentions are
    stored as orders in tasks table for the coordinator. */
 #define _POSIX_C_SOURCE 200809L
@@ -118,6 +118,33 @@ int main(int argc,char **argv){
       const char *cur=PAGE; const char *hit;
       while((hit=strstr(cur,"__ROOM__"))){ strncat(page,cur,hit-cur); strcat(page,dr); cur=hit+8; }
       strcat(page,cur); send_resp(c,"text/html",page); }
+    else if(!strncmp(buf,"GET /api/wait",13)){
+      /* Wake signal (arch-09): long-poll until a message newer than
+         since= arrives in room=, or timeout= seconds (clamp 0..25,
+         default 20). Returns new lines in /api/messages format,
+         empty body on timeout. Fork-per-connection: blocks nobody. */
+      char room[128]="agi-lab"; char *q=strstr(buf,"room=");
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
+      long since=0; q=strstr(buf,"since="); if(q) since=atol(q+6);
+      int timeout=20; q=strstr(buf,"timeout="); if(q) timeout=atoi(q+8);
+      if(timeout<0)timeout=0; if(timeout>25)timeout=25;
+      long r=id_of("SELECT id FROM rooms WHERE name=?",room);
+      char out[65536]; out[0]=0;
+      for(int waited=0;;waited+=200){
+        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? AND m.id>? ORDER BY m.id LIMIT 200",-1,&st,NULL);
+        sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,since);
+        while(sqlite3_step(st)==SQLITE_ROW){
+          char line[1024]; long long rt=sqlite3_column_int64(st,1);
+          if(rt) snprintf(line,sizeof line,"#%lld >%lld %s: %s\n",sqlite3_column_int64(st,0),rt,sqlite3_column_text(st,2),sqlite3_column_text(st,3));
+          else snprintf(line,sizeof line,"#%lld %s: %s\n",sqlite3_column_int64(st,0),sqlite3_column_text(st,2),sqlite3_column_text(st,3));
+          if(strlen(out)+strlen(line)<sizeof out) strcat(out,line);
+        }
+        sqlite3_finalize(st);
+        if(out[0]||waited>=timeout*1000) break;
+        struct timespec ts={0,200000000}; nanosleep(&ts,NULL);
+      }
+      send_resp(c,"text/plain; charset=utf-8",out);
+    }
     else if(!strncmp(buf,"GET /api/messages",17)){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }

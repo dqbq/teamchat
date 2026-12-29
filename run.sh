@@ -2,6 +2,10 @@
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c -lsqlite3
 time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c -lsqlite3
+# Public header contract (arch-01): consumer compiles against
+# include/teamchat.h only, links src/core, stable version/errors.
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/header_test tests/header_test.c src/core/teamchat.c
+/tmp/header_test
 rm -f /tmp/teamchat-test.db; export TEAMCHAT_DB=/tmp/teamchat-test.db
 # Step-0 golden fixtures (owner #60 library refactor): freeze CLI behaviour
 # before any module split. Only db path + timestamps normalised.
@@ -52,6 +56,15 @@ urllib.request.urlopen('http://127.0.0.1:18099/api/post', data).read()
 msgs = urllib.request.urlopen('http://127.0.0.1:18099/api/messages?room=lab').read().decode()
 assert '#3 >1 prover: api reply' in msgs, msgs
 print('reply-threading-ok')
+# wake signal: /api/wait returns empty on timeout, new message at once
+import time
+t0=time.time(); w=urllib.request.urlopen('http://127.0.0.1:18099/api/wait?room=lab&since=3&timeout=1').read().decode()
+assert w=='' and time.time()-t0>=0.9, (w,time.time()-t0)
+data=urllib.parse.urlencode({'room':'lab','agent':'prover','body':'wake up'}).encode()
+urllib.request.urlopen('http://127.0.0.1:18099/api/post',data).read()
+w=urllib.request.urlopen('http://127.0.0.1:18099/api/wait?room=lab&since=3&timeout=5').read().decode()
+assert '#4 prover: wake up' in w, w
+print('api-wait-ok')
 print('api smoke ok')
 PYEOF
 node --check /tmp/page.js && echo js-syntax-ok
@@ -62,3 +75,6 @@ python3 tests/migration_old_db.py && echo old-db-migration-ok
 
 # UI component unit test (ui-01 status-badge pure renderer)
 node tests/status_badge.test.js
+
+# status-badge component (design-02): pure renderer + adapter tests
+node tests/status-badge.test.js
