@@ -38,6 +38,20 @@ static int collect_room(void *ctx, const tc_room_view *r) {
     return s->stop_after && s->n >= s->stop_after;
 }
 
+struct seen_agents { long ids[8]; long counts[8]; char names[8][32]; char roles[8][32]; long n; long stop_after; };
+static int collect_agent(void *ctx, const tc_agent_view *a) {
+    struct seen_agents *s = ctx;
+    if (s->n < 8) {
+        s->ids[s->n] = a->id;
+        s->counts[s->n] = a->message_count;
+        snprintf(s->names[s->n], sizeof s->names[0], "%s", a->name);
+        snprintf(s->roles[s->n], sizeof s->roles[0], "%s", a->role);
+    }
+    s->n++;
+    if (!a->name[0]) return 99;
+    return s->stop_after && s->n >= s->stop_after;
+}
+
 int main(void) {
     if (TC_OK != 0) return 1;
     if (strcmp(tc_version_string(), TC_VERSION_STRING) != 0) return 2;
@@ -112,6 +126,24 @@ int main(void) {
     if (tc_rooms_list(h, -1, collect_room, &rstop, &count) != TC_ERR_INVALID) return 53;
     if (tc_rooms_list(h, 0, 0, 0, &count) != TC_ERR_INVALID) return 54;
     if (tc_rooms_list(0, 0, collect_room, &rstop, &count) != TC_ERR_INVALID) return 55;
+    /* Agent listing: arch-01 (2 messages) + a fresh agent (0). */
+    long agent2 = 0;
+    if (tc_agent_ensure(h, "arch-03", "architecture", &agent2) != TC_OK || agent2 <= agent) return 56;
+    struct seen_agents agents = {{0}, {0}, {{0}}, {{0}}, 0, 0};
+    if (tc_agents_list(h, 0, collect_agent, &agents, &count) != TC_OK) return 57;
+    if (count != 2 || agents.n != 2) return 58;
+    if (agents.ids[0] != agent || strcmp(agents.names[0], "arch-01") != 0) return 59;
+    if (strcmp(agents.roles[0], "architecture") != 0 || agents.counts[0] != 2) return 60;
+    if (agents.ids[1] != agent2 || strcmp(agents.names[1], "arch-03") != 0 || agents.counts[1] != 0) return 61;
+    struct seen_agents aone = {{0}, {0}, {{0}}, {{0}}, 0, 0};
+    if (tc_agents_list(h, 1, collect_agent, &aone, &count) != TC_OK) return 62;
+    if (count != 1 || aone.ids[0] != agent) return 63;  /* limit, oldest first */
+    struct seen_agents astop = {{0}, {0}, {{0}}, {{0}}, 0, 1};
+    if (tc_agents_list(h, 0, collect_agent, &astop, &count) != TC_OK) return 64;
+    if (count != 1 || astop.n != 1) return 65;         /* early stop, still TC_OK */
+    if (tc_agents_list(h, -1, collect_agent, &astop, &count) != TC_ERR_INVALID) return 66;
+    if (tc_agents_list(h, 0, 0, 0, &count) != TC_ERR_INVALID) return 67;
+    if (tc_agents_list(0, 0, collect_agent, &astop, &count) != TC_ERR_INVALID) return 68;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

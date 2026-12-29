@@ -200,3 +200,32 @@ tc_error tc_rooms_list(tc_handle *h, long limit,
     if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
     return TC_OK;
 }
+
+tc_error tc_agents_list(tc_handle *h, long limit,
+                        tc_agent_cb cb, void *ctx, long *out_count) {
+    if (!h || !h->db || limit < 0 || !cb) return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT a.id,a.name,a.role,COALESCE(a.created,''),"
+        "(SELECT COUNT(*) FROM messages m WHERE m.agent_id=a.id) "
+        "FROM agents a ORDER BY a.id LIMIT ?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, clamp_limit(limit));
+    long count = 0;
+    int rc;
+    while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
+        tc_agent_view view;
+        view.id = (long)sqlite3_column_int64(st, 0);
+        view.name = col_text(st, 1);
+        view.role = col_text(st, 2);
+        view.created = col_text(st, 3);
+        view.message_count = (long)sqlite3_column_int64(st, 4);
+        count++;
+        if (cb(ctx, &view) != 0) break; /* early stop is not an error */
+    }
+    sqlite3_finalize(st);
+    if (out_count) *out_count = count;
+    if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
+    return TC_OK;
+}

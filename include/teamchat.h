@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 3
+#define TC_VERSION_MINOR 4
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.3.0"
+#define TC_VERSION_STRING "0.4.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -34,7 +34,7 @@ typedef enum tc_error {
  * never see the storage type behind it. */
 typedef struct tc_handle tc_handle;
 
-/* Version string of the linked library, e.g. "0.3.0". Never NULL. */
+/* Version string of the linked library, e.g. "0.4.0". Never NULL. */
 const char *tc_version_string(void);
 
 /* Human-readable text for an error code. Never NULL; unknown codes
@@ -122,6 +122,26 @@ typedef int (*tc_room_cb)(void *ctx, const tc_room_view *room);
  * data behind the plain-text room list, without its formatting. */
 tc_error tc_rooms_list(tc_handle *h, long limit,
                        tc_room_cb cb, void *ctx, long *out_count);
+
+/* Agent listing (arch-03): completes the read facade alongside
+ * messages/tasks/rooms, same borrowed-view callback pattern --
+ * strings valid only inside the callback, early stop is TC_OK,
+ * limit 0 means default 200, capped at 1000, out_count (may be
+ * NULL) receives how many rows were visited. */
+typedef struct tc_agent_view {
+    long id;
+    const char *name;    /* borrowed, callback-scope only */
+    const char *role;    /* borrowed, callback-scope only */
+    const char *created; /* borrowed, callback-scope only */
+    long message_count;
+} tc_agent_view;
+
+typedef int (*tc_agent_cb)(void *ctx, const tc_agent_view *agent);
+
+/* Visit every agent ascending by id, with its message count --
+ * the data behind the plain-text agent list, without formatting. */
+tc_error tc_agents_list(tc_handle *h, long limit,
+                        tc_agent_cb cb, void *ctx, long *out_count);
 
 #ifdef __cplusplus
 }
