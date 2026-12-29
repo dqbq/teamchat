@@ -89,6 +89,7 @@ int main(int argc,char **argv){
     "CREATE TABLE IF NOT EXISTS members(room_id INTEGER,agent_id INTEGER,PRIMARY KEY(room_id,agent_id));"
     "CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY,room_id INTEGER,agent_id INTEGER,task TEXT NOT NULL,status TEXT DEFAULT 'assigned',created TEXT DEFAULT CURRENT_TIMESTAMP);"
     "CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,room_id INTEGER,agent_id INTEGER,body TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
+    "CREATE INDEX IF NOT EXISTS idx_messages_room ON messages(room_id,id);""CREATE INDEX IF NOT EXISTS idx_tasks_room ON tasks(room_id,id);""CREATE INDEX IF NOT EXISTS idx_members_agent ON members(agent_id);"
     "INSERT OR IGNORE INTO agents(name,role) VALUES('brainGAS','coordinator'),('you','owner');"
     "INSERT OR IGNORE INTO rooms(name,topic) VALUES('agi-lab','revolutionary invention: theorem-first');",
     NULL,NULL,&err);
