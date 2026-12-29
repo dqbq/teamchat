@@ -147,3 +147,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_escape_test tests/security_escape
 # Security reply integrity (security-02): reply_to same-room only
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_reply_integrity_test tests/security_reply_integrity_test.c src/core/core.c src/security/reply_integrity.c -lsqlite3
 /tmp/security_reply_integrity_test
+
+# DB health module (db-02): orphan/FK referential audit, read-only
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_health_test tests/db_health_test.c src/db/health.c -lsqlite3
+/tmp/db_health_test
