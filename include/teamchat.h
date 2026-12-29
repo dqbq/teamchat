@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 2
+#define TC_VERSION_MINOR 3
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.2.0"
+#define TC_VERSION_STRING "0.3.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -34,7 +34,7 @@ typedef enum tc_error {
  * never see the storage type behind it. */
 typedef struct tc_handle tc_handle;
 
-/* Version string of the linked library, e.g. "0.2.0". Never NULL. */
+/* Version string of the linked library, e.g. "0.3.0". Never NULL. */
 const char *tc_version_string(void);
 
 /* Human-readable text for an error code. Never NULL; unknown codes
@@ -85,6 +85,43 @@ typedef int (*tc_message_cb)(void *ctx, const tc_message_view *msg);
 tc_error tc_messages_since(tc_handle *h, long room_id, long since_id,
                            long limit, tc_message_cb cb, void *ctx,
                            long *out_count);
+
+/* Task/room listing (arch-02): same borrowed-view callback pattern
+ * as tc_messages_since -- strings valid only inside the callback,
+ * early stop is TC_OK, limit 0 means default 200, capped at 1000,
+ * out_count (may be NULL) receives how many rows were visited. */
+typedef struct tc_task_view {
+    long id;
+    long room_id;
+    long agent_id;
+    const char *agent_name; /* borrowed, callback-scope only */
+    const char *task;       /* borrowed, callback-scope only */
+    const char *status;     /* borrowed, callback-scope only */
+    const char *created;    /* borrowed, callback-scope only */
+} tc_task_view;
+
+typedef int (*tc_task_cb)(void *ctx, const tc_task_view *task);
+
+/* Visit tasks in room_id ascending by id (assignment order).
+ * Unknown room yields TC_OK with zero visited, matching
+ * tc_messages_since and the API handlers. */
+tc_error tc_tasks_in_room(tc_handle *h, long room_id, long limit,
+                          tc_task_cb cb, void *ctx, long *out_count);
+
+typedef struct tc_room_view {
+    long id;
+    const char *name;    /* borrowed, callback-scope only */
+    const char *topic;   /* borrowed, callback-scope only */
+    const char *created; /* borrowed, callback-scope only */
+    long message_count;
+} tc_room_view;
+
+typedef int (*tc_room_cb)(void *ctx, const tc_room_view *room);
+
+/* Visit every room ascending by id, with its message count -- the
+ * data behind the plain-text room list, without its formatting. */
+tc_error tc_rooms_list(tc_handle *h, long limit,
+                       tc_room_cb cb, void *ctx, long *out_count);
 
 #ifdef __cplusplus
 }

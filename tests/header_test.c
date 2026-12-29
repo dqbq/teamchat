@@ -14,6 +14,30 @@ static int collect(void *ctx, const tc_message_view *m) {
     return s->stop_after && s->n >= s->stop_after;
 }
 
+struct seen_tasks { long ids[8]; char statuses[8][16]; long n; long stop_after; };
+static int collect_task(void *ctx, const tc_task_view *t) {
+    struct seen_tasks *s = ctx;
+    if (s->n < 8) {
+        s->ids[s->n] = t->id;
+        snprintf(s->statuses[s->n], sizeof s->statuses[0], "%s", t->status);
+    }
+    s->n++;
+    if (!t->agent_name[0] || !t->task[0] || !t->status[0]) return 99;
+    return s->stop_after && s->n >= s->stop_after;
+}
+struct seen_rooms { long ids[8]; long counts[8]; char names[8][32]; long n; long stop_after; };
+static int collect_room(void *ctx, const tc_room_view *r) {
+    struct seen_rooms *s = ctx;
+    if (s->n < 8) {
+        s->ids[s->n] = r->id;
+        s->counts[s->n] = r->message_count;
+        snprintf(s->names[s->n], sizeof s->names[0], "%s", r->name);
+    }
+    s->n++;
+    if (!r->name[0]) return 99;
+    return s->stop_after && s->n >= s->stop_after;
+}
+
 int main(void) {
     if (TC_OK != 0) return 1;
     if (strcmp(tc_version_string(), TC_VERSION_STRING) != 0) return 2;
@@ -53,6 +77,41 @@ int main(void) {
     if (tc_messages_since(h, room, 0, -5, collect, &none, &count) != TC_ERR_INVALID) return 28;
     if (tc_messages_since(h, room, 0, 0, 0, 0, &count) != TC_ERR_INVALID) return 29;
     if (tc_messages_since(0, room, 0, 0, collect, &none, &count) != TC_ERR_INVALID) return 30;
+    /* Task listing: assign_task made one, add a second with status. */
+    long task2 = 0;
+    if (tc_task_add(h, room, agent, "listing API", "working", &task2) != TC_OK || task2 <= 0) return 31;
+    struct seen_tasks tasks = {{0}, {{0}}, 0, 0};
+    if (tc_tasks_in_room(h, room, 0, collect_task, &tasks, &count) != TC_OK) return 32;
+    if (count != 2 || tasks.n != 2 || tasks.ids[1] != task2) return 33;
+    if (strcmp(tasks.statuses[0], "assigned") != 0) return 34;
+    if (strcmp(tasks.statuses[1], "working") != 0) return 35;
+    struct seen_tasks tstop = {{0}, {{0}}, 0, 1};
+    if (tc_tasks_in_room(h, room, 0, collect_task, &tstop, &count) != TC_OK) return 36;
+    if (count != 1 || tstop.n != 1) return 37;        /* early stop, still TC_OK */
+    struct seen_tasks tnone = {{0}, {{0}}, 0, 0};
+    if (tc_tasks_in_room(h, 999999, 0, collect_task, &tnone, &count) != TC_OK) return 38;
+    if (count != 0 || tnone.n != 0) return 39;        /* absent room: empty */
+    if (tc_tasks_in_room(h, 0, 0, collect_task, &tnone, &count) != TC_ERR_INVALID) return 40;
+    if (tc_tasks_in_room(h, room, -1, collect_task, &tnone, &count) != TC_ERR_INVALID) return 41;
+    if (tc_tasks_in_room(h, room, 0, 0, 0, &count) != TC_ERR_INVALID) return 42;
+    if (tc_tasks_in_room(0, room, 0, collect_task, &tnone, &count) != TC_ERR_INVALID) return 43;
+    /* Room listing: lab (2 messages) + a fresh empty room. */
+    long room2 = 0;
+    if (tc_room_ensure(h, "agi-lab", "theorem-first", &room2) != TC_OK || room2 <= room) return 44;
+    struct seen_rooms rooms = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_rooms_list(h, 0, collect_room, &rooms, &count) != TC_OK) return 45;
+    if (count != 2 || rooms.n != 2) return 46;
+    if (rooms.ids[0] != room || strcmp(rooms.names[0], "lab") != 0 || rooms.counts[0] != 2) return 47;
+    if (rooms.ids[1] != room2 || strcmp(rooms.names[1], "agi-lab") != 0 || rooms.counts[1] != 0) return 48;
+    struct seen_rooms rone = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_rooms_list(h, 1, collect_room, &rone, &count) != TC_OK) return 49;
+    if (count != 1 || rone.ids[0] != room) return 50;  /* limit, oldest first */
+    struct seen_rooms rstop = {{0}, {0}, {{0}}, 0, 1};
+    if (tc_rooms_list(h, 0, collect_room, &rstop, &count) != TC_OK) return 51;
+    if (count != 1 || rstop.n != 1) return 52;         /* early stop, still TC_OK */
+    if (tc_rooms_list(h, -1, collect_room, &rstop, &count) != TC_ERR_INVALID) return 53;
+    if (tc_rooms_list(h, 0, 0, 0, &count) != TC_ERR_INVALID) return 54;
+    if (tc_rooms_list(0, 0, collect_room, &rstop, &count) != TC_ERR_INVALID) return 55;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;
