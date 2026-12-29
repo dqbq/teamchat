@@ -4,10 +4,10 @@
    message log in teamserver.c, following ui-02/design-08/07/
    10/01/11/09/04, ui-01, design-03/06 pattern. Log starts in
    the loading state; load() renders the empty state when a
-   room has no messages. Adaptations pinned: --error stays
-   staged because txt() swallows fetch failures into '' (an
-   error look would be faked data), __action stays staged (no
-   retry handler wired), and the renderer role/aria-live is
+   room has no messages. Adaptations pinned: --error and
+   __action were staged here and are wired by design-10
+   (page_empty_state_error.test.js owns that contract), and
+   the renderer role/aria-live is
    NOT carried over because the log re-renders wholesale
    every 3s and a live region would re-announce on every
    poll; aria-busy marks loading only. Side panels keep the
@@ -90,12 +90,16 @@ assert(page.includes('<p class="tc-empty-state__title">' +
 assert(!page.includes('<span class=empty>no messages</span>'),
   'old no-messages span still rendered');
 
-// adaptations stay honest: error/action staged, no live
-// region on a wholesale 3s re-render, side panels compact
-assert(!page.includes('tc-empty-state--error'),
-  'error state wired while txt() hides fetch failures');
-assert(!page.includes('tc-empty-state__action'),
-  'empty-state action wired without a retry handler');
+// adaptations stay honest: error/action wired by design-10
+// only with a real failure signal + retry handler (pinned
+// in page_empty_state_error.test.js), no live region on a
+// wholesale 3s re-render, side panels compact
+assert(page.includes('tc-empty-state--error') &&
+       page.includes('return r.ok?t:null'),
+  'error state present without txt() failure signal');
+assert(page.includes('tc-empty-state__action') &&
+       page.includes('data-action="retry-load"'),
+  'empty-state action present without retry handler');
 assert(!page.includes('aria-live='),
   'live region added to wholesale re-rendered log');
 assert(page.includes('<span class=empty>no rooms api yet</span>') &&

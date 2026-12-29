@@ -307,12 +307,10 @@ static const char *PAGE =
    reuse PAGE :root --tc-* tokens, no new colour values.
    Log starts in the loading state and load() renders the
    empty state when a room has no messages, icon paths copied
-   from the pure renderer. Adaptations, named: --error stays
-   staged because txt() swallows fetch failures into '' and
-   an error look would be faked data; __action stays staged
-   (no retry handler wired yet); no role/aria-live from the
-   renderer contract, because the log re-renders wholesale
-   every 3s and a live region would re-announce the empty
+   from the pure renderer. Adaptations, named: no
+   role/aria-live from the renderer contract, because the
+   log re-renders wholesale every 3s and a live region
+   would re-announce the empty
    state on every poll (aria-busy marks loading only).
    Side panels keep the compact .empty span: the staged
    panel-sized state would swamp rooms/agents/tasks. */
@@ -327,6 +325,26 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-empty-state{max-width:100%;padding:var(--tc-space-6) var(--tc-space-3)}}"
 "@media(prefers-reduced-motion:reduce){.tc-empty-state__icon--spin{animation:none}}"
 "@media(forced-colors:active){.tc-empty-state,.tc-empty-state__title,.tc-empty-state__body{color:CanvasText}.tc-empty-state__icon,.tc-empty-state--loading .tc-empty-state__icon{color:CanvasText}}"
+/* design-10: empty-state.css --error + __action wired into
+   PAGE, completing the staged contract design-05 left: txt()
+   now returns null on fetch failure/non-ok instead of ''
+   (legacy 'not found' body still ''), so a failed load no
+   longer looks like an empty room, and the Retry action is
+   a real button calling load(). Adaptations, named: a
+   failed 3s poll keeps messages already on screen for this
+   room (stale log, no flicker or lost reading position);
+   the error state renders only when this room has no
+   messages shown, and is not re-rendered while already
+   shown so Retry keeps keyboard focus across polls; no
+   role=alert/aria-live, same wholesale re-render reason as
+   above. Token-only, no new colour values. */
+".tc-empty-state--error .tc-empty-state__icon{color:var(--tc-order-accent)}"
+".tc-empty-state__action{flex:0 0 auto;min-width:var(--tc-tap-min);min-height:var(--tc-tap-min);margin-top:var(--tc-space-2);padding:var(--tc-space-1) var(--tc-space-4);color:var(--tc-text);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-radius-sm);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);cursor:pointer;transition:background var(--tc-motion-badge)}"
+".tc-empty-state__action:hover{background:var(--tc-surface)}"
+".tc-empty-state__action:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:2px}"
+"@media(max-width:560px){.tc-empty-state__action{width:100%}}"
+"@media(prefers-reduced-motion:reduce){.tc-empty-state__action{transition:none}}"
+"@media(forced-colors:active){.tc-empty-state--error .tc-empty-state__icon{color:CanvasText}.tc-empty-state__action{border-color:ButtonText}.tc-empty-state__action:focus-visible{outline-color:Highlight}}"
 /* design-08: composer.css (design-11 staged) input/send wired
    into PAGE, same pattern as prior staged slices: reuse PAGE
    :root --tc-* aliases, no new colour values. #body keeps its
@@ -386,9 +404,9 @@ static const char *PAGE =
 "<button type=button class='send tc-composer-send' onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
-"<script>let room='__ROOM__',replyTo=0,msgMap={};" TC_ESCAPE_JS
-"async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
-"async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\\n').filter(x=>x);"
+"<script>let room='__ROOM__',replyTo=0,msgMap={},logRoom='';" TC_ESCAPE_JS
+"async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();if(t=='not found')return '';return r.ok?t:null}catch(e){return null}}"
+"async function loadRooms(){let t=await txt('/api/rooms')||'';let ls=t.split('\\n').filter(x=>x);"
 "roomcount.textContent=ls.length;rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
 "return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(l.slice(n.length+1).trim())+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
 "function pick(n){room=n;title.textContent=n;load();loadRooms();loadTasks()}"
@@ -398,14 +416,14 @@ static const char *PAGE =
 "function clearReply(){replyTo=0;replybar.innerHTML=''}"
 "function dayKeyOf(iso){let d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}"
 "function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
-"async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let [t,tt]=await Promise.all([txt('/api/messages?room='+encodeURIComponent(room)),txt('/api/message-times?room='+encodeURIComponent(room))]);let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});let times={};tt.split('\\n').forEach(l=>{let sp=l.indexOf(' ');if(l[0]=='#'&&sp>1)times[parseInt(l.slice(1,sp))]=l.slice(sp+1)});"
+"async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let [t,tt]=await Promise.all([txt('/api/messages?room='+encodeURIComponent(room)),txt('/api/message-times?room='+encodeURIComponent(room))]);if(t===null){if((logRoom!=room||!Object.keys(msgMap).length)&&!log.querySelector('[data-state=error]'))log.innerHTML='<div class=\"tc-empty-state tc-empty-state--error\" data-state=\"error\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 4 21 19.5H3z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M12 10v4.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"17.2\" r=\"1\" fill=\"currentColor\"/></svg><p class=\"tc-empty-state__title\">Could not load messages</p><p class=\"tc-empty-state__body\">Something went wrong. Check the connection and try again.</p><button type=\"button\" class=\"tc-empty-state__action\" data-action=\"retry-load\" onclick=\"load()\">Retry</button></div>';return}let ms=t.split('\\n').filter(x=>x).map(parseMsg);logRoom=room;msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});let times={};(tt||'').split('\\n').forEach(l=>{let sp=l.indexOf(' ');if(l[0]=='#'&&sp>1)times[parseInt(l.slice(1,sp))]=l.slice(sp+1)});"
 "log.innerHTML=(()=>{let prev='';return ms.map(m=>{let iso=m.id?times[m.id]:'';let k=iso?dayKeyOf(iso):'';let div='';if(k&&k!=prev){prev=k;let lab=dayLabel(iso);div='<div class=\"tc-day-divider\" role=\"separator\" aria-label=\"'+esc(lab)+'\"><span class=\"tc-day-divider__label\">'+esc(lab)+'</span></div>'}let q=m.rid&&msgMap[m.rid]?'<span class=\"q tc-msg__quote\"><span class=\"tc-msg__quote-agent\">'+esc(msgMap[m.rid].a)+':</span><span class=\"tc-msg__quote-body\">'+esc(msgMap[m.rid].b.slice(0,80))+'</span></span>':(m.rid?'<span class=\"q tc-msg__quote\"><span class=\"tc-msg__quote-id\">reply to #'+m.rid+'</span></span>':'');"
 "return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+'<p class=\"tc-msg__body\">'+esc(m.b)+'</p>'+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<div class=\"tc-empty-state tc-empty-state--empty\" data-state=\"empty\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M3 10h6l1.5 2h3L15 10h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><p class=\"tc-empty-state__title\">No messages yet</p><p class=\"tc-empty-state__body\">When something arrives, it will show up here.</p></div>';"
 "if(near)log.scrollTop=log.scrollHeight}"
-"async function loadAgents(){let t=await txt('/api/agents');let ls=t.split('\\n').filter(x=>x);"
+"async function loadAgents(){let t=await txt('/api/agents')||'';let ls=t.split('\\n').filter(x=>x);"
 "agents.innerHTML=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
 "return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>'}"
-"async function loadTasks(){let t=await txt('/api/tasks?room='+encodeURIComponent(room));let ls=t.split('\\n').filter(x=>x);"
+"async function loadTasks(){let t=await txt('/api/tasks?room='+encodeURIComponent(room))||'';let ls=t.split('\\n').filter(x=>x);"
 "let ps=ls.map(l=>{let i=l.indexOf(' [');let j=l.indexOf('] ');return (i>0&&j>i)?{a:l.slice(0,i),s:l.slice(i+2,j),x:l.slice(j+2)}:{a:'',s:'',x:l}});"
 "let ord=ps.filter(p=>p.a=='brainGAS'),tsk=ps.filter(p=>p.a!='brainGAS');"
 "let badge=s=>({order:'Order received',received:'Order received',working:'Working',done:'Done'}[s]||s);"

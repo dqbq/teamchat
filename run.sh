@@ -121,6 +121,7 @@ node tests/page_day_divider.test.js
 node tests/page_tokens_badge.test.js
 node tests/page_skip_link.test.js
 node tests/page_empty_state.test.js
+node tests/page_empty_state_error.test.js
 node tests/page_composer.test.js
 node tests/page_message_body.test.js
 
