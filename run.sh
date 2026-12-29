@@ -85,6 +85,7 @@ node tests/new_messages_pill.test.js
 node tests/composer.test.js
 node tests/task_row.test.js
 node tests/reply_bar.test.js
+node tests/reply_bar_page.test.js
 node tests/order_card.test.js
 node tests/page_order_card.test.js
 
