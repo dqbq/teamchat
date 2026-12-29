@@ -187,8 +187,9 @@ static const char *PAGE =
    --tc-surface-raised (the old .item PAGE colour); min-height
    is the staged --tc-row-min value as a literal, like
    room-row/agent-row 48px, until tokens.css loads; panel list
-   gap replaces the old .item margin. Day-divider stays
-   staged: /api/messages carries no date, none faked. */
+   gap replaces the old .item margin. (Day-divider was staged
+   then: /api/messages carries no date; design-03 wired it
+   later from /api/message-times, none faked.) */
 ".tc-task-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--tc-space-1) var(--tc-space-2);min-height:48px;min-width:0;padding:var(--tc-space-2) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.45}"
 ".tc-task-row__agent{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}"
 ".tc-task-row__status{flex:0 0 auto;color:var(--tc-text-muted);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums;white-space:nowrap}"
@@ -206,8 +207,8 @@ static const char *PAGE =
    after the message it acts on. Label stays the word reply,
    never colour/icon alone; actions stay visible, no
    hover-only reveal. Body/quote classes stay staged for the
-   design-01 message-body slice; day-divider stays staged
-   until /api/messages carries real date data. */
+   design-01 message-body slice. (Day-divider was staged
+   then; design-03 wired it from /api/message-times.) */
 ".tc-msg__actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tc-space-1) var(--tc-space-2);min-width:0;margin-top:var(--tc-space-1);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);line-height:1.45}"
 ".tc-msg__action{display:inline-flex;align-items:center;gap:var(--tc-space-1);min-height:var(--tc-tap-min);min-width:var(--tc-tap-min);padding:var(--tc-space-1) var(--tc-space-3);background:transparent;border:1px solid var(--tc-border);border-radius:var(--tc-radius-pill);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-weight:600;cursor:pointer;transition:background-color var(--tc-motion-badge),color var(--tc-motion-badge)}"
 ".tc-msg__action:hover{background:var(--tc-surface-raised);color:var(--tc-text)}"
@@ -236,6 +237,24 @@ static const char *PAGE =
 ".tc-room-header__title{margin:0;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--tc-font-size-lg);font-weight:600;text-transform:none;letter-spacing:normal}"
 "@media(max-width:560px){.tc-room-header{padding:var(--tc-space-2) var(--tc-space-3)}}"
 "@media(forced-colors:active){.tc-room-header{background:Canvas;border-bottom-color:CanvasText;color:CanvasText}}"
+/* design-03: day-divider.css (design-04 staged) wired into
+   PAGE message log, same pattern as ui-02/design-08/07/10/
+   01/11/09/04 and ui-01: reuse PAGE :root --tc-* aliases,
+   no new colour values. Real date data only: load() also
+   fetches /api/message-times (c-eng-06) and groups by the
+   viewer's local calendar day, so a UTC evening never splits
+   a Dhaka day; messages with no/malformed time get no
+   divider and none is faked. Label is Today/Yesterday/a
+   locale date, words first, role=separator with aria-label.
+   Adaptation, named: staged label --tc-surface aliases the
+   card background itself, so the pill uses --tc-surface-
+   raised (the old .m PAGE colour) to stay visible. */
+".tc-day-divider{display:flex;align-items:center;gap:var(--tc-space-3);min-width:0;margin-block:var(--tc-space-4);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);line-height:1.4}"
+".tc-day-divider::before,.tc-day-divider::after{content:'';flex:1 1 auto;min-width:var(--tc-space-4);border-top:1px solid var(--tc-border)}"
+".tc-day-divider__label{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:var(--tc-badge-padding-block) var(--tc-badge-padding-inline);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-badge-radius);font-variant-numeric:tabular-nums;font-weight:600}"
+"@media(max-width:560px){.tc-day-divider{gap:var(--tc-space-2);margin-block:var(--tc-space-3)}.tc-day-divider::before,.tc-day-divider::after{min-width:var(--tc-space-2)}}"
+"@media(prefers-reduced-motion:reduce){.tc-day-divider,.tc-day-divider__label{transition:none;animation:none}}"
+"@media(forced-colors:active){.tc-day-divider{color:CanvasText}.tc-day-divider::before,.tc-day-divider::after{border-top-color:CanvasText}.tc-day-divider__label{background:Canvas;border-color:CanvasText;color:CanvasText}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -255,9 +274,11 @@ static const char *PAGE =
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
 "replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';body.focus()}"
 "function clearReply(){replyTo=0;replybar.innerHTML=''}"
-"async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let t=await txt('/api/messages?room='+encodeURIComponent(room));let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});"
-"log.innerHTML=ms.map(m=>{let q=m.rid&&msgMap[m.rid]?'<span class=q>'+esc(msgMap[m.rid].a)+':'+esc(msgMap[m.rid].b.slice(0,80))+'</span>':(m.rid?'<span class=q>reply to #'+m.rid+'</span>':'');"
-"return '<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+esc(m.b)+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')||'<span class=empty>no messages</span>';"
+"function dayKeyOf(iso){let d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}"
+"function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
+"async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let [t,tt]=await Promise.all([txt('/api/messages?room='+encodeURIComponent(room)),txt('/api/message-times?room='+encodeURIComponent(room))]);let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});let times={};tt.split('\\n').forEach(l=>{let sp=l.indexOf(' ');if(l[0]=='#'&&sp>1)times[parseInt(l.slice(1,sp))]=l.slice(sp+1)});"
+"log.innerHTML=(()=>{let prev='';return ms.map(m=>{let iso=m.id?times[m.id]:'';let k=iso?dayKeyOf(iso):'';let div='';if(k&&k!=prev){prev=k;let lab=dayLabel(iso);div='<div class=\"tc-day-divider\" role=\"separator\" aria-label=\"'+esc(lab)+'\"><span class=\"tc-day-divider__label\">'+esc(lab)+'</span></div>'}let q=m.rid&&msgMap[m.rid]?'<span class=q>'+esc(msgMap[m.rid].a)+':'+esc(msgMap[m.rid].b.slice(0,80))+'</span>':(m.rid?'<span class=q>reply to #'+m.rid+'</span>':'');"
+"return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+esc(m.b)+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<span class=empty>no messages</span>';"
 "if(near)log.scrollTop=log.scrollHeight}"
 "async function loadAgents(){let t=await txt('/api/agents');let ls=t.split('\\n').filter(x=>x);"
 "agents.innerHTML=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"

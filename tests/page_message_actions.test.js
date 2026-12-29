@@ -11,8 +11,9 @@
    row after the body. Label stays the word reply, never
    colour/icon alone; actions stay visible, no hover-only
    reveal. Body/quote classes stay staged for the design-01
-   message-body slice; day-divider stays staged until
-   /api/messages carries real date data, none faked.
+   message-body slice. (Day-divider was staged then;
+   design-03 wired it from /api/message-times, guarded by
+   tests/page_day_divider.test.js.)
    Static guard; CI judge, no local build. */
 const assert = require('assert');
 const fs = require('fs');
@@ -34,9 +35,9 @@ assert(page.includes(`+'</header>'+q+esc(m.b)+(m.id?` +
   `' from '+esc(m.a)+'" onclick=setReply('+m.id+')>reply</button>` +
   `</div>':'')+'</div>'`),
   'reply action row missing tc-msg__actions/__action wiring');
-// body/quote/day-divider stay staged, not half-wired here
-for (const cls of ['tc-msg__body', 'tc-msg__quote', 'tc-msg__reply',
-                   'tc-day-divider']) {
+// body/quote stay staged, not half-wired here (day-divider
+// landed in its own design-03 slice with real date data)
+for (const cls of ['tc-msg__body', 'tc-msg__quote', 'tc-msg__reply']) {
   assert(!page.includes(cls), cls + ' wired outside its own slice');
 }
 

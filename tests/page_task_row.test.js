@@ -12,8 +12,9 @@
    the staged --tc-row-min value as a literal until
    tokens.css loads. Pivot note: my first slice this round
    wired agent-row, but design-01 1a44f4b landed it in
-   parallel, so that duplicate was dropped. Day-divider
-   stays staged: /api/messages carries no date, none faked.
+   parallel, so that duplicate was dropped. (Day-divider was
+   staged then: /api/messages carries no date; design-03
+   wired it from /api/message-times, none faked.)
    Static guard; CI judge, no local build. */
 const assert = require('assert');
 const fs = require('fs');
@@ -41,11 +42,12 @@ assert(page.includes(`+'<span class="tc-task-row__task">'+esc(p.x)+'</span></div
 assert(page.includes(`:'<div class="tc-task-row">` +
   `<span class="tc-task-row__task">'+esc(p.x)+'</span></div>'`),
   'agentless task line lost __task fallback');
-// status is words, not the old badge-ish .st chip, and no
-// day divider is faked without date data
+// status is words, not the old badge-ish .st chip; day
+// divider landed in design-03's slice on real
+// /api/message-times data (guarded there), never faked here
 assert(!page.includes('<span class=st>'), 'old .st status chip remains');
-assert(!page.includes('tc-day-divider'),
-  'day divider rendered without date data');
+assert(page.includes(`txt('/api/message-times?room='`),
+  'day divider present without its real date-data endpoint');
 
 // PAGE style wires the staged selectors
 for (const sel of ['.tc-task-row{display:flex;align-items:baseline;' +

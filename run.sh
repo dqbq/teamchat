@@ -114,6 +114,7 @@ node tests/page_message_meta.test.js
 node tests/page_task_row.test.js
 node tests/page_message_actions.test.js
 node tests/page_room_header.test.js
+node tests/page_day_divider.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
