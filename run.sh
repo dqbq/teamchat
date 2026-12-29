@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c src/core/core.c src/security/reply_integrity.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/core/core.c src/security/reply_integrity.c -lsqlite3
 time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
@@ -116,6 +116,7 @@ python3 tests/test01_pagination_edge.py
 python3 tests/test02_route_method_edge.py
 python3 tests/test01_route_alias_edge.py
 python3 tests/api01_route_guard_edge.py
+python3 tests/api02_agent_counts_cli.py
 python3 tests/test02_wait_edge.py
 
 # Loss vector module (arch-04): every loss class separately zero

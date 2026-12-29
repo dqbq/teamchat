@@ -10,6 +10,7 @@
      teamchat post <room> <agent> [@replyid] <message...>
      teamchat read <room>
      teamchat agents | rooms | tasks <room> | evolve <room>
+     teamchat agent-counts <agent>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,6 +18,7 @@
 #include <sqlite3.h>
 #include "src/db/db.h"
 #include "src/core/core.h"
+#include "teamchat.h" /* public facade (api-02: agent-counts) */
 
 static sqlite3 *db;
 static void die(const char *m){ fprintf(stderr,"error: %s: %s\n",m,sqlite3_errmsg(db)); exit(1); }
@@ -38,7 +40,7 @@ static void need_room_agent(const char *room,const char *agent,long *rid,long *a
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -108,6 +110,25 @@ int main(int argc,char **argv){
       printf("  %s: %lld messages, %lld chars contributed\n",sqlite3_column_text(st,0),sqlite3_column_int64(st,1),sqlite3_column_int64(st,2));
     sqlite3_finalize(st);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve ...\n"); return 1; }
+  else if(!strcmp(cmd,"agent-counts")&&argc>=3){
+    /* api-02: first CLI wiring of the public facade -- tc_count_agent
+       (0.14.0, arch-02 #769) through tc_open/tc_agent_id_of, so the
+       shipped CLI proves the library path instead of raw SQL. The
+       facade counts an unknown id as zeros; the CLI names an agent,
+       so an unknown name fails like every other CLI command. */
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    long aid=0;
+    if(tc_agent_id_of(h,argv[2],&aid)!=TC_OK){
+      fprintf(stderr,"error: no agent %s\n",argv[2]); tc_close(h); return 1;
+    }
+    tc_agent_counts c;
+    tc_error e=tc_count_agent(h,aid,&c);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: counts: %s\n",tc_strerror(e)); return 1; }
+    printf("%s: %ld messages, %ld tasks, %ld rooms\n",
+           argv[2],c.messages,c.tasks,c.rooms);
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
