@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 9
+#define TC_VERSION_MINOR 10
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.9.0"
+#define TC_VERSION_STRING "0.10.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -242,6 +242,18 @@ typedef int (*tc_room_activity_cb)(void *ctx,
 tc_error tc_rooms_by_activity(tc_handle *h, long limit,
                               tc_room_activity_cb cb, void *ctx,
                               long *out_count);
+
+/* Rooms-for-agent listing (arch-09): the inverse of
+ * tc_members_in_room -- which rooms an agent belongs to, reusing
+ * the borrowed tc_room_view/tc_room_cb of tc_rooms_list (strings
+ * valid only inside the callback, message_count included, early
+ * stop is TC_OK, limit 0 means default 200, capped at 1000,
+ * out_count (may be NULL) receives how many rows were visited).
+ * Ascending by room id. Unknown agent yields TC_OK with zero
+ * visited, matching the other listings; rooms the agent is not
+ * a member of never appear. */
+tc_error tc_rooms_for_agent(tc_handle *h, long agent_id, long limit,
+                            tc_room_cb cb, void *ctx, long *out_count);
 
 #ifdef __cplusplus
 }

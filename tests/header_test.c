@@ -308,6 +308,29 @@ int main(void) {
     if (tc_rooms_by_activity(h, -1, collect_activity, &act2, &count) != TC_ERR_INVALID) return 161;
     if (tc_rooms_by_activity(h, 0, 0, 0, &count) != TC_ERR_INVALID) return 162;
     if (tc_rooms_by_activity(0, 0, collect_activity, &act2, &count) != TC_ERR_INVALID) return 163;
+    /* Rooms-for-agent: arch-03 is in lab + agi-lab, arch-01 only
+     * in lab. Lab holds 3 messages, agi-lab 1 (activity msg4). */
+    struct seen_rooms mine = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_rooms_for_agent(h, agent2, 0, collect_room, &mine, &count) != TC_OK) return 164;
+    if (count != 2 || mine.n != 2) return 165;
+    if (mine.ids[0] != room || strcmp(mine.names[0], "lab") != 0 || mine.counts[0] != 3) return 166;
+    if (mine.ids[1] != room2 || strcmp(mine.names[1], "agi-lab") != 0 || mine.counts[1] != 1) return 167;
+    struct seen_rooms only = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_rooms_for_agent(h, agent, 0, collect_room, &only, &count) != TC_OK) return 168;
+    if (count != 1 || only.ids[0] != room) return 169;  /* non-member room excluded */
+    struct seen_rooms mlim = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_rooms_for_agent(h, agent2, 1, collect_room, &mlim, &count) != TC_OK) return 170;
+    if (count != 1 || mlim.ids[0] != room) return 171;  /* limit, oldest first */
+    struct seen_rooms mstop2 = {{0}, {0}, {{0}}, 0, 1};
+    if (tc_rooms_for_agent(h, agent2, 0, collect_room, &mstop2, &count) != TC_OK) return 172;
+    if (count != 1 || mstop2.n != 1) return 173;        /* early stop, still TC_OK */
+    struct seen_rooms mnone2 = {{0}, {0}, {{0}}, 0, 0};
+    if (tc_rooms_for_agent(h, 999999, 0, collect_room, &mnone2, &count) != TC_OK) return 174;
+    if (count != 0 || mnone2.n != 0) return 175;        /* absent agent: empty */
+    if (tc_rooms_for_agent(h, 0, 0, collect_room, &mnone2, &count) != TC_ERR_INVALID) return 176;
+    if (tc_rooms_for_agent(h, agent2, -1, collect_room, &mnone2, &count) != TC_ERR_INVALID) return 177;
+    if (tc_rooms_for_agent(h, agent2, 0, 0, 0, &count) != TC_ERR_INVALID) return 178;
+    if (tc_rooms_for_agent(0, agent2, 0, collect_room, &mnone2, &count) != TC_ERR_INVALID) return 179;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;
