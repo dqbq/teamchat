@@ -1,0 +1,150 @@
+/* teamchat task panel -- design-06.
+   Staged design half for the tasks panel planned by
+   src/ui/components/task-panel.js: owner orders partitioned
+   above engineer tasks, each section sorted by the planner.
+   This file styles the panel shell only -- section, heading,
+   count, list and empty state. The rows inside keep their own
+   slices (task-row.css, order-card.css, badge.css), so no row
+   class is styled here and the wiring slice can load each
+   module once, in a clear order.
+   Consumes semantic and component tokens only: no raw hex,
+   no emoji, no new tokens, no PAGE wiring here (wiring is a
+   separate coordinated slice, same staging as day-divider.css
+   and composer-reply.css). Load after tokens.css.
+   Class contract:
+     .tc-task-panel
+       > .tc-task-panel__section (--orders | --tasks)
+           > .tc-task-panel__head
+               > .tc-task-panel__title + .tc-task-panel__count
+           > .tc-task-panel__list
+       > .tc-task-panel__empty
+   Section kind is never colour alone: the heading words carry
+   it, the orders edge is wider as well as accented. */
+
+.tc-task-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tc-space-4);
+  min-width: 0;
+  padding: var(--tc-space-3);
+  background: var(--tc-surface);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.45;
+}
+
+.tc-task-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tc-space-2);
+  min-width: 0;
+  padding-inline-start: var(--tc-space-3);
+  border-inline-start: 1px solid var(--tc-border);
+}
+
+/* Owner orders first and unmistakable: wider accent edge,
+   not colour alone, so forced-colors keeps the distinction
+   through the heading words and the edge weight. */
+.tc-task-panel__section--orders {
+  border-inline-start: 3px solid var(--tc-order-accent);
+}
+
+.tc-task-panel__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tc-space-2);
+  min-width: 0;
+}
+
+.tc-task-panel__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--tc-font-size-sm);
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* Count pill from badge tokens; tabular digits so the count
+   does not jitter when a refetch changes it. */
+.tc-task-panel__count {
+  flex: 0 0 auto;
+  padding: var(--tc-badge-padding-block) var(--tc-badge-padding-inline);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-badge-radius);
+  color: var(--tc-text-muted);
+  font-size: var(--tc-badge-font-size);
+  font-weight: var(--tc-badge-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-task-panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tc-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Planner isEmpty: words, muted, centred in the shell; the
+   empty-state.css module owns any richer empty rendering. */
+.tc-task-panel__empty {
+  padding: var(--tc-space-4) var(--tc-space-3);
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Narrow screens: tighter shell, heading may wrap under the
+   count instead of clipping the section name away. */
+@media (max-width: 560px) {
+  .tc-task-panel {
+    gap: var(--tc-space-3);
+    padding: var(--tc-space-2);
+  }
+  .tc-task-panel__head {
+    flex-wrap: wrap;
+  }
+  .tc-task-panel__section {
+    padding-inline-start: var(--tc-space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-task-panel,
+  .tc-task-panel__section,
+  .tc-task-panel__count {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-task-panel {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+  .tc-task-panel__section,
+  .tc-task-panel__section--orders {
+    border-inline-start-color: CanvasText;
+  }
+  .tc-task-panel__count {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+  .tc-task-panel__empty {
+    color: CanvasText;
+  }
+}
