@@ -71,6 +71,9 @@ long tc_post(sqlite3 *db,long room_id,long agent_id,
   sqlite3_bind_int64(st,1,room_id); sqlite3_bind_int64(st,2,agent_id);
   sqlite3_bind_text(st,3,body,-1,SQLITE_TRANSIENT);
   sqlite3_bind_int64(st,4,reply_to);
-  sqlite3_step(st); sqlite3_finalize(st);
+  int rc=sqlite3_step(st); sqlite3_finalize(st);
+  /* security-01: a failed insert must not report the previous
+     rowid as success -- callers answer ok only on a real row. */
+  if(rc!=SQLITE_DONE) return -1;
   return sqlite3_last_insert_rowid(db);
 }

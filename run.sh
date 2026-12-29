@@ -127,6 +127,9 @@ node tests/page_message_body.test.js
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
 python3 tests/security_input.py
+# Post-landing regression (security-01): full-body read incl.
+# Expect: 100-continue, truthful non-2xx on every rejection
+python3 tests/security01_post_landing.py
 
 # HTTP guard regression (c-eng-06)
 python3 tests/http_guard.py

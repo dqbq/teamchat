@@ -477,6 +477,78 @@ static void send_resp_status(int c,int status,const char *reason,
   free(h); }
 static void send_resp(int c,const char *type,const char *body){
   send_resp_status(c,200,"OK",type,body); }
+/* Read one whole request (security-01, post-not-landing bug):
+   the old single read() answered "ok" to whatever first packet
+   arrived. curl sends Expect: 100-continue for bodies over ~1KB
+   and waits before sending the body, so the server replied ok
+   to the headers alone and closed -- the post silently never
+   landed (short posts without Expect landed, long agent
+   opinions did not). Now: read until the header block plus
+   Content-Length body bytes have arrived (or EOF/timeout/full
+   buffer), answering 100 Continue when asked. complete=0 when
+   the declared body never fully arrived, so the POST handler
+   can refuse truthfully instead of faking ok. */
+static int ascii_ieq(const char *a,const char *b,size_t n){
+  for(size_t i=0;i<n;i++){
+    int x=(unsigned char)a[i],y=(unsigned char)b[i];
+    if(x>='A'&&x<='Z') x+='a'-'A';
+    if(y>='A'&&y<='Z') y+='a'-'A';
+    if(x!=y) return 0;
+  }
+  return 1;
+}
+static long header_content_length(const char *buf,size_t hlen){
+  long cl=-1;
+  for(size_t i=0;i<hlen;i++){
+    if(i&&buf[i-1]!='\n') continue;
+    if(i+15>hlen||!ascii_ieq(buf+i,"content-length:",15)) continue;
+    const char *p=buf+i+15;
+    while(*p==' '||*p=='\t') p++;
+    if(*p<'0'||*p>'9') return -2;
+    long v=0;
+    while(*p>='0'&&*p<='9'){
+      if(v>1000000) return 1000001;
+      v=v*10+(*p-'0'); p++;
+    }
+    cl=v;
+  }
+  return cl;
+}
+static int header_expect_continue(const char *buf,size_t hlen){
+  for(size_t i=0;i+12<=hlen;i++)
+    if(ascii_ieq(buf+i,"100-continue",12)) return 1;
+  return 0;
+}
+static int read_request(int c,char *buf,size_t cap,
+                        long *cl_out,int *complete_out){
+  size_t n=0,hlen=0; long cl=-1; int sent_continue=0;
+  *cl_out=-1; *complete_out=0; buf[0]=0;
+  for(;;){
+    if(!hlen){
+      for(size_t i=0;i+3<n;i++)
+        if(!memcmp(buf+i,"\r\n\r\n",4)){ hlen=i+4; break; }
+      if(!hlen)
+        for(size_t i=0;i+1<n;i++)
+          if(!memcmp(buf+i,"\n\n",2)){ hlen=i+2; break; }
+      if(hlen){ cl=header_content_length(buf,hlen); *cl_out=cl; }
+    }
+    if(hlen){
+      if(cl<=0){ *complete_out=1; break; }
+      if(n-hlen>=(size_t)cl){ *complete_out=1; break; }
+      if(!sent_continue&&header_expect_continue(buf,hlen)){
+        write_all(c,"HTTP/1.1 100 Continue\r\n\r\n",25);
+        sent_continue=1;
+      }
+    }
+    if(n+1>=cap) break;
+    ssize_t r=read(c,buf+n,cap-1-n);
+    if(r<0&&errno==EINTR) continue;
+    if(r<=0) break;
+    n+=(size_t)r; buf[n]=0;
+  }
+  buf[n]=0;
+  return (int)n;
+}
 /* Exact-route dispatch (api-02 wiring security-02's route_guard):
    copy method/target out of the request line without touching buf
    (handlers read query values from target only;
@@ -540,7 +612,10 @@ int main(int argc,char **argv){
     struct timeval tv={5,0};
     setsockopt(c,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof tv);
     setsockopt(c,SOL_SOCKET,SO_SNDTIMEO,&tv,sizeof tv);
-    char buf[16384]; int n=read(c,buf,sizeof buf-1); if(n<=0){close(c); if(pid==0)_exit(0); continue;} buf[n]=0;
+    char buf[16384]; long content_length=-1; int request_complete=0;
+    int n=read_request(c,buf,sizeof buf,&content_length,
+                       &request_complete);
+    if(n<=0){close(c); if(pid==0)_exit(0); continue;}
     char method[16],target[2048];
     parse_request_line(buf,method,sizeof method,target,sizeof target);
     if(route_ok(method,target,"/","GET")
@@ -765,9 +840,28 @@ int main(int argc,char **argv){
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(route_ok(method,target,"/api/post","POST")){
-      char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
-      char room[128],agent[128],text[4096],rtbuf[32]="0",presented[160]="";
-      if(tc_api_form_field(body,"room",room,sizeof room)&&tc_api_form_field(body,"agent",agent,sizeof agent)&&tc_api_form_field(body,"body",text,sizeof text)){
+      /* Truthful verdicts (security-01): this handler used to
+         answer 200 "ok" unconditionally, so every rejection
+         below (reserved name, oversized body, missing fields,
+         owner-token deny, incomplete body) looked like a landed
+         post. 200 "ok" now means a row was inserted; every
+         other outcome is a non-2xx with a plain reason. */
+      char *body=strstr(buf,"\r\n\r\n");
+      if(body) body+=4;
+      else { body=strstr(buf,"\n\n"); body=body?body+2:buf+strlen(buf); }
+      /* text holds a whole allowed body: the old 4096 buffer
+         silently truncated long posts that did land. */
+      char room[128],agent[128],text[8193],rtbuf[32]="0",presented[160]="";
+      int status=200; const char *resp="ok";
+      if(content_length>TC_SECURITY_MAX_BODY){
+        status=413; resp="body too large\n";
+      }else if(!request_complete){
+        status=400; resp="incomplete body\n";
+      }else if(!tc_api_form_field(body,"room",room,sizeof room)
+               ||!tc_api_form_field(body,"agent",agent,sizeof agent)
+               ||!tc_api_form_field(body,"body",text,sizeof text)){
+        status=400; resp="missing room/agent/body\n";
+      }else{
         canonicalize(room); canonicalize(agent); canonicalize(text);
         tc_api_form_field(body,"owner_token",presented,sizeof presented);
         /* security-02: coordinator/owner-role names are not
@@ -780,27 +874,42 @@ int main(int argc,char **argv){
            presented token is only compared, never stored/logged. */
         int is_owner_name=tc_security_is_reserved_agent(agent)
                           &&tc_security_public_post_allowed(agent);
-        if(room[0]&&agent[0]&&text[0]&&tc_security_public_post_allowed(agent)
-           &&tc_security_body_allowed(strlen(body))
-           &&tc_owner_token_post_allowed(is_owner_name,
+        if(!room[0]||!agent[0]||!text[0]){
+          status=400; resp="empty room/agent/body\n";
+        }else if(!tc_security_public_post_allowed(agent)){
+          /* brainGAS/owner stay unclaimable over HTTP by design;
+             the bug was answering ok. Coordinator posts via CLI. */
+          status=403; resp="reserved agent name\n";
+        }else if(!tc_security_body_allowed(strlen(body))){
+          status=413; resp="body too large\n";
+        }else if(!tc_owner_token_post_allowed(is_owner_name,
                                         getenv("TEAMCHAT_OWNER_TOKEN"),
                                         presented[0]?presented:NULL)){
+          status=403; resp="owner token required\n";
+        }else{
         long ag=tc_ensure_agent(db,agent,"guest");
         long r=tc_ensure_room(db,room,"chat");
-        tc_ensure_member(db,r,ag);
+        if(ag>0&&r>0) tc_ensure_member(db,r,ag);
         tc_api_form_field(body,"reply_to",rtbuf,sizeof rtbuf);
         /* security-02: strict digits-only reply_to parse; junk
            suffix/sign/overflow neutralises to 0 (body still
            lands), never atol's prefix-or-overflow guess. */
         long reply_to=0; tc_security_reply_parse(rtbuf,&reply_to);
-        long newid=tc_post(db,r,ag,text,reply_to);
-        if(strstr(text,"@brainGAS")){
+        long newid=(ag>0&&r>0)?tc_post(db,r,ag,text,reply_to):-1;
+        if(newid<=0){
+          status=500; resp="post failed\n";
+        }else if(strstr(text,"@brainGAS")){
           tc_add_task(db,r,bid,text,"order");
           tc_post(db,r,bid,"order received, database-e save korechi. kaj shuru korchi.",newid);
         }
         }
       }
-      send_resp(c,"text/plain","ok");
+      send_resp_status(c,status,
+                       status==200?"OK":status==400?"Bad Request":
+                       status==403?"Forbidden":
+                       status==413?"Payload Too Large":
+                       "Internal Server Error",
+                       "text/plain",resp);
     }
     else if(route_wrong_method(method,target))
       send_resp_status(c,405,"Method Not Allowed","text/plain",

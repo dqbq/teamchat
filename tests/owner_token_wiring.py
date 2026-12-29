@@ -12,6 +12,7 @@ PAGE or stored messages.
 import os
 import subprocess
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -39,12 +40,20 @@ def start(extra_env):
 
 
 def post(agent, body, token=None):
+    # security-01: denied posts now answer 403 instead of a fake
+    # 200 "ok"; return the status so callers can pin it.
     data = {"room": "lab", "agent": agent, "body": body}
     if token is not None:
         data["owner_token"] = token
-    urllib.request.urlopen(
-        BASE + "/api/post",
-        urllib.parse.urlencode(data).encode(), timeout=2).read()
+    try:
+        with urllib.request.urlopen(
+                BASE + "/api/post",
+                urllib.parse.urlencode(data).encode(), timeout=2) as r:
+            r.read()
+            return r.status
+    except urllib.error.HTTPError as e:
+        e.read()
+        return e.code
 
 
 def messages():
@@ -66,13 +75,14 @@ try:
     assert "owner_token" in page, "PAGE must send owner_token field"
     assert TOKEN not in page, "configured token leaked into PAGE"
 
-    post("you", "owner-no-token")
-    post("you", "owner-wrong-token", token="wrong-token-value-xx")
-    post("YOU", "owner-case-no-token")
-    post("brainGAS", "coordinator-with-token", token=TOKEN)
-    post("prover", "ordinary-no-token")
-    post("you", "owner-correct-token", token=TOKEN)
-    post("You", "owner-case-correct-token", token=TOKEN)
+    assert post("you", "owner-no-token") == 403
+    assert post("you", "owner-wrong-token",
+                token="wrong-token-value-xx") == 403
+    assert post("YOU", "owner-case-no-token") == 403
+    assert post("brainGAS", "coordinator-with-token", token=TOKEN) == 403
+    assert post("prover", "ordinary-no-token") == 200
+    assert post("you", "owner-correct-token", token=TOKEN) == 200
+    assert post("You", "owner-case-correct-token", token=TOKEN) == 200
 
     msgs = messages()
     assert "owner-no-token" not in msgs, msgs
@@ -90,7 +100,7 @@ finally:
 # No token configured: fail-open, owner PAGE identity still posts.
 srv = start({})
 try:
-    post("you", "owner-fail-open")
+    assert post("you", "owner-fail-open") == 200
     assert "you: owner-fail-open" in messages()
 finally:
     srv.terminate()
@@ -101,9 +111,10 @@ finally:
 # silently disable the gate. Ordinary names are unaffected.
 srv = start({"TEAMCHAT_OWNER_TOKEN": "short"})
 try:
-    post("you", "owner-invalid-config")
-    post("you", "owner-invalid-config-presented", token="short")
-    post("prover", "ordinary-invalid-config")
+    assert post("you", "owner-invalid-config") == 403
+    assert post("you", "owner-invalid-config-presented",
+                token="short") == 403
+    assert post("prover", "ordinary-invalid-config") == 200
     msgs = messages()
     assert "owner-invalid-config" not in msgs, msgs
     assert "ordinary-invalid-config" in msgs, msgs
