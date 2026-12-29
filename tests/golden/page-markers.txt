@@ -1,0 +1,12 @@
+id=rooms
+id=log
+id=agents
+id=tasks
+id=body
+id=agent
+/api/rooms
+/api/agents
+/api/tasks?room=
+/api/messages?room=
+/api/post
+ngrok-skip-browser-warning

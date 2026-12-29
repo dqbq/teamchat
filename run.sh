@@ -3,6 +3,9 @@ set -eu
 time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c -lsqlite3
 time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c -lsqlite3
 rm -f /tmp/teamchat-test.db; export TEAMCHAT_DB=/tmp/teamchat-test.db
+# Step-0 golden fixtures (owner #60 library refactor): freeze CLI behaviour
+# before any module split. Only db path + timestamps normalised.
+{
 ./teamchat init
 ./teamchat agent brainGAS coordinator
 ./teamchat agent prover mathematics
@@ -11,7 +14,13 @@ rm -f /tmp/teamchat-test.db; export TEAMCHAT_DB=/tmp/teamchat-test.db
 ./teamchat post lab prover "hello team"
 ./teamchat post lab prover @1 "reply to hello"
 ./teamchat read lab
+./teamchat agents
+./teamchat rooms
+./teamchat tasks lab
 ./teamchat evolve lab
+} > /tmp/cli.out
+sed -E 's|database ready: .*|database ready: <db>|; s|^[0-9-]+ [0-9:]+ \| |<ts> | |' /tmp/cli.out > /tmp/cli.norm
+diff -u tests/golden/cli.txt /tmp/cli.norm && echo golden-cli-ok
 echo OK
 # JS syntax guard: loading bug came from PAGE script quoting thrice.
 TEAMCHAT_DB=/tmp/teamchat-test.db ./teamserver 18099 &
@@ -22,9 +31,17 @@ import re, urllib.parse, urllib.request
 page = urllib.request.urlopen('http://127.0.0.1:18099/').read().decode()
 script = re.search(r'<script>(.*)</script>', page, re.S).group(1)
 open('/tmp/page.js','w').write(script)
-for api in ('/api/rooms','/api/agents','/api/tasks?room=lab','/api/messages?room=lab'):
+# Golden API bodies: byte-for-byte freeze before module split (step-0).
+golden = {'/api/rooms':'api-rooms.txt','/api/agents':'api-agents.txt',
+          '/api/tasks?room=lab':'api-tasks.txt','/api/messages?room=lab':'api-messages.txt'}
+for api, fname in golden.items():
     body = urllib.request.urlopen('http://127.0.0.1:18099'+api).read().decode()
-    assert body.strip(), api
+    want = open('tests/golden/'+fname).read()
+    assert body == want, (api, repr(body), repr(want))
+print('golden-api-ok')
+for marker in open('tests/golden/page-markers.txt').read().splitlines():
+    assert marker in page, marker
+print('golden-page-ok')
 # reply_to regression: CLI-seeded reply must keep its parent in the API format,
 # and a POST /api/post reply_to must round-trip the same way.
 msgs = urllib.request.urlopen('http://127.0.0.1:18099/api/messages?room=lab').read().decode()
