@@ -359,8 +359,9 @@ int main(int argc,char **argv){
            claimable over the public endpoint (src/security).
            security-01: the owner name ("you": reserved yet public-
            allowed) additionally needs the configured owner token
-           when TEAMCHAT_OWNER_TOKEN is set; unset/invalid config
-           stays fail-open so the owner is never locked out. The
+           when TEAMCHAT_OWNER_TOKEN is set; unset config stays
+           fail-open so the owner is never locked out, but a
+           set-but-invalid token fails closed (security-02). The
            presented token is only compared, never stored/logged. */
         int is_owner_name=tc_security_is_reserved_agent(agent)
                           &&tc_security_public_post_allowed(agent);

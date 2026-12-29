@@ -41,7 +41,13 @@ int main(void) {
     assert(tc_owner_token_post_allowed(0, tok, "wrong") == 1);
     assert(tc_owner_token_post_allowed(1, NULL, NULL) == 1); /* fail-open */
     assert(tc_owner_token_post_allowed(1, "", NULL) == 1);
-    assert(tc_owner_token_post_allowed(1, "short", NULL) == 1);
+    /* Set-but-invalid config fails closed: a typo'd env token must
+       not silently disable the gate. Even presenting the same invalid
+       string does not open it; ordinary names stay unaffected. */
+    assert(tc_owner_token_post_allowed(1, "short", NULL) == 0);
+    assert(tc_owner_token_post_allowed(1, "short", "short") == 0);
+    assert(tc_owner_token_post_allowed(1, "has space in it ok?", NULL) == 0);
+    assert(tc_owner_token_post_allowed(0, "short", NULL) == 1);
     assert(tc_owner_token_post_allowed(1, tok, tok) == 1);
     assert(tc_owner_token_post_allowed(1, tok, NULL) == 0);
     assert(tc_owner_token_post_allowed(1, tok, "") == 0);

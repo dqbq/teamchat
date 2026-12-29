@@ -5,7 +5,8 @@ With TEAMCHAT_OWNER_TOKEN configured, public posts as the owner name
 ("you", any case variant) must present the matching owner_token form
 field; ordinary names need no token, and brainGAS stays unclaimable
 even with the token. With no token configured the gate is fail-open
-(owner never locked out). The token must never be reflected in the
+(owner never locked out); with a set-but-invalid token it fails
+closed for the owner name. The token must never be reflected in the
 PAGE or stored messages.
 """
 import os
@@ -91,6 +92,21 @@ srv = start({})
 try:
     post("you", "owner-fail-open")
     assert "you: owner-fail-open" in messages()
+finally:
+    srv.terminate()
+    srv.wait(timeout=5)
+
+# Set-but-invalid token (too short): fail-closed for the owner name,
+# even presenting the same string -- a typo'd env value must not
+# silently disable the gate. Ordinary names are unaffected.
+srv = start({"TEAMCHAT_OWNER_TOKEN": "short"})
+try:
+    post("you", "owner-invalid-config")
+    post("you", "owner-invalid-config-presented", token="short")
+    post("prover", "ordinary-invalid-config")
+    msgs = messages()
+    assert "owner-invalid-config" not in msgs, msgs
+    assert "ordinary-invalid-config" in msgs, msgs
 finally:
     srv.terminate()
     srv.wait(timeout=5)

@@ -40,5 +40,13 @@ int tc_owner_token_post_allowed(int is_owner_name,
                                 const char *configured,
                                 const char *presented) {
     if (!is_owner_name) return 1;
-    return tc_owner_token_decide(configured, presented) != TC_OWNER_DENY;
+    /* Unset/empty: no token exists yet, fail-open (see header).
+     * Set but invalid (too short/long, whitespace/control): the
+     * operator meant to gate the owner name, so fail CLOSED --
+     * silently disabling the gate on a typo'd env value would leave
+     * the owner believing "you" is protected while anyone can claim
+     * it. Fix or unset the env var to reopen. */
+    if (!configured || !configured[0]) return 1;
+    if (!tc_owner_token_config_valid(configured)) return 0;
+    return tc_owner_token_decide(configured, presented) == TC_OWNER_ALLOW;
 }
