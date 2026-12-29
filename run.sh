@@ -86,6 +86,7 @@ node tests/composer.test.js
 node tests/task_row.test.js
 node tests/reply_bar.test.js
 node tests/order_card.test.js
+node tests/page_order_card.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
