@@ -1,0 +1,38 @@
+/* teamchat skeleton loading placeholders (design-10).
+   Staged only: not wired into PAGE yet. Consumes design-10 semantic
+   tokens only; no raw hex, no new tokens, no component logic.
+   Purpose: reserve message-row space while history loads so the log
+   does not jump when real messages replace placeholders. Pair with
+   aria-hidden="true" on the skeleton and aria-busy="true" on the log
+   in markup; CSS alone must never announce fake content. */
+.tc-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tc-space-2);
+  padding: var(--tc-space-3) var(--tc-space-4);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  box-sizing: border-box;
+}
+.tc-skeleton__bar {
+  height: var(--tc-space-3);
+  border-radius: var(--tc-radius-pill);
+  background: var(--tc-border);
+  opacity: 0.55;
+  animation: tc-skeleton-pulse var(--tc-motion-pulse) ease-in-out infinite;
+}
+.tc-skeleton__bar--author { width: 28%; max-width: 160px; }
+.tc-skeleton__bar--line { width: 100%; }
+.tc-skeleton__bar--line-short { width: 62%; }
+@keyframes tc-skeleton-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-skeleton__bar { animation: none; opacity: 0.55; }
+}
+@media (forced-colors: active) {
+  .tc-skeleton { border-color: currentColor; }
+  .tc-skeleton__bar { background: currentColor; animation: none; }
+}
