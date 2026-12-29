@@ -104,6 +104,7 @@ node tests/page_accessibility.test.js
 node tests/composer_reply_css.test.js
 node tests/task_panel_css.test.js
 node tests/room_list_css.test.js
+node tests/page_composer_reply.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

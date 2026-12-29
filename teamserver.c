@@ -53,14 +53,30 @@ static const char *PAGE =
 ".tc-reply-bar__quote{flex:1;min-width:0;color:#9aa3c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
 ".tc-reply-bar__cancel{background:none;border:1px solid #2b3468;color:#e8eaf2;border-radius:8px;padding:6px 12px;min-height:44px;cursor:pointer;font-size:13px}"
 ".tc-reply-bar__cancel:hover{background:#2b3468}.tc-reply-bar__cancel:focus-visible{outline:2px solid #8fd0ff;outline-offset:2px}"
+/* ui-02: composer-reply.css (design-03 staged) wired into PAGE.
+   Token names/spacing/radius/font/tap/motion match tokens.css;
+   colours alias the existing PAGE palette until tokens.css itself
+   loads. Strip is the live tc-reply-bar element (extra class), so
+   label/agent/quote sub-rules above still apply; behaviour and
+   aria wiring (ui-01) unchanged. PAGE keeps #replybar as mount
+   point inside the composer row, so the staged child :has wrap
+   rule is adapted to a descendant :has here. */
+":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms}"
+"#replybar{flex:1 1 100%}#replybar:empty{display:none}"
+".tc-composer:has(.tc-composer-reply){flex-wrap:wrap}"
+".tc-composer-reply{display:flex;flex:1 1 100%;align-items:center;gap:var(--tc-space-2);min-width:0;padding:var(--tc-space-1) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-inline-start:3px solid var(--tc-accent);border-radius:var(--tc-radius-md);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}"
+".tc-composer-reply-clear{flex:0 0 auto;margin-inline-start:auto;min-height:var(--tc-tap-min);min-width:var(--tc-tap-min);padding:var(--tc-space-1) var(--tc-space-2);background:var(--tc-surface);border:1px solid var(--tc-border);border-radius:var(--tc-radius-sm);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1;cursor:pointer;transition:background-color var(--tc-motion-badge)}"
+".tc-composer-reply-clear:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:2px}"
+"@media(max-width:560px){.tc-composer-reply{padding:var(--tc-space-1) var(--tc-space-2)}}"
+"@media(prefers-reduced-motion:reduce){.tc-composer-reply-clear{transition:none}}"
+"@media(forced-colors:active){.tc-composer-reply{background:Canvas;border-color:CanvasText;border-inline-start-color:Highlight;color:CanvasText}.tc-composer-reply-clear{background:ButtonFace;border-color:ButtonText;color:ButtonText}.tc-composer-reply-clear:focus-visible{outline-color:Highlight}}"
 "@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class=card><h3>Rooms</h3><div id=rooms><span class=empty>loading…</span></div></section>"
 "<section class=card><h3 id=title>__ROOM__</h3><div id=log></div>"
-"<div id=replybar></div>"
-"<div class=row><input id=body aria-label='Message' placeholder='message… @brainGAS mention kore order dao'>"
+"<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class=send onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks><span class=empty>loading…</span></div></section></main>"
@@ -72,7 +88,7 @@ static const char *PAGE =
 "function pick(n){room=n;title.textContent=n;load();loadRooms();loadTasks()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
-"replybar.innerHTML='<div class=\"tc-reply-bar\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';body.focus()}"
+"replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';body.focus()}"
 "function clearReply(){replyTo=0;replybar.innerHTML=''}"
 "async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let t=await txt('/api/messages?room='+encodeURIComponent(room));let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});"
 "log.innerHTML=ms.map(m=>{let q=m.rid&&msgMap[m.rid]?'<span class=q>'+esc(msgMap[m.rid].a)+':'+esc(msgMap[m.rid].b.slice(0,80))+'</span>':(m.rid?'<span class=q>reply to #'+m.rid+'</span>':'');"
