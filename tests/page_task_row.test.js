@@ -36,7 +36,7 @@ assert(page.includes(`"><span class="tc-task-row__agent">'+esc(p.a)+'</span>`),
   'task agent not in __agent span');
 assert(page.includes(`'<span class="tc-task-row__status">'+esc(p.s)+'</span>'`),
   'task status not in __status span');
-assert(page.includes(`</span><span class="tc-task-row__task">'+esc(p.x)+'</span></div>`),
+assert(page.includes(`+'<span class="tc-task-row__task">'+esc(p.x)+'</span></div>`),
   'task text not in __task span');
 assert(page.includes(`:'<div class="tc-task-row">` +
   `<span class="tc-task-row__task">'+esc(p.x)+'</span></div>'`),
