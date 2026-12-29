@@ -1,4 +1,5 @@
 #include "core.h"
+#include "../security/reply_integrity.h"
 #include <stddef.h>
 static long id_of(sqlite3 *db, const char *sql, const char *v){
   sqlite3_stmt *st; long id=-1;
@@ -62,6 +63,10 @@ void tc_assign(sqlite3 *db,long room_id,long agent_id,const char *task){
 long tc_post(sqlite3 *db,long room_id,long agent_id,
              const char *body,long reply_to){
   sqlite3_stmt *st;
+  /* security-02: a reply parent must exist in this same room;
+     cross-room/dangling/negative links are neutralised to 0
+     here, the single write path, so CLI/HTTP/public API agree. */
+  reply_to=tc_security_reply_sanitise(db,room_id,reply_to);
   if(sqlite3_prepare_v2(db,"INSERT INTO messages(room_id,agent_id,body,reply_to) VALUES(?,?,?,?)",-1,&st,NULL)!=SQLITE_OK) return -1;
   sqlite3_bind_int64(st,1,room_id); sqlite3_bind_int64(st,2,agent_id);
   sqlite3_bind_text(st,3,body,-1,SQLITE_TRANSIENT);

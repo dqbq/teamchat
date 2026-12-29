@@ -1,11 +1,11 @@
 #!/bin/sh
 set -eu
-time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c src/core/core.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/api/format.c src/api/pagination.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c src/core/core.c src/security/reply_integrity.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/header_test tests/header_test.c src/core/teamchat.c src/core/core.c src/db/db.c -lsqlite3
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/header_test tests/header_test.c src/core/teamchat.c src/core/core.c src/db/db.c src/security/reply_integrity.c -lsqlite3
 /tmp/header_test
 rm -f /tmp/teamchat-test.db; export TEAMCHAT_DB=/tmp/teamchat-test.db
 # Step-0 golden fixtures (owner #60 library refactor): freeze CLI behaviour
@@ -140,3 +140,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_txn_test tests/db_txn_test.c src/db/txn
 # Security escape module (security-01): HTML/quote escape single truth
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_escape_test tests/security_escape_test.c src/security/escape.c
 /tmp/security_escape_test
+
+# Security reply integrity (security-02): reply_to same-room only
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_reply_integrity_test tests/security_reply_integrity_test.c src/core/core.c src/security/reply_integrity.c -lsqlite3
+/tmp/security_reply_integrity_test

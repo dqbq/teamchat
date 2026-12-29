@@ -18,7 +18,9 @@ void tc_assign(sqlite3 *db, long room_id, long agent_id, const char *task);
 /* Task with explicit status (e.g. owner order). Returns task id. */
 long tc_add_task(sqlite3 *db, long room_id, long agent_id,
                  const char *task, const char *status);
-/* Post message, returns message id. reply_to 0 = not a reply.
+/* Post message, returns message id. reply_to 0 = not a reply;
+   a reply_to naming a message outside room_id (or none) is
+   neutralised to 0 by src/security/reply_integrity.
    Membership/isolation check is caller's domain decision
    (CLI enforces, server auto-joins guest) via tc_is_member. */
 long tc_post(sqlite3 *db, long room_id, long agent_id,
