@@ -296,10 +296,10 @@ int main(int argc,char **argv){
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
       dyn out={0};
-      sqlite3_prepare_v2(db,"SELECT a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);
+      sqlite3_prepare_v2(db,"SELECT t.id,a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);
       sqlite3_bind_int64(st,1,r);
       while(sqlite3_step(st)==SQLITE_ROW)
-        dyn_add_owned(&out,tc_api_task_line(col_text(st,0),col_text(st,1),col_text(st,2)));
+        dyn_add_owned(&out,tc_api_task_line(sqlite3_column_int64(st,0),col_text(st,1),col_text(st,2),col_text(st,3)));
       sqlite3_finalize(st);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }

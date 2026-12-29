@@ -12,7 +12,8 @@ fixtures against the shape contract itself:
     reply parent must be an earlier message id
   * CLI read lines mirror the API message lines exactly
   * room line message count matches the frozen message count
-  * agent/task/room lines match their plain-text shapes
+  * agent/task/room lines match their plain-text shapes (task
+    lines carry the [task#<id>] row-id field, api-02)
   * page markers cover the required ids/endpoints, no duplicates
   * no CRLF, tabs, trailing whitespace; every file ends with one newline
 
@@ -29,7 +30,7 @@ GOLDEN = Path(__file__).resolve().parent / "golden"
 MSG = re.compile(r"^#(\d+)(?: >(\d+))? ([A-Za-z0-9_-]+): (.+)$")
 AGENT = re.compile(r"^([A-Za-z0-9_-]+) \(([^()]+)\)$")
 ROOM = re.compile(r"^([A-Za-z0-9_-]+): (.+) \((\d+) messages\)$")
-TASK = re.compile(r"^([A-Za-z0-9_-]+) \[([a-z]+)\] (.+)$")
+TASK = re.compile(r"^([A-Za-z0-9_-]+) \[([a-z]+)\] \[task#(\d+)\] (.+)$")
 
 
 def fail(msg):
@@ -133,6 +134,18 @@ def main():
         pass
     else:
         fail("negative control passed validation: guard no longer rejects drift")
+
+    # Negative control: a task line without the [task#<id>] field
+    # (pre-api-02 shape) must also be rejected.
+    stale = dict(files)
+    stale["api-tasks.txt"] = re.sub(r" \[task#\d+\]", "",
+                                    files["api-tasks.txt"], count=1)
+    try:
+        validate(stale)
+    except AssertionError:
+        pass
+    else:
+        fail("task negative control passed: guard accepts id-less task line")
 
     print("golden-drift-ok")
 

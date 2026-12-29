@@ -38,8 +38,8 @@ char *tc_api_room_line(const char *name, const char *topic,
 char *tc_api_agent_line(const char *name, const char *role){
   return format_line("%s (%s)\n", or_empty(name), or_empty(role));
 }
-char *tc_api_task_line(const char *agent, const char *status,
-                       const char *task){
-  return format_line("%s [%s] %s\n", or_empty(agent),
-                     or_empty(status), or_empty(task));
+char *tc_api_task_line(long long id, const char *agent,
+                       const char *status, const char *task){
+  return format_line("%s [%s] [task#%lld] %s\n", or_empty(agent),
+                     or_empty(status), id, or_empty(task));
 }

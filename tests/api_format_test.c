@@ -18,8 +18,15 @@ int main(void){
          "lab: upgrade lab (3 messages)\n");
   expect(tc_api_agent_line("prover", "mathematics"),
          "prover (mathematics)\n");
-  expect(tc_api_task_line("prover", "order", "test task"),
-         "prover [order] test task\n");
+  /* Task/order id (api-02, ui-01 #541): tasks row id after the
+     status bracket, so agent/status parsing is unchanged and the
+     free-text task stays last. */
+  expect(tc_api_task_line(1, "prover", "order", "test task"),
+         "prover [order] [task#1] test task\n");
+  /* A task body that itself starts with an id-shaped field is
+     preserved verbatim after the real id field. */
+  expect(tc_api_task_line(42, "brainGAS", "order", "[task#9] kaj"),
+         "brainGAS [order] [task#42] [task#9] kaj\n");
   /* NULL text is empty, never "(null)" or a crash. */
   expect(tc_api_message_line(9, 0, NULL, NULL), "#9 : \n");
   /* Long body: format layer has no fixed cap (api-01 bug class). */
