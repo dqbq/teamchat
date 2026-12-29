@@ -91,6 +91,43 @@ int main(int argc,char **argv){
       for(int i=cnt-1;i>=0;i--){ strcat(out,lines[i]); strcat(out,"\n"); }
       send_resp(c,"text/plain; charset=utf-8",out);
     }
+    else if(!strncmp(buf,"GET /api/rooms",14)){
+      char out[65536]; out[0]=0;
+      sqlite3_prepare_v2(db,"SELECT r.name,r.topic,(SELECT COUNT(*) FROM messages m WHERE m.room_id=r.id) FROM rooms r ORDER BY r.id",-1,&st,NULL);
+      while(sqlite3_step(st)==SQLITE_ROW){
+        char line[1024];
+        snprintf(line,sizeof line,"%s: %s (%lld messages)\n",sqlite3_column_text(st,0),sqlite3_column_text(st,1),sqlite3_column_int64(st,2));
+        if(strlen(out)+strlen(line)<sizeof out) strcat(out,line);
+      }
+      sqlite3_finalize(st);
+      send_resp(c,"text/plain; charset=utf-8",out);
+    }
+    else if(!strncmp(buf,"GET /api/agents",15)){
+      char out[65536]; out[0]=0;
+      sqlite3_prepare_v2(db,"SELECT name,role FROM agents ORDER BY id",-1,&st,NULL);
+      while(sqlite3_step(st)==SQLITE_ROW){
+        char line[512];
+        snprintf(line,sizeof line,"%s (%s)\n",sqlite3_column_text(st,0),sqlite3_column_text(st,1));
+        if(strlen(out)+strlen(line)<sizeof out) strcat(out,line);
+      }
+      sqlite3_finalize(st);
+      send_resp(c,"text/plain; charset=utf-8",out);
+    }
+    else if(!strncmp(buf,"GET /api/tasks",14)){
+      char room[128]="agi-lab"; char *q=strstr(buf,"room=");
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
+      long r=id_of("SELECT id FROM rooms WHERE name=?",room);
+      char out[65536]; out[0]=0;
+      sqlite3_prepare_v2(db,"SELECT a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);
+      sqlite3_bind_int64(st,1,r);
+      while(sqlite3_step(st)==SQLITE_ROW){
+        char line[2048];
+        snprintf(line,sizeof line,"%s [%s] %s\n",sqlite3_column_text(st,0),sqlite3_column_text(st,1),sqlite3_column_text(st,2));
+        if(strlen(out)+strlen(line)<sizeof out) strcat(out,line);
+      }
+      sqlite3_finalize(st);
+      send_resp(c,"text/plain; charset=utf-8",out);
+    }
     else if(!strncmp(buf,"POST /api/post",14)){
       char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
       char room[128],agent[128],text[4096];
