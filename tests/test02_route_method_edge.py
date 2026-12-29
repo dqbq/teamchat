@@ -2,21 +2,22 @@
 """test-02 guard: unknown-route / wrong-method edge contract.
 
 http_guard.py pins that malformed and unknown-method requests do not
-hang or kill teamserver. This guard pins what those requests actually
-get back today, so routing drift cannot change it silently:
+hang or kill teamserver. This guard pins what those requests get
+back. Deliberately updated by api-02 in the route_guard wiring
+commit (security-02 module, leader #602): the old pinned behaviour
+(200 "not found" for everything, prefix route matching) is replaced
+by real status codes, exactly as this file's previous docstring
+required -- same commit, not slipped in unnoticed:
 
-- unknown route (incl. /api/* lookalikes and query strings) answers
-  200 with the exact body "not found" -- NOT 404. That is the current
-  behaviour, pinned as-is: a future move to a real 404 must update
-  this guard deliberately, in the same commit, not slip in unnoticed;
-- the not-found reply still carries the security headers and an exact
+- unknown route (incl. /api/* lookalikes, suffix/prefix variants,
+  trailing slash, query strings) answers 404, body "not found";
+- a known route with a wrong method (POST/DELETE/PUT, lowercase
+  get) answers 405, body "method not allowed", and a PUT to
+  /api/post creates no message;
+- both replies still carry the security headers and an exact
   Content-Length, like every other response;
-- a wrong method on a known route (POST/DELETE/PUT, lowercase get)
-  falls through to the same not-found reply, and a PUT to /api/post
-  creates no message;
-- route matching is by prefix today: GET /api/roomsXYZ serves the
-  rooms list. Pinned as-is for the same reason as above;
-- controls: GET / and GET /api/rooms still serve normally afterwards.
+- controls: GET /, /index, /index.html and GET /api/rooms still
+  serve normally afterwards.
 """
 import os, socket, subprocess, time, signal
 DB = '/tmp/test02-route-method-edge.db'; PORT = 18142
@@ -50,14 +51,20 @@ def raw(method, path, body=b''):
             headers[k.lower()] = v
     return status, headers, payload.decode()
 
-def expect_not_found(method, path, body=b''):
+def expect_error(method, path, want_status, want_body, body=b''):
     status, headers, payload = raw(method, path, body)
-    assert status == 200, (method, path, status, payload)
-    assert payload == 'not found', (method, path, repr(payload))
+    assert status == want_status, (method, path, status, payload)
+    assert payload == want_body, (method, path, repr(payload))
     assert headers.get('content-type') == 'text/plain', (method, path, headers)
-    assert headers.get('content-length') == str(len('not found')), (method, path, headers)
+    assert headers.get('content-length') == str(len(want_body)), (method, path, headers)
     assert headers.get('x-content-type-options') == 'nosniff', (method, path, headers)
     assert headers.get('cache-control') == 'no-store', (method, path, headers)
+
+def expect_not_found(method, path, body=b''):
+    expect_error(method, path, 404, 'not found', body)
+
+def expect_method_not_allowed(method, path, body=b''):
+    expect_error(method, path, 405, 'method not allowed', body)
 
 try:
     for _ in range(50):
@@ -71,9 +78,10 @@ try:
         raise AssertionError('teamserver did not come up')
 
     # Controls: the real routes serve normally.
-    status, headers, payload = raw('GET', '/')
-    assert status == 200 and '<title>teamchat' in payload, (status, payload[:80])
-    assert headers.get('content-type') == 'text/html', headers
+    for path in ('/', '/index', '/index.html'):
+        status, headers, payload = raw('GET', path)
+        assert status == 200 and '<title>teamchat' in payload, (path, status, payload[:80])
+        assert headers.get('content-type') == 'text/html', headers
     status, _, payload = raw('GET', '/api/rooms')
     assert status == 200 and 'agi-lab' in payload, (status, payload)
 
@@ -82,20 +90,21 @@ try:
                  '/favicon.ico'):
         expect_not_found('GET', path)
 
-    # Wrong method on known routes falls through to not-found.
-    expect_not_found('POST', '/api/rooms')
-    expect_not_found('DELETE', '/api/messages?room=agi-lab')
-    expect_not_found('get', '/api/rooms')
-    expect_not_found('PUT', '/api/post',
+    # Wrong method on a known route is 405, never a silent 200.
+    expect_method_not_allowed('POST', '/api/rooms')
+    expect_method_not_allowed('DELETE', '/api/messages?room=agi-lab')
+    expect_method_not_allowed('get', '/api/rooms')
+    expect_method_not_allowed('GET', '/api/post')
+    expect_method_not_allowed('PUT', '/api/post',
                      b'room=agi-lab&agent=test02&body=put-must-not-post')
     status, _, payload = raw('GET', '/api/messages?room=agi-lab')
     assert status == 200 and 'put-must-not-post' not in payload, payload
 
-    # Prefix matching today: suffix after a known route still serves it.
-    status, _, payload = raw('GET', '/api/roomsXYZ')
-    assert status == 200 and 'agi-lab' in payload, (status, payload)
-    status, _, payload = raw('GET', '/api/messagesx?room=agi-lab')
-    assert status == 200 and payload != 'not found', (status, payload)
+    # Exact matching: suffix/trailing-slash variants are unknown.
+    expect_not_found('GET', '/api/roomsXYZ')
+    expect_not_found('GET', '/api/messagesx?room=agi-lab')
+    expect_not_found('GET', '/api/rooms/')
+    expect_not_found('GET', '/indexXYZ')
 
     # Server still healthy after every edge above.
     status, _, payload = raw('GET', '/api/rooms')

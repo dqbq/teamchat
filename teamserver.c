@@ -19,6 +19,7 @@
 #include "src/db/db.h"
 #include "src/core/core.h"
 #include "src/security/security.h"
+#include "src/security/route_guard.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -174,6 +175,41 @@ static int query_value(const char *buf,const char *key,char *out,size_t n){
     }
   }
   return 0; }
+/* Exact-route dispatch (api-02 wiring security-02's route_guard):
+   copy method/target out of the request line without touching buf
+   (handlers still scan buf for query/body). Oversized tokens fail
+   closed: an over-long method can never equal GET/POST, an
+   over-long target can never equal a known route, so both fall
+   through to 405/404 instead of being truncated into a match. */
+static void parse_request_line(const char *buf,char *method,size_t mn,
+                               char *target,size_t tn){
+  const char *sp1=strchr(buf,' ');
+  const char *sp2=sp1?strchr(sp1+1,' '):NULL;
+  size_t ml=sp1?(size_t)(sp1-buf):strlen(buf);
+  size_t tl=sp1?(sp2?(size_t)(sp2-(sp1+1)):strlen(sp1+1)):0;
+  if(ml<mn){ memcpy(method,buf,ml); method[ml]=0; } else method[0]=0;
+  if(sp1&&tl<tn){ memcpy(target,sp1+1,tl); target[tl]=0; } else target[0]=0;
+}
+/* 1 when target is a known route but method is not its allowed
+   one (405), as opposed to no route at all (404). Route table
+   must stay in step with the dispatch chain in main. */
+static int route_wrong_method(const char *method,const char *target){
+  static const struct { const char *route,*allowed; } routes[]={
+    {"/","GET"},{"/index","GET"},{"/index.html","GET"},
+    {"/api/wait","GET"},{"/api/messages","GET"},{"/api/rooms","GET"},
+    {"/api/agents","GET"},{"/api/tasks","GET"},{"/api/post","POST"},
+  };
+  for(size_t i=0;i<sizeof routes/sizeof routes[0];i++)
+    if(tc_security_route_check(target,routes[i].route,method,
+                               routes[i].allowed)
+       ==TC_ROUTE_METHOD_NOT_ALLOWED) return 1;
+  return 0;
+}
+static int route_ok(const char *method,const char *target,
+                    const char *route,const char *allowed){
+  return tc_security_route_check(target,route,method,allowed)
+         ==TC_ROUTE_OK;
+}
 int main(int argc,char **argv){
   int port=argc>1?atoi(argv[1]):8080;
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
@@ -197,14 +233,18 @@ int main(int argc,char **argv){
     setsockopt(c,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof tv);
     setsockopt(c,SOL_SOCKET,SO_SNDTIMEO,&tv,sizeof tv);
     char buf[16384]; int n=read(c,buf,sizeof buf-1); if(n<=0){close(c); if(pid==0)_exit(0); continue;} buf[n]=0;
-    if(!strncmp(buf,"GET / ",6)||!strncmp(buf,"GET /index",10)){
+    char method[16],target[2048];
+    parse_request_line(buf,method,sizeof method,target,sizeof target);
+    if(route_ok(method,target,"/","GET")
+       ||route_ok(method,target,"/index","GET")
+       ||route_ok(method,target,"/index.html","GET")){
       const char *dr=getenv("DEFAULT_ROOM");
       if(!dr||!valid_room_name(dr)) dr="agi-lab";
       dyn page={0};
       const char *cur=PAGE; const char *hit;
       while((hit=strstr(cur,"__ROOM__"))){ dyn_addn(&page,cur,(size_t)(hit-cur)); dyn_add(&page,dr); cur=hit+8; }
       dyn_add(&page,cur); send_resp(c,"text/html",page.p?page.p:""); free(page.p); }
-    else if(!strncmp(buf,"GET /api/wait",13)){
+    else if(route_ok(method,target,"/api/wait","GET")){
       /* Wake signal (arch-09): long-poll until a message newer than
          since= arrives in room=, or timeout= seconds (clamp 0..25,
          default 20). Returns new lines in /api/messages format,
@@ -229,7 +269,7 @@ int main(int argc,char **argv){
       }
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
-    else if(!strncmp(buf,"GET /api/messages",17)){
+    else if(route_ok(method,target,"/api/messages","GET")){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
@@ -275,7 +315,7 @@ int main(int argc,char **argv){
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
       }
     }
-    else if(!strncmp(buf,"GET /api/rooms",14)){
+    else if(route_ok(method,target,"/api/rooms","GET")){
       dyn out={0};
       sqlite3_prepare_v2(db,"SELECT r.name,r.topic,(SELECT COUNT(*) FROM messages m WHERE m.room_id=r.id) FROM rooms r ORDER BY r.id",-1,&st,NULL);
       while(sqlite3_step(st)==SQLITE_ROW)
@@ -283,7 +323,7 @@ int main(int argc,char **argv){
       sqlite3_finalize(st);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
-    else if(!strncmp(buf,"GET /api/agents",15)){
+    else if(route_ok(method,target,"/api/agents","GET")){
       dyn out={0};
       sqlite3_prepare_v2(db,"SELECT name,role FROM agents ORDER BY id",-1,&st,NULL);
       while(sqlite3_step(st)==SQLITE_ROW)
@@ -291,7 +331,7 @@ int main(int argc,char **argv){
       sqlite3_finalize(st);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
-    else if(!strncmp(buf,"GET /api/tasks",14)){
+    else if(route_ok(method,target,"/api/tasks","GET")){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
@@ -303,7 +343,7 @@ int main(int argc,char **argv){
       sqlite3_finalize(st);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
-    else if(!strncmp(buf,"POST /api/post",14)){
+    else if(route_ok(method,target,"/api/post","POST")){
       char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
       char room[128],agent[128],text[4096],rtbuf[32]="0";
       if(field(body,"room",room,sizeof room)&&field(body,"agent",agent,sizeof agent)&&field(body,"body",text,sizeof text)){
@@ -325,7 +365,10 @@ int main(int argc,char **argv){
       }
       send_resp(c,"text/plain","ok");
     }
-    else send_resp(c,"text/plain","not found");
+    else if(route_wrong_method(method,target))
+      send_resp_status(c,405,"Method Not Allowed","text/plain",
+                       "method not allowed");
+    else send_resp_status(c,404,"Not Found","text/plain","not found");
     close(c);
     if(pid==0) _exit(0);
   }
