@@ -605,9 +605,9 @@ int main(void) {
     struct seen_agent_messages rlim = {{0}, {0}, {0}, 0, 0};
     if (tc_replies_to_message(h, msg, 1, collect_agent_message, &rlim, &count) != TC_OK) return 322;
     if (count != 1 || rlim.ids[0] != msg2) return 323; /* limit, oldest first */
-    struct seen_agent_messages rstop = {{0}, {0}, {0}, 0, 1};
-    if (tc_replies_to_message(h, msg, 0, collect_agent_message, &rstop, &count) != TC_OK) return 324;
-    if (count != 1 || rstop.n != 1) return 325;       /* early stop, still TC_OK */
+    struct seen_agent_messages repstop = {{0}, {0}, {0}, 0, 1};
+    if (tc_replies_to_message(h, msg, 0, collect_agent_message, &repstop, &count) != TC_OK) return 324;
+    if (count != 1 || repstop.n != 1) return 325;       /* early stop, still TC_OK */
     struct seen_agent_messages rnone = {{0}, {0}, {0}, 0, 0};
     if (tc_replies_to_message(h, msg3, 0, collect_agent_message, &rnone, &count) != TC_OK) return 326;
     if (count != 0 || rnone.n != 0) return 327;       /* unanswered: empty */
