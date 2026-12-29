@@ -66,7 +66,22 @@ static const char *PAGE =
    aria wiring (ui-01) unchanged. PAGE keeps #replybar as mount
    point inside the composer row, so the staged child :has wrap
    rule is adapted to a descendant :has here. */
-":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-space-4:16px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-order-accent:#ffc857;--tc-owner-accent:#7fe3a8;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-font-weight:600;--tc-header-h:56px;--tc-font-size-lg:16px}"
+/* design-06: tokens.css PAGE load completed to the full
+   registry -- every semantic/component token name in
+   src/design/tokens.css is now defined in PAGE :root, so
+   staged components (badge status, unread, pill, layout)
+   wire against real tokens instead of per-slice aliases.
+   Adaptations, named: semantic colours still alias the
+   existing PAGE palette (surface/text/accent/order/owner)
+   until the raw-hex PAGE base migrates; --tc-bg aliases
+   the PAGE body background; status/unread colours carry
+   their resolved tokens.css primitive values (primitives
+   stay private to tokens.css); light scheme stays staged
+   because the PAGE base is still raw-hex dark, wiring it
+   now would split the page light/dark. */
+":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-space-4:16px;--tc-space-6:24px;--tc-space-8:32px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-font-size-lg:16px;--tc-bg:#0f1220;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-order-accent:#ffc857;--tc-owner-accent:#7fe3a8;--tc-focus-ring:#8fd0ff;--tc-status-received-fg:#ffd970;--tc-status-received-bg:rgba(245,197,66,.14);--tc-status-received-border:#a67c1a;--tc-status-working-fg:#8ec5ff;--tc-status-working-bg:rgba(88,166,255,.14);--tc-status-working-border:#2f6fbe;--tc-status-done-fg:#7ee787;--tc-status-done-bg:rgba(63,185,80,.14);--tc-status-done-border:#2e7d3b;--tc-unread-fg:#ffd970;--tc-unread-bg:rgba(245,197,66,.14);--tc-unread-border:#a67c1a;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-line-height:1.4;--tc-badge-font-weight:600;--tc-badge-border-width:1px;--tc-badge-icon-size:12px;--tc-badge-gap:6px;--tc-tap-min:44px;--tc-row-min:48px;--tc-header-h:56px;--tc-drawer-w:min(88vw,320px);--tc-sidebar-w:260px;--tc-agent-row-h:48px;--tc-motion-badge:160ms;--tc-motion-pulse:1.6s}"
+"@media(prefers-reduced-motion:reduce){:root{--tc-motion-badge:0ms;--tc-motion-pulse:0s}}"
+"@media(forced-colors:active){:root{--tc-status-received-border:currentColor;--tc-status-working-border:currentColor;--tc-status-done-border:currentColor;--tc-unread-border:currentColor}}"
 "#replybar{flex:1 1 100%}#replybar:empty{display:none}"
 ".tc-composer:has(.tc-composer-reply){flex-wrap:wrap}"
 ".tc-composer-reply{display:flex;flex:1 1 100%;align-items:center;gap:var(--tc-space-2);min-width:0;padding:var(--tc-space-1) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-inline-start:3px solid var(--tc-accent);border-radius:var(--tc-radius-md);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}"
@@ -256,6 +271,22 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-day-divider{gap:var(--tc-space-2);margin-block:var(--tc-space-3)}.tc-day-divider::before,.tc-day-divider::after{min-width:var(--tc-space-2)}}"
 "@media(prefers-reduced-motion:reduce){.tc-day-divider,.tc-day-divider__label{transition:none;animation:none}}"
 "@media(forced-colors:active){.tc-day-divider{color:CanvasText}.tc-day-divider::before,.tc-day-divider::after{border-top-color:CanvasText}.tc-day-divider__label{background:Canvas;border-color:CanvasText;color:CanvasText}}"
+/* design-06: badge.css (design-02 staged) status modifiers
+   wired into PAGE order cards, now that the full tokens.css
+   registry loads in PAGE :root above. Modifier comes from
+   the real task status (order/received/working/done);
+   unknown status keeps the plain badge, label text always
+   present, never colour alone. Adaptations, named: staged
+   __icon stays staged (no icon invented, so the working
+   pulse has no target yet); legacy .tc-badge base above is
+   superseded by this staged base later in the cascade. */
+".tc-badge{display:inline-flex;align-items:center;gap:var(--tc-badge-gap);max-width:100%;padding:var(--tc-badge-padding-block) var(--tc-badge-padding-inline);border:var(--tc-badge-border-width) solid var(--tc-border);border-radius:var(--tc-badge-radius);background:var(--tc-surface-raised);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-badge-font-size);font-weight:var(--tc-badge-font-weight);line-height:var(--tc-badge-line-height);white-space:normal;overflow-wrap:anywhere;transition:color var(--tc-motion-badge),background-color var(--tc-motion-badge),border-color var(--tc-motion-badge)}"
+".tc-badge__label{min-width:0}"
+".tc-badge--received{color:var(--tc-status-received-fg);background:var(--tc-status-received-bg);border-color:var(--tc-status-received-border)}"
+".tc-badge--working{color:var(--tc-status-working-fg);background:var(--tc-status-working-bg);border-color:var(--tc-status-working-border)}"
+".tc-badge--done{color:var(--tc-status-done-fg);background:var(--tc-status-done-bg);border-color:var(--tc-status-done-border)}"
+"@media(prefers-reduced-motion:reduce){.tc-badge{transition:none}}"
+"@media(forced-colors:active){.tc-badge{background:Canvas;border-color:CanvasText;color:CanvasText}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -288,9 +319,10 @@ static const char *PAGE =
 "let ps=ls.map(l=>{let i=l.indexOf(' [');let j=l.indexOf('] ');return (i>0&&j>i)?{a:l.slice(0,i),s:l.slice(i+2,j),x:l.slice(j+2)}:{a:'',s:'',x:l}});"
 "let ord=ps.filter(p=>p.a=='brainGAS'),tsk=ps.filter(p=>p.a!='brainGAS');"
 "let badge=s=>({order:'Order received',received:'Order received',working:'Working',done:'Done'}[s]||s);"
+"let bmod=s=>({order:'received',received:'received',working:'working',done:'done'}[s]||'');"
 "let oh=ord.map(p=>'<article class=\"tc-order-card\" aria-label=\"'+esc('Owner order: '+p.x)+'\">'"
 "+'<header class=\"tc-order-card__head\"><span class=\"tc-order-card__label\">Owner order</span>'"
-"+'<span class=\"tc-badge\">'+esc(badge(p.s))+'</span></header>'"
+"+'<span class=\"tc-badge'+(bmod(p.s)?' tc-badge--'+bmod(p.s):'')+'\"><span class=\"tc-badge__label\">'+esc(badge(p.s))+'</span></span></header>'"
 "+'<p class=\"tc-order-card__text\">'+esc(p.x)+'</p>'"
 "+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\">'+esc(p.a)+'</span>'"
 "+'<span class=\"tc-order-card__room\">'+esc(room)+'</span></footer></article>').join('');"
