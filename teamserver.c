@@ -1,5 +1,5 @@
 /* teamserver: HTTP front-end for teamchat (C + SQLite).
-   Serves one static page; API: GET /api/messages?room=, GET /api/wait?room=&since=&timeout=, POST /api/post
+   Serves one static page; API: GET /api/messages?room=&since=&limit=, GET /api/wait?room=&since=&timeout=, POST /api/post
    body room=..&agent=..&body=.. (urlencoded). @brainGAS mentions are
    stored as orders in tasks table for the coordinator. */
 #define _POSIX_C_SOURCE 200809L
@@ -20,6 +20,7 @@
 #include "src/core/core.h"
 #include "src/security/security.h"
 #include "src/api/format.h"
+#include "src/api/pagination.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -138,14 +139,33 @@ static int write_all(int c,const char *buf,size_t len){
       continue; }
     return -1; }
   return 0; }
-static void send_resp(int c,const char *type,const char *body){
+static void send_resp_status(int c,int status,const char *reason,
+                             const char *type,const char *body){
   size_t blen=strlen(body);
-  int hn=snprintf(NULL,0,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",type,blen,tc_security_headers());
+  int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",status,reason,type,blen,tc_security_headers());
   if(hn<0) return;
   char *h=malloc((size_t)hn+1); if(!h) return;
-  snprintf(h,(size_t)hn+1,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",type,blen,tc_security_headers());
+  snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",status,reason,type,blen,tc_security_headers());
   if(write_all(c,h,(size_t)hn)==0) write_all(c,body,blen);
   free(h); }
+static void send_resp(int c,const char *type,const char *body){
+  send_resp_status(c,200,"OK",type,body); }
+/* Raw query value for key (api-01 pagination wiring): 1 present
+   (value copied, may be ""), 0 absent, -1 present but too long for
+   out — caller must treat -1 as invalid, never parse a truncated
+   prefix as a smaller valid number. Key must follow '?' or '&'
+   so e.g. xsince= does not masquerade as since=. */
+static int query_value(const char *buf,const char *key,char *out,size_t n){
+  size_t k=strlen(key);
+  for(const char *p=buf;*p;p++){
+    if((*p=='?'||*p=='&')&&!strncmp(p+1,key,k)&&p[1+k]=='='){
+      const char *v=p+1+k+1; size_t l=0;
+      while(v[l]&&v[l]!='&'&&v[l]!=' '&&v[l]!='\r'&&v[l]!='\n') l++;
+      if(l>=n) return -1;
+      memcpy(out,v,l); out[l]=0; return 1;
+    }
+  }
+  return 0; }
 int main(int argc,char **argv){
   int port=argc>1?atoi(argv[1]):8080;
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
@@ -208,27 +228,44 @@ int main(int argc,char **argv){
       /* Dynamic out: any fixed cap fills oldest-first and newest
          messages silently vanish (owner stuck at 187, then 65533B).
          since=N (api-01): incremental cursor, only id>N ascending;
-         absent: latest 200 as before. Negative clamps to 0. */
+         absent: latest 200 as before (golden byte-identical).
+         since/limit parsed by api-02's pagination module (#515):
+         limit defaults 200, clamps 1..200; limit alone pages the
+         latest N. Invalid since/limit is NOT absent (#443): 400
+         with no message lines, so a client bug cannot silently
+         resend the default page and double-count unread. */
+      char sincebuf[32]="",limitbuf[32]="";
+      int since_present=query_value(buf,"since",sincebuf,sizeof sincebuf);
+      int limit_present=query_value(buf,"limit",limitbuf,sizeof limitbuf);
+      tc_pagination page;
+      int page_ok=tc_api_parse_pagination(
+          since_present>0?sincebuf:NULL,
+          limit_present>0?limitbuf:NULL,&page);
+      if(!page_ok||since_present<0||limit_present<0){
+        send_resp_status(c,400,"Bad Request",
+                         "text/plain; charset=utf-8",
+                         "invalid pagination\n");
+      }else{
       dyn out={0};
-      q=strstr(buf,"since=");
-      if(q){
-        long since=atol(q+6); if(since<0)since=0;
-        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? AND m.id>? ORDER BY m.id LIMIT 200",-1,&st,NULL);
-        sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,since);
+      if(page.since_state==TC_PAGE_VALID){
+        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? AND m.id>? ORDER BY m.id LIMIT ?",-1,&st,NULL);
+        sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,page.since);
+        sqlite3_bind_int(st,3,page.limit);
         while(sqlite3_step(st)==SQLITE_ROW)
           dyn_add_owned(&out,tc_api_message_line(sqlite3_column_int64(st,0),sqlite3_column_int64(st,1),col_text(st,2),col_text(st,3)));
         sqlite3_finalize(st);
       }else{
-        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
-        sqlite3_bind_int64(st,1,r);
-        char *lines[200]; int cnt=0;
-        while(sqlite3_step(st)==SQLITE_ROW&&cnt<200){
+        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT ?",-1,&st,NULL);
+        sqlite3_bind_int64(st,1,r); sqlite3_bind_int(st,2,page.limit);
+        char *lines[TC_PAGE_LIMIT_MAX]; int cnt=0;
+        while(sqlite3_step(st)==SQLITE_ROW&&cnt<page.limit){
           lines[cnt++]=tc_api_message_line(sqlite3_column_int64(st,0),sqlite3_column_int64(st,1),col_text(st,2),col_text(st,3));
         }
         sqlite3_finalize(st);
         for(int i=cnt-1;i>=0;i--) dyn_add_owned(&out,lines[i]);
       }
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
+      }
     }
     else if(!strncmp(buf,"GET /api/rooms",14)){
       dyn out={0};
