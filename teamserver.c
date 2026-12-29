@@ -44,7 +44,7 @@ static const char *PAGE =
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
 "async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\\n').filter(x=>x);"
 "rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
-"return '<button class=\"room'+(n==room?' on':'')+'\" onclick=\"pick(\''+esc(n)+'\')\"># '+esc(n)+'<small>'+esc(l.slice(n.length+1).trim())+'</small></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
+"return '<button class=\"room'+(n==room?' on':'')+'\" data-n=\"'+esc(n)+'\" onclick=\"pick(this.dataset.n)\"># '+esc(n)+'<small>'+esc(l.slice(n.length+1).trim())+'</small></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
 "function pick(n){room=n;title.textContent=n;load();loadRooms();loadTasks()}"
 "async function load(){let t=await txt('/api/messages?room='+encodeURIComponent(room));"
 "log.innerHTML=t.split('\\n').filter(x=>x).map(x=>{let i=x.indexOf(':');let a=x.slice(0,i),b=x.slice(i+1);"
