@@ -18,6 +18,7 @@
 #include <sqlite3.h>
 #include "src/db/db.h"
 #include "src/core/core.h"
+#include "src/security/security.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -134,10 +135,10 @@ static int write_all(int c,const char *buf,size_t len){
   return 0; }
 static void send_resp(int c,const char *type,const char *body){
   size_t blen=strlen(body);
-  int hn=snprintf(NULL,0,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n",type,blen);
+  int hn=snprintf(NULL,0,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",type,blen,tc_security_headers());
   if(hn<0) return;
   char *h=malloc((size_t)hn+1); if(!h) return;
-  snprintf(h,(size_t)hn+1,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n",type,blen);
+  snprintf(h,(size_t)hn+1,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",type,blen,tc_security_headers());
   if(write_all(c,h,(size_t)hn)==0) write_all(c,body,blen);
   free(h); }
 int main(int argc,char **argv){
@@ -249,7 +250,10 @@ int main(int argc,char **argv){
       char room[128],agent[128],text[4096],rtbuf[32]="0";
       if(field(body,"room",room,sizeof room)&&field(body,"agent",agent,sizeof agent)&&field(body,"body",text,sizeof text)){
         canonicalize(room); canonicalize(agent); canonicalize(text);
-        if(room[0]&&agent[0]&&text[0]){
+        /* security-02: coordinator/owner-role names are not
+           claimable over the public endpoint (src/security). */
+        if(room[0]&&agent[0]&&text[0]&&tc_security_public_post_allowed(agent)
+           &&tc_security_body_allowed(strlen(body))){
         long ag=tc_ensure_agent(db,agent,"guest");
         long r=tc_ensure_room(db,room,"chat");
         tc_ensure_member(db,r,ag);

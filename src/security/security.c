@@ -1,0 +1,62 @@
+/* security guard implementation: see security.h for the model. */
+#include "security.h"
+
+static int ascii_lower(int c) {
+  return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c;
+}
+
+/* Compare name against a lowercase reserved word, ignoring ASCII
+   case and spaces around (not inside) the name. Control bytes are
+   already canonicalized to spaces at the API boundary, so a forged
+   "brainGAS\n" arrives here as "brainGAS " and still matches. */
+static int name_is(const char *name, const char *word) {
+  size_t i = 0, j = 0;
+  if (!name) return 0;
+  while (name[i] == ' ') i++;
+  while (word[j]) {
+    if (ascii_lower((unsigned char)name[i]) != word[j]) return 0;
+    i++; j++;
+  }
+  while (name[i] == ' ') i++;
+  return name[i] == '\0';
+}
+
+int tc_security_is_reserved_agent(const char *name) {
+  return name_is(name, "braingas") || name_is(name, "you") ||
+         name_is(name, "owner");
+}
+
+int tc_security_public_post_allowed(const char *name) {
+  if (!name || !name[0]) return 0;
+  /* Coordinator and owner-role names are never claimable over the
+     public endpoint. "you" is the owner's PAGE identity and stays
+     allowed until an owner token replaces name-only identity. */
+  if (name_is(name, "braingas") || name_is(name, "owner")) return 0;
+  return 1;
+}
+
+int tc_security_body_allowed(size_t body_len) {
+  return body_len <= TC_SECURITY_MAX_BODY;
+}
+
+int tc_security_rate_allow(tc_security_rate *r, long now,
+                           long window_secs, int limit) {
+  int i, in_window = 0;
+  if (!r || limit <= 0) return 0;
+  if (limit > TC_SECURITY_RATE_CAP) limit = TC_SECURITY_RATE_CAP;
+  for (i = 0; i < r->count; i++)
+    if (r->stamps[i] > now - window_secs && r->stamps[i] <= now)
+      in_window++;
+  if (in_window >= limit) return 0;
+  r->stamps[r->head] = now;
+  r->head = (r->head + 1) % TC_SECURITY_RATE_CAP;
+  if (r->count < TC_SECURITY_RATE_CAP) r->count++;
+  return 1;
+}
+
+const char *tc_security_headers(void) {
+  return "X-Content-Type-Options: nosniff\r\n"
+         "X-Frame-Options: DENY\r\n"
+         "Referrer-Policy: no-referrer\r\n"
+         "Cache-Control: no-store\r\n";
+}

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c src/core/core.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/header_test tests/header_test.c src/core/teamchat.c
@@ -98,3 +98,7 @@ python3 tests/parallel_writers.py
 
 # Latest-messages regression (api-01): newest must not truncate away
 python3 tests/latest_messages.py
+
+# Security module (security-02): reserved-name/body/rate/header guards
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_test tests/security_test.c src/security/security.c
+/tmp/security_test
