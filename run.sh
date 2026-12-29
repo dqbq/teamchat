@@ -143,6 +143,10 @@ python3 tests/module_boundaries.py
 # function defined, version string agrees with version macros
 python3 tests/arch02_header_completeness.py
 
+# Internal header completeness guard (arch-04): src/**/*.h declared
+# == src/**/*.c defined, unique include guards, stale-proof allowlist
+python3 tests/arch04_internal_header_completeness.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
