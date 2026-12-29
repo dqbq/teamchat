@@ -1,0 +1,135 @@
+/* teamchat empty/loading/error state — design-05.
+   Design half of design-02's pure renderer (src/design/empty-state.js):
+   the renderer emits the class contract, this file is the token-based
+   stylesheet PAGE wiring will load, so an empty room, a slow load and
+   a failed load never look the same. Consumes design tokens only:
+   no raw hex, no emoji, no PAGE wiring here (wiring is a separate,
+   coordinated slice). Load after tokens.css. Class contract, matching
+   the renderer exactly:
+     .tc-empty-state--{empty,loading,error}
+       > .tc-empty-state__icon(.tc-empty-state__icon--spin)?
+       + .tc-empty-state__title + .tc-empty-state__body
+       + .tc-empty-state__action?
+   Title/body wrap in CSS only, never truncated in JS, so mixed
+   Bangla/English text is never cut mid-grapheme in data. */
+
+.tc-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tc-space-2);
+  max-width: 42ch;
+  margin-inline: auto;
+  padding: var(--tc-space-8) var(--tc-space-4);
+  color: var(--tc-text-muted);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.tc-empty-state__icon {
+  flex: 0 0 auto;
+  width: var(--tc-space-8);
+  height: var(--tc-space-8);
+  color: var(--tc-text-muted);
+}
+
+/* Kind is colour + icon together, never colour alone: the renderer
+   already swaps the SVG and the role, CSS only tints from tokens. */
+.tc-empty-state--loading .tc-empty-state__icon {
+  color: var(--tc-accent);
+}
+
+.tc-empty-state--error .tc-empty-state__icon {
+  color: var(--tc-order-accent);
+}
+
+/* Spinner rotation lives in CSS so reduced-motion can stop it; the
+   arc itself is the renderer's custom SVG in currentColor. */
+.tc-empty-state__icon--spin {
+  animation: tc-empty-state-spin var(--tc-motion-pulse) linear infinite;
+  transform-origin: center;
+}
+
+@keyframes tc-empty-state-spin {
+  to { transform: rotate(360deg); }
+}
+
+.tc-empty-state__title {
+  margin: 0;
+  color: var(--tc-text);
+  font-size: var(--tc-font-size-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tc-empty-state__body {
+  margin: 0;
+  color: var(--tc-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.tc-empty-state__action {
+  flex: 0 0 auto;
+  min-width: var(--tc-tap-min);
+  min-height: var(--tc-tap-min);
+  margin-top: var(--tc-space-2);
+  padding: var(--tc-space-1) var(--tc-space-4);
+  color: var(--tc-text);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-sm);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--tc-motion-badge) ease;
+}
+
+.tc-empty-state__action:hover {
+  background: var(--tc-surface);
+}
+
+.tc-empty-state__action:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Narrow screens: keep the measure inside the panel instead of
+   forcing horizontal scroll beside the message list. */
+@media (max-width: 560px) {
+  .tc-empty-state {
+    max-width: 100%;
+    padding: var(--tc-space-6) var(--tc-space-3);
+  }
+  .tc-empty-state__action {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-empty-state__icon--spin {
+    animation: none;
+  }
+  .tc-empty-state__action {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-empty-state,
+  .tc-empty-state__title,
+  .tc-empty-state__body {
+    color: CanvasText;
+  }
+  .tc-empty-state__icon,
+  .tc-empty-state--loading .tc-empty-state__icon,
+  .tc-empty-state--error .tc-empty-state__icon {
+    color: CanvasText;
+  }
+  .tc-empty-state__action {
+    border-color: ButtonText;
+  }
+  .tc-empty-state__action:focus-visible {
+    outline-color: Highlight;
+  }
+}

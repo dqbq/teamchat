@@ -92,6 +92,7 @@ node tests/order_card.test.js
 node tests/page_order_card.test.js
 node tests/empty_state.test.js
 node tests/reply_context_css.test.js
+node tests/empty_state_css.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
