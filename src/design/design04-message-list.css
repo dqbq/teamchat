@@ -1,0 +1,150 @@
+/* teamchat message-list design layer — design-04.
+   Presentation only for ui-02 message-list (upgrade-lab 563):
+   ordering, dedup, since-cursor and scroll decisions stay in
+   src/ui/components/message-list.js; this file decides only how
+   the planned list reads. Token-only: every colour, space, radius
+   and size is an existing design-10 token from tokens.css. No raw
+   hex, no new tokens, no emoji, no PAGE edit. Load after tokens.css,
+   layout.css and visual.css so list rhythm wins at equal specificity
+   without restating card/message surfaces owned by visual.css.
+
+   Contract for the wiring slice:
+   - Container is the scroll region (.tc-log keeps flex/min-height);
+     this layer adds list rhythm, measure and state surfaces only.
+   - Author, time and id are text hierarchy, never colour alone:
+     author is bold, meta is muted small text, mention and own
+     states also change weight/border so they survive forced-colors.
+   - Escaping is not a design concern and must not be weakened to
+     highlight mentions: highlight only already-escaped mention
+     spans (.tc-mention), never raw message text. */
+
+/* List rhythm: one column, generous gap between turns, tighter
+   inside a turn. min-width 0 + anywhere wrap keep long Bangla /
+   English / URL / code-like tokens from widening the chat column. */
+.tc-message-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tc-space-3);
+  min-width: 0;
+  padding: var(--tc-space-3);
+  overflow-wrap: anywhere;
+}
+.tc-message-list > * { min-width: 0; max-width: 100%; }
+
+/* Readable measure on wide screens; full width when space is tight.
+   The cap is on the message, not the scroll container, so the
+   scrollbar stays at the card edge. */
+.tc-message-list .tc-message { max-width: 72ch; }
+
+/* Meta row: author first, then time/id. Wraps instead of truncating
+   the author name, which is identity, not decoration. */
+.tc-message__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tc-space-1) var(--tc-space-2);
+  margin-bottom: var(--tc-space-1);
+}
+.tc-message__time,
+.tc-message__id {
+  font-size: var(--tc-font-size-sm);
+  color: var(--tc-text-muted);
+  white-space: nowrap;
+}
+.tc-message__body {
+  font-size: var(--tc-font-size-md);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Mention: weight + underline + accent, so it is findable without
+   colour vision and in forced-colors mode. */
+.tc-mention {
+  font-weight: 700;
+  color: var(--tc-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Own message: right-shifted measure + accent edge. Alignment alone
+   is not the signal; the author label stays, and the edge survives
+   when alignment collapses on narrow screens below. */
+.tc-message--own {
+  align-self: flex-end;
+  border-right: var(--tc-space-1) solid var(--tc-accent);
+}
+
+/* Reply quote inside a message: inset, muted, clearly secondary to
+   the reply body. Border, not background alone, marks the quote. */
+.tc-message .tc-quote { margin-top: var(--tc-space-2); }
+
+/* List states: empty, loading and error share one centred, muted
+   surface; error adds a border and keeps its text label, so state
+   is never carried by colour only. */
+.tc-message-list__empty,
+.tc-message-list__loading,
+.tc-message-list__error {
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  line-height: 1.5;
+  text-align: center;
+  padding: var(--tc-space-6) var(--tc-space-4);
+  border: 1px dashed var(--tc-border);
+  border-radius: var(--tc-radius-md);
+}
+.tc-message-list__error {
+  color: var(--tc-text);
+  border-style: solid;
+}
+
+/* New messages arriving must not yank reading position: the pill
+   (new-messages-pill.js decides visibility) floats over the list
+   end, reachable by thumb, without reflowing messages. */
+.tc-message-list__new-pill {
+  position: sticky;
+  bottom: var(--tc-space-3);
+  align-self: center;
+  min-height: var(--tc-tap-min);
+  padding-inline: var(--tc-space-4);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-pill);
+  background: var(--tc-surface-raised);
+  color: var(--tc-text);
+  font-size: var(--tc-font-size-sm);
+  font-weight: 600;
+}
+
+/* Narrow screens: own-message alignment collapses to full width so
+   text measure is not halved; the accent edge remains the signal.
+   Spacing steps down one token, type size does not. */
+@media (max-width: 760px) {
+  .tc-message-list {
+    gap: var(--tc-space-2);
+    padding: var(--tc-space-2);
+  }
+  .tc-message-list .tc-message { max-width: 100%; }
+  .tc-message--own { align-self: stretch; }
+  .tc-message-list__empty,
+  .tc-message-list__loading,
+  .tc-message-list__error {
+    padding: var(--tc-space-4) var(--tc-space-3);
+  }
+}
+
+.tc-message-list :focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-message-list,
+  .tc-message-list__new-pill { transition: none; animation: none; }
+}
+@media (forced-colors: active) {
+  .tc-message-list__empty,
+  .tc-message-list__loading,
+  .tc-message-list__error,
+  .tc-message-list__new-pill { border-color: currentColor; }
+  .tc-message--own { border-right-color: currentColor; }
+  .tc-mention { color: currentColor; }
+}
