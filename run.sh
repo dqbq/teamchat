@@ -124,3 +124,8 @@ python3 tests/test01_golden_drift.py
 # DB txn module (db-01): atomic multi-statement writes, busy retry
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_txn_test tests/db_txn_test.c src/db/txn.c -lsqlite3
 /tmp/db_txn_test
+
+
+# Security escape module (security-01): HTML/quote escape single truth
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_escape_test tests/security_escape_test.c src/security/escape.c
+/tmp/security_escape_test

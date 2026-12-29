@@ -1,0 +1,58 @@
+/* security-01: escape module contract (src/security/escape.h).
+   Pins the exact entities the PAGE esc() already emits, plus
+   the truncation rules a fixed-buffer caller relies on. */
+#include <stdio.h>
+#include <string.h>
+
+#include "../src/security/escape.h"
+
+static int fails = 0;
+#define CHECK(cond) do { \
+    if (!(cond)) { printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #cond); fails++; } \
+  } while (0)
+
+int main(void) {
+  char buf[128];
+
+  /* All five escapes, exact entity spelling. */
+  size_t n = tc_escape_html(buf, sizeof buf, "<a href=\"x\">&'</a>");
+  CHECK(strcmp(buf, "&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;") == 0);
+  CHECK(n == strlen(buf));
+
+  /* Plain text and UTF-8 pass through byte-for-byte. */
+  n = tc_escape_html(buf, sizeof buf, "hello \xe0\xa6\xac\xe0\xa6\xbe");
+  CHECK(strcmp(buf, "hello \xe0\xa6\xac\xe0\xa6\xbe") == 0);
+  CHECK(n == strlen(buf));
+
+  /* Empty and NULL source. */
+  CHECK(tc_escape_html(buf, sizeof buf, "") == 0 && buf[0] == '\0');
+  CHECK(tc_escape_html(buf, sizeof buf, NULL) == 0 && buf[0] == '\0');
+
+  /* Measure-only: NULL dst / zero cap still returns full length. */
+  CHECK(tc_escape_html(NULL, 0, "<&>") == 13); /* &lt;&amp;&gt; */
+  CHECK(tc_escape_html(buf, 0, "<&>") == 13);
+
+  /* Truncation never splits an entity: "&lt;" needs 5 with NUL. */
+  char small[5];
+  n = tc_escape_html(small, sizeof small, "<x");
+  CHECK(n == 5);                    /* &lt; + x */
+  CHECK(strcmp(small, "") == 0);    /* entity omitted whole */
+  char exact[6];
+  n = tc_escape_html(exact, sizeof exact, "<x");
+  CHECK(n == 5 && strcmp(exact, "&lt;x") == 0);
+
+  /* Truncated output is a clean prefix: later plain bytes that
+     would fit are not spliced in after a dropped entity. */
+  char pre[4];
+  n = tc_escape_html(pre, sizeof pre, "a<b");
+  CHECK(n == 6);                    /* a + &lt; + b */
+  CHECK(strcmp(pre, "a") == 0);
+
+  /* cap 1: only the NUL fits. */
+  char one[1] = {'z'};
+  CHECK(tc_escape_html(one, sizeof one, "abc") == 3 && one[0] == '\0');
+
+  if (fails) { printf("security-escape FAIL %d\n", fails); return 1; }
+  printf("security-escape-ok\n");
+  return 0;
+}
