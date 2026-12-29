@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 12
+#define TC_VERSION_MINOR 13
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.12.0"
+#define TC_VERSION_STRING "0.13.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -211,6 +211,17 @@ tc_error tc_agent_get(tc_handle *h, long agent_id,
  * no callback; invalid arguments are TC_ERR_INVALID. */
 tc_error tc_task_get(tc_handle *h, long task_id,
                      tc_task_cb cb, void *ctx);
+/* Message getter (arch-03): completes the by-id getter set
+ * (room/agent/task/message), reusing the borrowed
+ * tc_message_view/tc_message_cb of tc_messages_since -- a caller
+ * holding a message id (from tc_message_post, a reply_to, or a
+ * search hit) no longer walks a room listing to read that one
+ * row back, and need not know which room it lives in. Callback
+ * exactly once on success, return ignored; absent id is
+ * TC_ERR_NOT_FOUND with no callback; invalid arguments are
+ * TC_ERR_INVALID. */
+tc_error tc_message_get(tc_handle *h, long message_id,
+                        tc_message_cb cb, void *ctx);
 /* Message search (arch-08): find messages in a room by literal
  * substring, reusing the borrowed tc_message_view/tc_message_cb
  * of tc_messages_since -- strings valid only inside the callback,

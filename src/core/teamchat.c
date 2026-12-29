@@ -380,6 +380,34 @@ tc_error tc_task_get(tc_handle *h, long task_id,
     return TC_OK;
 }
 
+tc_error tc_message_get(tc_handle *h, long message_id,
+                        tc_message_cb cb, void *ctx) {
+    if (!h || !h->db || message_id <= 0 || !cb) return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT m.id,m.room_id,m.agent_id,COALESCE(m.reply_to,0),"
+        "a.name,m.body,COALESCE(m.created,'') "
+        "FROM messages m JOIN agents a ON a.id=m.agent_id "
+        "WHERE m.id=?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, message_id);
+    int rc = sqlite3_step(st);
+    if (rc == SQLITE_DONE) { sqlite3_finalize(st); return TC_ERR_NOT_FOUND; }
+    if (rc != SQLITE_ROW) { sqlite3_finalize(st); return TC_ERR_STORAGE; }
+    tc_message_view view;
+    view.id = (long)sqlite3_column_int64(st, 0);
+    view.room_id = (long)sqlite3_column_int64(st, 1);
+    view.agent_id = (long)sqlite3_column_int64(st, 2);
+    view.reply_to = (long)sqlite3_column_int64(st, 3);
+    view.agent_name = col_text(st, 4);
+    view.body = col_text(st, 5);
+    view.created = col_text(st, 6);
+    cb(ctx, &view); /* exactly once; return ignored, nothing to stop */
+    sqlite3_finalize(st);
+    return TC_OK;
+}
+
 tc_error tc_messages_search(tc_handle *h, long room_id,
                             const char *needle, long limit,
                             tc_message_cb cb, void *ctx,

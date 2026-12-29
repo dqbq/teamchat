@@ -37,6 +37,18 @@ static int collect_task_get(void *ctx, const tc_task_view *t) {
     s->n++;
     return 1; /* getter must ignore the return value */
 }
+struct seen_message_get { long id; long room_id; long agent_id;
+                          long reply_to; char agent_name[32];
+                          char body[64]; long n; };
+static int collect_message_get(void *ctx, const tc_message_view *m) {
+    struct seen_message_get *s = ctx;
+    s->id = m->id; s->room_id = m->room_id; s->agent_id = m->agent_id;
+    s->reply_to = m->reply_to;
+    snprintf(s->agent_name, sizeof s->agent_name, "%s", m->agent_name);
+    snprintf(s->body, sizeof s->body, "%s", m->body);
+    s->n++;
+    return 1; /* getter must ignore the return value */
+}
 struct seen_agent_tasks { long ids[8]; long rooms[8]; long agents[8];
                           char statuses[8][16]; long n; long stop_after; };
 static int collect_agent_task(void *ctx, const tc_task_view *t) {
@@ -417,6 +429,27 @@ int main(void) {
     if (tc_tasks_for_agent(h, agent2, -1, collect_agent_task, &tnone2, &count) != TC_ERR_INVALID) return 219;
     if (tc_tasks_for_agent(h, agent2, 0, 0, 0, &count) != TC_ERR_INVALID) return 220;
     if (tc_tasks_for_agent(0, agent2, 0, collect_agent_task, &tnone2, &count) != TC_ERR_INVALID) return 221;
+    /* Message getter: by id without naming the room, callback
+     * exactly once (return ignored), absent id is NOT_FOUND with
+     * no callback. msg is the opener, msg2 its reply. */
+    struct seen_message_get got_msg = {0};
+    if (tc_message_get(h, msg2, collect_message_get, &got_msg) != TC_OK) return 222;
+    if (got_msg.n != 1 || got_msg.id != msg2) return 223;
+    if (got_msg.room_id != room || got_msg.agent_id != agent) return 224;
+    if (got_msg.reply_to != msg) return 225;
+    if (strcmp(got_msg.agent_name, "arch-01") != 0) return 226;
+    if (strcmp(got_msg.body, "second") != 0) return 227;
+    struct seen_message_get got_msg1 = {0};
+    if (tc_message_get(h, msg, collect_message_get, &got_msg1) != TC_OK) return 228;
+    if (got_msg1.n != 1 || got_msg1.id != msg || got_msg1.reply_to != 0) return 229;
+    if (strcmp(got_msg1.body, "hello library") != 0) return 230;
+    struct seen_message_get no_msg = {0};
+    if (tc_message_get(h, 999999, collect_message_get, &no_msg) != TC_ERR_NOT_FOUND) return 231;
+    if (no_msg.n != 0) return 232;                    /* callback not invoked */
+    if (tc_message_get(h, 0, collect_message_get, &no_msg) != TC_ERR_INVALID) return 233;
+    if (tc_message_get(h, -1, collect_message_get, &no_msg) != TC_ERR_INVALID) return 234;
+    if (tc_message_get(h, msg, 0, 0) != TC_ERR_INVALID) return 235;
+    if (tc_message_get(0, msg, collect_message_get, &no_msg) != TC_ERR_INVALID) return 236;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;
