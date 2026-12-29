@@ -193,16 +193,28 @@ int main(int argc,char **argv){
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
       /* Dynamic out: any fixed cap fills oldest-first and newest
-         messages silently vanish (owner stuck at 187, then 65533B). */
+         messages silently vanish (owner stuck at 187, then 65533B).
+         since=N (api-01): incremental cursor, only id>N ascending;
+         absent: latest 200 as before. Negative clamps to 0. */
       dyn out={0};
-      sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
-      sqlite3_bind_int64(st,1,r);
-      char *lines[200]; int cnt=0;
-      while(sqlite3_step(st)==SQLITE_ROW&&cnt<200){
-        lines[cnt++]=tc_api_message_line(sqlite3_column_int64(st,0),sqlite3_column_int64(st,1),col_text(st,2),col_text(st,3));
+      q=strstr(buf,"since=");
+      if(q){
+        long since=atol(q+6); if(since<0)since=0;
+        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? AND m.id>? ORDER BY m.id LIMIT 200",-1,&st,NULL);
+        sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,since);
+        while(sqlite3_step(st)==SQLITE_ROW)
+          dyn_add_owned(&out,tc_api_message_line(sqlite3_column_int64(st,0),sqlite3_column_int64(st,1),col_text(st,2),col_text(st,3)));
+        sqlite3_finalize(st);
+      }else{
+        sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
+        sqlite3_bind_int64(st,1,r);
+        char *lines[200]; int cnt=0;
+        while(sqlite3_step(st)==SQLITE_ROW&&cnt<200){
+          lines[cnt++]=tc_api_message_line(sqlite3_column_int64(st,0),sqlite3_column_int64(st,1),col_text(st,2),col_text(st,3));
+        }
+        sqlite3_finalize(st);
+        for(int i=cnt-1;i>=0;i--) dyn_add_owned(&out,lines[i]);
       }
-      sqlite3_finalize(st);
-      for(int i=cnt-1;i>=0;i--) dyn_add_owned(&out,lines[i]);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(!strncmp(buf,"GET /api/rooms",14)){
