@@ -19,6 +19,8 @@ def raw(data):
             out += chunk
     except socket.timeout:
         raise AssertionError('server hung on malformed request')
+    except ConnectionResetError:
+        pass  # server closed oversized request: acceptable guard
     s.close(); return out
 def alive():
     body = urllib.request.urlopen(f'http://127.0.0.1:{PORT}/api/rooms', timeout=5).read().decode()
