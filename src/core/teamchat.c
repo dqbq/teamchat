@@ -87,3 +87,44 @@ tc_error tc_message_post(tc_handle *h, long room_id, long agent_id,
     if (!tc_is_member(h->db, room_id, agent_id)) return TC_ERR_NOT_MEMBER;
     return put_id(tc_post(h->db, room_id, agent_id, body, reply_to), out_id);
 }
+
+tc_error tc_messages_since(tc_handle *h, long room_id, long since_id,
+                           long limit, tc_message_cb cb, void *ctx,
+                           long *out_count) {
+    if (!h || !h->db || room_id <= 0 || since_id < 0 || limit < 0 || !cb)
+        return TC_ERR_INVALID;
+    if (limit == 0) limit = 200;
+    if (limit > 1000) limit = 1000;
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT m.id,m.room_id,m.agent_id,COALESCE(m.reply_to,0),"
+        "a.name,m.body,COALESCE(m.created,'') "
+        "FROM messages m JOIN agents a ON a.id=m.agent_id "
+        "WHERE m.room_id=? AND m.id>? ORDER BY m.id LIMIT ?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, room_id);
+    sqlite3_bind_int64(st, 2, since_id);
+    sqlite3_bind_int64(st, 3, limit);
+    long count = 0;
+    int rc;
+    while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
+        tc_message_view view;
+        view.id = (long)sqlite3_column_int64(st, 0);
+        view.room_id = (long)sqlite3_column_int64(st, 1);
+        view.agent_id = (long)sqlite3_column_int64(st, 2);
+        view.reply_to = (long)sqlite3_column_int64(st, 3);
+        view.agent_name = (const char *)sqlite3_column_text(st, 4);
+        view.body = (const char *)sqlite3_column_text(st, 5);
+        view.created = (const char *)sqlite3_column_text(st, 6);
+        if (!view.agent_name) view.agent_name = "";
+        if (!view.body) view.body = "";
+        if (!view.created) view.created = "";
+        count++;
+        if (cb(ctx, &view) != 0) break; /* early stop is not an error */
+    }
+    sqlite3_finalize(st);
+    if (out_count) *out_count = count;
+    if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
+    return TC_OK;
+}

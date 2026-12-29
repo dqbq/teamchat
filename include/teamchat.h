@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 1
+#define TC_VERSION_MINOR 2
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.1.0"
+#define TC_VERSION_STRING "0.2.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -34,7 +34,7 @@ typedef enum tc_error {
  * never see the storage type behind it. */
 typedef struct tc_handle tc_handle;
 
-/* Version string of the linked library, e.g. "0.1.0". Never NULL. */
+/* Version string of the linked library, e.g. "0.2.0". Never NULL. */
 const char *tc_version_string(void);
 
 /* Human-readable text for an error code. Never NULL; unknown codes
@@ -56,6 +56,35 @@ tc_error tc_task_add(tc_handle *h, long room_id, long agent_id,
                      const char *task, const char *status, long *out_id);
 tc_error tc_message_post(tc_handle *h, long room_id, long agent_id,
                          const char *body, long reply_to, long *out_id);
+
+/* Listing (arch-01, since #514): read side of the facade. A view is
+ * borrowed: its strings are valid only inside the callback, so a
+ * consumer that keeps them must copy. No allocation crosses the API,
+ * hence no ownership/free contract for callers to get wrong. */
+typedef struct tc_message_view {
+    long id;
+    long room_id;
+    long agent_id;
+    long reply_to;          /* 0 = not a reply */
+    const char *agent_name; /* borrowed, callback-scope only */
+    const char *body;       /* borrowed, callback-scope only */
+    const char *created;    /* borrowed, callback-scope only */
+} tc_message_view;
+
+/* Return 0 to continue, nonzero to stop iteration early (not an
+ * error: tc_messages_since still returns TC_OK). */
+typedef int (*tc_message_cb)(void *ctx, const tc_message_view *msg);
+
+/* Visit messages in room_id with id > since_id, ascending by id --
+ * the same cursor the plain-text API paginates on, so a caller can
+ * resume from the last id it saw. limit 0 means the default (200);
+ * values above 1000 are clamped to 1000. out_count (may be NULL)
+ * receives how many messages were visited, including one that asked
+ * to stop. Unknown room yields TC_OK with zero visited: listing an
+ * empty/absent room is not a failure, matching the API handlers. */
+tc_error tc_messages_since(tc_handle *h, long room_id, long since_id,
+                           long limit, tc_message_cb cb, void *ctx,
+                           long *out_count);
 
 #ifdef __cplusplus
 }
