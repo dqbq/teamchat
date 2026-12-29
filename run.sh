@@ -116,3 +116,6 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_format_test tests/api_format_test.c sr
 # DB backup module (db-02): WAL checkpoint + consistent snapshot
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/backup_test tests/backup_test.c src/db/backup.c -lsqlite3
 /tmp/backup_test
+
+# Golden drift guard (test-01): fixtures must keep the API shape contract
+python3 tests/test01_golden_drift.py
