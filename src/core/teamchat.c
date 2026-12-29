@@ -229,3 +229,33 @@ tc_error tc_agents_list(tc_handle *h, long limit,
     if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
     return TC_OK;
 }
+
+tc_error tc_members_in_room(tc_handle *h, long room_id, long limit,
+                            tc_member_cb cb, void *ctx, long *out_count) {
+    if (!h || !h->db || room_id <= 0 || limit < 0 || !cb)
+        return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT m.room_id,m.agent_id,a.name,a.role "
+        "FROM members m JOIN agents a ON a.id=m.agent_id "
+        "WHERE m.room_id=? ORDER BY m.agent_id LIMIT ?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, room_id);
+    sqlite3_bind_int64(st, 2, clamp_limit(limit));
+    long count = 0;
+    int rc;
+    while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
+        tc_member_view view;
+        view.room_id = (long)sqlite3_column_int64(st, 0);
+        view.agent_id = (long)sqlite3_column_int64(st, 1);
+        view.agent_name = col_text(st, 2);
+        view.role = col_text(st, 3);
+        count++;
+        if (cb(ctx, &view) != 0) break; /* early stop is not an error */
+    }
+    sqlite3_finalize(st);
+    if (out_count) *out_count = count;
+    if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
+    return TC_OK;
+}

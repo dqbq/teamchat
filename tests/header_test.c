@@ -52,6 +52,18 @@ static int collect_agent(void *ctx, const tc_agent_view *a) {
     return s->stop_after && s->n >= s->stop_after;
 }
 
+struct seen_members { long ids[8]; char names[8][32]; long n; long stop_after; };
+static int collect_member(void *ctx, const tc_member_view *m) {
+    struct seen_members *s = ctx;
+    if (s->n < 8) {
+        s->ids[s->n] = m->agent_id;
+        snprintf(s->names[s->n], sizeof s->names[0], "%s", m->agent_name);
+    }
+    s->n++;
+    if (!m->agent_name[0] || m->room_id <= 0) return 99;
+    return s->stop_after && s->n >= s->stop_after;
+}
+
 int main(void) {
     if (TC_OK != 0) return 1;
     if (strcmp(tc_version_string(), TC_VERSION_STRING) != 0) return 2;
@@ -144,6 +156,29 @@ int main(void) {
     if (tc_agents_list(h, -1, collect_agent, &astop, &count) != TC_ERR_INVALID) return 66;
     if (tc_agents_list(h, 0, 0, 0, &count) != TC_ERR_INVALID) return 67;
     if (tc_agents_list(0, 0, collect_agent, &astop, &count) != TC_ERR_INVALID) return 68;
+    /* Members-in-room: arch-01 joined lab via assign; add arch-03
+     * to lab and room2. Lab lists both by agent id; room2 only
+     * arch-03 (arch-01 excluded as non-member). */
+    if (tc_member_ensure(h, room, agent2) != TC_OK) return 69;
+    if (tc_member_ensure(h, room2, agent2) != TC_OK) return 70;
+    struct seen_members mem = {{0}, {{0}}, 0, 0};
+    if (tc_members_in_room(h, room, 0, collect_member, &mem, &count) != TC_OK) return 71;
+    if (count != 2 || mem.n != 2) return 72;
+    if (mem.ids[0] != agent || strcmp(mem.names[0], "arch-01") != 0) return 73;
+    if (mem.ids[1] != agent2 || strcmp(mem.names[1], "arch-03") != 0) return 74;
+    struct seen_members mem2 = {{0}, {{0}}, 0, 0};
+    if (tc_members_in_room(h, room2, 0, collect_member, &mem2, &count) != TC_OK) return 75;
+    if (count != 1 || mem2.ids[0] != agent2) return 76; /* non-member excluded */
+    struct seen_members mstop = {{0}, {{0}}, 0, 1};
+    if (tc_members_in_room(h, room, 0, collect_member, &mstop, &count) != TC_OK) return 77;
+    if (count != 1 || mstop.n != 1) return 78;          /* early stop, still TC_OK */
+    struct seen_members mnone = {{0}, {{0}}, 0, 0};
+    if (tc_members_in_room(h, 999999, 0, collect_member, &mnone, &count) != TC_OK) return 79;
+    if (count != 0 || mnone.n != 0) return 80;          /* absent room: empty */
+    if (tc_members_in_room(h, 0, 0, collect_member, &mnone, &count) != TC_ERR_INVALID) return 81;
+    if (tc_members_in_room(h, room, -1, collect_member, &mnone, &count) != TC_ERR_INVALID) return 82;
+    if (tc_members_in_room(h, room, 0, 0, 0, &count) != TC_ERR_INVALID) return 83;
+    if (tc_members_in_room(0, room, 0, collect_member, &mnone, &count) != TC_ERR_INVALID) return 84;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;
