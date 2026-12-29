@@ -19,6 +19,7 @@
 #include "src/db/db.h"
 #include "src/core/core.h"
 #include "src/security/security.h"
+#include "src/api/format.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -107,16 +108,7 @@ static void dyn_addn(dyn *d,const char *s,size_t n){
     d->p=realloc(d->p,cap); if(!d->p){perror("realloc");_exit(1);} d->cap=cap; }
   memcpy(d->p+d->len,s,n); d->len+=n; d->p[d->len]=0; }
 static void dyn_add(dyn *d,const char *s){ dyn_addn(d,s,strlen(s)); }
-static void dyn_addf(dyn *d,const char *fmt,...){
-  va_list ap; va_start(ap,fmt);
-  va_list ap2; va_copy(ap2,ap);
-  int n=vsnprintf(NULL,0,fmt,ap); va_end(ap);
-  if(n<0){va_end(ap2);return;}
-  if(d->len+(size_t)n+1>d->cap){ size_t cap=d->cap?d->cap:4096;
-    while(cap<d->len+(size_t)n+1) cap*=2;
-    d->p=realloc(d->p,cap); if(!d->p){perror("realloc");_exit(1);} d->cap=cap; }
-  vsnprintf(d->p+d->len,(size_t)n+1,fmt,ap2); va_end(ap2);
-  d->len+=(size_t)n; }
+static void dyn_add_owned(dyn *d,char *s){ if(s){ dyn_add(d,s); free(s); } }
 static const char *col_text(sqlite3_stmt *st,int i){
   const unsigned char *t=sqlite3_column_text(st,i);
   return t?(const char*)t:""; }
@@ -188,8 +180,7 @@ int main(int argc,char **argv){
         sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,since);
         while(sqlite3_step(st)==SQLITE_ROW){
           long long rt=sqlite3_column_int64(st,1);
-          if(rt) dyn_addf(&out,"#%lld >%lld %s: %s\n",sqlite3_column_int64(st,0),rt,col_text(st,2),col_text(st,3));
-          else dyn_addf(&out,"#%lld %s: %s\n",sqlite3_column_int64(st,0),col_text(st,2),col_text(st,3));
+          dyn_add_owned(&out,tc_api_message_line(sqlite3_column_int64(st,0),rt,col_text(st,2),col_text(st,3)));
         }
         sqlite3_finalize(st);
         if(out.len||waited>=timeout*1000) break;
@@ -208,20 +199,17 @@ int main(int argc,char **argv){
       sqlite3_bind_int64(st,1,r);
       char *lines[200]; int cnt=0;
       while(sqlite3_step(st)==SQLITE_ROW&&cnt<200){
-        dyn line={0}; long long rt=sqlite3_column_int64(st,1);
-        if(rt) dyn_addf(&line,"#%lld >%lld %s: %s",sqlite3_column_int64(st,0),rt,col_text(st,2),col_text(st,3));
-        else dyn_addf(&line,"#%lld %s: %s",sqlite3_column_int64(st,0),col_text(st,2),col_text(st,3));
-        lines[cnt++]=line.p;
+        lines[cnt++]=tc_api_message_line(sqlite3_column_int64(st,0),sqlite3_column_int64(st,1),col_text(st,2),col_text(st,3));
       }
       sqlite3_finalize(st);
-      for(int i=cnt-1;i>=0;i--){ dyn_add(&out,lines[i]); dyn_add(&out,"\n"); free(lines[i]); }
+      for(int i=cnt-1;i>=0;i--) dyn_add_owned(&out,lines[i]);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
     else if(!strncmp(buf,"GET /api/rooms",14)){
       dyn out={0};
       sqlite3_prepare_v2(db,"SELECT r.name,r.topic,(SELECT COUNT(*) FROM messages m WHERE m.room_id=r.id) FROM rooms r ORDER BY r.id",-1,&st,NULL);
       while(sqlite3_step(st)==SQLITE_ROW)
-        dyn_addf(&out,"%s: %s (%lld messages)\n",col_text(st,0),col_text(st,1),sqlite3_column_int64(st,2));
+        dyn_add_owned(&out,tc_api_room_line(col_text(st,0),col_text(st,1),sqlite3_column_int64(st,2)));
       sqlite3_finalize(st);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
@@ -229,7 +217,7 @@ int main(int argc,char **argv){
       dyn out={0};
       sqlite3_prepare_v2(db,"SELECT name,role FROM agents ORDER BY id",-1,&st,NULL);
       while(sqlite3_step(st)==SQLITE_ROW)
-        dyn_addf(&out,"%s (%s)\n",col_text(st,0),col_text(st,1));
+        dyn_add_owned(&out,tc_api_agent_line(col_text(st,0),col_text(st,1)));
       sqlite3_finalize(st);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
@@ -241,7 +229,7 @@ int main(int argc,char **argv){
       sqlite3_prepare_v2(db,"SELECT a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);
       sqlite3_bind_int64(st,1,r);
       while(sqlite3_step(st)==SQLITE_ROW)
-        dyn_addf(&out,"%s [%s] %s\n",col_text(st,0),col_text(st,1),col_text(st,2));
+        dyn_add_owned(&out,tc_api_task_line(col_text(st,0),col_text(st,1),col_text(st,2)));
       sqlite3_finalize(st);
       send_resp(c,"text/plain; charset=utf-8",out.p?out.p:""); free(out.p);
     }
