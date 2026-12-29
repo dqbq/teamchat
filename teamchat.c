@@ -17,6 +17,7 @@
      teamchat task-status <task-id> <assigned|working|blocked|done>
      teamchat search <room> <needle...>
      teamchat member-check <room> <agent>
+     teamchat replies <message-id>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,7 +54,9 @@ static int task_status_cb(void *ctx,const tc_task_view *t){
   return 0;
 }
 /* arch-06: search hit printer -- borrowed view, so print inside
-   the callback in the same line shape `read` uses. */
+   the callback in the same line shape `read` uses. api-01:
+   `replies` reuses it, so a reply line is byte-shaped like the
+   `read` line for the same message. */
 static int search_cb(void *ctx,const tc_message_view *m){
   (void)ctx;
   if(m->reply_to) printf("%s | #%ld >%ld %s: %s\n",m->created,m->id,
@@ -61,10 +64,16 @@ static int search_cb(void *ctx,const tc_message_view *m){
   else printf("%s | #%ld %s: %s\n",m->created,m->id,m->agent_name,m->body);
   return 0;
 }
+/* api-01: existence probe for `replies` -- tc_message_get needs a
+   callback, but the CLI only wants its NOT_FOUND verdict, so the
+   borrowed view is deliberately not printed or kept. */
+static int exists_cb(void *ctx,const tc_message_view *m){
+  (void)ctx; (void)m; return 0;
+}
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -328,6 +337,43 @@ int main(int argc,char **argv){
     printf("%s in %s: %s\n",argv[3],argv[2],member?"member":"not member");
     if(!member){ sqlite3_close(db); return 1; }
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check ...\n"); return 1; }
+  else if(!strcmp(cmd,"replies")&&argc>=3){
+    /* api-01: CLI wiring of tc_replies_to_message (arch-09),
+       which was facade-only: proven by header_test.c but
+       unreachable from the shipped CLI, so "who answered this
+       order/verdict" meant dumping `read` and grepping reply_to
+       by hand (arch-06 #983 gap). Same tc_open pattern as
+       search. Direct replies only -- a reply to a reply belongs
+       to that reply's listing, depth stays the caller's call.
+       The facade answers zero rows for an absent message id,
+       but the CLI names one message, so existence is checked
+       first (tc_message_get): an unknown id fails like
+       task-status instead of masquerading as "no replies",
+       while a real message with no replies is empty output
+       with exit 0. Id parse is arch-10's strict shape: a
+       leading digit and nothing after the number, so "12junk"
+       and "-3" are refused, never silently read as 12. Limit
+       is the facade default (200), as in search. */
+    char *end=NULL;
+    long mid=(argv[2][0]>='0'&&argv[2][0]<='9')?strtol(argv[2],&end,10):0;
+    if(mid<=0||!end||*end){
+      fprintf(stderr,"error: invalid message id %s\n",argv[2]); return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    tc_error e=tc_message_get(h,mid,exists_cb,NULL);
+    if(e==TC_ERR_NOT_FOUND){
+      fprintf(stderr,"error: no message #%ld\n",mid);
+      tc_close(h); return 1;
+    }
+    if(e!=TC_OK){
+      fprintf(stderr,"error: message: %s\n",tc_strerror(e));
+      tc_close(h); return 1;
+    }
+    e=tc_replies_to_message(h,mid,0,search_cb,NULL,NULL);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: replies: %s\n",tc_strerror(e)); return 1; }
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
