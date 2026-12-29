@@ -12,6 +12,7 @@
      teamchat agents | rooms | tasks <room> | evolve <room>
      teamchat agent-counts <agent>
      teamchat room-cursor <room>
+     teamchat room-counts <room>
      teamchat doctor
      teamchat task-status <task-id> <assigned|working|blocked|done>
    Database: $TEAMCHAT_DB or teamchat.db */
@@ -52,7 +53,7 @@ static int task_status_cb(void *ctx,const tc_task_view *t){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|doctor|task-status ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -163,6 +164,26 @@ int main(int argc,char **argv){
     if(e!=TC_OK){ fprintf(stderr,"error: cursor: %s\n",tc_strerror(e)); return 1; }
     printf("%s: latest #%ld\n",argv[2],latest);
   }
+  else if(!strcmp(cmd,"room-counts")&&argc>=3){
+    /* arch-07: CLI wiring of tc_count_room (arch-05), the room
+       mirror of api-02 agent-counts -- counts were facade-only,
+       so a room load check still needed raw SQL. Same pattern:
+       facade counts an unknown id as zeros, but the CLI names a
+       room, so an unknown name fails like every other CLI
+       command; an existing empty room prints zeros. */
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    long rid=0;
+    if(tc_room_id_of(h,argv[2],&rid)!=TC_OK){
+      fprintf(stderr,"error: no room %s\n",argv[2]); tc_close(h); return 1;
+    }
+    tc_room_counts c;
+    tc_error e=tc_count_room(h,rid,&c);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: counts: %s\n",tc_strerror(e)); return 1; }
+    printf("%s: %ld messages, %ld tasks, %ld members\n",
+           argv[2],c.messages,c.tasks,c.members);
+  }
   else if(!strcmp(cmd,"doctor")){
     /* arch-03: CLI wiring of tc_db_integrity_check (db-02) +
        tc_db_orphan_check (arch-05), the two read-only audits that
@@ -237,6 +258,6 @@ int main(int argc,char **argv){
     if(e!=TC_OK){ fprintf(stderr,"error: status: %s\n",tc_strerror(e)); return 1; }
     printf("task #%ld: %s\n",tid,argv[3]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|doctor|task-status ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
