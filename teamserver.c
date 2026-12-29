@@ -157,7 +157,9 @@ int main(int argc,char **argv){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
-      char out[65536]; out[0]=0;
+      /* 200 lines x 1024B: out must hold all, else oldest-first append
+         fills 64K and newest messages silently vanish (owner stuck 187) */
+      static char out[262144]; out[0]=0;
       sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
       sqlite3_bind_int64(st,1,r);
       char lines[200][1024]; int cnt=0;

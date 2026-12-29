@@ -94,3 +94,6 @@ python3 tests/module_boundaries.py
 
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
+
+# Latest-messages regression (api-01): newest must not truncate away
+python3 tests/latest_messages.py
