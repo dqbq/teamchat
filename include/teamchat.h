@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 7
+#define TC_VERSION_MINOR 8
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.7.0"
+#define TC_VERSION_STRING "0.8.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -34,7 +34,7 @@ typedef enum tc_error {
  * never see the storage type behind it. */
 typedef struct tc_handle tc_handle;
 
-/* Version string of the linked library, e.g. "0.7.0". Never NULL. */
+/* Version string of the linked library, e.g. "0.8.0". Never NULL. */
 const char *tc_version_string(void);
 
 /* Human-readable text for an error code. Never NULL; unknown codes
@@ -203,6 +203,21 @@ tc_error tc_room_get(tc_handle *h, long room_id,
                      tc_room_cb cb, void *ctx);
 tc_error tc_agent_get(tc_handle *h, long agent_id,
                       tc_agent_cb cb, void *ctx);
+/* Message search (arch-08): find messages in a room by literal
+ * substring, reusing the borrowed tc_message_view/tc_message_cb
+ * of tc_messages_since -- strings valid only inside the callback,
+ * early stop is TC_OK, limit 0 means default 200, capped at 1000,
+ * out_count (may be NULL) receives how many rows were visited.
+ * The needle is literal text, never a pattern: '%', '_' and '\'
+ * in it match only themselves. Matching is ASCII case-insensitive
+ * (SQLite LIKE); non-ASCII bytes compare exactly. Ascending by id.
+ * Unknown room yields TC_OK with zero visited, matching the other
+ * listings; an empty/NULL needle is TC_ERR_INVALID (it would
+ * match every message, which is tc_messages_since's job). */
+tc_error tc_messages_search(tc_handle *h, long room_id,
+                            const char *needle, long limit,
+                            tc_message_cb cb, void *ctx,
+                            long *out_count);
 
 #ifdef __cplusplus
 }

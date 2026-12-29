@@ -228,6 +228,44 @@ int main(void) {
     if (tc_agent_get(h, -1, collect_agent, &no_agent) != TC_ERR_INVALID) return 119;
     if (tc_agent_get(h, agent, 0, 0) != TC_ERR_INVALID) return 120;
     if (tc_agent_get(0, agent, collect_agent, &no_agent) != TC_ERR_INVALID) return 121;
+    /* Search: literal substring in one room, borrowed views.
+     * Lab bodies are "hello library" + "second"; a third message
+     * carries LIKE metacharacters to prove they stay literal. */
+    long msg3 = 0;
+    if (tc_message_post(h, room, agent, "100% literal_a\\b", 0, &msg3) != TC_OK) return 122;
+    struct seen found = {{0}, {0}, 0, 0};
+    if (tc_messages_search(h, room, "library", 0, collect, &found, &count) != TC_OK) return 123;
+    if (count != 1 || found.n != 1 || found.ids[0] != msg) return 124;
+    struct seen upper = {{0}, {0}, 0, 0};
+    if (tc_messages_search(h, room, "HELLO", 0, collect, &upper, &count) != TC_OK) return 125;
+    if (count != 1 || upper.ids[0] != msg) return 126; /* ASCII case-insensitive */
+    struct seen pct = {{0}, {0}, 0, 0};
+    if (tc_messages_search(h, room, "%", 0, collect, &pct, &count) != TC_OK) return 127;
+    if (count != 1 || pct.ids[0] != msg3) return 128;  /* % literal, not wildcard */
+    struct seen under = {{0}, {0}, 0, 0};
+    if (tc_messages_search(h, room, "_a\\b", 0, collect, &under, &count) != TC_OK) return 129;
+    if (count != 1 || under.ids[0] != msg3) return 130; /* _ and \ literal too */
+    struct seen wild = {{0}, {0}, 0, 0};
+    if (tc_messages_search(h, room, "h_llo", 0, collect, &wild, &count) != TC_OK) return 131;
+    if (count != 0 || wild.n != 0) return 132;          /* no pattern semantics */
+    struct seen other = {{0}, {0}, 0, 0};
+    if (tc_messages_search(h, room2, "hello", 0, collect, &other, &count) != TC_OK) return 133;
+    if (count != 0 || other.n != 0) return 134;         /* room isolation */
+    struct seen sstop = {{0}, {0}, 0, 1};
+    if (tc_messages_search(h, room, "o", 0, collect, &sstop, &count) != TC_OK) return 135;
+    if (count != 1 || sstop.n != 1) return 136;         /* early stop, still TC_OK */
+    struct seen slim = {{0}, {0}, 0, 0};
+    if (tc_messages_search(h, room, "o", 1, collect, &slim, &count) != TC_OK) return 137;
+    if (count != 1 || slim.ids[0] != msg) return 138;   /* limit, oldest first */
+    struct seen snone = {{0}, {0}, 0, 0};
+    if (tc_messages_search(h, 999999, "hello", 0, collect, &snone, &count) != TC_OK) return 139;
+    if (count != 0 || snone.n != 0) return 140;         /* absent room: empty */
+    if (tc_messages_search(h, room, "", 0, collect, &snone, &count) != TC_ERR_INVALID) return 141;
+    if (tc_messages_search(h, room, 0, 0, collect, &snone, &count) != TC_ERR_INVALID) return 142;
+    if (tc_messages_search(h, 0, "hello", 0, collect, &snone, &count) != TC_ERR_INVALID) return 143;
+    if (tc_messages_search(h, room, "hello", -1, collect, &snone, &count) != TC_ERR_INVALID) return 144;
+    if (tc_messages_search(h, room, "hello", 0, 0, 0, &count) != TC_ERR_INVALID) return 145;
+    if (tc_messages_search(0, room, "hello", 0, collect, &snone, &count) != TC_ERR_INVALID) return 146;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

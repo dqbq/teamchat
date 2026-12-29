@@ -351,3 +351,61 @@ tc_error tc_agent_get(tc_handle *h, long agent_id,
     sqlite3_finalize(st);
     return TC_OK;
 }
+
+tc_error tc_messages_search(tc_handle *h, long room_id,
+                            const char *needle, long limit,
+                            tc_message_cb cb, void *ctx,
+                            long *out_count) {
+    if (!h || !h->db || room_id <= 0 || bad_name(needle) ||
+        limit < 0 || !cb)
+        return TC_ERR_INVALID;
+    /* Build "%needle%" with LIKE metacharacters escaped so the
+     * needle stays literal text (ESCAPE '\' below). Worst case
+     * every byte needs an escape: 2*len + 2 '%' + NUL. */
+    size_t nlen = 0;
+    while (needle[nlen]) nlen++;
+    char *pattern = malloc(2 * nlen + 3);
+    if (!pattern) return TC_ERR_NOMEM;
+    size_t w = 0;
+    pattern[w++] = '%';
+    for (size_t i = 0; i < nlen; i++) {
+        char c = needle[i];
+        if (c == '%' || c == '_' || c == '\\') pattern[w++] = '\\';
+        pattern[w++] = c;
+    }
+    pattern[w++] = '%';
+    pattern[w] = '\0';
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT m.id,m.room_id,m.agent_id,COALESCE(m.reply_to,0),"
+        "a.name,m.body,COALESCE(m.created,'') "
+        "FROM messages m JOIN agents a ON a.id=m.agent_id "
+        "WHERE m.room_id=? AND m.body LIKE ? ESCAPE '\\' "
+        "ORDER BY m.id LIMIT ?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK) {
+        free(pattern);
+        return TC_ERR_STORAGE;
+    }
+    sqlite3_bind_int64(st, 1, room_id);
+    sqlite3_bind_text(st, 2, pattern, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int64(st, 3, clamp_limit(limit));
+    long count = 0;
+    int rc;
+    while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
+        tc_message_view view;
+        view.id = (long)sqlite3_column_int64(st, 0);
+        view.room_id = (long)sqlite3_column_int64(st, 1);
+        view.agent_id = (long)sqlite3_column_int64(st, 2);
+        view.reply_to = (long)sqlite3_column_int64(st, 3);
+        view.agent_name = col_text(st, 4);
+        view.body = col_text(st, 5);
+        view.created = col_text(st, 6);
+        count++;
+        if (cb(ctx, &view) != 0) break; /* early stop is not an error */
+    }
+    sqlite3_finalize(st);
+    free(pattern);
+    if (out_count) *out_count = count;
+    if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
+    return TC_OK;
+}
