@@ -32,11 +32,16 @@ int main(void) {
   CHECK(tc_escape_html(NULL, 0, "<&>") == 13); /* &lt;&amp;&gt; */
   CHECK(tc_escape_html(buf, 0, "<&>") == 13);
 
-  /* Truncation never splits an entity: "&lt;" needs 5 with NUL. */
+  /* Truncation never splits an entity: "&lt;" is 4 + NUL = 5,
+     so it fits whole in 5 and the trailing x is dropped;
+     in 4 it is omitted whole, never "&l". */
   char small[5];
   n = tc_escape_html(small, sizeof small, "<x");
   CHECK(n == 5);                    /* &lt; + x */
-  CHECK(strcmp(small, "") == 0);    /* entity omitted whole */
+  CHECK(strcmp(small, "&lt;") == 0);
+  char tiny[4];
+  n = tc_escape_html(tiny, sizeof tiny, "<x");
+  CHECK(n == 5 && strcmp(tiny, "") == 0);
   char exact[6];
   n = tc_escape_html(exact, sizeof exact, "<x");
   CHECK(n == 5 && strcmp(exact, "&lt;x") == 0);
