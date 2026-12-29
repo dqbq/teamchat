@@ -56,3 +56,6 @@ print('api smoke ok')
 PYEOF
 node --check /tmp/page.js && echo js-syntax-ok
 kill $SRV
+# Old-DB migration fixture: pre-reply_to DB must migrate with data intact
+# (CLI + server), init idempotent. Guards step-1 db module split.
+python3 tests/migration_old_db.py && echo old-db-migration-ok
