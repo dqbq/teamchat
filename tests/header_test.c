@@ -618,6 +618,36 @@ int main(void) {
     if (tc_replies_to_message(h, msg, -1, collect_agent_message, &rnone, &count) != TC_ERR_INVALID) return 332;
     if (tc_replies_to_message(h, msg, 0, 0, 0, &count) != TC_ERR_INVALID) return 333;
     if (tc_replies_to_message(0, msg, 0, collect_agent_message, &rnone, &count) != TC_ERR_INVALID) return 334;
+    /* Task status transition (arch-01): task2 was added
+     * "working"; move it on and read the one row back. The
+     * sibling task (tasks.ids[0], "assigned") must not move,
+     * and re-setting the same status is a safe retry. */
+    if (tc_task_set_status(h, task2, "done") != TC_OK) return 335;
+    struct seen_task_get done_task = {0};
+    if (tc_task_get(h, task2, collect_task_get, &done_task) != TC_OK) return 336;
+    if (done_task.n != 1 || done_task.id != task2) return 337;
+    if (strcmp(done_task.status, "done") != 0) return 338;
+    if (strcmp(done_task.task, "listing API") != 0) return 339; /* text untouched */
+    if (done_task.room_id != room || done_task.agent_id != agent) return 340;
+    struct seen_task_get still_task = {0};
+    if (tc_task_get(h, tasks.ids[0], collect_task_get, &still_task) != TC_OK) return 341;
+    if (strcmp(still_task.status, "assigned") != 0) return 342; /* sibling unmoved */
+    if (tc_task_set_status(h, task2, "done") != TC_OK) return 343; /* idempotent */
+    if (tc_task_set_status(h, task2, "blocked-owner") != TC_OK) return 344;
+    struct seen_task_get free_task = {0};
+    if (tc_task_get(h, task2, collect_task_get, &free_task) != TC_OK) return 345;
+    if (strcmp(free_task.status, "blocked-owner") != 0) return 346;
+    /* Absent id is NOT_FOUND like the getters; invalid changes
+     * nothing, so the status above survives every bad call. */
+    if (tc_task_set_status(h, 999999, "done") != TC_ERR_NOT_FOUND) return 347;
+    if (tc_task_set_status(h, 0, "done") != TC_ERR_INVALID) return 348;
+    if (tc_task_set_status(h, -1, "done") != TC_ERR_INVALID) return 349;
+    if (tc_task_set_status(h, task2, 0) != TC_ERR_INVALID) return 350;
+    if (tc_task_set_status(h, task2, "") != TC_ERR_INVALID) return 351;
+    if (tc_task_set_status(0, task2, "done") != TC_ERR_INVALID) return 352;
+    struct seen_task_get kept_task = {0};
+    if (tc_task_get(h, task2, collect_task_get, &kept_task) != TC_OK) return 353;
+    if (strcmp(kept_task.status, "blocked-owner") != 0) return 354;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

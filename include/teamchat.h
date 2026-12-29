@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 19
+#define TC_VERSION_MINOR 20
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.19.0"
+#define TC_VERSION_STRING "0.20.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -426,6 +426,23 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out);
 tc_error tc_replies_to_message(tc_handle *h, long message_id,
                                long limit, tc_message_cb cb,
                                void *ctx, long *out_count);
+
+/* Task status transition (arch-01): the write-side gap in the
+ * task facade. tc_task_add sets a status once and tc_task_get /
+ * the listings read it back, but a consumer could never move a
+ * task on (assigned -> working -> done) without dropping to
+ * internal SQL, so the library could start work it could not
+ * finish. Status stays free-form text, exactly as tc_task_add
+ * already accepts it: the vocabulary and which transitions are
+ * legal are caller policy, not a library state machine, so no
+ * transition is rejected here. Setting the status a task already
+ * has is TC_OK (idempotent retry is safe). An absent task id is
+ * TC_ERR_NOT_FOUND, matching the by-id getters; NULL/empty
+ * status or a non-positive id is TC_ERR_INVALID and changes
+ * nothing. Only the named task's status changes -- its room,
+ * agent and text are untouched. */
+tc_error tc_task_set_status(tc_handle *h, long task_id,
+                            const char *status);
 
 #ifdef __cplusplus
 }

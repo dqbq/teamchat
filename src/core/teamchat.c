@@ -781,3 +781,27 @@ tc_error tc_replies_to_message(tc_handle *h, long message_id,
     if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
     return TC_OK;
 }
+
+tc_error tc_task_set_status(tc_handle *h, long task_id,
+                            const char *status) {
+    if (!h || !h->db || task_id <= 0 || bad_name(status))
+        return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    /* One named row, status column only: room/agent/text and
+     * every other task are outside this statement by construction.
+     * Status is bound, never interpolated, so free-form caller
+     * vocabulary cannot become SQL. */
+    const char *sql = "UPDATE tasks SET status=? WHERE id=?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_text(st, 1, status, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int64(st, 2, task_id);
+    int rc = sqlite3_step(st);
+    /* changes() counts the matched row even when the new status
+     * equals the old, which is what makes a retry idempotent;
+     * zero means the id names no task. Read it before finalize. */
+    long changed = (rc == SQLITE_DONE) ? (long)sqlite3_changes(h->db) : -1;
+    sqlite3_finalize(st);
+    if (rc != SQLITE_DONE) return TC_ERR_STORAGE;
+    return changed > 0 ? TC_OK : TC_ERR_NOT_FOUND;
+}
