@@ -91,3 +91,6 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/loss_test tests/loss_test.c src/loss/loss.
 /tmp/loss_test
 # Module boundary guard (arch-07): layers depend downward only
 python3 tests/module_boundaries.py
+
+# Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
+python3 tests/parallel_writers.py
