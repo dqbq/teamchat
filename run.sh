@@ -152,3 +152,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_reply_integrity_test tests/securi
 # DB health module (db-02): orphan/FK referential audit, read-only
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_health_test tests/db_health_test.c src/db/health.c -lsqlite3
 /tmp/db_health_test
+
+# Security route guard (security-02): exact route match, 404/405 verdicts
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_route_guard_test tests/security_route_guard_test.c src/security/route_guard.c
+/tmp/security_route_guard_test
