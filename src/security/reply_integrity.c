@@ -1,5 +1,6 @@
 /* security/reply_integrity implementation: see the header. */
 #include "reply_integrity.h"
+#include <limits.h>
 #include <stddef.h>
 
 int tc_security_reply_valid(sqlite3 *db, long room_id, long reply_to) {
@@ -20,4 +21,20 @@ int tc_security_reply_valid(sqlite3 *db, long room_id, long reply_to) {
 
 long tc_security_reply_sanitise(sqlite3 *db, long room_id, long reply_to) {
   return tc_security_reply_valid(db, room_id, reply_to) ? reply_to : 0;
+}
+
+int tc_security_reply_parse(const char *s, long *out) {
+  long v = 0;
+  if (!out) return 0;
+  *out = 0;
+  if (!s) return 0;
+  if (!*s) return 1; /* absent/empty field: not a reply */
+  for (const char *p = s; *p; p++) {
+    if (*p < '0' || *p > '9') return 0;
+    int digit = *p - '0';
+    if (v > (LONG_MAX - digit) / 10) return 0; /* would overflow */
+    v = v * 10 + digit;
+  }
+  *out = v;
+  return 1;
 }

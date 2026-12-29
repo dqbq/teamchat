@@ -24,4 +24,15 @@ int tc_security_reply_valid(sqlite3 *db, long room_id, long reply_to);
    a forged parent cannot lose or redirect the poster's text. */
 long tc_security_reply_sanitise(sqlite3 *db, long room_id, long reply_to);
 
+/* Strict text -> reply_to parse for the write boundaries (HTTP
+   form field, CLI @id): digits only, no sign/space/junk suffix,
+   overflow-safe. atol accepted "123junk" as parent 123 and its
+   overflow is undefined, so a malformed pointer could still
+   thread onto a real message. Returns 1 and sets *out on a
+   well-formed id (empty string is the absent field: 0); returns
+   0 and sets *out to 0 on anything else, so callers neutralise
+   the link exactly as tc_security_reply_sanitise does. Leading
+   zeros are harmless and accepted. NULL out returns 0. */
+int tc_security_reply_parse(const char *s, long *out);
+
 #endif

@@ -21,6 +21,7 @@
 #include "src/security/security.h"
 #include "src/security/route_guard.h"
 #include "src/security/owner_token.h"
+#include "src/security/reply_integrity.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -595,7 +596,11 @@ int main(int argc,char **argv){
         long r=tc_ensure_room(db,room,"chat");
         tc_ensure_member(db,r,ag);
         tc_api_form_field(body,"reply_to",rtbuf,sizeof rtbuf);
-        long newid=tc_post(db,r,ag,text,atol(rtbuf));
+        /* security-02: strict digits-only reply_to parse; junk
+           suffix/sign/overflow neutralises to 0 (body still
+           lands), never atol's prefix-or-overflow guess. */
+        long reply_to=0; tc_security_reply_parse(rtbuf,&reply_to);
+        long newid=tc_post(db,r,ag,text,reply_to);
         if(strstr(text,"@brainGAS")){
           tc_add_task(db,r,bid,text,"order");
           tc_post(db,r,bid,"order received, database-e save korechi. kaj shuru korchi.",newid);

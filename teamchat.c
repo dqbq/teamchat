@@ -21,6 +21,7 @@
 #include <sqlite3.h>
 #include "src/db/db.h"
 #include "src/core/core.h"
+#include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
 
 static sqlite3 *db;
@@ -73,7 +74,10 @@ int main(int argc,char **argv){
     long rid,aid; need_room_agent(argv[2],argv[3],&rid,&aid);
     if(!tc_is_member(db,rid,aid)){ fprintf(stderr,"error: %s is not assigned to isolated room %s\n",argv[3],argv[2]); return 1; }
     long reply_to=0; int from=4;
-    if(argv[4][0]=='@'&&argv[4][1]){ reply_to=atol(argv[4]+1); from=5; }
+    if(argv[4][0]=='@'&&argv[4][1]){
+      /* security-02: strict @id parse; "@123junk" is not a reply
+         to 123, it neutralises to an unthreaded post. */
+      tc_security_reply_parse(argv[4]+1,&reply_to); from=5; }
     if(from>=argc){ fprintf(stderr,"error: empty message\n"); return 1; }
     char *body=join_args(argc,argv,from);
     long mid=tc_post(db,rid,aid,body,reply_to);

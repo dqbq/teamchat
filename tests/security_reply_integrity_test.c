@@ -75,6 +75,27 @@ int main(void) {
   long plain = tc_post(db, room_b, agent, "plain post", 0);
   CHECK(plain > 0 && stored_reply_to(db, plain) == 0);
 
+  /* Strict parse (security-02): digits only, overflow-safe.
+     atol turned "123junk" into parent 123; that must now
+     neutralise to 0 while a clean id (leading zeros ok) and
+     the empty/absent field pass. */
+  long parsed = -1;
+  CHECK(tc_security_reply_parse("123", &parsed) == 1 && parsed == 123);
+  CHECK(tc_security_reply_parse("000123", &parsed) == 1 && parsed == 123);
+  CHECK(tc_security_reply_parse("0", &parsed) == 1 && parsed == 0);
+  CHECK(tc_security_reply_parse("", &parsed) == 1 && parsed == 0);
+  parsed = 7;
+  CHECK(tc_security_reply_parse("123junk", &parsed) == 0 && parsed == 0);
+  CHECK(tc_security_reply_parse("junk123", &parsed) == 0 && parsed == 0);
+  CHECK(tc_security_reply_parse("-5", &parsed) == 0 && parsed == 0);
+  CHECK(tc_security_reply_parse("+5", &parsed) == 0 && parsed == 0);
+  CHECK(tc_security_reply_parse(" 5", &parsed) == 0 && parsed == 0);
+  CHECK(tc_security_reply_parse("5 ", &parsed) == 0 && parsed == 0);
+  CHECK(tc_security_reply_parse("99999999999999999999999999",
+                                &parsed) == 0 && parsed == 0);
+  CHECK(tc_security_reply_parse(NULL, &parsed) == 0 && parsed == 0);
+  CHECK(tc_security_reply_parse("123", NULL) == 0);
+
   sqlite3_close(db);
   remove(path);
   if (fails) { printf("security-reply-integrity FAIL %d\n", fails); return 1; }
