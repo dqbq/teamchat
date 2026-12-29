@@ -86,6 +86,7 @@ node tests/message_list.test.js
 node tests/composer.test.js
 node tests/task_row.test.js
 node tests/task_line.test.js
+node tests/task_panel.test.js
 node tests/reply_bar.test.js
 node tests/reply_bar_page.test.js
 node tests/order_card.test.js
