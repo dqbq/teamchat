@@ -36,7 +36,13 @@
 }
 
 /* Kind is colour + icon together, never colour alone: the renderer
-   already swaps the SVG and the role, CSS only tints from tokens. */
+   already swaps the SVG and the role, CSS only tints from tokens.
+   Empty stays muted on purpose: nothing is wrong, nothing is coming
+   yet, so it must not borrow the loading or error accent. */
+.tc-empty-state--empty .tc-empty-state__icon {
+  color: var(--tc-text-muted);
+}
+
 .tc-empty-state--loading .tc-empty-state__icon {
   color: var(--tc-accent);
 }
