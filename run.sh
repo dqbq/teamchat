@@ -79,6 +79,7 @@ node tests/status_badge.test.js
 node tests/agent_row.test.js
 node tests/chat_message.test.js
 node tests/room_row.test.js
+node tests/layout_css.test.js
 node tests/new_messages_pill.test.js
 
 
