@@ -1,0 +1,74 @@
+/* visual layer (design-03, owner #60 organised library).
+   Hierarchy only: card / message / owner / order surfaces.
+   Consumes design-10 semantic tokens only — no raw hex, no new tokens,
+   no component logic. Colour is never the only signal: owner and order
+   also differ by border weight/style and by their text labels. */
+.tc-card {
+  background: var(--tc-surface);
+  color: var(--tc-text);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  padding: var(--tc-space-4);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.5;
+}
+.tc-card__title {
+  font-size: var(--tc-font-size-lg);
+  font-weight: 700;
+  margin: 0 0 var(--tc-space-3);
+}
+.tc-message {
+  background: var(--tc-surface-raised);
+  color: var(--tc-text);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  padding: var(--tc-space-3) var(--tc-space-4);
+  overflow-wrap: anywhere;
+}
+.tc-message__author {
+  display: block;
+  font-weight: 700;
+  font-size: var(--tc-font-size-sm);
+  color: var(--tc-accent);
+  margin-bottom: var(--tc-space-1);
+}
+.tc-message__meta {
+  font-size: var(--tc-font-size-sm);
+  color: var(--tc-text-muted);
+}
+/* Owner: green accent + thicker left border (not colour alone). */
+.tc-message--owner {
+  border-left: var(--tc-space-1) solid var(--tc-owner-accent);
+}
+.tc-message--owner .tc-message__author { color: var(--tc-owner-accent); }
+/* Order: amber accent + dashed outline, distinct from owner at a glance
+   and in forced-colors where only the outline style survives. */
+.tc-message--order {
+  border-left: var(--tc-space-1) solid var(--tc-order-accent);
+  outline: 1px dashed var(--tc-order-accent);
+  outline-offset: calc(-1 * var(--tc-space-1));
+}
+.tc-message--order .tc-message__author { color: var(--tc-order-accent); }
+.tc-quote {
+  border-left: 3px solid var(--tc-border);
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  padding-left: var(--tc-space-3);
+  margin-bottom: var(--tc-space-2);
+  overflow-wrap: anywhere;
+}
+.tc-empty {
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  padding: var(--tc-space-4);
+  text-align: center;
+}
+:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .tc-card, .tc-message { border-color: currentColor; }
+  .tc-message--order { outline-color: currentColor; }
+}
