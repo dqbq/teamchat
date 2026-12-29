@@ -10,6 +10,7 @@ int tc_db_open(const char *path, sqlite3 **out){
   sqlite3 *db=NULL;
   if(sqlite3_open(path,&db)!=SQLITE_OK){ *out=db; return -1; }
   *out=db;
+  sqlite3_busy_timeout(db,5000);
   if(exec_all(db,
     "PRAGMA journal_mode=WAL;PRAGMA busy_timeout=5000;PRAGMA synchronous=NORMAL;PRAGMA foreign_keys=ON;"
     "CREATE TABLE IF NOT EXISTS agents(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,role TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);"
