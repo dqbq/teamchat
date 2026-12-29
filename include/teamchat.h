@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 10
+#define TC_VERSION_MINOR 11
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.10.0"
+#define TC_VERSION_STRING "0.11.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -203,6 +203,14 @@ tc_error tc_room_get(tc_handle *h, long room_id,
                      tc_room_cb cb, void *ctx);
 tc_error tc_agent_get(tc_handle *h, long agent_id,
                       tc_agent_cb cb, void *ctx);
+/* Task getter (arch-01): same by-id contract for tasks, reusing
+ * the borrowed tc_task_view/tc_task_cb of tc_tasks_in_room -- a
+ * caller holding a task id (from tc_task_add) no longer walks the
+ * room listing to read that one row back. Callback exactly once
+ * on success, return ignored; absent id is TC_ERR_NOT_FOUND with
+ * no callback; invalid arguments are TC_ERR_INVALID. */
+tc_error tc_task_get(tc_handle *h, long task_id,
+                     tc_task_cb cb, void *ctx);
 /* Message search (arch-08): find messages in a room by literal
  * substring, reusing the borrowed tc_message_view/tc_message_cb
  * of tc_messages_since -- strings valid only inside the callback,

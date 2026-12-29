@@ -352,6 +352,34 @@ tc_error tc_agent_get(tc_handle *h, long agent_id,
     return TC_OK;
 }
 
+tc_error tc_task_get(tc_handle *h, long task_id,
+                     tc_task_cb cb, void *ctx) {
+    if (!h || !h->db || task_id <= 0 || !cb) return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    const char *sql =
+        "SELECT t.id,t.room_id,t.agent_id,a.name,t.task,"
+        "COALESCE(t.status,'assigned'),COALESCE(t.created,'') "
+        "FROM tasks t JOIN agents a ON a.id=t.agent_id "
+        "WHERE t.id=?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, task_id);
+    int rc = sqlite3_step(st);
+    if (rc == SQLITE_DONE) { sqlite3_finalize(st); return TC_ERR_NOT_FOUND; }
+    if (rc != SQLITE_ROW) { sqlite3_finalize(st); return TC_ERR_STORAGE; }
+    tc_task_view view;
+    view.id = (long)sqlite3_column_int64(st, 0);
+    view.room_id = (long)sqlite3_column_int64(st, 1);
+    view.agent_id = (long)sqlite3_column_int64(st, 2);
+    view.agent_name = col_text(st, 3);
+    view.task = col_text(st, 4);
+    view.status = col_text(st, 5);
+    view.created = col_text(st, 6);
+    cb(ctx, &view); /* exactly once; return ignored, nothing to stop */
+    sqlite3_finalize(st);
+    return TC_OK;
+}
+
 tc_error tc_messages_search(tc_handle *h, long room_id,
                             const char *needle, long limit,
                             tc_message_cb cb, void *ctx,

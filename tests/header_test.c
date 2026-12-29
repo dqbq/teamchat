@@ -25,6 +25,18 @@ static int collect_task(void *ctx, const tc_task_view *t) {
     if (!t->agent_name[0] || !t->task[0] || !t->status[0]) return 99;
     return s->stop_after && s->n >= s->stop_after;
 }
+struct seen_task_get { long id; long room_id; long agent_id;
+                       char agent_name[32]; char task[64];
+                       char status[16]; long n; };
+static int collect_task_get(void *ctx, const tc_task_view *t) {
+    struct seen_task_get *s = ctx;
+    s->id = t->id; s->room_id = t->room_id; s->agent_id = t->agent_id;
+    snprintf(s->agent_name, sizeof s->agent_name, "%s", t->agent_name);
+    snprintf(s->task, sizeof s->task, "%s", t->task);
+    snprintf(s->status, sizeof s->status, "%s", t->status);
+    s->n++;
+    return 1; /* getter must ignore the return value */
+}
 struct seen_rooms { long ids[8]; long counts[8]; char names[8][32]; long n; long stop_after; };
 static int collect_room(void *ctx, const tc_room_view *r) {
     struct seen_rooms *s = ctx;
@@ -331,6 +343,28 @@ int main(void) {
     if (tc_rooms_for_agent(h, agent2, -1, collect_room, &mnone2, &count) != TC_ERR_INVALID) return 177;
     if (tc_rooms_for_agent(h, agent2, 0, 0, 0, &count) != TC_ERR_INVALID) return 178;
     if (tc_rooms_for_agent(0, agent2, 0, collect_room, &mnone2, &count) != TC_ERR_INVALID) return 179;
+    /* Task getter: by id, callback exactly once (return ignored),
+     * absent id is NOT_FOUND with no callback. tasks.ids[0] is the
+     * assign_task row, task2 the tc_task_add row. */
+    struct seen_task_get got_task = {0};
+    if (tc_task_get(h, task2, collect_task_get, &got_task) != TC_OK) return 180;
+    if (got_task.n != 1 || got_task.id != task2) return 181;
+    if (got_task.room_id != room || got_task.agent_id != agent) return 182;
+    if (strcmp(got_task.agent_name, "arch-01") != 0) return 183;
+    if (strcmp(got_task.task, "listing API") != 0) return 184;
+    if (strcmp(got_task.status, "working") != 0) return 185;
+    struct seen_task_get got_task1 = {0};
+    if (tc_task_get(h, tasks.ids[0], collect_task_get, &got_task1) != TC_OK) return 186;
+    if (got_task1.n != 1 || got_task1.id != tasks.ids[0]) return 187;
+    if (strcmp(got_task1.task, "core public header") != 0) return 188;
+    if (strcmp(got_task1.status, "assigned") != 0) return 189;
+    struct seen_task_get no_task = {0};
+    if (tc_task_get(h, 999999, collect_task_get, &no_task) != TC_ERR_NOT_FOUND) return 190;
+    if (no_task.n != 0) return 191;                   /* callback not invoked */
+    if (tc_task_get(h, 0, collect_task_get, &no_task) != TC_ERR_INVALID) return 192;
+    if (tc_task_get(h, -1, collect_task_get, &no_task) != TC_ERR_INVALID) return 193;
+    if (tc_task_get(h, task2, 0, 0) != TC_ERR_INVALID) return 194;
+    if (tc_task_get(0, task2, collect_task_get, &no_task) != TC_ERR_INVALID) return 195;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;
