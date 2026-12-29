@@ -287,7 +287,21 @@ static const char *PAGE =
 ".tc-badge--done{color:var(--tc-status-done-fg);background:var(--tc-status-done-bg);border-color:var(--tc-status-done-border)}"
 "@media(prefers-reduced-motion:reduce){.tc-badge{transition:none}}"
 "@media(forced-colors:active){.tc-badge{background:Canvas;border-color:CanvasText;color:CanvasText}}"
-"</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
+/* ui-02: accessibility.css (design-09 staged) skip-link wired
+   into PAGE, same pattern as prior staged slices: reuse PAGE
+   :root --tc-* aliases, no new colour values. First focusable
+   element, hidden off-screen until :focus-visible, then jumps
+   keyboard users past header/rooms to the message input
+   (#body, already aria-labelled). Adaptations, named: target
+   is the composer input rather than a main landmark because
+   PAGE has no landmark ids and composing is the primary task;
+   tc-sr-only/tc-tap-target and the global :focus-visible rule
+   stay staged -- components already carry their own focus
+   rings, so a global rule is its own slice, not smuggled here. */
+".tc-skip-link{position:absolute;left:var(--tc-space-2);top:-100px;z-index:10;padding:var(--tc-space-2) var(--tc-space-3);background:var(--tc-surface-raised);color:var(--tc-text);border:1px solid var(--tc-border);border-radius:var(--tc-radius-sm);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md)}"
+".tc-skip-link:focus-visible{top:var(--tc-space-2);outline:2px solid var(--tc-focus-ring);outline-offset:2px}"
+"@media(forced-colors:active){.tc-skip-link{background:Canvas;border-color:ButtonText;color:CanvasText}.tc-skip-link:focus-visible{outline-color:Highlight}}"
+"</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
