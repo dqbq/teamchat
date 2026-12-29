@@ -78,3 +78,6 @@ node tests/status_badge.test.js
 
 # status-badge component (design-02): pure renderer + adapter tests
 node tests/status-badge.test.js
+
+# Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
+python3 tests/security_input.py

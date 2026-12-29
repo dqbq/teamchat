@@ -70,6 +70,21 @@ static void urldecode(char *s){ char *r=s,*w=s;
   while(*r){ if(*r=='+'){*w++=' ';r++;}
     else if(*r=='%'&&r[1]&&r[2]){ char h[3]={r[1],r[2],0}; *w++=(char)strtol(h,NULL,16); r+=3; }
     else *w++=*r++; } *w=0; }
+/* Plain-text API is line-oriented: control bytes in stored room/agent/body
+   would let one post forge extra message lines. Canonicalize at the API
+   boundary (UTF-8 bytes are preserved). */
+static void canonicalize(char *s){
+  for(unsigned char *p=(unsigned char*)s;*p;p++)
+    if(*p<0x20||*p==0x7f) *p=' ';
+}
+static int valid_room_name(const char *s){
+  size_t n=strlen(s); if(!n||n>63) return 0;
+  for(size_t i=0;i<n;i++){
+    char c=s[i];
+    if(!((c>='A'&&c<='Z')||(c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'||c=='_')) return 0;
+  }
+  return 1;
+}
 static int field(char *body,const char *key,char *out,size_t n){
   size_t k=strlen(key); char *p=body;
   while(p){ if(!strncmp(p,key,k)&&p[k]=='='){ p+=k+1; char *e=strchr(p,'&');
@@ -104,7 +119,8 @@ int main(int argc,char **argv){
     setsockopt(c,SOL_SOCKET,SO_SNDTIMEO,&tv,sizeof tv);
     char buf[16384]; int n=read(c,buf,sizeof buf-1); if(n<=0){close(c); if(pid==0)_exit(0); continue;} buf[n]=0;
     if(!strncmp(buf,"GET / ",6)||!strncmp(buf,"GET /index",10)){
-      const char *dr=getenv("DEFAULT_ROOM"); if(!dr||!*dr) dr="agi-lab";
+      const char *dr=getenv("DEFAULT_ROOM");
+      if(!dr||!valid_room_name(dr)) dr="agi-lab";
       static char page[262144]; page[0]=0;
       const char *cur=PAGE; const char *hit;
       while((hit=strstr(cur,"__ROOM__"))){ strncat(page,cur,hit-cur); strcat(page,dr); cur=hit+8; }
@@ -115,7 +131,7 @@ int main(int argc,char **argv){
          default 20). Returns new lines in /api/messages format,
          empty body on timeout. Fork-per-connection: blocks nobody. */
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long since=0; q=strstr(buf,"since="); if(q) since=atol(q+6);
       int timeout=20; q=strstr(buf,"timeout="); if(q) timeout=atoi(q+8);
       if(timeout<0)timeout=0; if(timeout>25)timeout=25;
@@ -138,7 +154,7 @@ int main(int argc,char **argv){
     }
     else if(!strncmp(buf,"GET /api/messages",17)){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
       char out[65536]; out[0]=0;
       sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
@@ -177,7 +193,7 @@ int main(int argc,char **argv){
     }
     else if(!strncmp(buf,"GET /api/tasks",14)){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
-      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
+      if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); canonicalize(room); }
       long r=tc_room_id(db,room);
       char out[65536]; out[0]=0;
       sqlite3_prepare_v2(db,"SELECT a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);
@@ -193,7 +209,9 @@ int main(int argc,char **argv){
     else if(!strncmp(buf,"POST /api/post",14)){
       char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
       char room[128],agent[128],text[4096],rtbuf[32]="0";
-      if(field(body,"room",room,sizeof room)&&field(body,"agent",agent,sizeof agent)&&field(body,"body",text,sizeof text)&&text[0]){
+      if(field(body,"room",room,sizeof room)&&field(body,"agent",agent,sizeof agent)&&field(body,"body",text,sizeof text)){
+        canonicalize(room); canonicalize(agent); canonicalize(text);
+        if(room[0]&&agent[0]&&text[0]){
         long ag=tc_ensure_agent(db,agent,"guest");
         long r=tc_ensure_room(db,room,"chat");
         tc_ensure_member(db,r,ag);
@@ -202,6 +220,7 @@ int main(int argc,char **argv){
         if(strstr(text,"@brainGAS")){
           tc_add_task(db,r,bid,text,"order");
           tc_post(db,r,bid,"order received, database-e save korechi. kaj shuru korchi.",newid);
+        }
         }
       }
       send_resp(c,"text/plain","ok");
