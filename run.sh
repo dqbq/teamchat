@@ -19,7 +19,7 @@ rm -f /tmp/teamchat-test.db; export TEAMCHAT_DB=/tmp/teamchat-test.db
 ./teamchat tasks lab
 ./teamchat evolve lab
 } > /tmp/cli.out
-sed -E 's|database ready: .*|database ready: <db>|; s|^[0-9-]+ [0-9:]+ \| |<ts> | |' /tmp/cli.out > /tmp/cli.norm
+sed -E 's|database ready: .*|database ready: <db>|; s#^[0-9-]+ [0-9:]+ \| #<ts> | #' /tmp/cli.out > /tmp/cli.norm
 diff -u tests/golden/cli.txt /tmp/cli.norm && echo golden-cli-ok
 echo OK
 # JS syntax guard: loading bug came from PAGE script quoting thrice.
