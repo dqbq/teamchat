@@ -742,6 +742,8 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
               r.tasks_missing_agent + r.members_missing_room +
               r.members_missing_agent;
     *out = r;
+    return TC_OK;
+}
 
 tc_error tc_replies_to_message(tc_handle *h, long message_id,
                                long limit, tc_message_cb cb,
