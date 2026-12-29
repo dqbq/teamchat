@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c src/core/core.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/header_test tests/header_test.c src/core/teamchat.c

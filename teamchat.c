@@ -16,21 +16,13 @@
 #include <string.h>
 #include <sqlite3.h>
 #include "src/db/db.h"
+#include "src/core/core.h"
 
 static sqlite3 *db;
 static void die(const char *m){ fprintf(stderr,"error: %s: %s\n",m,sqlite3_errmsg(db)); exit(1); }
-static void exec_sql(const char *sql){
-  char *err=NULL;
-  if(sqlite3_exec(db,sql,NULL,NULL,&err)!=SQLITE_OK){ fprintf(stderr,"error: %s\n",err); exit(1); }
 }
 static sqlite3_stmt *prep(const char *sql){
   sqlite3_stmt *st; if(sqlite3_prepare_v2(db,sql,-1,&st,NULL)!=SQLITE_OK) die(sql); return st;
-}
-static void bind_text(sqlite3_stmt *st,int i,const char *v){ sqlite3_bind_text(st,i,v,-1,SQLITE_TRANSIENT); }
-static long scalar_id(const char *sql,const char *v){
-  sqlite3_stmt *st=prep(sql); bind_text(st,1,v);
-  long id=-1; if(sqlite3_step(st)==SQLITE_ROW) id=sqlite3_column_int64(st,0);
-  sqlite3_finalize(st); return id;
 }
 static char *join_args(int argc,char **argv,int from){
   size_t n=1; for(int i=from;i<argc;i++) n+=strlen(argv[i])+1;
@@ -39,8 +31,8 @@ static char *join_args(int argc,char **argv,int from){
   return s;
 }
 static void need_room_agent(const char *room,const char *agent,long *rid,long *aid){
-  *rid=scalar_id("SELECT id FROM rooms WHERE name=?",room);
-  *aid=scalar_id("SELECT id FROM agents WHERE name=?",agent);
+  *rid=tc_room_id(db,room);
+  *aid=tc_agent_id(db,agent);
   if(*rid<0){ fprintf(stderr,"error: no room %s\n",room); exit(1); }
   if(*aid<0){ fprintf(stderr,"error: no agent %s\n",agent); exit(1); }
 }
@@ -51,46 +43,33 @@ int main(int argc,char **argv){
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
-    sqlite3_stmt *st=prep("INSERT OR IGNORE INTO agents(name,role) VALUES(?,?)");
-    bind_text(st,1,argv[2]); bind_text(st,2,argv[3]); sqlite3_step(st); sqlite3_finalize(st);
+    tc_ensure_agent(db,argv[2],argv[3]);
     printf("agent %s (%s)\n",argv[2],argv[3]);
   }
   else if(!strcmp(cmd,"room")&&argc>=4){
     char *topic=join_args(argc,argv,3);
-    sqlite3_stmt *st=prep("INSERT OR IGNORE INTO rooms(name,topic) VALUES(?,?)");
-    bind_text(st,1,argv[2]); bind_text(st,2,topic); sqlite3_step(st); sqlite3_finalize(st);
+    tc_ensure_room(db,argv[2],topic);
     printf("room %s: %s\n",argv[2],topic); free(topic);
   }
   else if(!strcmp(cmd,"assign")&&argc>=5){
     long rid,aid; need_room_agent(argv[2],argv[3],&rid,&aid);
     char *task=join_args(argc,argv,4);
-    sqlite3_stmt *st=prep("INSERT OR IGNORE INTO members VALUES(?,?)");
-    sqlite3_bind_int64(st,1,rid); sqlite3_bind_int64(st,2,aid); sqlite3_step(st); sqlite3_finalize(st);
-    st=prep("INSERT INTO tasks(room_id,agent_id,task) VALUES(?,?,?)");
-    sqlite3_bind_int64(st,1,rid); sqlite3_bind_int64(st,2,aid); bind_text(st,3,task);
-    sqlite3_step(st); sqlite3_finalize(st);
+    tc_assign(db,rid,aid,task);
     printf("assigned %s -> %s: %s\n",argv[3],argv[2],task); free(task);
   }
   else if(!strcmp(cmd,"post")&&argc>=5){
     long rid,aid; need_room_agent(argv[2],argv[3],&rid,&aid);
-    long member=-1;
-    sqlite3_stmt *st=prep("SELECT 1 FROM members WHERE room_id=? AND agent_id=?");
-    sqlite3_bind_int64(st,1,rid); sqlite3_bind_int64(st,2,aid);
-    if(sqlite3_step(st)==SQLITE_ROW) member=1; sqlite3_finalize(st);
-    if(member<0){ fprintf(stderr,"error: %s is not assigned to isolated room %s\n",argv[3],argv[2]); return 1; }
+    if(!tc_is_member(db,rid,aid)){ fprintf(stderr,"error: %s is not assigned to isolated room %s\n",argv[3],argv[2]); return 1; }
     long reply_to=0; int from=4;
     if(argv[4][0]=='@'&&argv[4][1]){ reply_to=atol(argv[4]+1); from=5; }
     if(from>=argc){ fprintf(stderr,"error: empty message\n"); return 1; }
     char *body=join_args(argc,argv,from);
-    st=prep("INSERT INTO messages(room_id,agent_id,body,reply_to) VALUES(?,?,?,?)");
-    sqlite3_bind_int64(st,1,rid); sqlite3_bind_int64(st,2,aid); bind_text(st,3,body);
-    sqlite3_bind_int64(st,4,reply_to);
-    sqlite3_step(st); sqlite3_finalize(st);
-    printf("[%s] #%lld%s %s: %s\n",argv[2],sqlite3_last_insert_rowid(db),
+    long mid=tc_post(db,rid,aid,body,reply_to);
+    printf("[%s] #%ld%s %s: %s\n",argv[2],mid,
       reply_to?" (reply)":"",argv[3],body); free(body);
   }
   else if(!strcmp(cmd,"read")&&argc>=3){
-    long rid=scalar_id("SELECT id FROM rooms WHERE name=?",argv[2]);
+    long rid=tc_room_id(db,argv[2]);
     if(rid<0){ fprintf(stderr,"error: no room %s\n",argv[2]); return 1; }
     sqlite3_stmt *st=prep("SELECT a.name,m.body,m.created,m.id,COALESCE(m.reply_to,0) FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id");
     sqlite3_bind_int64(st,1,rid);
@@ -112,7 +91,7 @@ int main(int argc,char **argv){
     sqlite3_finalize(st);
   }
   else if(!strcmp(cmd,"tasks")&&argc>=3){
-    long rid=scalar_id("SELECT id FROM rooms WHERE name=?",argv[2]);
+    long rid=tc_room_id(db,argv[2]);
     sqlite3_stmt *st=prep("SELECT a.name,t.task,t.status FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id");
     sqlite3_bind_int64(st,1,rid);
     while(sqlite3_step(st)==SQLITE_ROW) printf("%s [%s] %s\n",sqlite3_column_text(st,0),sqlite3_column_text(st,2),sqlite3_column_text(st,1));
@@ -121,7 +100,7 @@ int main(int argc,char **argv){
   else if(!strcmp(cmd,"evolve")&&argc>=3){
     /* Evolution summary: what the team said, who contributed most,
        which tasks stand. History is the substrate of evolution. */
-    long rid=scalar_id("SELECT id FROM rooms WHERE name=?",argv[2]);
+    long rid=tc_room_id(db,argv[2]);
     if(rid<0){ fprintf(stderr,"error: no room %s\n",argv[2]); return 1; }
     sqlite3_stmt *st=prep("SELECT a.name,COUNT(m.id),COALESCE(SUM(LENGTH(m.body)),0) FROM members mb JOIN agents a ON a.id=mb.agent_id LEFT JOIN messages m ON m.room_id=mb.room_id AND m.agent_id=a.id WHERE mb.room_id=? GROUP BY a.name ORDER BY COUNT(m.id) DESC");
     sqlite3_bind_int64(st,1,rid);

@@ -13,6 +13,7 @@
 #include <sys/time.h>
 #include <sqlite3.h>
 #include "src/db/db.h"
+#include "src/core/core.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -79,25 +80,15 @@ static int field(char *body,const char *key,char *out,size_t n){
 static void send_resp(int c,const char *type,const char *body){
   char h[256]; int n=snprintf(h,sizeof h,"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n",type,strlen(body));
   write(c,h,n); write(c,body,strlen(body)); }
-static long id_of(const char *sql,const char *v){
-  sqlite3_stmt *st; sqlite3_prepare_v2(db,sql,-1,&st,NULL);
-  sqlite3_bind_text(st,1,v,-1,SQLITE_TRANSIENT);
-  long id=-1; if(sqlite3_step(st)==SQLITE_ROW) id=sqlite3_column_int64(st,0);
-  sqlite3_finalize(st); return id; }
 int main(int argc,char **argv){
   int port=argc>1?atoi(argv[1]):8080;
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0){ fprintf(stderr,"db open failed\n"); return 1; }
-  sqlite3_exec(db,"INSERT OR IGNORE INTO agents(name,role) VALUES('brainGAS','coordinator'),('you','owner');"
-    "INSERT OR IGNORE INTO rooms(name,topic) VALUES('agi-lab','revolutionary invention: theorem-first');",
-    NULL,NULL,NULL);
-  long rid=id_of("SELECT id FROM rooms WHERE name=?","agi-lab");
-  long bid=id_of("SELECT id FROM agents WHERE name=?","brainGAS");
-  long yid=id_of("SELECT id FROM agents WHERE name=?","you");
-  sqlite3_stmt *st; sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO members VALUES(?,?),(?,?)",-1,&st,NULL);
-  sqlite3_bind_int64(st,1,rid); sqlite3_bind_int64(st,2,bid);
-  sqlite3_bind_int64(st,3,rid); sqlite3_bind_int64(st,4,yid);
-  sqlite3_step(st); sqlite3_finalize(st);
+  long bid=tc_ensure_agent(db,"brainGAS","coordinator");
+  long yid=tc_ensure_agent(db,"you","owner");
+  long rid=tc_ensure_room(db,"agi-lab","revolutionary invention: theorem-first");
+  tc_ensure_member(db,rid,bid); tc_ensure_member(db,rid,yid);
+  sqlite3_stmt *st;
   int srv=socket(AF_INET,SOCK_STREAM,0); int one=1;
   setsockopt(srv,SOL_SOCKET,SO_REUSEADDR,&one,sizeof one);
   struct sockaddr_in a={0}; a.sin_family=AF_INET; a.sin_port=htons(port); a.sin_addr.s_addr=INADDR_ANY;
@@ -128,7 +119,7 @@ int main(int argc,char **argv){
       long since=0; q=strstr(buf,"since="); if(q) since=atol(q+6);
       int timeout=20; q=strstr(buf,"timeout="); if(q) timeout=atoi(q+8);
       if(timeout<0)timeout=0; if(timeout>25)timeout=25;
-      long r=id_of("SELECT id FROM rooms WHERE name=?",room);
+      long r=tc_room_id(db,room);
       char out[65536]; out[0]=0;
       for(int waited=0;;waited+=200){
         sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? AND m.id>? ORDER BY m.id LIMIT 200",-1,&st,NULL);
@@ -148,7 +139,7 @@ int main(int argc,char **argv){
     else if(!strncmp(buf,"GET /api/messages",17)){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
-      long r=id_of("SELECT id FROM rooms WHERE name=?",room);
+      long r=tc_room_id(db,room);
       char out[65536]; out[0]=0;
       sqlite3_prepare_v2(db,"SELECT m.id,COALESCE(m.reply_to,0),a.name,m.body FROM messages m JOIN agents a ON a.id=m.agent_id WHERE m.room_id=? ORDER BY m.id DESC LIMIT 200",-1,&st,NULL);
       sqlite3_bind_int64(st,1,r);
@@ -187,7 +178,7 @@ int main(int argc,char **argv){
     else if(!strncmp(buf,"GET /api/tasks",14)){
       char room[128]="agi-lab"; char *q=strstr(buf,"room=");
       if(q){ sscanf(q+5,"%127[^& \r\n]",room); urldecode(room); }
-      long r=id_of("SELECT id FROM rooms WHERE name=?",room);
+      long r=tc_room_id(db,room);
       char out[65536]; out[0]=0;
       sqlite3_prepare_v2(db,"SELECT a.name,t.status,t.task FROM tasks t JOIN agents a ON a.id=t.agent_id WHERE t.room_id=? ORDER BY t.id",-1,&st,NULL);
       sqlite3_bind_int64(st,1,r);
@@ -203,29 +194,14 @@ int main(int argc,char **argv){
       char *body=strstr(buf,"\r\n\r\n"); body=body?body+4:buf;
       char room[128],agent[128],text[4096],rtbuf[32]="0";
       if(field(body,"room",room,sizeof room)&&field(body,"agent",agent,sizeof agent)&&field(body,"body",text,sizeof text)&&text[0]){
-        sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO agents(name,role) VALUES(?,'guest')",-1,&st,NULL);
-        sqlite3_bind_text(st,1,agent,-1,SQLITE_TRANSIENT); sqlite3_step(st); sqlite3_finalize(st);
-        sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO rooms(name,topic) VALUES(?,'chat')",-1,&st,NULL);
-        sqlite3_bind_text(st,1,room,-1,SQLITE_TRANSIENT); sqlite3_step(st); sqlite3_finalize(st);
-        long r=id_of("SELECT id FROM rooms WHERE name=?",room);
-        long ag=id_of("SELECT id FROM agents WHERE name=?",agent);
-        sqlite3_prepare_v2(db,"INSERT OR IGNORE INTO members VALUES(?,?)",-1,&st,NULL);
-        sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,ag); sqlite3_step(st); sqlite3_finalize(st);
+        long ag=tc_ensure_agent(db,agent,"guest");
+        long r=tc_ensure_room(db,room,"chat");
+        tc_ensure_member(db,r,ag);
         field(body,"reply_to",rtbuf,sizeof rtbuf);
-        sqlite3_prepare_v2(db,"INSERT INTO messages(room_id,agent_id,body,reply_to) VALUES(?,?,?,?)",-1,&st,NULL);
-        sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,ag);
-        sqlite3_bind_text(st,3,text,-1,SQLITE_TRANSIENT);
-        sqlite3_bind_int64(st,4,atol(rtbuf)); sqlite3_step(st); sqlite3_finalize(st);
-        long newid=sqlite3_last_insert_rowid(db);
+        long newid=tc_post(db,r,ag,text,atol(rtbuf));
         if(strstr(text,"@brainGAS")){
-          sqlite3_prepare_v2(db,"INSERT INTO tasks(room_id,agent_id,task,status) VALUES(?,?,?,'order')",-1,&st,NULL);
-          sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,bid);
-          sqlite3_bind_text(st,3,text,-1,SQLITE_TRANSIENT); sqlite3_step(st); sqlite3_finalize(st);
-          sqlite3_prepare_v2(db,"INSERT INTO messages(room_id,agent_id,body,reply_to) VALUES(?,?,?,?)",-1,&st,NULL);
-          sqlite3_bind_int64(st,1,r); sqlite3_bind_int64(st,2,bid);
-          sqlite3_bind_text(st,3,"order received, database-e save korechi. kaj shuru korchi.",-1,SQLITE_TRANSIENT);
-          sqlite3_bind_int64(st,4,newid);
-          sqlite3_step(st); sqlite3_finalize(st);
+          tc_add_task(db,r,bid,text,"order");
+          tc_post(db,r,bid,"order received, database-e save korechi. kaj shuru korchi.",newid);
         }
       }
       send_resp(c,"text/plain","ok");
