@@ -63,8 +63,7 @@ static int search_cb(void *ctx,const tc_message_view *m){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search ...
-"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
