@@ -62,6 +62,7 @@ cli(db, 'init')
 assert user_version(db) == 1, user_version(db)
 cli(db, 'agent', 'prover', 'mathematics')
 cli(db, 'room', 'lab', 'upgrade lab')
+cli(db, 'assign', 'lab', 'prover', 'stamp check')
 cli(db, 'post', 'lab', 'prover', 'stamped hello')
 cli(db, 'init')  # idempotent: no re-stamp churn, data intact
 assert user_version(db) == 1, user_version(db)
