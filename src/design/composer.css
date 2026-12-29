@@ -1,0 +1,149 @@
+/* teamchat composer — design-11.
+   Message entry surface. Consumes design-10 semantic/component tokens
+   only: no raw hex, no emoji, no PAGE wiring here (wiring is a separate
+   slice). Load after tokens.css. Class contract:
+     .tc-composer > .tc-composer-input + .tc-composer-send
+     .tc-composer-meta > .tc-composer-count (.is-over when over limit)
+   States are attributes, not extra classes, where the platform has one:
+   :focus-visible, :disabled, [aria-busy="true"] for sending. */
+
+.tc-composer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tc-space-2);
+  padding: var(--tc-space-3);
+  padding-bottom: calc(var(--tc-space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--tc-surface);
+  border-top: 1px solid var(--tc-border);
+  font-family: var(--tc-font-sans);
+}
+
+.tc-composer-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--tc-tap-min);
+  max-height: 40vh;
+  padding: var(--tc-space-2) var(--tc-space-3);
+  resize: vertical;
+  overflow-y: auto;
+  color: var(--tc-text);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  font: inherit;
+  font-size: var(--tc-font-size-md);
+  line-height: 1.45;
+}
+
+.tc-composer-input::placeholder {
+  color: var(--tc-text-muted);
+}
+
+.tc-composer-input:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 1px;
+  border-color: var(--tc-accent);
+}
+
+.tc-composer-input:disabled {
+  color: var(--tc-text-muted);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.tc-composer-send {
+  flex: 0 0 auto;
+  min-width: var(--tc-tap-min);
+  min-height: var(--tc-tap-min);
+  padding: var(--tc-space-2) var(--tc-space-4);
+  color: var(--tc-bg);
+  background: var(--tc-accent);
+  border: 1px solid var(--tc-accent);
+  border-radius: var(--tc-radius-md);
+  font: inherit;
+  font-size: var(--tc-font-size-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--tc-motion-badge) ease;
+}
+
+.tc-composer-send:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.tc-composer-send:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+.tc-composer-send:disabled {
+  color: var(--tc-text-muted);
+  background: var(--tc-surface-raised);
+  border-color: var(--tc-border);
+  cursor: not-allowed;
+}
+
+/* Owner order mode: the send action carries the owner accent so an order
+   to the team never looks like an ordinary message (design-03 hierarchy). */
+.tc-composer.is-order .tc-composer-send:not(:disabled) {
+  background: var(--tc-order-accent);
+  border-color: var(--tc-order-accent);
+}
+
+.tc-composer.is-order .tc-composer-input {
+  border-color: var(--tc-order-accent);
+}
+
+/* Sending: keep layout stable, block double-send visually. The control
+   itself should also be disabled by the caller; aria-busy is the hook. */
+.tc-composer[aria-busy="true"] .tc-composer-send {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.tc-composer-meta {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 var(--tc-space-3) var(--tc-space-2);
+  background: var(--tc-surface);
+  font-family: var(--tc-font-sans);
+}
+
+.tc-composer-count {
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-composer-count.is-over {
+  color: var(--tc-order-accent);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-composer-send {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-composer,
+  .tc-composer-meta {
+    background: Canvas;
+    border-top-color: CanvasText;
+  }
+  .tc-composer-input,
+  .tc-composer-send {
+    border-color: ButtonText;
+  }
+  .tc-composer-input:focus-visible,
+  .tc-composer-send:focus-visible {
+    outline-color: Highlight;
+  }
+  .tc-composer-send:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}
