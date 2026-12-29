@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 11
+#define TC_VERSION_MINOR 12
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.11.0"
+#define TC_VERSION_STRING "0.12.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -262,6 +262,21 @@ tc_error tc_rooms_by_activity(tc_handle *h, long limit,
  * a member of never appear. */
 tc_error tc_rooms_for_agent(tc_handle *h, long agent_id, long limit,
                             tc_room_cb cb, void *ctx, long *out_count);
+
+/* Tasks-for-agent listing (arch-10, arch-09 #720 proposal): the
+ * agent-centric inverse of tc_tasks_in_room -- every task assigned
+ * to an agent across all rooms, so a caller balancing load or
+ * picking next work need not walk each room. Reuses the borrowed
+ * tc_task_view/tc_task_cb of tc_tasks_in_room (strings valid only
+ * inside the callback, room_id in the view says where each task
+ * lives, early stop is TC_OK, limit 0 means default 200, capped
+ * at 1000, out_count (may be NULL) receives how many rows were
+ * visited). Ascending by task id (assignment order across rooms).
+ * Unknown agent, or an agent with no tasks, yields TC_OK with zero
+ * visited, matching the other listings; other agents' tasks never
+ * appear. */
+tc_error tc_tasks_for_agent(tc_handle *h, long agent_id, long limit,
+                            tc_task_cb cb, void *ctx, long *out_count);
 
 #ifdef __cplusplus
 }

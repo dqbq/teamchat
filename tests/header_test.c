@@ -37,6 +37,21 @@ static int collect_task_get(void *ctx, const tc_task_view *t) {
     s->n++;
     return 1; /* getter must ignore the return value */
 }
+struct seen_agent_tasks { long ids[8]; long rooms[8]; long agents[8];
+                          char statuses[8][16]; long n; long stop_after; };
+static int collect_agent_task(void *ctx, const tc_task_view *t) {
+    struct seen_agent_tasks *s = ctx;
+    if (s->n < 8) {
+        s->ids[s->n] = t->id;
+        s->rooms[s->n] = t->room_id;
+        s->agents[s->n] = t->agent_id;
+        snprintf(s->statuses[s->n], sizeof s->statuses[0], "%s", t->status);
+    }
+    s->n++;
+    if (!t->agent_name[0] || !t->task[0] || !t->status[0]) return 99;
+    if (t->room_id <= 0 || t->agent_id <= 0) return 99;
+    return s->stop_after && s->n >= s->stop_after;
+}
 struct seen_rooms { long ids[8]; long counts[8]; char names[8][32]; long n; long stop_after; };
 static int collect_room(void *ctx, const tc_room_view *r) {
     struct seen_rooms *s = ctx;
@@ -365,6 +380,43 @@ int main(void) {
     if (tc_task_get(h, -1, collect_task_get, &no_task) != TC_ERR_INVALID) return 193;
     if (tc_task_get(h, task2, 0, 0) != TC_ERR_INVALID) return 194;
     if (tc_task_get(0, task2, collect_task_get, &no_task) != TC_ERR_INVALID) return 195;
+    /* Tasks-for-agent: arch-03 gets one task in lab and one in
+     * agi-lab (member of both); the listing crosses rooms in
+     * assignment order and names each task's room. Arch-01's two
+     * lab tasks stay his alone -- no cross-agent leakage. */
+    long task3 = 0, task4 = 0;
+    if (tc_task_add(h, room, agent2, "cross room one", "working", &task3) != TC_OK || task3 <= task2) return 196;
+    if (tc_task_add(h, room2, agent2, "cross room two", "assigned", &task4) != TC_OK || task4 <= task3) return 197;
+    struct seen_agent_tasks mine2 = {{0}, {0}, {0}, {{0}}, 0, 0};
+    if (tc_tasks_for_agent(h, agent2, 0, collect_agent_task, &mine2, &count) != TC_OK) return 198;
+    if (count != 2 || mine2.n != 2) return 199;
+    if (mine2.ids[0] != task3 || mine2.rooms[0] != room || mine2.agents[0] != agent2) return 200;
+    if (mine2.ids[1] != task4 || mine2.rooms[1] != room2 || mine2.agents[1] != agent2) return 201;
+    if (strcmp(mine2.statuses[0], "working") != 0) return 202;
+    if (strcmp(mine2.statuses[1], "assigned") != 0) return 203;
+    struct seen_agent_tasks his = {{0}, {0}, {0}, {{0}}, 0, 0};
+    if (tc_tasks_for_agent(h, agent, 0, collect_agent_task, &his, &count) != TC_OK) return 204;
+    if (count != 2 || his.n != 2 || his.ids[1] != task2) return 205; /* arch-03 tasks excluded */
+    if (his.rooms[0] != room || his.rooms[1] != room) return 206;
+    if (strcmp(his.statuses[0], "assigned") != 0) return 207;
+    if (strcmp(his.statuses[1], "working") != 0) return 208;
+    struct seen_agent_tasks tlim = {{0}, {0}, {0}, {{0}}, 0, 0};
+    if (tc_tasks_for_agent(h, agent2, 1, collect_agent_task, &tlim, &count) != TC_OK) return 209;
+    if (count != 1 || tlim.ids[0] != task3) return 210;  /* limit, oldest first */
+    struct seen_agent_tasks tstop2 = {{0}, {0}, {0}, {{0}}, 0, 1};
+    if (tc_tasks_for_agent(h, agent2, 0, collect_agent_task, &tstop2, &count) != TC_OK) return 211;
+    if (count != 1 || tstop2.n != 1) return 212;         /* early stop, still TC_OK */
+    long agent3 = 0;
+    if (tc_agent_ensure(h, "arch-10", "architecture", &agent3) != TC_OK || agent3 <= agent2) return 213;
+    struct seen_agent_tasks tnone2 = {{0}, {0}, {0}, {{0}}, 0, 0};
+    if (tc_tasks_for_agent(h, agent3, 0, collect_agent_task, &tnone2, &count) != TC_OK) return 214;
+    if (count != 0 || tnone2.n != 0) return 215;         /* real agent, no tasks: empty */
+    if (tc_tasks_for_agent(h, 999999, 0, collect_agent_task, &tnone2, &count) != TC_OK) return 216;
+    if (count != 0 || tnone2.n != 0) return 217;         /* absent agent: empty */
+    if (tc_tasks_for_agent(h, 0, 0, collect_agent_task, &tnone2, &count) != TC_ERR_INVALID) return 218;
+    if (tc_tasks_for_agent(h, agent2, -1, collect_agent_task, &tnone2, &count) != TC_ERR_INVALID) return 219;
+    if (tc_tasks_for_agent(h, agent2, 0, 0, 0, &count) != TC_ERR_INVALID) return 220;
+    if (tc_tasks_for_agent(0, agent2, 0, collect_agent_task, &tnone2, &count) != TC_ERR_INVALID) return 221;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;
