@@ -64,6 +64,23 @@ static int collect_member(void *ctx, const tc_member_view *m) {
     return s->stop_after && s->n >= s->stop_after;
 }
 
+struct seen_activity { long rooms[8]; long lasts[8]; long agents[8];
+                       long counts[8]; long created_set[8];
+                       long n; long stop_after; };
+static int collect_activity(void *ctx, const tc_room_activity_view *r) {
+    struct seen_activity *s = ctx;
+    if (s->n < 8) {
+        s->rooms[s->n] = r->room_id;
+        s->lasts[s->n] = r->last_message_id;
+        s->agents[s->n] = r->last_agent_id;
+        s->counts[s->n] = r->message_count;
+        s->created_set[s->n] = r->last_created[0] != 0;
+    }
+    s->n++;
+    if (!r->name[0]) return 99;
+    return s->stop_after && s->n >= s->stop_after;
+}
+
 int main(void) {
     if (TC_OK != 0) return 1;
     if (strcmp(tc_version_string(), TC_VERSION_STRING) != 0) return 2;
@@ -266,6 +283,31 @@ int main(void) {
     if (tc_messages_search(h, room, "hello", -1, collect, &snone, &count) != TC_ERR_INVALID) return 144;
     if (tc_messages_search(h, room, "hello", 0, 0, 0, &count) != TC_ERR_INVALID) return 145;
     if (tc_messages_search(0, room, "hello", 0, collect, &snone, &count) != TC_ERR_INVALID) return 146;
+    /* Activity: lab (3 messages after search test, newest msg3
+     * by arch-01) first, empty room2 last with zero fields. */
+    struct seen_activity act = {{0}, {0}, {0}, {0}, {0}, 0, 0};
+    if (tc_rooms_by_activity(h, 0, collect_activity, &act, &count) != TC_OK) return 147;
+    if (count != 2 || act.n != 2) return 148;
+    if (act.rooms[0] != room || act.lasts[0] != msg3) return 149;
+    if (act.agents[0] != agent || act.counts[0] != 3 || !act.created_set[0]) return 150;
+    if (act.rooms[1] != room2 || act.lasts[1] != 0 || act.agents[1] != 0) return 151;
+    if (act.counts[1] != 0 || act.created_set[1]) return 152; /* empty room: zeros */
+    struct seen_activity aone2 = {{0}, {0}, {0}, {0}, {0}, 0, 0};
+    if (tc_rooms_by_activity(h, 1, collect_activity, &aone2, &count) != TC_OK) return 153;
+    if (count != 1 || aone2.rooms[0] != room) return 154;  /* limit, most active first */
+    struct seen_activity astop2 = {{0}, {0}, {0}, {0}, {0}, 0, 1};
+    if (tc_rooms_by_activity(h, 0, collect_activity, &astop2, &count) != TC_OK) return 155;
+    if (count != 1 || astop2.n != 1) return 156;           /* early stop, still TC_OK */
+    /* A fresh message in room2 flips the order. */
+    long msg4 = 0;
+    if (tc_message_post(h, room2, agent2, "wake up", 0, &msg4) != TC_OK || msg4 <= msg3) return 157;
+    struct seen_activity act2 = {{0}, {0}, {0}, {0}, {0}, 0, 0};
+    if (tc_rooms_by_activity(h, 0, collect_activity, &act2, &count) != TC_OK) return 158;
+    if (act2.rooms[0] != room2 || act2.lasts[0] != msg4 || act2.agents[0] != agent2) return 159;
+    if (act2.rooms[1] != room || act2.lasts[1] != msg3) return 160;
+    if (tc_rooms_by_activity(h, -1, collect_activity, &act2, &count) != TC_ERR_INVALID) return 161;
+    if (tc_rooms_by_activity(h, 0, 0, 0, &count) != TC_ERR_INVALID) return 162;
+    if (tc_rooms_by_activity(0, 0, collect_activity, &act2, &count) != TC_ERR_INVALID) return 163;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

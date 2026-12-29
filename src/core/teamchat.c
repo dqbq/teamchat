@@ -400,6 +400,37 @@ tc_error tc_messages_search(tc_handle *h, long room_id,
         view.agent_name = col_text(st, 4);
         view.body = col_text(st, 5);
         view.created = col_text(st, 6);
+tc_error tc_rooms_by_activity(tc_handle *h, long limit,
+                              tc_room_activity_cb cb, void *ctx,
+                              long *out_count) {
+    if (!h || !h->db || limit < 0 || !cb) return TC_ERR_INVALID;
+    sqlite3_stmt *st = NULL;
+    /* Order by newest message id, not created: ids are insertion
+     * order and never tie, timestamps tie within a second. Empty
+     * rooms get last_message_id 0 and sort last by room id. */
+    const char *sql =
+        "SELECT r.id,r.name,"
+        "(SELECT COUNT(*) FROM messages m WHERE m.room_id=r.id),"
+        "COALESCE((SELECT MAX(m.id) FROM messages m "
+        "          WHERE m.room_id=r.id),0),"
+        "COALESCE((SELECT m.agent_id FROM messages m "
+        "          WHERE m.room_id=r.id ORDER BY m.id DESC LIMIT 1),0),"
+        "COALESCE((SELECT m.created FROM messages m "
+        "          WHERE m.room_id=r.id ORDER BY m.id DESC LIMIT 1),'') "
+        "FROM rooms r ORDER BY 4 DESC,r.id ASC LIMIT ?";
+    if (sqlite3_prepare_v2(h->db, sql, -1, &st, NULL) != SQLITE_OK)
+        return TC_ERR_STORAGE;
+    sqlite3_bind_int64(st, 1, clamp_limit(limit));
+    long count = 0;
+    int rc;
+    while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
+        tc_room_activity_view view;
+        view.room_id = (long)sqlite3_column_int64(st, 0);
+        view.name = col_text(st, 1);
+        view.message_count = (long)sqlite3_column_int64(st, 2);
+        view.last_message_id = (long)sqlite3_column_int64(st, 3);
+        view.last_agent_id = (long)sqlite3_column_int64(st, 4);
+        view.last_created = col_text(st, 5);
         count++;
         if (cb(ctx, &view) != 0) break; /* early stop is not an error */
     }

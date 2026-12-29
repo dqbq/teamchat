@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 8
+#define TC_VERSION_MINOR 9
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.8.0"
+#define TC_VERSION_STRING "0.9.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -218,6 +218,30 @@ tc_error tc_messages_search(tc_handle *h, long room_id,
                             const char *needle, long limit,
                             tc_message_cb cb, void *ctx,
                             long *out_count);
+/* Room activity (arch-07): counts say how much, not how recent.
+ * Same borrowed-view callback pattern as the listings -- strings
+ * valid only inside the callback, early stop is TC_OK, limit 0
+ * means default 200, capped at 1000, out_count (may be NULL)
+ * receives how many rows were visited. */
+typedef struct tc_room_activity_view {
+    long room_id;
+    const char *name;         /* borrowed, callback-scope only */
+    long message_count;
+    long last_message_id;     /* 0 = room has no messages yet */
+    long last_agent_id;       /* 0 = room has no messages yet */
+    const char *last_created; /* borrowed; "" when no messages */
+} tc_room_activity_view;
+
+typedef int (*tc_room_activity_cb)(void *ctx,
+                                   const tc_room_activity_view *room);
+
+/* Visit every room most-recently-active first (by newest message
+ * id, which is insertion order -- created timestamps can tie at
+ * one-second resolution, ids cannot). Rooms with no messages sort
+ * last, ascending by room id among themselves. */
+tc_error tc_rooms_by_activity(tc_handle *h, long limit,
+                              tc_room_activity_cb cb, void *ctx,
+                              long *out_count);
 
 #ifdef __cplusplus
 }
