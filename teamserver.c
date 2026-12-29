@@ -403,7 +403,8 @@ static void send_resp(int c,const char *type,const char *body){
   send_resp_status(c,200,"OK",type,body); }
 /* Exact-route dispatch (api-02 wiring security-02's route_guard):
    copy method/target out of the request line without touching buf
-   (handlers still scan buf for query/body). Oversized tokens fail
+   (handlers read query values from target only;
+   only the POST body is read from buf). Oversized tokens fail
    closed: an over-long method can never equal GET/POST, an
    over-long target can never equal a known route, so both fall
    through to 405/404 instead of being truncated into a match. */
@@ -498,11 +499,15 @@ int main(int argc,char **argv){
          atol/atoi silently turned invalid since into 0 (whole
          history resent) and invalid timeout into 0 (busy loop);
          now invalid is a 400 with no message lines. Query
-         values are read at a parameter boundary, so xsince=
-         cannot masquerade as since=. */
+         values are read from the target only, at a parameter
+         boundary (test-01), so xsince= cannot masquerade as
+         since= and a header carrying &since=/&timeout= cannot
+         supply one the query did not -- as with room= above.
+         The same target-only read serves since=/limit= on
+         /api/messages and /api/message-times. */
       char sincebuf[32]="",timeoutbuf[32]="";
-      int since_present=tc_api_query_value(buf,"since",sincebuf,sizeof sincebuf);
-      int timeout_present=tc_api_query_value(buf,"timeout",timeoutbuf,sizeof timeoutbuf);
+      int since_present=tc_api_query_value(target,"since",sincebuf,sizeof sincebuf);
+      int timeout_present=tc_api_query_value(target,"timeout",timeoutbuf,sizeof timeoutbuf);
       tc_wait_params wp;
       if(since_present<0||timeout_present<0
          ||!tc_api_parse_wait_params(since_present>0?sincebuf:NULL,
@@ -553,8 +558,8 @@ int main(int argc,char **argv){
          with no message lines, so a client bug cannot silently
          resend the default page and double-count unread. */
       char sincebuf[32]="",limitbuf[32]="";
-      int since_present=tc_api_query_value(buf,"since",sincebuf,sizeof sincebuf);
-      int limit_present=tc_api_query_value(buf,"limit",limitbuf,sizeof limitbuf);
+      int since_present=tc_api_query_value(target,"since",sincebuf,sizeof sincebuf);
+      int limit_present=tc_api_query_value(target,"limit",limitbuf,sizeof limitbuf);
       tc_pagination page;
       int page_ok=tc_api_parse_pagination(
           since_present>0?sincebuf:NULL,
@@ -612,8 +617,8 @@ int main(int argc,char **argv){
       }
       long r=tc_room_id(db,room);
       char sincebuf[32]="",limitbuf[32]="";
-      int since_present=tc_api_query_value(buf,"since",sincebuf,sizeof sincebuf);
-      int limit_present=tc_api_query_value(buf,"limit",limitbuf,sizeof limitbuf);
+      int since_present=tc_api_query_value(target,"since",sincebuf,sizeof sincebuf);
+      int limit_present=tc_api_query_value(target,"limit",limitbuf,sizeof limitbuf);
       tc_pagination page;
       int page_ok=tc_api_parse_pagination(
           since_present>0?sincebuf:NULL,

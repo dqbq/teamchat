@@ -49,23 +49,34 @@ int tc_api_form_field(const char *body, const char *key,
     return 0;
 }
 
-int tc_api_query_value(const char *buf, const char *key,
+int tc_api_query_value(const char *target, const char *key,
                        char *out, size_t n)
 {
-    if (!buf || !key || !out || n == 0) return 0;
+    if (!target || !key || !out || n == 0) return 0;
+    const char *q = strchr(target, '?');
+    if (!q) return 0;
     size_t k = strlen(key);
-    for (const char *p = buf; *p; p++) {
-        if ((*p == '?' || *p == '&') && !strncmp(p + 1, key, k) &&
-            p[1 + k] == '=') {
-            const char *v = p + 1 + k + 1;
-            size_t l = 0;
-            while (v[l] && v[l] != '&' && v[l] != ' ' &&
-                   v[l] != '\r' && v[l] != '\n') l++;
+    /* Walk parameters at their boundaries, as room_param does:
+       the first '?' opens the query and only '&' separates
+       parameters, so a '?' inside a value (room=a?since=9) or
+       text after the target (a header carrying &since=9) can
+       never supply a parameter the query itself did not. */
+    for (const char *p = q + 1; *p && *p != ' ' && *p != '\r' &&
+                               *p != '\n'; ) {
+        const char *e = p;
+        while (*e && *e != '&' && *e != ' ' && *e != '\r' &&
+               *e != '\n') e++;
+        size_t plen = (size_t)(e - p);
+        if (plen > k && !strncmp(p, key, k) && p[k] == '=') {
+            const char *v = p + k + 1;
+            size_t l = plen - k - 1;
             if (l >= n) return -1;
             memcpy(out, v, l);
             out[l] = 0;
             return 1;
         }
+        if (*e != '&') break;
+        p = e + 1;
     }
     return 0;
 }

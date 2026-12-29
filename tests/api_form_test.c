@@ -57,6 +57,33 @@ int main(void)
     assert(tc_api_query_value("GET /x?since=12345 HTTP/1.1", "since",
                               tiny, sizeof tiny) == -1);
 
+    /* Target-only (test-01): the query is the only source, as
+       with room=. Text after the target -- a header carrying
+       &since= -- is absent, not a parameter, and its over-long
+       value is not an invalid query value either. */
+    assert(tc_api_query_value("/api/messages?room=lab &since=99",
+                              "since", out, sizeof out) == 0);
+    assert(tc_api_query_value("/api/messages?room=lab\r\n"
+                              "X-Test: &since=12345",
+                              "since", tiny, sizeof tiny) == 0);
+    /* A '?' inside a value starts no new parameter, and the
+       value itself keeps its '?'. */
+    assert(tc_api_query_value("/api/messages?room=a?since=99",
+                              "since", out, sizeof out) == 0);
+    assert(tc_api_query_value("/x?note=a?b&since=7",
+                              "note", out, sizeof out) == 1);
+    assert(strcmp(out, "a?b") == 0);
+    assert(tc_api_query_value("/x?note=a?b&since=7",
+                              "since", out, sizeof out) == 1);
+    assert(strcmp(out, "7") == 0);
+    /* No '?' at all is absent, however the text is shaped;
+       duplicate keys keep the first value. */
+    assert(tc_api_query_value("/api/messages&since=9",
+                              "since", out, sizeof out) == 0);
+    assert(tc_api_query_value("/x?since=1&since=2",
+                              "since", out, sizeof out) == 1);
+    assert(strcmp(out, "1") == 0);
+
     puts("api-form-ok");
     return 0;
 }

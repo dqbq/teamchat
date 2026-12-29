@@ -226,6 +226,9 @@ python3 tests/api01_wait_params.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_room_param_test tests/api_room_param_test.c src/api/room_param.c src/api/form.c
 /tmp/api_room_param_test
 python3 tests/api02_room_param.py
+# Query target-only guard (test-01): since=/limit=/timeout= read
+# from the target query alone, headers cannot supply them
+python3 tests/test01_query_target_only.py
 
 # API message-time module (c-eng-06): stored UTC created -> ISO wire
 # form for the staged day-divider, strict calendar validation, plus

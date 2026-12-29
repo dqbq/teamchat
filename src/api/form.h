@@ -25,12 +25,18 @@ void tc_api_urldecode(char *s);
 int tc_api_form_field(const char *body, const char *key,
                       char *out, size_t n);
 
-/* Raw (still encoded) query value for key in a request buffer:
-   1 present (value copied, may be ""), 0 absent, -1 present
-   but too long for out — caller must treat -1 as invalid,
-   never parse a truncated prefix. Key must follow '?' or '&'
-   so e.g. xsince= does not masquerade as since=. */
-int tc_api_query_value(const char *buf, const char *key,
+/* Raw (still encoded) query value for key in a request target
+   ("/api/messages?room=lab&since=3"): 1 present (value copied,
+   may be ""), 0 absent, -1 present but too long for out —
+   caller must treat -1 as invalid, never parse a truncated
+   prefix. Only the target's query string is read, at parameter
+   boundaries (first '?' opens it, '&' separates), so xsince=
+   does not masquerade as since=, a '?' inside a value starts
+   no new parameter, and headers/body can never supply a
+   since=/limit=/timeout= the query did not — the same
+   target-only rule room= already follows (room_param.h).
+   First occurrence wins. */
+int tc_api_query_value(const char *target, const char *key,
                        char *out, size_t n);
 
 #endif
