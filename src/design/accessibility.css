@@ -1,0 +1,60 @@
+/* teamchat accessibility layer — design-09.
+   Consumes design-10 tokens only; no raw hex, no component colours.
+   Every interactive component gets: visible focus, minimum tap target,
+   screen-reader-only text utility, reduced-motion and forced-colors
+   behaviour from this one file instead of re-inventing it per component. */
+
+:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+.tc-tap-target {
+  min-width: var(--tc-tap-min);
+  min-height: var(--tc-tap-min);
+}
+
+.tc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tc-skip-link {
+  position: absolute;
+  left: var(--tc-space-2);
+  top: -100px;
+  z-index: 10;
+  padding: var(--tc-space-2) var(--tc-space-3);
+  background: var(--tc-surface-raised);
+  color: var(--tc-text);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-sm);
+}
+.tc-skip-link:focus-visible {
+  top: var(--tc-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  .tc-skip-link {
+    border-color: ButtonText;
+  }
+}
