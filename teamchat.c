@@ -20,7 +20,6 @@
 
 static sqlite3 *db;
 static void die(const char *m){ fprintf(stderr,"error: %s: %s\n",m,sqlite3_errmsg(db)); exit(1); }
-}
 static sqlite3_stmt *prep(const char *sql){
   sqlite3_stmt *st; if(sqlite3_prepare_v2(db,sql,-1,&st,NULL)!=SQLITE_OK) die(sql); return st;
 }
