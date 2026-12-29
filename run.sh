@@ -116,6 +116,10 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/owner_token_test tests/owner_token_test.c 
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_format_test tests/api_format_test.c src/api/format.c
 /tmp/api_format_test
 
+# API pagination module (api-02): since/limit absent/valid/invalid states
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_pagination_test tests/api_pagination_test.c src/api/pagination.c
+/tmp/api_pagination_test
+
 # DB backup module (db-02): WAL checkpoint + consistent snapshot
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/backup_test tests/backup_test.c src/db/backup.c -lsqlite3
 /tmp/backup_test
