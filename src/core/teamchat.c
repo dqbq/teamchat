@@ -259,3 +259,45 @@ tc_error tc_members_in_room(tc_handle *h, long room_id, long limit,
     if (rc != SQLITE_ROW && rc != SQLITE_DONE) return TC_ERR_STORAGE;
     return TC_OK;
 }
+
+/* One COUNT(*) with an optional single bind (room_id > 0 binds,
+ * room_id == 0 means no placeholder). -1 on storage failure;
+ * counts themselves are never negative. */
+static long count_rows(sqlite3 *db, const char *sql, long room_id) {
+    sqlite3_stmt *st = NULL;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL) != SQLITE_OK) return -1;
+    if (room_id > 0) sqlite3_bind_int64(st, 1, room_id);
+    long n = -1;
+    if (sqlite3_step(st) == SQLITE_ROW)
+        n = (long)sqlite3_column_int64(st, 0);
+    sqlite3_finalize(st);
+    return n;
+}
+
+tc_error tc_count_room(tc_handle *h, long room_id, tc_room_counts *out) {
+    if (!h || !h->db || room_id <= 0 || !out) return TC_ERR_INVALID;
+    tc_room_counts c;
+    c.messages = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages WHERE room_id=?", room_id);
+    c.tasks = count_rows(h->db,
+        "SELECT COUNT(*) FROM tasks WHERE room_id=?", room_id);
+    c.members = count_rows(h->db,
+        "SELECT COUNT(*) FROM members WHERE room_id=?", room_id);
+    if (c.messages < 0 || c.tasks < 0 || c.members < 0)
+        return TC_ERR_STORAGE;
+    *out = c;
+    return TC_OK;
+}
+
+tc_error tc_count_totals(tc_handle *h, tc_totals *out) {
+    if (!h || !h->db || !out) return TC_ERR_INVALID;
+    tc_totals t;
+    t.rooms = count_rows(h->db, "SELECT COUNT(*) FROM rooms", 0);
+    t.agents = count_rows(h->db, "SELECT COUNT(*) FROM agents", 0);
+    t.messages = count_rows(h->db, "SELECT COUNT(*) FROM messages", 0);
+    t.tasks = count_rows(h->db, "SELECT COUNT(*) FROM tasks", 0);
+    if (t.rooms < 0 || t.agents < 0 || t.messages < 0 || t.tasks < 0)
+        return TC_ERR_STORAGE;
+    *out = t;
+    return TC_OK;
+}

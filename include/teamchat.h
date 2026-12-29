@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 5
+#define TC_VERSION_MINOR 6
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.5.0"
+#define TC_VERSION_STRING "0.6.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -34,7 +34,7 @@ typedef enum tc_error {
  * never see the storage type behind it. */
 typedef struct tc_handle tc_handle;
 
-/* Version string of the linked library, e.g. "0.5.0". Never NULL. */
+/* Version string of the linked library, e.g. "0.6.0". Never NULL. */
 const char *tc_version_string(void);
 
 /* Human-readable text for an error code. Never NULL; unknown codes
@@ -162,6 +162,32 @@ typedef int (*tc_member_cb)(void *ctx, const tc_member_view *member);
  * non-members never appear. */
 tc_error tc_members_in_room(tc_handle *h, long room_id, long limit,
                             tc_member_cb cb, void *ctx, long *out_count);
+
+/* Counts (arch-05): the listing-free half of the read facade --
+ * how many rows, without visiting them. A caller that only needs
+ * a badge/total no longer walks up to 1000 borrowed views (and
+ * cannot be fooled by the listing cap into under-counting). */
+typedef struct tc_room_counts {
+    long messages;
+    long tasks;
+    long members;
+} tc_room_counts;
+
+/* Count messages/tasks/members in room_id. Unknown room yields
+ * TC_OK with all-zero counts, matching the listings: counting an
+ * absent room is not a failure. out must not be NULL. */
+tc_error tc_count_room(tc_handle *h, long room_id, tc_room_counts *out);
+
+typedef struct tc_totals {
+    long rooms;
+    long agents;
+    long messages;
+    long tasks;
+} tc_totals;
+
+/* Count every room/agent/message/task in the library. out must
+ * not be NULL. */
+tc_error tc_count_totals(tc_handle *h, tc_totals *out);
 
 #ifdef __cplusplus
 }

@@ -179,6 +179,24 @@ int main(void) {
     if (tc_members_in_room(h, room, -1, collect_member, &mnone, &count) != TC_ERR_INVALID) return 82;
     if (tc_members_in_room(h, room, 0, 0, 0, &count) != TC_ERR_INVALID) return 83;
     if (tc_members_in_room(0, room, 0, collect_member, &mnone, &count) != TC_ERR_INVALID) return 84;
+    /* Counts: lab has 2 messages, 2 tasks, 2 members; room2 has
+     * only its 1 member. No listing walk, no cap under-count. */
+    tc_room_counts rc = {-1, -1, -1};
+    if (tc_count_room(h, room, &rc) != TC_OK) return 85;
+    if (rc.messages != 2 || rc.tasks != 2 || rc.members != 2) return 86;
+    if (tc_count_room(h, room2, &rc) != TC_OK) return 87;
+    if (rc.messages != 0 || rc.tasks != 0 || rc.members != 1) return 88;
+    if (tc_count_room(h, 999999, &rc) != TC_OK) return 89;
+    if (rc.messages != 0 || rc.tasks != 0 || rc.members != 0) return 90; /* absent room: zeros */
+    if (tc_count_room(h, 0, &rc) != TC_ERR_INVALID) return 91;
+    if (tc_count_room(h, room, 0) != TC_ERR_INVALID) return 92;
+    if (tc_count_room(0, room, &rc) != TC_ERR_INVALID) return 93;
+    tc_totals tot = {-1, -1, -1, -1};
+    if (tc_count_totals(h, &tot) != TC_OK) return 94;
+    if (tot.rooms != 2 || tot.agents != 2) return 95;
+    if (tot.messages != 2 || tot.tasks != 2) return 96;
+    if (tc_count_totals(h, 0) != TC_ERR_INVALID) return 97;
+    if (tc_count_totals(0, &tot) != TC_ERR_INVALID) return 98;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;
