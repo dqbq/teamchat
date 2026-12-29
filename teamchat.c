@@ -12,6 +12,7 @@
      teamchat agents | rooms | tasks <room> | evolve <room>
      teamchat agent-counts <agent>
      teamchat room-cursor <room>
+     teamchat doctor
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,7 +42,7 @@ static void need_room_agent(const char *room,const char *agent,long *rid,long *a
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|doctor ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -149,6 +150,39 @@ int main(int argc,char **argv){
     if(e!=TC_OK){ fprintf(stderr,"error: cursor: %s\n",tc_strerror(e)); return 1; }
     printf("%s: latest #%ld\n",argv[2],latest);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor ...\n"); return 1; }
+  else if(!strcmp(cmd,"doctor")){
+    /* arch-03: CLI wiring of tc_db_integrity_check (db-02) +
+       tc_db_orphan_check (arch-05), the two read-only audits that
+       were facade-only: proven by header_test.c but unreachable
+       from the shipped CLI, so an operator checking a live
+       database still needed raw SQL. Same tc_open pattern as
+       agent-counts/room-cursor. Repairs nothing; exit status is
+       the verdict (0 healthy, 1 unhealthy) so scripts and the
+       supervisor can gate on it without parsing the lines. */
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    tc_db_integrity integ; tc_db_orphans orph;
+    tc_error e=tc_db_integrity_check(h,&integ);
+    if(e==TC_OK) e=tc_db_orphan_check(h,&orph);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: doctor: %s\n",tc_strerror(e)); return 1; }
+    int healthy=integ.integrity_errors==0&&integ.fk_violations==0
+                &&orph.total==0;
+    printf("doctor: integrity_errors=%ld fk_violations=%ld "
+           "schema_version=%ld user_version=%ld orphans=%ld\n",
+           integ.integrity_errors,integ.fk_violations,
+           integ.schema_version,integ.user_version,orph.total);
+    printf("doctor: orphans messages_missing_room=%ld "
+           "messages_missing_agent=%ld dangling_replies=%ld "
+           "tasks_missing_room=%ld tasks_missing_agent=%ld "
+           "members_missing_room=%ld members_missing_agent=%ld\n",
+           orph.messages_missing_room,orph.messages_missing_agent,
+           orph.dangling_replies,orph.tasks_missing_room,
+           orph.tasks_missing_agent,orph.members_missing_room,
+           orph.members_missing_agent);
+    printf("doctor: %s\n",healthy?"healthy":"unhealthy");
+    if(!healthy){ sqlite3_close(db); return 1; }
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|doctor ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
