@@ -103,6 +103,8 @@ python3 tests/latest_messages.py
 # Security module (security-02): reserved-name/body/rate/header guards
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_test tests/security_test.c src/security/security.c
 /tmp/security_test
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/owner_token_test tests/owner_token_test.c src/security/owner_token.c
+/tmp/owner_token_test
 
 # API format module (api-02): exact line bytes, no fixed cap
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_format_test tests/api_format_test.c src/api/format.c
