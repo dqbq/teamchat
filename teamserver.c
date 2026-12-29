@@ -61,7 +61,7 @@ static const char *PAGE =
    aria wiring (ui-01) unchanged. PAGE keeps #replybar as mount
    point inside the composer row, so the staged child :has wrap
    rule is adapted to a descendant :has here. */
-":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms}"
+":root{--tc-space-1:4px;--tc-space-2:8px;--tc-space-3:12px;--tc-radius-sm:6px;--tc-radius-md:10px;--tc-radius-pill:999px;--tc-font-sans:system-ui,sans-serif;--tc-font-size-sm:12px;--tc-font-size-md:14px;--tc-surface:#171b31;--tc-surface-raised:#20264a;--tc-text:#e8eaf2;--tc-text-muted:#9aa3c7;--tc-border:#2b3468;--tc-accent:#8fd0ff;--tc-focus-ring:#8fd0ff;--tc-tap-min:44px;--tc-motion-badge:160ms;--tc-badge-radius:var(--tc-radius-pill);--tc-badge-padding-block:2px;--tc-badge-padding-inline:8px;--tc-badge-font-size:var(--tc-font-size-sm);--tc-badge-font-weight:600}"
 "#replybar{flex:1 1 100%}#replybar:empty{display:none}"
 ".tc-composer:has(.tc-composer-reply){flex-wrap:wrap}"
 ".tc-composer-reply{display:flex;flex:1 1 100%;align-items:center;gap:var(--tc-space-2);min-width:0;padding:var(--tc-space-1) var(--tc-space-3);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-inline-start:3px solid var(--tc-accent);border-radius:var(--tc-radius-md);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}"
@@ -70,11 +70,27 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-composer-reply{padding:var(--tc-space-1) var(--tc-space-2)}}"
 "@media(prefers-reduced-motion:reduce){.tc-composer-reply-clear{transition:none}}"
 "@media(forced-colors:active){.tc-composer-reply{background:Canvas;border-color:CanvasText;border-inline-start-color:Highlight;color:CanvasText}.tc-composer-reply-clear{background:ButtonFace;border-color:ButtonText;color:ButtonText}.tc-composer-reply-clear:focus-visible{outline-color:Highlight}}"
+/* design-08: room-list.css (design-05 staged) wired into PAGE.
+   Rooms section is the live tc-room-list scroll region (extra
+   classes, same room buttons/behaviour); heading/count/items
+   follow the staged contract, count updated by loadRooms.
+   Token values match tokens.css; colours alias PAGE palette
+   until tokens.css itself loads. Title keeps h3 semantics,
+   so PAGE adds margin:0 the staged span contract did not need. */
+".tc-room-list{display:flex;flex-direction:column;gap:var(--tc-space-2);min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:var(--tc-space-2);background:var(--tc-surface);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.4}"
+".tc-room-list:focus-visible{outline:2px solid var(--tc-accent);outline-offset:2px}"
+".tc-room-list__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--tc-space-2);min-width:0;padding-inline:var(--tc-space-2);padding-top:var(--tc-space-1)}"
+".tc-room-list__title{margin:0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--tc-text-muted);font-size:var(--tc-font-size-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase}"
+".tc-room-list__count{flex:none;padding:var(--tc-badge-padding-block) var(--tc-badge-padding-inline);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-badge-radius);color:var(--tc-text-muted);font-size:var(--tc-badge-font-size);font-weight:var(--tc-badge-font-weight);font-variant-numeric:tabular-nums}"
+".tc-room-list__items{display:flex;flex-direction:column;gap:var(--tc-space-1);min-width:0;margin:0;padding:0;list-style:none}"
+"@media(max-width:560px){.tc-room-list{gap:var(--tc-space-1);padding:var(--tc-space-1)}.tc-room-list__head{padding-inline:var(--tc-space-1)}}"
+"@media(prefers-reduced-motion:reduce){.tc-room-list,.tc-room-list__items{transition:none;animation:none;scroll-behavior:auto}}"
+"@media(forced-colors:active){.tc-room-list{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-room-list:focus-visible{outline-color:Highlight}.tc-room-list__title{color:CanvasText}.tc-room-list__count{background:Canvas;border-color:CanvasText;color:CanvasText}}"
 "@media(max-width:900px){main{grid-template-columns:1fr}#log{height:46vh}}"
 "</style><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
-"<main><section class=card><h3>Rooms</h3><div id=rooms><span class=empty>loading…</span></div></section>"
+"<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
 "<section class=card><h3 id=title>__ROOM__</h3><div id=log></div>"
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class=send onclick=send()>Send</button></div></section>"
@@ -83,7 +99,7 @@ static const char *PAGE =
 "<script>let room='__ROOM__',replyTo=0,msgMap={};" TC_ESCAPE_JS
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();return t=='not found'?'':t}catch(e){return ''}}"
 "async function loadRooms(){let t=await txt('/api/rooms');let ls=t.split('\\n').filter(x=>x);"
-"rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
+"roomcount.textContent=ls.length;rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
 "return '<button type=\"button\" class=\"room'+(n==room?' on':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"># '+esc(n)+'<small>'+esc(l.slice(n.length+1).trim())+'</small></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
 "function pick(n){room=n;title.textContent=n;load();loadRooms();loadTasks()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
