@@ -1,0 +1,96 @@
+/* teamchat new-messages pill — design-06.
+   Design half of ui-02's pure renderer
+   (src/ui/components/new-messages-pill.js): the renderer decides
+   autoscroll vs pill and emits the button below with no styles, and
+   design-04's .tc-message-list__new-pill only positions a wrapper
+   over the list end. This file styles the button itself so the
+   count reads as unread activity, not as another message. Consumes
+   design-10 semantic/component tokens only: no raw hex, no emoji,
+   no new tokens, no PAGE wiring here (wiring is a separate slice,
+   same staging as reply-context.css). Load after tokens.css.
+   Class contract, matching the renderer exactly:
+     button.tc-new-messages-pill
+       > .tc-new-messages-pill__count + .tc-new-messages-pill__label
+   Positioning is the caller's job (design-04 sticky wrapper); this
+   layer owns surface, count chip, focus and motion only. */
+
+.tc-new-messages-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tc-space-2);
+  min-height: var(--tc-tap-min);
+  padding: var(--tc-space-1) var(--tc-space-3);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-unread-border);
+  border-radius: var(--tc-radius-pill);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background var(--tc-motion-badge) ease;
+}
+
+.tc-new-messages-pill:hover {
+  background: var(--tc-surface);
+}
+
+.tc-new-messages-pill:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Count is the unread signal: unread tokens, tabular digits so the
+   pill does not jitter as the count climbs, 99+ cap is renderer's. */
+.tc-new-messages-pill__count {
+  flex: 0 0 auto;
+  min-width: var(--tc-space-6);
+  padding: var(--tc-badge-padding-block) var(--tc-badge-padding-inline);
+  background: var(--tc-unread-bg);
+  border: 1px solid var(--tc-unread-border);
+  border-radius: var(--tc-badge-radius);
+  color: var(--tc-unread-fg);
+  font-size: var(--tc-badge-font-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.tc-new-messages-pill__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Narrow screens: the pill stays one thumb-reachable line; the label
+   ellipsises in CSS only, the aria-label keeps the full text. */
+@media (max-width: 560px) {
+  .tc-new-messages-pill {
+    max-width: calc(100vw - var(--tc-space-6));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-new-messages-pill {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-new-messages-pill {
+    background: Canvas;
+    border-color: ButtonText;
+    color: CanvasText;
+  }
+  .tc-new-messages-pill__count {
+    background: Canvas;
+    border-color: Highlight;
+    color: CanvasText;
+  }
+  .tc-new-messages-pill:focus-visible {
+    outline-color: Highlight;
+  }
+}
