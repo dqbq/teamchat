@@ -1,0 +1,125 @@
+/* teamchat room header -- design-02.
+   Staged design half for the room header surface (room title,
+   member/message meta, header actions). No renderer consumes
+   this yet: it defines the class contract so the wiring slice
+   and any room-header renderer land against stable tokens
+   instead of ad-hoc PAGE CSS. Consumes semantic and component
+   tokens only: no raw hex, no emoji, no new tokens, no PAGE
+   wiring here (wiring is a separate coordinated slice, same
+   staging as task-row.css and order-card.css).
+   Load after tokens.css.
+   Class contract:
+     header.tc-room-header
+       > .tc-room-header__title + .tc-room-header__meta?
+         + .tc-room-header__actions?
+   The header itself is non-interactive; only action buttons
+   inside __actions take focus. The title clips in CSS only,
+   so the full room name stays in the DOM and in any
+   aria-label. Meta is words and counts, never colour alone. */
+
+.tc-room-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tc-space-1) var(--tc-space-3);
+  min-height: var(--tc-header-h);
+  min-width: 0;
+  padding: var(--tc-space-2) var(--tc-space-4);
+  background: var(--tc-surface);
+  border-bottom: 1px solid var(--tc-border);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.45;
+}
+
+/* Room name is the identity: large, bold, clips in CSS only
+   so a long Bangla/English room name never pushes the meta
+   or actions off the header. */
+.tc-room-header__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--tc-font-size-lg);
+  font-weight: 600;
+}
+
+/* Meta (members, message count, activity) is muted small
+   text with tabular digits so counts do not jitter as they
+   change; it wraps rather than truncating meaning. */
+.tc-room-header__meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Actions sit at the inline end; each control is a real tap
+   target from the token, with a visible keyboard focus ring. */
+.tc-room-header__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--tc-space-2);
+  margin-inline-start: auto;
+}
+
+.tc-room-header__actions button {
+  min-height: var(--tc-tap-min);
+  min-width: var(--tc-tap-min);
+  padding: var(--tc-space-1) var(--tc-space-3);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  cursor: pointer;
+  transition: background-color var(--tc-motion-badge);
+}
+
+.tc-room-header__actions button:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Narrow screens: title and actions keep the first line,
+   meta drops to its own full-width line underneath. */
+@media (max-width: 560px) {
+  .tc-room-header {
+    padding: var(--tc-space-2) var(--tc-space-3);
+  }
+  .tc-room-header__meta {
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-room-header__actions button {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-room-header {
+    background: Canvas;
+    border-bottom-color: CanvasText;
+    color: CanvasText;
+  }
+  .tc-room-header__meta {
+    color: CanvasText;
+  }
+  .tc-room-header__actions button {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+  .tc-room-header__actions button:focus-visible {
+    outline-color: Highlight;
+  }
+}
