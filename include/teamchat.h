@@ -41,6 +41,22 @@ const char *tc_version_string(void);
  * return "unknown error". */
 const char *tc_strerror(tc_error err);
 
+/* Core public API (arch-01): domain operations on opaque handle.
+ * Ids are positive on success; functions returning tc_error write
+ * the id through out_id (may be NULL if caller does not need it). */
+tc_error tc_open(const char *path, tc_handle **out);
+void tc_close(tc_handle *h);
+tc_error tc_room_ensure(tc_handle *h, const char *name, const char *topic, long *out_id);
+tc_error tc_agent_ensure(tc_handle *h, const char *name, const char *role, long *out_id);
+tc_error tc_room_id_of(tc_handle *h, const char *name, long *out_id);
+tc_error tc_agent_id_of(tc_handle *h, const char *name, long *out_id);
+tc_error tc_member_ensure(tc_handle *h, long room_id, long agent_id);
+tc_error tc_assign_task(tc_handle *h, long room_id, long agent_id, const char *task);
+tc_error tc_task_add(tc_handle *h, long room_id, long agent_id,
+                     const char *task, const char *status, long *out_id);
+tc_error tc_message_post(tc_handle *h, long room_id, long agent_id,
+                         const char *body, long reply_to, long *out_id);
+
 #ifdef __cplusplus
 }
 #endif

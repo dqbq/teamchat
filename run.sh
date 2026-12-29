@@ -4,7 +4,8 @@ time cc -O2 -std=c11 -Wall -Wextra -o teamchat teamchat.c src/db/db.c src/core/c
 time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/api/format.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
-cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/header_test tests/header_test.c src/core/teamchat.c
+rm -f /tmp/header-test.db
+cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/header_test tests/header_test.c src/core/teamchat.c src/core/core.c src/db/db.c -lsqlite3
 /tmp/header_test
 rm -f /tmp/teamchat-test.db; export TEAMCHAT_DB=/tmp/teamchat-test.db
 # Step-0 golden fixtures (owner #60 library refactor): freeze CLI behaviour
