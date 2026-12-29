@@ -15,9 +15,9 @@ extern "C" {
 
 /* Library version (semver). */
 #define TC_VERSION_MAJOR 0
-#define TC_VERSION_MINOR 13
+#define TC_VERSION_MINOR 14
 #define TC_VERSION_PATCH 0
-#define TC_VERSION_STRING "0.13.0"
+#define TC_VERSION_STRING "0.14.0"
 
 /* Error codes returned by public functions. TC_OK is always 0. */
 typedef enum tc_error {
@@ -288,6 +288,23 @@ tc_error tc_rooms_for_agent(tc_handle *h, long agent_id, long limit,
  * appear. */
 tc_error tc_tasks_for_agent(tc_handle *h, long agent_id, long limit,
                             tc_task_cb cb, void *ctx, long *out_count);
+
+/* Agent counts (arch-02): the agent-side mirror of tc_count_room
+ * -- how much one agent has done and where, without walking the
+ * tc_tasks_for_agent / tc_rooms_for_agent listings (and without
+ * their 1000-row cap under-counting a busy agent). rooms is the
+ * membership count, matching tc_rooms_for_agent. Unknown agent
+ * yields TC_OK with all-zero counts, matching tc_count_room and
+ * the listings: counting an absent agent is not a failure.
+ * out must not be NULL. */
+typedef struct tc_agent_counts {
+    long messages;
+    long tasks;
+    long rooms;
+} tc_agent_counts;
+
+tc_error tc_count_agent(tc_handle *h, long agent_id,
+                        tc_agent_counts *out);
 
 #ifdef __cplusplus
 }

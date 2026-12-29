@@ -450,6 +450,22 @@ int main(void) {
     if (tc_message_get(h, -1, collect_message_get, &no_msg) != TC_ERR_INVALID) return 234;
     if (tc_message_get(h, msg, 0, 0) != TC_ERR_INVALID) return 235;
     if (tc_message_get(0, msg, collect_message_get, &no_msg) != TC_ERR_INVALID) return 236;
+    /* Agent counts: arch-01 posted msg/msg2/msg3, holds 2 lab
+     * tasks, member of lab only; arch-03 posted msg4, holds
+     * task3/task4 across rooms, member of lab + agi-lab. */
+    tc_agent_counts ac = {-1, -1, -1};
+    if (tc_count_agent(h, agent, &ac) != TC_OK) return 237;
+    if (ac.messages != 3 || ac.tasks != 2 || ac.rooms != 1) return 238;
+    if (tc_count_agent(h, agent2, &ac) != TC_OK) return 239;
+    if (ac.messages != 1 || ac.tasks != 2 || ac.rooms != 2) return 240;
+    if (tc_count_agent(h, agent3, &ac) != TC_OK) return 241;
+    if (ac.messages != 0 || ac.tasks != 0 || ac.rooms != 0) return 242; /* fresh agent: zeros */
+    if (tc_count_agent(h, 999999, &ac) != TC_OK) return 243;
+    if (ac.messages != 0 || ac.tasks != 0 || ac.rooms != 0) return 244; /* absent agent: zeros */
+    if (tc_count_agent(h, 0, &ac) != TC_ERR_INVALID) return 245;
+    if (tc_count_agent(h, -1, &ac) != TC_ERR_INVALID) return 246;
+    if (tc_count_agent(h, agent, 0) != TC_ERR_INVALID) return 247;
+    if (tc_count_agent(0, agent, &ac) != TC_ERR_INVALID) return 248;
     tc_close(h); tc_close(0);
     printf("public-header-ok %s\n", tc_version_string());
     return 0;

@@ -289,6 +289,22 @@ tc_error tc_count_room(tc_handle *h, long room_id, tc_room_counts *out) {
     return TC_OK;
 }
 
+tc_error tc_count_agent(tc_handle *h, long agent_id,
+                        tc_agent_counts *out) {
+    if (!h || !h->db || agent_id <= 0 || !out) return TC_ERR_INVALID;
+    tc_agent_counts c;
+    c.messages = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages WHERE agent_id=?", agent_id);
+    c.tasks = count_rows(h->db,
+        "SELECT COUNT(*) FROM tasks WHERE agent_id=?", agent_id);
+    c.rooms = count_rows(h->db,
+        "SELECT COUNT(*) FROM members WHERE agent_id=?", agent_id);
+    if (c.messages < 0 || c.tasks < 0 || c.rooms < 0)
+        return TC_ERR_STORAGE;
+    *out = c;
+    return TC_OK;
+}
+
 tc_error tc_count_totals(tc_handle *h, tc_totals *out) {
     if (!h || !h->db || !out) return TC_ERR_INVALID;
     tc_totals t;
