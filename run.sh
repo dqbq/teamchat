@@ -155,6 +155,10 @@ python3 tests/arch02_header_completeness.py
 # == src/**/*.c defined, unique include guards, stale-proof allowlist
 python3 tests/arch04_internal_header_completeness.py
 
+# Entrypoint symbol guard (arch-05): root teamchat.c/teamserver.c
+# export only main, every helper static, PAGE literal blanked
+python3 tests/arch05_entrypoint_symbol_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
