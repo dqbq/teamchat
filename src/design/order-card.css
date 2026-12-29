@@ -1,0 +1,166 @@
+/* teamchat order card — design-08.
+   Design half of ui-01's pure renderer
+   (src/ui/components/order-card.js), following design-05 #629
+   proposal (2) after design-07 #658 took agent-row.css: owner
+   orders sit pinned above engineer tasks (design-08 spec #505), so
+   the card must read as an order at a glance, not as another task
+   row. Consumes design-10 semantic/component tokens only: no raw
+   hex, no emoji, no new tokens, no PAGE wiring here (wiring is a
+   separate coordinated slice, same staging as reply-context.css,
+   empty-state.css and new-messages-pill.css). Load after
+   tokens.css; the status badge inside the head is badge.css.
+   Class contract, matching the renderer exactly:
+     article.tc-order-card
+       > .tc-order-card__head
+           > .tc-order-card__label + .tc-order-card__id? + badge?
+       + .tc-order-card__text
+       + .tc-order-card__meta
+           > .tc-order-card__agent? + .tc-order-card__room?
+       + button.tc-order-card__jump?
+   Text wraps in CSS only, never truncated in JS, so mixed
+   Bangla/English orders are never cut mid-grapheme in data. */
+
+.tc-order-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tc-space-2);
+  padding: var(--tc-space-3) var(--tc-space-4);
+  background: var(--tc-surface-raised);
+  border: 1px solid var(--tc-border);
+  border-inline-start: var(--tc-space-1) solid var(--tc-order-accent);
+  border-radius: var(--tc-radius-md);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.5;
+}
+
+.tc-order-card__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tc-space-2);
+}
+
+/* Label carries the order signal in words, not colour alone: the
+   accent chip repeats the received-status tokens, the text says
+   "Owner order" for anyone who cannot see the tint. */
+.tc-order-card__label {
+  flex: 0 0 auto;
+  padding: var(--tc-badge-padding-block) var(--tc-badge-padding-inline);
+  background: var(--tc-status-received-bg);
+  border: 1px solid var(--tc-status-received-border);
+  border-radius: var(--tc-badge-radius);
+  color: var(--tc-status-received-fg);
+  font-size: var(--tc-badge-font-size);
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.tc-order-card__id {
+  flex: 0 0 auto;
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-order-card__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tc-order-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tc-space-1) var(--tc-space-3);
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+
+.tc-order-card__agent {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tc-order-card__room {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Jump is a real tap target from the token, aligned to the card
+   end so it never competes with the order text for the first read. */
+.tc-order-card__jump {
+  align-self: flex-end;
+  min-width: var(--tc-tap-min);
+  min-height: var(--tc-tap-min);
+  padding: var(--tc-space-1) var(--tc-space-4);
+  background: var(--tc-surface);
+  border: 1px solid var(--tc-order-accent);
+  border-radius: var(--tc-radius-sm);
+  color: var(--tc-text);
+  font: inherit;
+  font-size: var(--tc-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--tc-motion-badge) ease;
+}
+
+.tc-order-card__jump:hover {
+  background: var(--tc-surface-raised);
+}
+
+.tc-order-card__jump:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Narrow screens: the card stays inside the panel and the jump
+   button goes full width, thumb-reachable under the order text. */
+@media (max-width: 560px) {
+  .tc-order-card {
+    padding: var(--tc-space-3);
+  }
+  .tc-order-card__jump {
+    align-self: stretch;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-order-card__jump {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-order-card {
+    background: Canvas;
+    border-color: CanvasText;
+    border-inline-start-color: Highlight;
+    color: CanvasText;
+  }
+  .tc-order-card__label {
+    background: Canvas;
+    border-color: Highlight;
+    color: CanvasText;
+  }
+  .tc-order-card__id,
+  .tc-order-card__meta {
+    color: CanvasText;
+  }
+  .tc-order-card__jump {
+    background: Canvas;
+    border-color: ButtonText;
+    color: CanvasText;
+  }
+  .tc-order-card__jump:focus-visible {
+    outline-color: Highlight;
+  }
+}
