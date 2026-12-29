@@ -1,0 +1,95 @@
+/* teamchat task row -- design-09.
+   Design half of the pure task-row renderer
+   (src/ui/components/task-row.js): agent, optional status and
+   task text for the Engineer tasks section. Owner orders use
+   order-card.css instead, so this row stays deliberately plain:
+   flat surface, no accent edge, no badge. The status is plain
+   muted text, never colour alone. Consumes design-10 semantic
+   and component tokens only: no raw hex, no emoji, no new
+   tokens, no PAGE wiring here (wiring is a separate coordinated
+   slice, same staging as agent-row.css and order-card.css).
+   Load after tokens.css.
+   Class contract, matching the renderer exactly:
+     div.tc-task-row
+       > .tc-task-row__agent + .tc-task-row__status?
+         + .tc-task-row__task
+   The row is a non-interactive div: no cursor, no focus ring,
+   no tabindex. Names clip in CSS only; the row aria-label
+   keeps the full agent, status and task text. */
+
+.tc-task-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--tc-space-1) var(--tc-space-2);
+  min-height: var(--tc-row-min);
+  min-width: 0;
+  padding: var(--tc-space-2) var(--tc-space-3);
+  background: var(--tc-surface);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-md);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.45;
+}
+
+/* Agent is the identity: bold, and it clips in CSS only so a
+   long engineer name never pushes the task off the row. */
+.tc-task-row__agent {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* Status stays words, not a badge: engineer tasks carry no
+   badge by the noise rule, so this is muted small text with
+   tabular digits for values like counts or times. */
+.tc-task-row__status {
+  flex: 0 0 auto;
+  color: var(--tc-text-muted);
+  font-size: var(--tc-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Task text takes the free space and wraps in CSS only, never
+   truncated in JS, so mixed Bangla/English tasks are never
+   cut mid-grapheme in data. */
+.tc-task-row__task {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Narrow screens: agent and status keep the first line, the
+   task drops to its own full-width line underneath. */
+@media (max-width: 560px) {
+  .tc-task-row {
+    padding: var(--tc-space-2);
+  }
+  .tc-task-row__task {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-task-row {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-task-row {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+  .tc-task-row__status {
+    color: CanvasText;
+  }
+}
