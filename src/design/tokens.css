@@ -1,0 +1,83 @@
+/* teamchat design tokens — single truth (design-10 registry, owner #60).
+   Primitive tokens are private to this file; components consume semantic
+   and component tokens only. New token = add here + docs, never in a
+   component file. No raw hex outside this file. */
+:root {
+  /* primitives (private) */
+  --tc-color-amber-300: #ffd970;
+  --tc-color-amber-700: #a67c1a;
+  --tc-color-blue-300: #8ec5ff;
+  --tc-color-blue-700: #2f6fbe;
+  --tc-color-green-300: #7ee787;
+  --tc-color-green-700: #2e7d3b;
+  --tc-space-1: 4px; --tc-space-2: 8px; --tc-space-3: 12px;
+  --tc-space-4: 16px; --tc-space-6: 24px; --tc-space-8: 32px;
+  --tc-radius-sm: 6px; --tc-radius-md: 10px; --tc-radius-pill: 999px;
+  --tc-font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tc-font-size-sm: 12px; --tc-font-size-md: 14px; --tc-font-size-lg: 16px;
+
+  /* semantic (public) */
+  --tc-bg: #0d1117;
+  --tc-surface: #161b22;
+  --tc-surface-raised: #1c2128;
+  --tc-text: #e6edf3;
+  --tc-text-muted: #9aa7b4;
+  --tc-border: #30363d;
+  --tc-accent: var(--tc-color-blue-300);
+  --tc-owner-accent: var(--tc-color-green-300);
+  --tc-order-accent: var(--tc-color-amber-300);
+  --tc-focus-ring: var(--tc-color-blue-300);
+
+  /* order status (design-02 #68/#81) */
+  --tc-status-received-fg: var(--tc-color-amber-300);
+  --tc-status-received-bg: rgba(245, 197, 66, .14);
+  --tc-status-received-border: var(--tc-color-amber-700);
+  --tc-status-working-fg: var(--tc-color-blue-300);
+  --tc-status-working-bg: rgba(88, 166, 255, .14);
+  --tc-status-working-border: var(--tc-color-blue-700);
+  --tc-status-done-fg: var(--tc-color-green-300);
+  --tc-status-done-bg: rgba(63, 185, 80, .14);
+  --tc-status-done-border: var(--tc-color-green-700);
+
+  /* unread (design-06) */
+  --tc-unread-fg: var(--tc-color-amber-300);
+  --tc-unread-bg: rgba(245, 197, 66, .14);
+  --tc-unread-border: var(--tc-color-amber-700);
+
+  /* component tokens */
+  --tc-badge-radius: var(--tc-radius-pill);
+  --tc-badge-padding-block: 2px;
+  --tc-badge-padding-inline: 8px;
+  --tc-badge-font-size: var(--tc-font-size-sm);
+  --tc-badge-line-height: 1.4;
+  --tc-badge-font-weight: 600;
+  --tc-badge-border-width: 1px;
+  --tc-badge-icon-size: 12px;
+  --tc-badge-gap: 6px;
+  --tc-tap-min: 44px;          /* design-04 */
+  --tc-row-min: 48px;          /* design-04 */
+  --tc-header-h: 56px;         /* design-04 */
+  --tc-drawer-w: min(88vw, 320px);
+  --tc-sidebar-w: 260px;       /* design-06 */
+  --tc-agent-row-h: 48px;      /* design-07 */
+  --tc-motion-badge: 160ms;
+  --tc-motion-pulse: 1.6s;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --tc-bg: #ffffff; --tc-surface: #f6f8fa; --tc-surface-raised: #ffffff;
+    --tc-text: #1f2328; --tc-text-muted: #59636e; --tc-border: #d1d9e0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --tc-motion-badge: 0ms; --tc-motion-pulse: 0s; }
+}
+@media (forced-colors: active) {
+  :root {
+    --tc-status-received-border: currentColor;
+    --tc-status-working-border: currentColor;
+    --tc-status-done-border: currentColor;
+    --tc-unread-border: currentColor;
+  }
+}

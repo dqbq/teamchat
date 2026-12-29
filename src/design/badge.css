@@ -1,0 +1,51 @@
+/* status-badge component (design-02 spec #68/#71/#82, design-10 registry).
+   Markup: <span class="tc-badge tc-badge--received|working|done">
+             <svg class="tc-badge__icon" aria-hidden="true">…</svg>
+             <span class="tc-badge__label">Order received</span></span>
+   Non-interactive span: no tabindex, no button. Shape + text, never
+   colour alone. Consumes semantic/component tokens only — no raw hex. */
+.tc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tc-badge-gap);
+  max-width: 100%;
+  padding: var(--tc-badge-padding-block) var(--tc-badge-padding-inline);
+  border: var(--tc-badge-border-width) solid;
+  border-radius: var(--tc-badge-radius);
+  font: var(--tc-badge-font-weight) var(--tc-badge-font-size) /
+        var(--tc-badge-line-height) var(--tc-font-sans);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: color var(--tc-motion-badge), background-color var(--tc-motion-badge),
+              border-color var(--tc-motion-badge);
+}
+.tc-badge__icon {
+  flex: 0 0 auto;
+  width: var(--tc-badge-icon-size);
+  height: var(--tc-badge-icon-size);
+  color: currentColor;
+}
+.tc-badge__label { min-width: 0; }
+.tc-badge--received {
+  color: var(--tc-status-received-fg);
+  background: var(--tc-status-received-bg);
+  border-color: var(--tc-status-received-border);
+}
+.tc-badge--working {
+  color: var(--tc-status-working-fg);
+  background: var(--tc-status-working-bg);
+  border-color: var(--tc-status-working-border);
+}
+.tc-badge--working .tc-badge__icon {
+  animation: tc-badge-pulse var(--tc-motion-pulse) ease-in-out infinite;
+}
+.tc-badge--done {
+  color: var(--tc-status-done-fg);
+  background: var(--tc-status-done-bg);
+  border-color: var(--tc-status-done-border);
+}
+@keyframes tc-badge-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .tc-badge { transition: none; }
+  .tc-badge--working .tc-badge__icon { animation: none; }
+}
