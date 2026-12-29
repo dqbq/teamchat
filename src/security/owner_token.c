@@ -1,4 +1,5 @@
 #include "owner_token.h"
+#include "consttime.h"
 
 #include <stddef.h>
 
@@ -22,18 +23,12 @@ int tc_owner_token_config_valid(const char *token) {
 tc_owner_decision tc_owner_token_decide(const char *configured,
                                         const char *presented) {
     if (!tc_owner_token_config_valid(configured)) return TC_OWNER_DISABLED;
-    size_t clen = tc_len(configured);
-    size_t plen = tc_len(presented);
-    /* Constant-time: always scan the full configured length; fold the
-     * length difference into the accumulator instead of returning early. */
-    unsigned int diff = (unsigned int)(clen ^ plen);
-    for (size_t i = 0; i < clen; i++) {
-        unsigned char p = (presented && i < plen)
-                              ? (unsigned char)presented[i]
-                              : 0;
-        diff |= (unsigned int)((unsigned char)configured[i] ^ p);
-    }
-    return diff == 0 ? TC_OWNER_ALLOW : TC_OWNER_DENY;
+    /* Constant-time compare lives in consttime.c (security-01):
+     * full configured-length scan, length difference folded in, no
+     * early exit on the first differing byte. */
+    return tc_consttime_equal(configured, presented)
+               ? TC_OWNER_ALLOW
+               : TC_OWNER_DENY;
 }
 
 int tc_owner_token_post_allowed(int is_owner_name,

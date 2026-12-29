@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/core/core.c src/security/reply_integrity.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/api/format.c src/api/pagination.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -135,7 +135,7 @@ python3 tests/latest_messages.py
 # Security module (security-02): reserved-name/body/rate/header guards
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_test tests/security_test.c src/security/security.c
 /tmp/security_test
-cc -O2 -std=c11 -Wall -Wextra -o /tmp/owner_token_test tests/owner_token_test.c src/security/owner_token.c
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/owner_token_test tests/owner_token_test.c src/security/owner_token.c src/security/consttime.c
 /tmp/owner_token_test
 python3 tests/owner_token_wiring.py
 
@@ -177,3 +177,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_index_guard_test tests/db_index_guard_t
 # Security route guard (security-02): exact route match, 404/405 verdicts
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_route_guard_test tests/security_route_guard_test.c src/security/route_guard.c
 /tmp/security_route_guard_test
+
+# Security consttime module (security-01): secret compare, no early exit
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_consttime_test tests/security_consttime_test.c src/security/consttime.c
+/tmp/security_consttime_test
