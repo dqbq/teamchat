@@ -29,7 +29,7 @@ assert(h.includes('>push koro<'), h);
 
 // escaping: agent, body and quote are user text, never raw HTML
 h = renderChatMessage({ id: 10, agent: '<script>', body: '<b>x</b> & \"y\"',
-  replyTo: 9, quote: { agent: '<ui>', body: \"<i>q</i>\" } });
+  replyTo: 9, quote: { agent: '<ui>', body: '<i>q</i>' } });
 assert(!h.includes('<script>'), h);
 assert(!h.includes('<b>x</b>'), h);
 assert(h.includes('&lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;'), h);
