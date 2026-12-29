@@ -301,11 +301,37 @@ static const char *PAGE =
 ".tc-skip-link{position:absolute;left:var(--tc-space-2);top:-100px;z-index:10;padding:var(--tc-space-2) var(--tc-space-3);background:var(--tc-surface-raised);color:var(--tc-text);border:1px solid var(--tc-border);border-radius:var(--tc-radius-sm);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md)}"
 ".tc-skip-link:focus-visible{top:var(--tc-space-2);outline:2px solid var(--tc-focus-ring);outline-offset:2px}"
 "@media(forced-colors:active){.tc-skip-link{background:Canvas;border-color:ButtonText;color:CanvasText}.tc-skip-link:focus-visible{outline-color:Highlight}}"
+/* design-05: empty-state.css (design-05 staged, renderer
+   design-02) wired into PAGE message log, same pattern as
+   ui-02/design-08/07/10/01/11/09/04, ui-01, design-03/06:
+   reuse PAGE :root --tc-* tokens, no new colour values.
+   Log starts in the loading state and load() renders the
+   empty state when a room has no messages, icon paths copied
+   from the pure renderer. Adaptations, named: --error stays
+   staged because txt() swallows fetch failures into '' and
+   an error look would be faked data; __action stays staged
+   (no retry handler wired yet); no role/aria-live from the
+   renderer contract, because the log re-renders wholesale
+   every 3s and a live region would re-announce the empty
+   state on every poll (aria-busy marks loading only).
+   Side panels keep the compact .empty span: the staged
+   panel-sized state would swamp rooms/agents/tasks. */
+".tc-empty-state{display:flex;flex-direction:column;align-items:center;gap:var(--tc-space-2);max-width:42ch;margin-inline:auto;padding:var(--tc-space-8) var(--tc-space-4);color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.5;text-align:center}"
+".tc-empty-state__icon{flex:0 0 auto;width:var(--tc-space-8);height:var(--tc-space-8);color:var(--tc-text-muted)}"
+".tc-empty-state--empty .tc-empty-state__icon{color:var(--tc-text-muted)}"
+".tc-empty-state--loading .tc-empty-state__icon{color:var(--tc-accent)}"
+".tc-empty-state__icon--spin{animation:tc-empty-state-spin var(--tc-motion-pulse) linear infinite;transform-origin:center}"
+"@keyframes tc-empty-state-spin{to{transform:rotate(360deg)}}"
+".tc-empty-state__title{margin:0;color:var(--tc-text);font-size:var(--tc-font-size-lg);font-weight:700;overflow-wrap:anywhere}"
+".tc-empty-state__body{margin:0;color:var(--tc-text-muted);overflow-wrap:anywhere}"
+"@media(max-width:560px){.tc-empty-state{max-width:100%;padding:var(--tc-space-6) var(--tc-space-3)}}"
+"@media(prefers-reduced-motion:reduce){.tc-empty-state__icon--spin{animation:none}}"
+"@media(forced-colors:active){.tc-empty-state,.tc-empty-state__title,.tc-empty-state__body{color:CanvasText}.tc-empty-state__icon,.tc-empty-state--loading .tc-empty-state__icon{color:CanvasText}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
-"<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title>__ROOM__</h3></div><div id=log></div>"
+"<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div></div>"
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class=send onclick=send()>Send</button></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
@@ -324,7 +350,7 @@ static const char *PAGE =
 "function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
 "async function load(){let near=log.scrollHeight-log.scrollTop-log.clientHeight<80;let [t,tt]=await Promise.all([txt('/api/messages?room='+encodeURIComponent(room)),txt('/api/message-times?room='+encodeURIComponent(room))]);let ms=t.split('\\n').filter(x=>x).map(parseMsg);msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});let times={};tt.split('\\n').forEach(l=>{let sp=l.indexOf(' ');if(l[0]=='#'&&sp>1)times[parseInt(l.slice(1,sp))]=l.slice(sp+1)});"
 "log.innerHTML=(()=>{let prev='';return ms.map(m=>{let iso=m.id?times[m.id]:'';let k=iso?dayKeyOf(iso):'';let div='';if(k&&k!=prev){prev=k;let lab=dayLabel(iso);div='<div class=\"tc-day-divider\" role=\"separator\" aria-label=\"'+esc(lab)+'\"><span class=\"tc-day-divider__label\">'+esc(lab)+'</span></div>'}let q=m.rid&&msgMap[m.rid]?'<span class=q>'+esc(msgMap[m.rid].a)+':'+esc(msgMap[m.rid].b.slice(0,80))+'</span>':(m.rid?'<span class=q>reply to #'+m.rid+'</span>':'');"
-"return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+esc(m.b)+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<span class=empty>no messages</span>';"
+"return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+esc(m.b)+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<div class=\"tc-empty-state tc-empty-state--empty\" data-state=\"empty\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M3 10h6l1.5 2h3L15 10h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><p class=\"tc-empty-state__title\">No messages yet</p><p class=\"tc-empty-state__body\">When something arrives, it will show up here.</p></div>';"
 "if(near)log.scrollTop=log.scrollHeight}"
 "async function loadAgents(){let t=await txt('/api/agents');let ls=t.split('\\n').filter(x=>x);"
 "agents.innerHTML=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
