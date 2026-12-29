@@ -72,6 +72,7 @@ kill $SRV
 # Old-DB migration fixture: pre-reply_to DB must migrate with data intact
 # (CLI + server), init idempotent. Guards step-1 db module split.
 python3 tests/migration_old_db.py && echo old-db-migration-ok
+python3 tests/partial_migration.py
 
 # UI component unit test (ui-01 status-badge pure renderer)
 node tests/status_badge.test.js
