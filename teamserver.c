@@ -1048,7 +1048,7 @@ int main(int argc,char **argv){
        route. Scanned by byte count (n); the body is not
        scanned. Shape integrity only, not authentication. */
     else if(tc_security_host_header_bad(buf,(size_t)n))
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "invalid host header\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
