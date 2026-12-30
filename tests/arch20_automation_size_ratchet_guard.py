@@ -165,7 +165,9 @@ BYTE_CAP = 3000
 # security-27 NAMED RAISE 818/43631 -> 824/44035
 # for x_purpose_security27 link + test wiring:
 # split still owed to leader.
-BUDGETS = {"run.sh": (824, 44035)}
+# arch-29 NAMED RAISE 824/44035 -> 826/44165 for
+# failure-boundary guard wiring: split owed.
+BUDGETS = {"run.sh": (826, 44165)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

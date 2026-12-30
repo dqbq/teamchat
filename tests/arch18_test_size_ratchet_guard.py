@@ -219,6 +219,8 @@ BYTE_CAP = 9000
 # security-27 grew arch14/15/16/18/20 likewise,
 # re-pinned to true sizes below; its new tests
 # sit under cap.
+# arch-29 grew arch20 likewise, re-pinned
+# below; its new guard sits under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -229,8 +231,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (400, 16291),
     "tests/arch16_header_size_ratchet_guard.py": (389, 15534),
     "tests/arch17_component_size_ratchet_guard.py": (359, 14502),
-    "tests/arch18_test_size_ratchet_guard.py": (384, 15676),
-    "tests/arch20_automation_size_ratchet_guard.py": (307, 12120),
+    "tests/arch18_test_size_ratchet_guard.py": (386, 15757),
+    "tests/arch20_automation_size_ratchet_guard.py": (309, 12214),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
