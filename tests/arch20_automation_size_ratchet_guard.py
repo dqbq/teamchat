@@ -742,7 +742,12 @@ BYTE_CAP = 3000
 # security58 link + test wiring
 # (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1517, 85267)}
+BUDGETS = {"run.sh": (1522, 85589)}
+# api-59 NAMED RAISE -> 1522/85589 for
+# schedule_reply_api59 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1522, 85589)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased

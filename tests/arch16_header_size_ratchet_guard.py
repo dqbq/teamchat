@@ -510,6 +510,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (147/4330) for the
 # X-Forwarded-Id-Token
 # declaration + doc.
+# api-59 added
+# src/api/schedule_reply_api59.h
+# (63/1898) for the Schedule-
+# Reply declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -537,6 +541,7 @@ BUDGETS = {
     "src/api/apply_to_redirect_ref_api56.h": (62, 1860),
     "src/api/position_api57.h": (64, 1856),
     "src/api/ordering_type_api58.h": (63, 1844),
+    "src/api/schedule_reply_api59.h": (63, 1898),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
