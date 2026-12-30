@@ -254,6 +254,7 @@ node tests/page_quote_agent_title_ui60.test.js
 node tests/page_quote_body_title_ui61.test.js
 node tests/page_quote_id_title_ui62.test.js
 node tests/page_mention_title_ui63.test.js
+node tests/page_room_topic_title_ui64.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

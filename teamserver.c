@@ -918,7 +918,7 @@ static const char *PAGE =
 "let roomsSeq=0;"
 "async function loadRooms(){let roomsRoom=room,roomsReqSeq=++roomsSeq;let t=await txt('/api/rooms')||'';if(roomsRoom!=room||roomsReqSeq!=roomsSeq)return;let ls=t.split('\\n').filter(x=>x);"
 "roomcount.textContent=ls.length;roomcount.title=rcTitle(ls.length);let nextRoomsHtml=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();let tp=l.slice(n.length+1).trim();"
-"return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" title=\"'+esc(rmTitle(n,tp,n==room))+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(tp)+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>';if(nextRoomsHtml!=lastRoomsHtml){lastRoomsHtml=nextRoomsHtml;rooms.innerHTML=nextRoomsHtml}}"
+"return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" title=\"'+esc(rmTitle(n,tp,n==room))+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\" title=\"'+esc(rtpTitle(tp))+'\">'+esc(tp)+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>';if(nextRoomsHtml!=lastRoomsHtml){lastRoomsHtml=nextRoomsHtml;rooms.innerHTML=nextRoomsHtml}}"
 /* ui-07: composer-draft (src/ui/components/
    composer-draft.js) wired into PAGE pick().
    pick() used to switch rooms leaving the
@@ -1038,6 +1038,17 @@ static const char *PAGE =
    and layout are unchanged (owner
    #1566 design gate). */
 "function rmTitle(n,t,c){return n?'Room '+n+(t?': '+t:'')+(c?', current':''):''}"
+/* ui-64: room-topic-title
+   (src/ui/components/room-
+   topic-title-ui64.js) wired
+   into PAGE topic span.
+   rtpTitle mirrors the pure
+   roomTopicTitle: topic
+   label only, in the span
+   title, so visible text,
+   CSS and layout are
+   unchanged (owner #1566). */
+"function rtpTitle(x){return typeof x=='string'&&x.trim()?'Room topic: '+x.trim():''}"
 /* ui-24: agent-title (src/ui/components/
    agent-title-ui24.js) wired into PAGE
    agent row. agTitle mirrors the pure

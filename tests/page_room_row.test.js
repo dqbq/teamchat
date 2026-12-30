@@ -30,7 +30,7 @@ assert(page.includes('<button type="button" class="room tc-room-row' +
 assert(page.includes('<span class="tc-room-row__main">' +
   '<span class="tc-room-row__name"># '),
   'room name not in __main/__name spans');
-assert(page.includes('<span class="tc-room-row__topic">'),
+assert(page.includes('<span class="tc-room-row__topic" title="'),
   'room topic not in __topic span');
 // no fake unread pill without unread data
 assert(!page.includes('tc-room-row__unread'),
