@@ -432,7 +432,11 @@ BYTE_CAP = 3000
 # task-status-title test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1206, 67028)}
+# design-51 NAMED RAISE -> 1207/67072 for
+# proof inherited-property guard wiring
+# (rebased over peers): split still
+# owed to leader.
+BUDGETS = {"run.sh": (1207, 67072)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
