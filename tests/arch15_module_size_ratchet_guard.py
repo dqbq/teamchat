@@ -362,6 +362,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (171/5649), its own one-concern
 # module for unexpected-index-COLLATE
 # refusal (index_xinfo coll column).
+# security-43 added
+# src/security/remote_groups_security43.c
+# (86/2386) for Remote-Groups
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -487,6 +491,7 @@ BUDGETS = {
     "src/security/x_remote_user_security40.c": (85, 2370),
     "src/security/x_forwarded_user_security41.c": (85, 2388),
     "src/security/remote_user_security42.c": (85, 2358),
+    "src/security/remote_groups_security43.c": (86, 2386),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

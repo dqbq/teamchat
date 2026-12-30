@@ -59,6 +59,7 @@
 #include "src/security/x_remote_user_security40.h"
 #include "src/security/x_forwarded_user_security41.h"
 #include "src/security/remote_user_security42.h"
+#include "src/security/remote_groups_security43.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2506,6 +2507,35 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "remote-user refused\n");
+    /* Remote-Groups refusal
+       (security-43, src/security/
+       remote_groups_security43):
+       Remote-Groups is the group-list
+       companion a forward-auth layer
+       (Authelia and friends) stamps
+       beside Remote-User, never origin
+       request state; one here claims
+       group membership it did not
+       prove, or probes auth/origin
+       confusion. No legal client sends
+       it -- the ngrok tunnels stamp
+       only forwarded-for/proto/host,
+       never a group list -- so any
+       field -- one group, comma list,
+       empty, duplicate, junk -- is
+       refused 403 before the handler;
+       absent posts, reads untouched.
+       Scanned by byte count (n); body
+       not scanned. Forged-claim
+       refusal only, not authentication
+       -- exact-name "you" impersonation
+       remains token-dependent, not
+       solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security43_remote_groups_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "remote-groups refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

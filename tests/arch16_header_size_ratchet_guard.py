@@ -325,6 +325,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/index_collate_guard_db43.h
 # (127/4038) for the index-collate
 # declaration + doc.
+# security-43 added
+# src/security/remote_groups_security43.h
+# (104/2941) for the Remote-Groups
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -451,6 +455,7 @@ BUDGETS = {
     "src/security/x_remote_user_security40.h": (93, 2776),
     "src/security/x_forwarded_user_security41.h": (99, 2945),
     "src/security/remote_user_security42.h": (103, 2872),
+    "src/security/remote_groups_security43.h": (104, 2941),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

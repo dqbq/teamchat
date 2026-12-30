@@ -387,7 +387,11 @@ BYTE_CAP = 3000
 # task-section-count-title test
 # wiring (rebased over peers):
 # split still owed.
-BUDGETS = {"run.sh": (1159, 64265)}
+# security-43 NAMED RAISE -> 1167/64751
+# for remote_groups_security43 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1167, 64751)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
