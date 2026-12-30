@@ -128,7 +128,11 @@ BYTE_CAP = 3000
 # conflict_guard link + test wiring (rebased
 # over security-24/design-30/ui-24/api-24/
 # arch-26): split still owed to leader.
-BUDGETS = {"run.sh": (777, 41245)}
+# security-25 NAMED RAISE -> 784/41667 for
+# purpose_security25 link + test wiring
+# (rebased over design-31): split still owed
+# to leader.
+BUDGETS = {"run.sh": (784, 41667)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
