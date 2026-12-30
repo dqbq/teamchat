@@ -650,7 +650,11 @@ BYTE_CAP = 3000
 # task-section-heading-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1410, 79201)}
+# design-60 NAMED RAISE -> 1411/79245 for
+# proof spacing-scale morphology guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1411, 79245)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
