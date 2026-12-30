@@ -52,6 +52,7 @@
 #include "src/db/check_guard.h"
 #include "src/db/generated_guard.h"
 #include "src/db/conflict_guard.h"
+#include "src/db/autoincrement_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -247,6 +248,12 @@ static const char *generated_word(int v){
 static const char *conflict_word(int v){
   return v==TC_DB_CONFLICT_CLEAN?"clean"
        : v==TC_DB_CONFLICT_WRONG?"wrong":"missing";
+}
+/* db-25: doctor AUTOINCREMENT verdict word, same
+   absence spelling as checks: CLEAN, never PRESENT. */
+static const char *autoincrement_word(int v){
+  return v==TC_DB_AUTOINCREMENT_CLEAN?"clean"
+       : v==TC_DB_AUTOINCREMENT_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -487,7 +494,13 @@ int main(int argc,char **argv){
         declares no ON CONFLICT clause, so a hand-added
         REPLACE/IGNORE clause passes every facet above
         while duplicate writes silently delete or drop
-        rows; doctor must name it instead. */
+        rows; doctor must name it instead. db-25: the
+        autoincrement guard joins them -- db.c declares
+        plain INTEGER PRIMARY KEY ids, so a hand-added
+        AUTOINCREMENT passes every facet above (the
+        extra-table guard excludes its sqlite_sequence)
+        while id allocation silently changes; doctor
+        must name it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -496,6 +509,7 @@ int main(int argc,char **argv){
     tc_db_extra_table_guard xtbl; tc_db_check_guard chk;
     tc_db_generated_guard gen;
     tc_db_conflict_guard cnf;
+    tc_db_autoincrement_guard ainc;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -517,7 +531,9 @@ int main(int argc,char **argv){
        ||tc_db_generated_guard_check(db,&gen)
            !=TC_DB_GENERATED_GUARD_OK
        ||tc_db_conflict_guard_check(db,&cnf)
-           !=TC_DB_CONFLICT_GUARD_OK){
+           !=TC_DB_CONFLICT_GUARD_OK
+       ||tc_db_autoincrement_guard_check(db,&ainc)
+           !=TC_DB_AUTOINCREMENT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -539,6 +555,8 @@ int main(int argc,char **argv){
         tc_db_generated_guard_problems(&gen);
     long conflict_problems=
         tc_db_conflict_guard_problems(&cnf);
+    long autoincrement_problems=
+        tc_db_autoincrement_guard_problems(&ainc);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -550,7 +568,8 @@ int main(int argc,char **argv){
                 &&extra_table_problems==0
                 &&check_problems==0
                 &&generated_problems==0
-                &&conflict_problems==0;
+                &&conflict_problems==0
+                &&autoincrement_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -645,6 +664,15 @@ int main(int argc,char **argv){
            conflict_word(cnf.tasks),
            conflict_word(cnf.messages),
            conflict_problems);
+    printf("doctor: autoincrement agents=%s rooms=%s "
+           "members=%s tasks=%s messages=%s "
+           "autoincrement_problems=%ld\n",
+           autoincrement_word(ainc.agents),
+           autoincrement_word(ainc.rooms),
+           autoincrement_word(ainc.members),
+           autoincrement_word(ainc.tasks),
+           autoincrement_word(ainc.messages),
+           autoincrement_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
