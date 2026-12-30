@@ -552,6 +552,19 @@ static const char *PAGE =
 ".m.me{border-color:CanvasText}"
 ".m.ord{border-inline-start:6px solid Highlight}"
 "a{color:LinkText}}"
+/* design-04: native-controls.css wired into PAGE. PAGE
+   ships dark-only (light tokens not wired) but never
+   declared its scheme, so native widgets author CSS
+   does not paint rendered light on the dark token
+   palette. Root now declares the dark scheme it
+   actually ships and points native checkable, range
+   and progress controls at the accent token;
+   forced-colors hands the accent to Highlight. When
+   light tokens land in PAGE this must become light
+   dark in that same slice. No markup, behaviour or
+   polling change, no animation to disable. */
+":root{color-scheme:dark;accent-color:var(--tc-accent)}"
+"@media(forced-colors:active){:root{accent-color:Highlight}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

@@ -134,6 +134,7 @@ node tests/page_keyboard_shortcuts.test.js
 node tests/page_scrollbar.test.js
 node tests/page_forced_colors.test.js
 node tests/page_selection.test.js
+node tests/page_native_controls.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

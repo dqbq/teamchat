@@ -1,0 +1,31 @@
+/* teamchat native-controls layer - design-04.
+   Consumes design tokens only; no raw hex, no emoji.
+   PAGE is a dark-only surface today (the light token
+   values in tokens.css are not wired into PAGE, and a
+   guard pins that), yet nothing told the browser: native
+   widgets the author CSS does not paint -- password
+   reveal, autofill, spellcheck and find-in-page chrome,
+   default scrollbars outside the styled regions, the
+   overscroll canvas -- rendered in the light scheme and
+   clashed with the token palette. Declaring the scheme
+   the page actually ships makes those native surfaces
+   dark, and accent-color points any native checkable,
+   range or progress control at the accent token instead
+   of the OS default. When the light tokens are wired
+   into PAGE this must become light dark in the same
+   slice; until then dark alone is the truthful value.
+   Forced-colors hands the accent back to Highlight.
+   No animation, so reduced-motion needs no override.
+   PAGE wiring is in teamserver.c on the root selector;
+   no markup, behaviour or polling change. */
+
+:root {
+  color-scheme: dark;
+  accent-color: var(--tc-accent);
+}
+
+@media (forced-colors: active) {
+  :root {
+    accent-color: Highlight;
+  }
+}
