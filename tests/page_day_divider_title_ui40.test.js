@@ -49,8 +49,8 @@ assert(page.includes(
   'PAGE ddTitle must mirror the module');
 assert(page.includes(
   '<div class="tc-day-divider" role="separator" aria-label="' +
-  '\'+esc(lab)+'\" title=\"' +
-  '\'+esc(ddTitle(lab))+'\"><span class="tc-day-divider__label">'),
+  '\'+esc(lab)+\'" title="' +
+  '\'+esc(ddTitle(lab))+\'"><span class="tc-day-divider__label">'),
   'day divider must carry ddTitle title beside aria-label');
 assert(!page.includes('.tc-day-divider-title'),
   'new visible day-divider-title styling added');
