@@ -993,8 +993,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/ui/components/
 # quote-id-title-ui62.js
 # (rebased over peers).
+# db-62 raised teamchat.c to
+# 1983/90179 for its
+# bidi_text_guard_db62 include +
+# doctor bidi_text line, logic in
+# src/db/bidi_text_guard_db62.c
+# (rebased over peers).
 BUDGETS = {
-    "teamchat.c": (1960, 89308, 500),
+    "teamchat.c": (1983, 90179, 500),
     "teamserver.c": (5673, 292591, 900),
     "teamserver.c": (5673, 292591, 900),
     "teamserver.c": (5673, 292591, 900),

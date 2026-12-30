@@ -88,6 +88,7 @@
 #include "src/db/null_default_guard_db59.h"
 #include "src/db/null_reference_guard_db60.h"
 #include "src/db/c1_text_guard_db61.h"
+#include "src/db/bidi_text_guard_db62.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -461,6 +462,13 @@ static const char *null_reference_word(int v){
 static const char *c1_text_word(int v){
   return v==TC_DB_C1_TEXT_CLEAN?"clean"
        : v==TC_DB_C1_TEXT_WRONG?"wrong":"missing";
+}
+/* db-62: doctor bidi-text verdict word, same
+   absence spelling as c1-text:
+   CLEAN, never PRESENT. */
+static const char *bidi_text_word(int v){
+  return v==TC_DB_BIDI_TEXT_CLEAN?"clean"
+       : v==TC_DB_BIDI_TEXT_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -895,6 +903,7 @@ int main(int argc,char **argv){
     tc_db_null_default_guard ndefault;
     tc_db_null_reference_guard nref;
     tc_db_c1_text_guard c1txt;
+    tc_db_bidi_text_guard biditxt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -988,7 +997,9 @@ int main(int argc,char **argv){
        ||tc_db_null_reference_guard_check(db,&nref)
            !=TC_DB_NULL_REFERENCE_GUARD_OK
        ||tc_db_c1_text_guard_check(db,&c1txt)
-           !=TC_DB_C1_TEXT_GUARD_OK){
+           !=TC_DB_C1_TEXT_GUARD_OK
+       ||tc_db_bidi_text_guard_check(db,&biditxt)
+           !=TC_DB_BIDI_TEXT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1082,6 +1093,8 @@ int main(int argc,char **argv){
         tc_db_null_reference_guard_problems(&nref);
     long c1_text_problems=
         tc_db_c1_text_guard_problems(&c1txt);
+    long bidi_text_problems=
+        tc_db_bidi_text_guard_problems(&biditxt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1129,7 +1142,8 @@ int main(int argc,char **argv){
                 &&null_created_problems==0
                 &&null_default_problems==0
                 &&null_reference_problems==0
-                &&c1_text_problems==0;
+                &&c1_text_problems==0
+                &&bidi_text_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1473,6 +1487,15 @@ int main(int argc,char **argv){
            c1_text_word(c1txt.tasks),
            c1_text_word(c1txt.messages),
            c1_text_problems);
+    printf("doctor: bidi_text agents=%s "
+           "rooms=%s tasks=%s "
+           "messages=%s "
+           "bidi_text_problems=%ld\n",
+           bidi_text_word(biditxt.agents),
+           bidi_text_word(biditxt.rooms),
+           bidi_text_word(biditxt.tasks),
+           bidi_text_word(biditxt.messages),
+           bidi_text_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
