@@ -332,6 +332,11 @@ BYTE_CAP = 9000
 # arch-35 grew arch18/20 with its trigger-
 # coverage guard wiring raise (rebased over
 # peers), re-pinned below; guard under cap.
+# security-33 grew arch14/15/16/17/18
+# likewise (rebased over db-34/api-34/
+# ui-34/arch-35), re-pinned to true
+# sizes below; its new tests sit
+# under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -342,7 +347,7 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (504, 20168),
     "tests/arch16_header_size_ratchet_guard.py": (486, 18996),
     "tests/arch17_component_size_ratchet_guard.py": (392, 15875),
-    "tests/arch18_test_size_ratchet_guard.py": (494, 19880),
+    "tests/arch18_test_size_ratchet_guard.py": (502, 20158),
     "tests/arch20_automation_size_ratchet_guard.py": (416, 16008),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
