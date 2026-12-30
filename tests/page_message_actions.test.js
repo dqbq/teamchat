@@ -96,7 +96,7 @@ assert(page.includes(`txt('/api/messages?room='`),
   'load endpoint changed');
 assert(page.includes('function setReply(id){replyTo=id;'),
   'setReply behaviour changed');
-assert(page.includes("function clearReply(){replyTo=0;replybar.innerHTML=''}"),
+assert(page.includes("function clearReply(){replyTo=0;replybar.innerHTML='';updateCount()}"),
   'clearReply behaviour changed');
 assert(page.includes('reply_to:replyTo'), 'send must still post reply_to');
 assert(page.includes('<header class="tc-msg__head">'),

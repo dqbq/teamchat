@@ -36,7 +36,7 @@ assert(page.includes('text-overflow:ellipsis'), 'quote ellipsis clip missing');
 assert(!page.includes('m.b.slice(0,60)'), 'quote still JS-truncated');
 
 // behaviour unchanged: cancel clears, send still posts reply_to
-assert(page.includes("function clearReply(){replyTo=0;replybar.innerHTML=''}"),
+assert(page.includes("function clearReply(){replyTo=0;replybar.innerHTML='';updateCount()}"),
   'clearReply must reset replyTo and empty the bar');
 assert(page.includes('reply_to:replyTo'), 'send must still post reply_to');
 assert(page.includes('onclick="clearReply()"'), 'cancel must call clearReply');

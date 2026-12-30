@@ -123,6 +123,7 @@ node tests/page_skip_link.test.js
 node tests/page_empty_state.test.js
 node tests/page_empty_state_error.test.js
 node tests/page_composer.test.js
+node tests/page_composer_count.test.js
 node tests/page_message_body.test.js
 node tests/page_new_messages_pill.test.js
 

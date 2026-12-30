@@ -355,9 +355,9 @@ static const char *PAGE =
    Adaptations, named: the staged .tc-composer shell (sticky,
    surface, border-top) stays unwired because PAGE .row inside
    the card already is the shell and the reply strip wraps
-   inside it; tc-composer-meta/-count, .is-order and the
-   aria-busy sending state stay staged -- PAGE has no maxlength
-   to count against and no sending state, so none is faked. */
+   inside it; .is-order and the aria-busy sending state stay
+   staged -- PAGE has no order mode or sending state, so none
+   is faked. (Meta/count wired by design-11 below.) */
 ".tc-composer-input{flex:1 1 auto;min-width:0;min-height:var(--tc-tap-min);padding:var(--tc-space-2) var(--tc-space-3);color:var(--tc-text);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.45}"
 ".tc-composer-input::placeholder{color:var(--tc-text-muted)}"
 ".tc-composer-input:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:1px;border-color:var(--tc-accent)}"
@@ -366,8 +366,24 @@ static const char *PAGE =
 ".tc-composer-send:hover:not(:disabled){opacity:.88}"
 ".tc-composer-send:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:2px}"
 ".tc-composer-send:disabled{color:var(--tc-text-muted);background:var(--tc-surface-raised);border-color:var(--tc-border);cursor:not-allowed}"
+/* design-11: composer.css meta/count wired into PAGE. The
+   count is the exact url-encoded payload length PAGE will
+   POST (room+agent+body+reply_to+owner_token), because the
+   server cap TC_SECURITY_MAX_BODY=8192 measures that whole
+   encoded body, not message characters -- a char count or
+   maxlength would lie, worst for Bangla percent-encoding.
+   Over the cap, words say so (never colour alone), Send is
+   disabled and Enter is guarded, so text is never cleared
+   into a swallowed 413. Adaptations, named: staged meta
+   surface background dropped (PAGE card is the shell);
+   renderer aria-live dropped for aria-describedby so typing
+   does not announce every keystroke; token value itself is
+   never shown, only its encoded length inside the total. */
+".tc-composer-meta{display:flex;justify-content:flex-end;padding:var(--tc-space-1) var(--tc-space-3) 0;font-family:var(--tc-font-sans)}"
+".tc-composer-count{color:var(--tc-text-muted);font-size:var(--tc-font-size-sm);font-variant-numeric:tabular-nums}"
+".tc-composer-count.is-over{color:var(--tc-order-accent);font-weight:600}"
 "@media(prefers-reduced-motion:reduce){.tc-composer-send{transition:none}}"
-"@media(forced-colors:active){.tc-composer-input,.tc-composer-send{border-color:ButtonText}.tc-composer-input:focus-visible,.tc-composer-send:focus-visible{outline-color:Highlight}.tc-composer-send:disabled{color:GrayText;border-color:GrayText}}"
+"@media(forced-colors:active){.tc-composer-input,.tc-composer-send{border-color:ButtonText}.tc-composer-input:focus-visible,.tc-composer-send:focus-visible{outline-color:Highlight}.tc-composer-send:disabled{color:GrayText;border-color:GrayText}.tc-composer-count,.tc-composer-count.is-over{color:CanvasText}}"
 /* design-07: message-body.css (design-01 staged) body/quote
    wired into PAGE, same pattern as prior staged slices: reuse
    PAGE :root --tc-* tokens, no new colour values. Body moves
@@ -426,8 +442,9 @@ static const char *PAGE =
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
 "<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div></div>"
 "<div id=newpill></div>"
-"<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
-"<button type=button class='send tc-composer-send' onclick=send()>Send</button></div></section>"
+"<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' aria-describedby=composercount class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
+"<button type=button class='send tc-composer-send' onclick=send()>Send</button></div>"
+"<div class=tc-composer-meta><span id=composercount class=tc-composer-count>0 / 8192</span></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
 "<script>let room='__ROOM__',replyTo=0,msgMap={},logRoom='',seenMaxId=0,unseenNew=0,pillRoom='',pillShown=-1,forceScroll=0;" TC_ESCAPE_JS
@@ -435,13 +452,15 @@ static const char *PAGE =
 "async function loadRooms(){let t=await txt('/api/rooms')||'';let ls=t.split('\\n').filter(x=>x);"
 "roomcount.textContent=ls.length;rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
 "return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(l.slice(n.length+1).trim())+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
-"function pick(n){room=n;title.textContent=n;unseenNew=0;renderPill();load();loadRooms();loadTasks()}"
+"function pick(n){room=n;title.textContent=n;unseenNew=0;renderPill();load();loadRooms();loadTasks();updateCount()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
-"replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';body.focus()}"
-"function clearReply(){replyTo=0;replybar.innerHTML=''}"
+"replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"
+"function clearReply(){replyTo=0;replybar.innerHTML='';updateCount()}"
 "function renderPill(){if(pillShown==unseenNew)return;pillShown=unseenNew;let c=unseenNew>99?'99+':unseenNew;newpill.innerHTML=unseenNew?'<button type=\"button\" class=\"tc-new-messages-pill\" data-action=\"scroll-to-latest\" aria-label=\"'+c+(unseenNew==1?' new message':' new messages')+', jump to latest\" onclick=jumpLatest()><span class=\"tc-new-messages-pill__count\">'+c+'</span><span class=\"tc-new-messages-pill__label\">'+(unseenNew==1?'new message':'new messages')+'</span></button>':''}"
 "function jumpLatest(){unseenNew=0;renderPill();log.scrollTop=log.scrollHeight;body.focus()}"
+"function payloadText(){return new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo,owner_token:ownertoken.value}).toString()}"
+"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.classList.toggle('is-over',over);document.querySelector('.tc-composer-send').disabled=over;return !over}"
 "function dayKeyOf(iso){let d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}"
 "function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
 "async function load(){let near=forceScroll||log.scrollHeight-log.scrollTop-log.clientHeight<80;let [t,tt]=await Promise.all([txt('/api/messages?room='+encodeURIComponent(room)),txt('/api/message-times?room='+encodeURIComponent(room))]);if(t===null){if((logRoom!=room||!Object.keys(msgMap).length)&&!log.querySelector('[data-state=error]'))log.innerHTML='<div class=\"tc-empty-state tc-empty-state--error\" data-state=\"error\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 4 21 19.5H3z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M12 10v4.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"17.2\" r=\"1\" fill=\"currentColor\"/></svg><p class=\"tc-empty-state__title\">Could not load messages</p><p class=\"tc-empty-state__body\">Something went wrong. Check the connection and try again.</p><button type=\"button\" class=\"tc-empty-state__action\" data-action=\"retry-load\" onclick=\"load()\">Retry</button></div>';return}let ms=t.split('\\n').filter(x=>x).map(parseMsg);forceScroll=0;let sameRoom=pillRoom==room;let maxId=ms.reduce((a,m)=>Math.max(a,m.id||0),0);let fresh=(sameRoom&&seenMaxId>0)?ms.filter(m=>m.id>seenMaxId).length:0;if(!sameRoom){unseenNew=0;near=true}else if(near)unseenNew=0;else unseenNew+=fresh;seenMaxId=sameRoom?Math.max(seenMaxId,maxId):maxId;pillRoom=room;logRoom=room;msgMap={};ms.forEach(m=>{if(m.id)msgMap[m.id]=m});let times={};(tt||'').split('\\n').forEach(l=>{let sp=l.indexOf(' ');if(l[0]=='#'&&sp>1)times[parseInt(l.slice(1,sp))]=l.slice(sp+1)});"
@@ -465,10 +484,11 @@ static const char *PAGE =
 "let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\"><span class=\"tc-task-row__agent\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
 "tasks.innerHTML=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>'}"
-"async function send(){if(!body.value)return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
-"body:new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo,owner_token:ownertoken.value})});body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
+"async function send(){if(!body.value||!updateCount())return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
+"body:payloadText()});body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 "log.addEventListener('scroll',()=>{if(unseenNew&&log.scrollHeight-log.scrollTop-log.clientHeight<80){unseenNew=0;renderPill()}});"
+"body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
 /* Plain-text API is line-oriented: control bytes in stored room/agent/body

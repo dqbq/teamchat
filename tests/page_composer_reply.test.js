@@ -70,7 +70,7 @@ for (const m of page.matchAll(/var\((--tc-[a-z0-9-]+)\)/g)) {
 
 // behaviour identical: cancel clears, send posts reply_to,
 // agent/quote still escaped, cancel still named
-assert(page.includes("function clearReply(){replyTo=0;replybar.innerHTML=''}"),
+assert(page.includes("function clearReply(){replyTo=0;replybar.innerHTML='';updateCount()}"),
   'clearReply behaviour changed');
 assert(page.includes('reply_to:replyTo'), 'send must still post reply_to');
 assert(page.includes('aria-label="Cancel reply to message '),

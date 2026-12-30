@@ -7,9 +7,10 @@
    Enter-to-send; send keeps .send, type=button and onclick.
    Adaptations pinned: the staged .tc-composer shell (sticky,
    surface, border-top) stays unwired because PAGE .row in the
-   card already is the shell; meta/count, .is-order and the
-   aria-busy sending state stay staged -- PAGE has no maxlength
-   to count against and no sending state, none is faked.
+   card already is the shell; .is-order and the aria-busy
+   sending state stay staged -- PAGE has no order mode or
+   sending state, none is faked. (Meta/count were staged here
+   and are wired by design-11; see page_composer_count.)
    Static guard; CI judge, no local build. */
 const assert = require('assert');
 const fs = require('fs');
@@ -32,7 +33,8 @@ for (const cls of ['tc-composer-input', 'tc-composer-send',
 // and accessible name unchanged, reply strip mount untouched
 assert(page.includes(
   "<div class='row tc-composer'><div id=replybar></div>" +
-  "<input id=body aria-label='Message' class=tc-composer-input " +
+  "<input id=body aria-label='Message' " +
+  "aria-describedby=composercount class=tc-composer-input " +
   "placeholder='message… @brainGAS mention kore order dao'>"),
   'composer input missing tc-composer-input wiring');
 assert(page.includes(
@@ -96,12 +98,11 @@ for (const tok of ['--tc-tap-min', '--tc-space-2', '--tc-space-3',
     'token used by composer not in PAGE :root: ' + tok);
 }
 
-// scope: shell/meta/count/order/sending stay staged, not faked
-for (const cls of ['tc-composer-meta', 'tc-composer-count']) {
-  assert(!page.includes('.' + cls + '{') &&
-         !page.includes('class=' + cls),
-    cls + ' wired outside its own slice');
-}
+// scope: shell/order/sending stay staged, not faked;
+// meta/count wiring itself is pinned by page_composer_count
+assert(page.includes('class=tc-composer-meta') &&
+       page.includes('class=tc-composer-count'),
+  'meta/count wiring (design-11) lost');
 assert(!page.includes('.tc-composer{position:sticky'),
   'staged composer shell wired over the PAGE card shell');
 assert(!page.includes('.is-order .tc-composer') &&
