@@ -5,27 +5,24 @@
    premium design verdict pending, so no live
    look change: no PAGE edit, no staged
    proof-main.css edit. Distinct from design-40
-   (declaration-block grouping), design-39
-   (selector/specificity), design-38 (literal
-   values) and design-37 (declaration
-   vocabulary): this guard pins the SHAPE of
-   each judged value -- how many top-level
-   components it stacks, where commas may list,
-   and how deep functions may nest. 84 of the
-   104 declarations are a single component;
-   only 20 stack components, only under nine
-   named properties, and the widest value is
-   the five-part inset room rail. Commas are
-   exactly four -- the two grid minmax()
-   guards, the message measure and the
-   two-track room transition, the sole
-   top-level list -- so no value can quietly
-   grow a shadow stack, a font list or a
-   second paint layer unseen. Parenthesis
-   depth is capped at the calc(var()) nudge.
-   Token-only, no raw hex/emoji, composer
-   untouched (ui lane). Static guard; CI
-   judge, no local build. */
+   (block grouping), design-39 (selector/
+   specificity), design-38 (literal values)
+   and design-37 (declaration vocabulary):
+   this guard pins the SHAPE of each judged
+   value -- how many top-level components it
+   stacks, where commas may list, how deep
+   functions nest. 84 of 104 declarations are
+   single-component; only 20 stack, only under
+   nine named properties, widest the five-part
+   inset room rail. Commas are exactly four
+   (two grid minmax() guards, message measure,
+   two-track room transition -- the sole
+   top-level list), so no value can quietly
+   grow a shadow stack, font list or second
+   paint layer unseen. Depth caps at the
+   calc(var()) nudge. Token-only, no raw
+   hex/emoji, composer untouched (ui lane).
+   Static guard; CI judge, no local build. */
 const assert = require('assert');
 const fs = require('fs');
 const page = fs.readFileSync('teamserver.c', 'utf8').replace(/\\"/g, '"');
@@ -49,9 +46,8 @@ assert(decls.length === 104,
   'proof declaration count drifted: ' + decls.length);
 
 // Top-level components: whitespace inside a
-// function never splits a component, so
-// minmax(0, 1fr) and calc(var(--x) + 1px)
-// each count as the one component they are.
+// function never splits one, so minmax(0, 1fr)
+// and calc(var(--x) + 1px) count as one.
 const components = value => {
   const parts = [];
   let depth = 0;
@@ -71,10 +67,9 @@ const components = value => {
 };
 const arity = decls.map(([, value]) => components(value).length);
 
-// (1) exact arity census: 84 single-component
-//     values carry the proof; stacking is the
-//     exception (5/13/1/1), never a habit, and
-//     nothing stacks past the inset rail's five.
+// (1) exact arity census: 84 single-component,
+//     stacking the exception (5/13/1/1), nothing
+//     past the inset rail's five.
 const census = [0, 0, 0, 0, 0];
 for (const n of arity) census[n - 1] += 1;
 assert(JSON.stringify(census) ===
@@ -87,12 +82,10 @@ assert(decls[arity.indexOf(5)][0] === 'box-shadow' &&
 assert(decls[arity.indexOf(4)][0] === 'transition',
   'proof four-component value must be the room transition');
 
-// (2) stacking is confined to nine properties,
-//     each with its exact arity profile: border
-//     kin and outline always the width/style/
-//     colour triple, padding at most three,
-//     every other judged property single-valued
-//     in every rule that sets it.
+// (2) stacking confined to nine properties,
+//     each exact arity profile: border kin and
+//     outline always width/style/colour triple,
+//     padding at most three, rest single-valued.
 const multi = decls.filter((_, i) => arity[i] > 1);
 assert(multi.length === 20,
   'proof multi-component count drifted: ' + multi.length);
@@ -123,12 +116,10 @@ for (const [prop, want] of Object.entries({
       JSON.stringify(profile(prop)));
 }
 
-// (3) commas list almost nothing: exactly four
-//     in all values, one per comma-bearing
-//     declaration, and only the room transition
-//     lists at top level -- the rest sit inside
-//     min()/minmax(). No trailing or leading
-//     comma can smuggle an empty list entry.
+// (3) commas list almost nothing: exactly four,
+//     one per comma-bearing declaration, only
+//     the room transition at top level -- rest
+//     inside min()/minmax(), none leading/trailing.
 const commaDecls = decls.filter(([, v]) => v.includes(','));
 assert(decls.reduce((sum, [, v]) =>
     sum + (v.match(/,/g) || []).length, 0) === 4 &&
@@ -155,12 +146,9 @@ assert(topCommas.reduce((a, b) => a + b, 0) === 1 &&
   decls[topCommas.indexOf(1)][0] === 'transition',
   'proof sole top-level list must be the room transition');
 
-// (4) function nesting is shallow and balanced:
-//     82 parenthesis pairs, depth census exact
-//     (37 flat / 63 depth-1 / 4 depth-2), and
-//     every depth-2 value is a font-size calc()
-//     nudge -- no function wraps a function
-//     anywhere else in the judged piece.
+// (4) nesting shallow and balanced: 82 pairs,
+//     depth census 37/63/4, every depth-2 value
+//     a font-size calc() nudge, nowhere else.
 const depths = decls.map(([, value]) => {
   let depth = 0;
   let deepest = 0;
@@ -189,9 +177,8 @@ assert(decls.filter((_, i) => depths[i] === 2)
       value.startsWith('calc(var(')),
   'proof depth-2 values must be font-size calc nudges');
 
-// (5) no other value surface: no string, slash
-//     (font shorthand / grid line), bracket or
-//     nesting ampersand enters a judged value.
+// (5) no other value surface: no string, slash,
+//     bracket or nesting ampersand in a value.
 for (const [, value] of decls) {
   assert(!/["'\/\[\]&*]/.test(value),
     'proof value surface widened: ' + value);
