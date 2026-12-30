@@ -732,15 +732,15 @@ static const char *PAGE =
    tokens only, no raw hex, no markup/behaviour change. */
 "@media(forced-colors:active){.tc-badge{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-badge--working{border-style:dashed}.tc-badge--done{border-style:double;border-width:calc(var(--tc-badge-border-width)*3)}}"
 /* design-22: proof-main.css premium main-screen proof
-   piece wired into PAGE (owner #1566, brainGAS #1573
-   one proof piece + owner verdict gate, leader #1587,
-   opinion #1591, discussion #1621). Quiet command room:
+   piece wired into PAGE (owner 1566, brainGAS 1573
+   one proof piece + owner verdict gate, leader 1587,
+   opinion 1591, discussion 1621). Quiet command room:
    sticky identity header, 1440px three-column rhythm,
    large-radius elevated cards, owner messages sovereign
    (full width, green rail, larger type), order amber
    rail, engineer messages in a 72ch measure, room
    active rail. Visual only -- ui-16 owns composer
-   interaction (#1592), no composer/input/button rules,
+   interaction (1592), no composer/input/button rules,
    no markup/behaviour/polling change. Token-only (new
    radius-lg/font-xl/shadow-card in tokens.css + PAGE
    :root parity), no raw hex/emoji/gradients. Final

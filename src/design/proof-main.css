@@ -1,7 +1,7 @@
 /* teamchat premium main-screen proof piece -- design-22
-   (owner #1566 design dissatisfaction, brainGAS #1573:
+   (owner 1566 design dissatisfaction, brainGAS 1573:
    ONE proof piece first, owner verdict gate before it
-   spreads; leader permission #1587; opinion #1591).
+   spreads; leader permission 1587; opinion 1591).
    Identity: quiet command room. Deep ink surfaces and
    warm paper text from the token registry, hairline
    borders, soft large radii, elevation only on cards
@@ -13,7 +13,7 @@
    metadata quiet. Spacing on the 4px token scale, type
    12 meta / 15 body / 17 room title / 20 brand.
    Visual layer only: ui-16 owns composer interaction
-   (#1592), so no composer/input/button rules here and
+   (1592), so no composer/input/button rules here and
    no markup or behaviour change. Token-only, no raw
    hex, no emoji, no decorative gradients. Dark-first:
    light scheme stays staged until the PAGE base leaves

@@ -97,7 +97,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # ui-16) raised it 1676/124838 -> 1693/125754 for
 # the body_framing include + 400 dispatch arm,
 # logic in src/security.
-# design-22 raised teamserver.c to 1717/130366
+# design-22 raised teamserver.c to 1717/130360
 # (rebased over api-16/db-16/arch-18/ui-16/
 # security-16) for the premium main-screen proof
 # piece PAGE wiring comment + final visual layer +
@@ -107,7 +107,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1717, 130366, 900),
+    "teamserver.c": (1717, 130360, 900),
 }
 
 # How far an entry may shrink below budget before the budget

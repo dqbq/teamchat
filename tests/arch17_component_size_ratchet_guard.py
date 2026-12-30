@@ -73,7 +73,7 @@ PATTERNS = (
 # landed size; ui-16 added
 # src/ui/components/composer-presence.js 49/1846,
 # budgeted at its landed size).
-# design-22 added src/design/proof-main.css 186/5649
+# design-22 added src/design/proof-main.css 186/5644
 # (premium main-screen proof piece, owner #1566,
 # rebased over ui-16 composer-presence budget) and
 # grew tokens.css 83/3071 -> 86/3246 for its three
@@ -107,7 +107,7 @@ BUDGETS = {
     "src/design/new-messages-pill.css": (96, 2963),
     "src/design/order-card.css": (166, 4604),
     "src/design/print.css": (108, 2448),
-    "src/design/proof-main.css": (186, 5649),
+    "src/design/proof-main.css": (186, 5644),
     "src/design/reduced-transparency.css": (37, 1585),
     "src/design/reply-context.css": (119, 3256),
     "src/design/room-header.css": (125, 3670),
