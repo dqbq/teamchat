@@ -51,6 +51,7 @@
 #include "src/db/extra_table_guard.h"
 #include "src/db/check_guard.h"
 #include "src/db/generated_guard.h"
+#include "src/db/conflict_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -240,6 +241,12 @@ static const char *check_word(int v){
 static const char *generated_word(int v){
   return v==TC_DB_GENERATED_CLEAN?"clean"
        : v==TC_DB_GENERATED_WRONG?"wrong":"missing";
+}
+/* db-24: doctor ON CONFLICT verdict word, same
+   absence spelling as checks: CLEAN, never PRESENT. */
+static const char *conflict_word(int v){
+  return v==TC_DB_CONFLICT_CLEAN?"clean"
+       : v==TC_DB_CONFLICT_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -475,7 +482,12 @@ int main(int argc,char **argv){
         guard joins them -- db.c declares no GENERATED
         column and table_info hides one, so a hand-added
         generated column passes every facet above while
-        SELECT * grows; doctor must name it instead. */
+        SELECT * grows; doctor must name it instead.
+        db-24: the conflict guard joins them -- db.c
+        declares no ON CONFLICT clause, so a hand-added
+        REPLACE/IGNORE clause passes every facet above
+        while duplicate writes silently delete or drop
+        rows; doctor must name it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -483,6 +495,7 @@ int main(int argc,char **argv){
     tc_db_extra_index_guard xidx; tc_db_view_guard vw;
     tc_db_extra_table_guard xtbl; tc_db_check_guard chk;
     tc_db_generated_guard gen;
+    tc_db_conflict_guard cnf;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -502,7 +515,9 @@ int main(int argc,char **argv){
        ||tc_db_check_guard_check(db,&chk)
            !=TC_DB_CHECK_GUARD_OK
        ||tc_db_generated_guard_check(db,&gen)
-           !=TC_DB_GENERATED_GUARD_OK){
+           !=TC_DB_GENERATED_GUARD_OK
+       ||tc_db_conflict_guard_check(db,&cnf)
+           !=TC_DB_CONFLICT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -522,6 +537,8 @@ int main(int argc,char **argv){
     long check_problems=tc_db_check_guard_problems(&chk);
     long generated_problems=
         tc_db_generated_guard_problems(&gen);
+    long conflict_problems=
+        tc_db_conflict_guard_problems(&cnf);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -532,7 +549,8 @@ int main(int argc,char **argv){
                 &&view_problems==0
                 &&extra_table_problems==0
                 &&check_problems==0
-                &&generated_problems==0;
+                &&generated_problems==0
+                &&conflict_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -618,6 +636,15 @@ int main(int argc,char **argv){
            generated_word(gen.tasks),
            generated_word(gen.messages),
            generated_problems);
+    printf("doctor: conflict agents=%s rooms=%s "
+           "members=%s tasks=%s messages=%s "
+           "conflict_problems=%ld\n",
+           conflict_word(cnf.agents),
+           conflict_word(cnf.rooms),
+           conflict_word(cnf.members),
+           conflict_word(cnf.tasks),
+           conflict_word(cnf.messages),
+           conflict_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

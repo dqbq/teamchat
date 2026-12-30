@@ -139,6 +139,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/sec_purpose_security24.c (84/2592),
 # its own one-concern module for Sec-Purpose POST
 # refusal; arch-26 pins it (rebased over design-30).
+# db-24 added src/db/conflict_guard.c (192/6581),
+# its own one-concern module for unexpected
+# ON CONFLICT clause refusal (stored-text scan).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -168,6 +171,7 @@ BUDGETS = {
     "src/core/teamchat.c": (891, 37482),
     "src/db/backup.c": (111, 3681),
     "src/db/check_guard.c": (167, 5923),
+    "src/db/conflict_guard.c": (192, 6581),
     "src/db/db.c": (380, 16545),
     "src/db/extra_index_guard.c": (264, 9650),
     "src/db/extra_table_guard.c": (51, 1844),

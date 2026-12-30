@@ -218,10 +218,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for its
 # accept_charset_api24 include + verdict +
 # 406 arm, logic in src/api.
+# db-24 raised teamchat.c 1105/54072 -> 1132/55189
+# for the conflict_guard include, conflict_word
+# and doctor conflict wiring, logic in
+# src/db/conflict_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1105, 54072, 500),
+    "teamchat.c": (1132, 55189, 500),
     "teamserver.c": (2217, 154978, 900),
 }
 

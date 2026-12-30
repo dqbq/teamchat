@@ -124,7 +124,11 @@ BYTE_CAP = 3000
 # split still owed to leader.
 # arch-26 NAMED RAISE 771/40870 -> 773/40993 for
 # script-injection guard wiring: split owed.
-BUDGETS = {"run.sh": (773, 40993)}
+# db-24 NAMED RAISE -> 777/41245 for
+# conflict_guard link + test wiring (rebased
+# over security-24/design-30/ui-24/api-24/
+# arch-26): split still owed to leader.
+BUDGETS = {"run.sh": (777, 41245)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
