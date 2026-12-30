@@ -393,6 +393,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (208/6415), its own one-concern
 # module for unexpected-DEFAULT
 # refusal (table_info dflt_value).
+# api-46 added
+# src/api/content_md5_api46.c
+# (102/2945) for the declared
+# Content-MD5 judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -408,6 +412,7 @@ BUDGETS = {
     "src/api/repr_digest_api43.c": (78, 2205),
     "src/api/want_repr_digest_api44.c": (146, 4234),
     "src/api/http2_settings_api45.c": (107, 3200),
+    "src/api/content_md5_api46.c": (102, 2945),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

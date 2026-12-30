@@ -620,12 +620,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor extra_defaults line, logic
 # in src/db/extra_default_guard_db46.c
 # (rebased over peers).
+# api-46 raised teamserver.c to
+# 3988/227611 for its
+# content_md5_api46 include +
+# verdict + 400 arm, logic in
+# src/api (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1631, 75811, 500),
-    "teamserver.c": (3948, 225964, 900),
-    "teamserver.c": (3948, 225964, 900),
+    "teamserver.c": (3988, 227611, 900),
+    "teamserver.c": (3988, 227611, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -440,7 +440,11 @@ BYTE_CAP = 3000
 # extra_default_guard_db46 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1211, 67384)}
+# api-46 NAMED RAISE -> 1216/67663 for
+# content_md5_api46 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1216, 67663)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
