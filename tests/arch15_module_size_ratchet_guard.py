@@ -548,6 +548,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (228/6856), its own one-concern
 # module for grapheme-joiner-text
 # refusal (stored U+034F in TEXT).
+# db-79 added
+# src/db/specials_unassigned_text_guard_db79.c
+# (237/7294), its own one-concern
+# module for specials-unassigned-text
+# refusal (stored U+FFF0-U+FFF8 in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -824,6 +829,7 @@ BUDGETS = {
     "src/db/object_replacement_text_guard_db73.c": (229, 7065),
     "src/db/soft_hyphen_text_guard_db74.c": (229, 6780),
     "src/db/grapheme_joiner_text_guard_db75.c": (228, 6856),
+    "src/db/specials_unassigned_text_guard_db79.c": (237, 7294),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
