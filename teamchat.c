@@ -28,6 +28,8 @@
 #include <sqlite3.h>
 #include "src/db/db.h"
 #include "src/db/backup.h"
+#include "src/db/index_guard.h"
+#include "src/db/pragma_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -83,6 +85,12 @@ static int agent_room_cb(void *ctx,const tc_room_view *r){
   char *line=tc_api_room_line(r->name,r->topic,r->message_count);
   if(line){ fputs(line,stdout); free(line); }
   return 0;
+}
+/* db-01: doctor index verdict word -- PRESENT/MISSING/WRONG
+   from the index guard, spelled for operators. */
+static const char *index_word(int v){
+  return v==TC_DB_INDEX_PRESENT?"present"
+       : v==TC_DB_INDEX_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
@@ -234,8 +242,27 @@ int main(int argc,char **argv){
     if(e==TC_OK) e=tc_db_orphan_check(h,&orph);
     tc_close(h);
     if(e!=TC_OK){ fprintf(stderr,"error: doctor: %s\n",tc_strerror(e)); return 1; }
+    /* db-01: index + pragma guards join doctor. Both modules
+       were module-tested only, so doctor could call a database
+       healthy while a required index was a wrong-column/unique
+       impostor (CREATE INDEX IF NOT EXISTS in db.c keeps it
+       forever; a merely dropped index self-heals on open and
+       honestly reports present) or while the shipped connection
+       ran weaker pragmas than db.c intends (foreign_keys off,
+       no busy wait -- the config that lets orphan rows in).
+       Read-only like the audits above: doctor reports, the
+       operator repairs. */
+    tc_db_index_guard idx; tc_db_pragma_guard prag;
+    if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
+       ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK){
+      fprintf(stderr,"error: doctor: guard check failed\n");
+      return 1;
+    }
+    long index_problems=tc_db_index_guard_problems(&idx);
+    long pragma_problems=tc_db_pragma_guard_problems(&prag);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
-                &&orph.total==0;
+                &&orph.total==0&&index_problems==0
+                &&pragma_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -248,6 +275,14 @@ int main(int argc,char **argv){
            orph.dangling_replies,orph.tasks_missing_room,
            orph.tasks_missing_agent,orph.members_missing_room,
            orph.members_missing_agent);
+    printf("doctor: indexes messages_room=%s tasks_room=%s "
+           "members_agent=%s index_problems=%ld\n",
+           index_word(idx.messages_room),index_word(idx.tasks_room),
+           index_word(idx.members_agent),index_problems);
+    printf("doctor: pragmas journal_mode=%s busy_timeout_ms=%ld "
+           "synchronous=%d foreign_keys=%d pragma_problems=%ld\n",
+           prag.journal_mode,prag.busy_timeout_ms,prag.synchronous,
+           prag.foreign_keys,pragma_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
