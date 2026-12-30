@@ -63,6 +63,7 @@
 #include "src/db/encoding_guard_db34.h"
 #include "src/db/application_id_guard_db35.h"
 #include "src/db/page_size_guard_db36.h"
+#include "src/db/default_cache_size_guard_db37.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -611,7 +612,14 @@ int main(int argc,char **argv){
         size passes every facet above while
         its storage layout differs from any
         database db.c creates; doctor must
-        name it instead. */
+        name it instead. db-37: the default-
+        cache-size guard joins them -- db.c
+        never sets default_cache_size, so a
+        file another tool stamped with a
+        suggested cache size passes every
+        facet above while carrying a foreign
+        header stamp; doctor must name it
+        instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -631,6 +639,7 @@ int main(int argc,char **argv){
     tc_db_encoding_guard enc;
     tc_db_application_id_guard appid;
     tc_db_page_size_guard pgsz;
+    tc_db_default_cache_size_guard dcsz;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -674,7 +683,9 @@ int main(int argc,char **argv){
        ||tc_db_application_id_guard_check(db,&appid)
            !=TC_DB_APPLICATION_ID_GUARD_OK
        ||tc_db_page_size_guard_check(db,&pgsz)
-           !=TC_DB_PAGE_SIZE_GUARD_OK){
+           !=TC_DB_PAGE_SIZE_GUARD_OK
+       ||tc_db_default_cache_size_guard_check(db,&dcsz)
+           !=TC_DB_DEFAULT_CACHE_SIZE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -718,6 +729,8 @@ int main(int argc,char **argv){
         tc_db_application_id_guard_problems(&appid);
     long page_size_problems=
         tc_db_page_size_guard_problems(&pgsz);
+    long default_cache_size_problems=
+        tc_db_default_cache_size_guard_problems(&dcsz);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -740,7 +753,8 @@ int main(int argc,char **argv){
                 &&auto_vacuum_problems==0
                 &&encoding_problems==0
                 &&application_id_problems==0
-                &&page_size_problems==0;
+                &&page_size_problems==0
+                &&default_cache_size_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -909,6 +923,10 @@ int main(int argc,char **argv){
            "page_size_problems=%ld\n",
            pgsz.page_size,
            page_size_problems);
+    printf("doctor: default_cache_size=%ld "
+           "default_cache_size_problems=%ld\n",
+           dcsz.default_cache_size,
+           default_cache_size_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

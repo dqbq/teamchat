@@ -252,7 +252,11 @@ BYTE_CAP = 3000
 # arch-38 NAMED RAISE -> 1026/56296 for container
 # boundary guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1026, 56296)}
+# db-37 NAMED RAISE -> 1030/56643 for
+# default_cache_size_guard_db37 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1030, 56643)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

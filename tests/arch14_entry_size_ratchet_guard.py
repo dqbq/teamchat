@@ -429,10 +429,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # sec_websocket_extensions_api37 include
 # + verdict + 400 arm, logic in src/api
 # (rebased over security-36).
+# db-37 raised teamchat.c to
+# 1414/67084 for its
+# default_cache_size_guard_db37 include
+# + doctor default_cache_size line, logic
+# in src/db/default_cache_size_guard_db37.c
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1396, 66282, 500),
+    "teamchat.c": (1414, 67084, 500),
     "teamserver.c": (3236, 197905, 900),
     "teamserver.c": (3236, 197905, 900),
 }
