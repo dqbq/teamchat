@@ -1089,6 +1089,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/db/
 # soft_hyphen_text_guard_db74.c
 # (fresh clone at ad5b032).
+# db-75 raised teamchat.c to
+# 2241/101487 for its
+# grapheme_joiner_text_guard_db75
+# include + doctor
+# grapheme_joiner_text line, logic
+# in src/db/
+# grapheme_joiner_text_guard_db75.c
+# (fresh clone at eba70b6).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1197,7 +1205,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # card-head-title-ui73.js
 # (rebased over peers).
 BUDGETS = {
-    "teamchat.c": (2217, 100399, 500),
+    "teamchat.c": (2241, 101487, 500),
     "teamserver.c": (6199, 312297, 900),
     "teamserver.c": (6199, 312297, 900),
     "teamserver.c": (6199, 312297, 900),

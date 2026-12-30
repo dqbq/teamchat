@@ -1121,6 +1121,12 @@ BYTE_CAP = 9000
 # comments (fresh clone at
 # ad5b032), re-pinned below; its
 # new tests sit under cap.
+# db-75 grew arch14/15/16/18/20
+# with its grapheme-joiner-text
+# budget pins + provenance
+# comments (fresh clone at
+# eba70b6), re-pinned below; its
+# new tests sit under cap.
 # ui-63 grew arch14/17/18/20 with
 # its mention-title
 # budget pins + provenance
@@ -1222,20 +1228,20 @@ PINNED = {
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (1354, 44998),
-    "tests/arch15_module_size_ratchet_guard.py": (1043, 38414),
-    "tests/arch16_header_size_ratchet_guard.py": (990, 35621),
+    "tests/arch14_entry_size_ratchet_guard.py": (1362, 45214),
+    "tests/arch15_module_size_ratchet_guard.py": (1049, 38635),
+    "tests/arch16_header_size_ratchet_guard.py": (996, 35804),
     "tests/arch17_component_size_ratchet_guard.py": (582, 22346),
-    "tests/arch18_test_size_ratchet_guard.py": (1389, 49836),
-    "tests/arch18_test_size_ratchet_guard.py": (1389, 49836),
-    "tests/arch20_automation_size_ratchet_guard.py": (1264, 44321),
-    "tests/arch14_entry_size_ratchet_guard.py": (1354, 44998),
-    "tests/arch15_module_size_ratchet_guard.py": (1043, 38414),
-    "tests/arch16_header_size_ratchet_guard.py": (990, 35621),
+    "tests/arch18_test_size_ratchet_guard.py": (1395, 50014),
+    "tests/arch18_test_size_ratchet_guard.py": (1395, 50014),
+    "tests/arch20_automation_size_ratchet_guard.py": (1269, 44466),
+    "tests/arch14_entry_size_ratchet_guard.py": (1362, 45214),
+    "tests/arch15_module_size_ratchet_guard.py": (1049, 38635),
+    "tests/arch16_header_size_ratchet_guard.py": (996, 35804),
     "tests/arch17_component_size_ratchet_guard.py": (582, 22346),
-    "tests/arch18_test_size_ratchet_guard.py": (1389, 49836),
-    "tests/arch18_test_size_ratchet_guard.py": (1389, 49836),
-    "tests/arch20_automation_size_ratchet_guard.py": (1264, 44321),
+    "tests/arch18_test_size_ratchet_guard.py": (1395, 50014),
+    "tests/arch18_test_size_ratchet_guard.py": (1395, 50014),
+    "tests/arch20_automation_size_ratchet_guard.py": (1269, 44466),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
