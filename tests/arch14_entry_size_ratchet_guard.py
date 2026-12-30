@@ -331,12 +331,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the partial_index_guard_db30 include,
 # partial_index_word and doctor wiring,
 # logic in src/db/partial_index_guard_db30.c.
+# ui-31 raised teamserver.c to 2770/178293
+# for its agent-name-title comment +
+# anTitle/title wiring, logic in
+# src/ui/components/agent-name-
+# title-ui31.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1295, 62145, 500),
-    "teamserver.c": (2690, 174991, 900),
-    "teamserver.c": (2690, 174991, 900),
+    "teamserver.c": (2770, 178293, 900),
+    "teamserver.c": (2770, 178293, 900),
 }
 
 # How far an entry may shrink below budget before the budget

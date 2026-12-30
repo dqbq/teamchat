@@ -1035,6 +1035,17 @@ static const char *PAGE =
    visible heading, CSS and layout
    are unchanged (owner #1566). */
 "function tcTitle(o,t){return (o==1?'1 order':o+' orders')+', '+(t==1?'1 task':t+' tasks')}"
+/* ui-31: agent-name-title (src/ui/
+   components/agent-name-title-
+   ui31.js) wired into PAGE Name
+   input. anTitle mirrors the pure
+   agentNameTitle: posting identity
+   label, blank named in words. It
+   lands solely in the input title,
+   so the visible field, CSS and
+   layout are unchanged (owner
+   #1566). */
+"function anTitle(n){let t=(n||'').trim();return t?'Posting as '+t:'Posting with no name set'}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1167,6 +1178,7 @@ static const char *PAGE =
 "document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadTasks();updateTitle()}});"
 "log.addEventListener('scroll',()=>{if(unseenNew&&log.scrollHeight-log.scrollTop-log.clientHeight<80){unseenNew=0;renderPill()}});"
 "body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();updateTitle();setInterval(updateTitle,1000);"
+"agent.title=anTitle(agent.value);agent.addEventListener('input',function(){agent.title=anTitle(agent.value)});"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
 /* Room-name shape + boundary canonicalisation (api-06,
