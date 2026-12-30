@@ -268,6 +268,7 @@ node tests/page_room_topic_title_ui64.test.js
 node tests/page_room_name_title_ui65.test.js
 node tests/page_new_messages_pill_count_title_ui66.test.js
 node tests/page_new_messages_pill_label_title_ui67.test.js
+node tests/page_message_body_title_ui68.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

@@ -58,7 +58,7 @@ assert(page.includes(
   'last=at+m[2].length}return out+esc(s.slice(last))}'),
   'PAGE mentionHtml must mirror segments() with esc() on every part');
 assert(page.includes(
-  '\'<p class="tc-msg__body">\'+mentionHtml(m.b)+\'</p>\''),
+  '\'<p class="tc-msg__body" title="\'+esc(mbTitle(m.b))+\'">\'+mentionHtml(m.b)+\'</p>\''),
   'message body must render through mentionHtml');
 assert(!page.includes("'+esc(m.b)+'</p>'"),
   'raw escaped body paragraph must be gone');

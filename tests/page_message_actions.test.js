@@ -28,7 +28,7 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 
 // live markup: actions row after quote/body, legacy .rep kept,
 // staged classes on the button, word label, aria + handler same
-assert(page.includes(`+'</header>'+q+'<p class="tc-msg__body">` +
+assert(page.includes(`+'</header>'+q+'<p class="tc-msg__body" title="'+esc(mbTitle(m.b))+'">` +
   `'+mentionHtml(m.b)+'</p>'+(m.id?` +
   `'<div class="tc-msg__actions">` +
   `<button type="button" class="rep tc-msg__action ` +
