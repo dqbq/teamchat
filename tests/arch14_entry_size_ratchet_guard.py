@@ -229,11 +229,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the autoincrement_guard include,
 # autoincrement_word and doctor autoincrement
 # wiring, logic in src/db/autoincrement_guard.c.
+# ui-25 (rebased over security-25/db-25/
+# design-31) raised teamserver.c to
+# 2248/156395 for its task-title comment +
+# tkTitle/title wiring, logic in
+# src/ui/components/task-title-ui25.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1160, 56457, 500),
-    "teamserver.c": (2238, 155934, 900),
+    "teamserver.c": (2248, 156395, 900),
 }
 
 # How far an entry may shrink below budget before the budget

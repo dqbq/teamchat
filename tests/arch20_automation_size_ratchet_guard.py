@@ -132,7 +132,11 @@ BYTE_CAP = 3000
 # purpose_security25 link + test wiring
 # (rebased over design-31): split still owed
 # to leader.
-BUDGETS = {"run.sh": (784, 41667)}
+# ui-25 NAMED RAISE -> 789/41994 for
+# page_task_title_ui25 test wiring (rebased
+# over security-25/db-25/design-31): split
+# still owed to leader.
+BUDGETS = {"run.sh": (789, 41994)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

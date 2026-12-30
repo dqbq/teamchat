@@ -960,6 +960,16 @@ static const char *PAGE =
    visible name/role, CSS and layout
    are unchanged (owner #1566 gate). */
 "function agTitle(n,r){return n?'Agent '+n+(r?', '+r:''):''}"
+/* ui-25: task-title (src/ui/components/
+   task-title-ui25.js) wired into PAGE
+   task row. tkTitle mirrors the pure
+   taskTitle: full agent/status/task,
+   '' when agent or task is absent. It
+   lands solely in the row title, so
+   the aria-label, visible agent/
+   status/task, CSS and layout are
+   unchanged (owner #1566 gate). */
+"function tkTitle(a,s,x){return a&&x?'Task for '+a+(s?', status '+s:'')+': '+x:''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1033,7 +1043,7 @@ static const char *PAGE =
 "+'<p class=\"tc-order-card__text\">'+esc(p.x)+'</p>'"
 "+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\">'+esc(p.a)+'</span>'"
 "+'<span class=\"tc-order-card__room\">'+esc(tasksRoom)+'</span></footer></article>').join('');"
-"let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\"><span class=\"tc-task-row__agent\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>').join('');"
+"let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\" title=\"'+esc(tkTitle(p.a,p.s,p.x))+'\"><span class=\"tc-task-row__agent\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
 "let nextTasksHtml=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>';if(nextTasksHtml!=lastTasksHtml){lastTasksHtml=nextTasksHtml;tasks.innerHTML=nextTasksHtml}}"
 /* ui-08: send-guard (src/ui/components/send-guard.js)

@@ -31,7 +31,8 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 // agent/status/task in staged spans, full line as aria-label,
 // escaping intact; agentless line keeps __task only
 assert(page.includes(`'<div class="tc-task-row" aria-label="'+` +
-  `esc(p.a+', '+p.s+': '+p.x)+'">`),
+  `esc(p.a+', '+p.s+': '+p.x)+'" title="'+` +
+  `esc(tkTitle(p.a,p.s,p.x))+'">`),
   'task row missing tc-task-row/aria-label wiring');
 assert(page.includes(`"><span class="tc-task-row__agent">'+esc(p.a)+'</span>`),
   'task agent not in __agent span');
