@@ -55,7 +55,7 @@ assert(page.includes(
   'PAGE rtpTitle must mirror the module');
 assert(page.includes(
   '<span class="tc-room-row__topic" title="' +
-  "'+esc(rtpTitle(tp))+'\">'+esc(tp)+'</span>'),
+  "'+esc(rtpTitle(tp))+'\">'+esc(tp)+'</span>"),
   'topic span must carry rtpTitle title beside its text');
 assert(!page.includes('.tc-room-row__topic-title'),
   'new visible room-topic-title styling added');
