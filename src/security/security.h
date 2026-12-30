@@ -54,7 +54,11 @@ int tc_security_rate_allow(tc_security_rate *r, long now,
 
 /* Response headers every HTTP reply carries, CRLF-terminated,
    ready to splice into the status block. Cache-Control no-store
-   also stops browsers/ngrok serving a stale message list. */
+   also stops browsers/ngrok serving a stale message list.
+   Content-Security-Policy (security-11) pins the inline-only
+   PAGE to same-origin fetches/forms, no objects, no framing,
+   no <base> hijack; script/style stay 'unsafe-inline' until
+   a nonce/hash slice replaces the inline page. */
 const char *tc_security_headers(void);
 
 #endif

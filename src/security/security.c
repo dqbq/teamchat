@@ -72,8 +72,24 @@ int tc_security_rate_allow(tc_security_rate *r, long now,
 }
 
 const char *tc_security_headers(void) {
+  /* security-11: Content-Security-Policy joins the block.
+     The PAGE is one inline <script>/<style> with inline
+     handlers and no external resource, so script/style keep
+     'unsafe-inline' (removing it needs a nonce/hash slice,
+     not a header tweak) while everything else is pinned:
+     no external scripts/objects, no framing (frame-ancestors
+     backs X-Frame-Options in modern browsers), no <base>
+     hijack, forms and fetches same-origin only. Defence in
+     depth for the ngrok-exposed page; it does not fix
+     owner impersonation, which needs real auth. */
   return "X-Content-Type-Options: nosniff\r\n"
          "X-Frame-Options: DENY\r\n"
          "Referrer-Policy: no-referrer\r\n"
-         "Cache-Control: no-store\r\n";
+         "Cache-Control: no-store\r\n"
+         "Content-Security-Policy: default-src 'self'; "
+         "script-src 'unsafe-inline'; "
+         "style-src 'unsafe-inline'; "
+         "img-src 'self' data:; connect-src 'self'; "
+         "object-src 'none'; frame-ancestors 'none'; "
+         "base-uri 'none'; form-action 'self'\r\n";
 }

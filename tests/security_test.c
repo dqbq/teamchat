@@ -68,6 +68,13 @@ int main(void) {
   CHECK(strstr(h, "X-Frame-Options: DENY\r\n") != NULL);
   CHECK(strstr(h, "Referrer-Policy: no-referrer\r\n") != NULL);
   CHECK(strstr(h, "Cache-Control: no-store\r\n") != NULL);
+  /* security-11: CSP pins everything but the inline page. */
+  CHECK(strstr(h, "Content-Security-Policy: default-src 'self'; "
+                  "script-src 'unsafe-inline'; "
+                  "style-src 'unsafe-inline'; "
+                  "img-src 'self' data:; connect-src 'self'; "
+                  "object-src 'none'; frame-ancestors 'none'; "
+                  "base-uri 'none'; form-action 'self'\r\n") != NULL);
 
   if (fails) { printf("security-module FAIL %d\n", fails); return 1; }
   printf("security-module-ok\n");

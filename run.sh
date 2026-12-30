@@ -223,6 +223,10 @@ python3 tests/security09_expect_header.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_origin_guard_test tests/security_origin_guard_test.c src/security/origin_guard.c
 /tmp/security_origin_guard_test
 python3 tests/security10_origin_guard.py
+# Content-Security-Policy header (security-11): exactly one
+# CSP on page/API/404/403 replies, same-origin fetch/form,
+# no objects/framing/base-hijack, inline page still served
+python3 tests/security11_csp_header.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py
