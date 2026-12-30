@@ -75,10 +75,11 @@ forbid("include/teamchat.h", read("include/teamchat.h"), ["getenv"])
 # checks above only pinned printf( in src/db (as a substring,
 # which would also match snprintf). Word boundaries keep
 # snprintf/vsnprintf into caller buffers legal while forbidding
-# real stdio/process calls in every src layer.
+# real stdio/process calls in every src layer. Same-line only:
+# \s* crossed a newline and matched the comment "early exit\n# (owner_token.c)" in consttime.h - a false positive (CI red).
 _stdio_process = re.compile(
     r"\b(printf|fprintf|puts|fputs|putchar|perror|exit|_exit|"
-    r"abort|system|popen|fork|socket|fopen)\s*\(|\b(stdout|stderr)\b")
+    r"abort|system|popen|fork|socket|fopen)[ \t]*\(|\b(stdout|stderr)\b")
 for _layer in ("api", "core", "db", "loss", "security"):
     for _m in sorted(set(_stdio_process.findall(
             glob_text(f"src/{_layer}/*")))):
