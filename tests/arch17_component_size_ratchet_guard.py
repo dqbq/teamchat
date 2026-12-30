@@ -101,6 +101,9 @@ PATTERNS = (
 # ui-22 added src/ui/components/
 # reply-title-ui22.js 36/1329, budgeted
 # at its landed size.
+# ui-23 added src/ui/components/
+# room-title-ui23.js 40/1475, budgeted
+# at its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -160,6 +163,7 @@ BUDGETS = {
     "src/ui/components/relative-time-ui20.js": (44, 1819),
     "src/ui/components/quote-label-ui21.js": (41, 1530),
     "src/ui/components/reply-title-ui22.js": (36, 1329),
+    "src/ui/components/room-title-ui23.js": (40, 1475),
     "src/ui/components/log-refresh.js": (38, 1699),
     "src/ui/components/message-list.js": (128, 4258),
     "src/ui/components/new-messages-pill.js": (65, 2525),

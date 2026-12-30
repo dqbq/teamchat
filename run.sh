@@ -173,6 +173,7 @@ node tests/page_mention_highlight_ui19.test.js
 node tests/page_relative_time_ui20.test.js
 node tests/page_quote_label_ui21.test.js
 node tests/page_reply_title_ui22.test.js
+node tests/page_room_title_ui23.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

@@ -96,7 +96,10 @@ BYTE_CAP = 3000
 # arch-24/db-22): split still owed to leader.
 # design-29 NAMED RAISE -> 740/38845 for proof
 # wiring: split still owed to leader.
-BUDGETS = {"run.sh": (740, 38845)}
+# ui-23 NAMED RAISE -> 741/38885 for
+# page_room_title_ui23 test wiring (rebased
+# over design-29): split owed to leader.
+BUDGETS = {"run.sh": (741, 38885)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
