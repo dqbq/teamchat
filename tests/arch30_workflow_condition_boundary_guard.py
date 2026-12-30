@@ -97,8 +97,9 @@ def synthetic_controls():
         ("comment", wf("    # if: false would skip CI\n"), False),
         ("shell if", raw("    steps:\n      - run: if true; "
                          "then sh run.sh; fi\n"), False),
-        ("name word", raw("    steps:\n      - name: check if: "
-                          "ready\n        run: sh run.sh\n"), False),
+        ("name word", raw("    steps:\n      - run: sh run.sh\n"
+                          "      - name: check if: ready\n"
+                          "        run: sh run.sh\n"), False),
         ("job false", wf("    if: false\n"), True),
         ("step false", raw(step % "false"), True),
         ("expression", wf("    if: ${{ github.ref == "
