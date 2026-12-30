@@ -73,6 +73,12 @@ PATTERNS = (
 # landed size; ui-16 added
 # src/ui/components/composer-presence.js 49/1846,
 # budgeted at its landed size).
+# design-22 added src/design/proof-main.css 186/5649
+# (premium main-screen proof piece, owner #1566,
+# rebased over ui-16 composer-presence budget) and
+# grew tokens.css 83/3071 -> 86/3246 for its three
+# tokens (radius-lg/font-xl/shadow-card), re-pinned
+# named-act in the same push.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -101,6 +107,7 @@ BUDGETS = {
     "src/design/new-messages-pill.css": (96, 2963),
     "src/design/order-card.css": (166, 4604),
     "src/design/print.css": (108, 2448),
+    "src/design/proof-main.css": (186, 5649),
     "src/design/reduced-transparency.css": (37, 1585),
     "src/design/reply-context.css": (119, 3256),
     "src/design/room-header.css": (125, 3670),
@@ -113,7 +120,7 @@ BUDGETS = {
     "src/design/task-panel.css": (150, 4189),
     "src/design/task-row.css": (95, 2790),
     "src/design/text-wrap.css": (20, 843),
-    "src/design/tokens.css": (83, 3071),
+    "src/design/tokens.css": (86, 3246),
     "src/design/touch.css": (30, 1071),
     "src/design/viewport.css": (27, 939),
     "src/design/visual.css": (74, 2403),

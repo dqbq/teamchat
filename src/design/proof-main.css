@@ -1,0 +1,186 @@
+/* teamchat premium main-screen proof piece -- design-22
+   (owner #1566 design dissatisfaction, brainGAS #1573:
+   ONE proof piece first, owner verdict gate before it
+   spreads; leader permission #1587; opinion #1591).
+   Identity: quiet command room. Deep ink surfaces and
+   warm paper text from the token registry, hairline
+   borders, soft large radii, elevation only on cards
+   and owner orders, one signal accent per meaning
+   (owner green rail, order amber rail, room accent).
+   Hierarchy: owner messages are sovereign (full width,
+   raised, larger type, thick rail -- never colour
+   alone), engineer messages calm in a readable measure,
+   metadata quiet. Spacing on the 4px token scale, type
+   12 meta / 15 body / 17 room title / 20 brand.
+   Visual layer only: ui-16 owns composer interaction
+   (#1592), so no composer/input/button rules here and
+   no markup or behaviour change. Token-only, no raw
+   hex, no emoji, no decorative gradients. Dark-first:
+   light scheme stays staged until the PAGE base leaves
+   raw hex (page_tokens_badge guard). Wired into PAGE
+   as the final layer, after design-21 badge
+   forced-colors, so it wins by cascade order without
+   deleting any pinned rule. */
+
+@media screen {
+  body {
+    background: var(--tc-bg);
+    color: var(--tc-text);
+    font-family: var(--tc-font-sans);
+    line-height: 1.55;
+    letter-spacing: .005em;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: var(--tc-space-3) var(--tc-space-6);
+    background: var(--tc-surface);
+    border-bottom: 1px solid var(--tc-border);
+    box-shadow: var(--tc-shadow-card);
+  }
+  .tc-app-header__title {
+    font-size: var(--tc-font-size-xl);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+  }
+  .tc-app-header__sub {
+    color: var(--tc-text-muted);
+    font-size: var(--tc-font-size-sm);
+  }
+  main {
+    grid-template-columns: var(--tc-sidebar-w) minmax(0, 1fr) 300px;
+    gap: var(--tc-space-4);
+    padding: var(--tc-space-4) var(--tc-space-6) var(--tc-space-6);
+    max-width: 1440px;
+  }
+  .card {
+    background: var(--tc-surface);
+    border: 1px solid var(--tc-border);
+    border-radius: var(--tc-radius-lg);
+    padding: var(--tc-space-4);
+    box-shadow: var(--tc-shadow-card);
+  }
+  .card h3 {
+    margin: 0 0 var(--tc-space-3);
+    color: var(--tc-text-muted);
+    font-size: var(--tc-font-size-sm);
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .card .tc-room-header__title {
+    margin: 0;
+    color: var(--tc-text);
+    font-size: calc(var(--tc-font-size-lg) + 1px);
+    font-weight: 750;
+    letter-spacing: -.01em;
+    text-transform: none;
+  }
+  .room {
+    min-height: var(--tc-tap-min);
+    padding: var(--tc-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--tc-radius-md);
+    color: var(--tc-text);
+    font-size: calc(var(--tc-font-size-md) + 1px);
+    transition: background-color var(--tc-motion-badge),
+      border-color var(--tc-motion-badge);
+  }
+  .room:hover { background: var(--tc-surface-raised); }
+  .room.on {
+    background: var(--tc-surface-raised);
+    border-color: var(--tc-border);
+    box-shadow: inset var(--tc-space-1) 0 0 var(--tc-accent);
+    font-weight: 650;
+  }
+  #log {
+    gap: var(--tc-space-3);
+    padding: var(--tc-space-1);
+    scroll-padding-block: var(--tc-space-4);
+  }
+  .m {
+    max-width: min(72ch, 94%);
+    padding: var(--tc-space-3) var(--tc-space-4);
+    background: var(--tc-surface-raised);
+    border: 1px solid var(--tc-border);
+    border-radius: var(--tc-radius-lg);
+    color: var(--tc-text);
+    font-size: calc(var(--tc-font-size-md) + 1px);
+    line-height: 1.55;
+    transition: border-color var(--tc-motion-badge);
+  }
+  .m:hover { border-color: var(--tc-accent); }
+  .tc-msg__agent {
+    font-size: var(--tc-font-size-sm);
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .tc-msg__id {
+    color: var(--tc-text-muted);
+    font-size: var(--tc-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .tc-msg--owner {
+    align-self: stretch;
+    max-width: 100%;
+    background: var(--tc-surface);
+    border-inline-start: var(--tc-space-1) solid var(--tc-owner-accent);
+    box-shadow: var(--tc-shadow-card);
+  }
+  .tc-msg--owner .tc-msg__body {
+    font-size: var(--tc-font-size-lg);
+    line-height: 1.6;
+  }
+  .tc-msg--order {
+    border-inline-start: var(--tc-space-1) solid var(--tc-order-accent);
+  }
+  .item, .tc-order-card {
+    padding: var(--tc-space-3) var(--tc-space-4);
+    border: 1px solid var(--tc-border);
+    border-radius: var(--tc-radius-md);
+    line-height: 1.5;
+  }
+  .tc-order-card {
+    border-inline-start: 3px solid var(--tc-order-accent);
+  }
+}
+
+@media screen and (max-width: 900px) {
+  header { padding: var(--tc-space-3) var(--tc-space-4); }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tc-space-3);
+    padding: var(--tc-space-3);
+  }
+  .card { padding: var(--tc-space-3); }
+  .m { max-width: 100%; padding: var(--tc-space-3); }
+  .tc-msg--owner .tc-msg__body {
+    font-size: calc(var(--tc-font-size-md) + 1px);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .card h3, .tc-app-header__sub, .tc-msg__id {
+    color: var(--tc-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room, .m { transition: none; }
+}
+
+@media (forced-colors: active) {
+  header, .card, .m, .item, .tc-order-card {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .room.on {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .tc-msg--owner { border-inline-start-color: Highlight; }
+  .tc-msg--order { border-inline-start-color: CanvasText; }
+}
