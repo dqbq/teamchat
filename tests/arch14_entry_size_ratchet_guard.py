@@ -110,7 +110,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 1736/131276 for its absolute_form_api17 include +
 # target-normalise wiring, logic in src/api.
 # ui-17 (rebased over design-23) raised
-# teamserver.c to 1743/131857 for the
+# teamserver.c to 1754/132500 for the
 # jump-latest-key wiring comment + End handler,
 # decision in src/ui/components/jump-latest-key-ui17.js.
 # security-17 (rebased over design-23/api-17/ui-17)

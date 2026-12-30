@@ -90,6 +90,9 @@ BYTE_CAP = 9000
 # security-17 grew arch14/15/16 with its budget pins
 # + provenance comments, re-pinned to the true merged
 # sizes below; its new tests sit under the cap.
+# re-pinned to true merged sizes likewise; ui-17
+# fix round re-pinned arch15/arch16 to true sizes
+# after api-17 growth (its CI was cancelled).
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -100,7 +103,7 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (281, 11250),
     "tests/arch16_header_size_ratchet_guard.py": (285, 11334),
     "tests/arch17_component_size_ratchet_guard.py": (321, 12957),
-    "tests/arch18_test_size_ratchet_guard.py": (254, 10119),
+    "tests/arch18_test_size_ratchet_guard.py": (257, 10264),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
