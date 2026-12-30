@@ -87,7 +87,7 @@ for (const m of page.matchAll(/var\((--tc-[a-z0-9-]+)\)/g)) {
 
 // behaviour identical: tasks endpoint, orders split, panel;
 // prior wiring intact
-assert(page.includes(`txt('/api/tasks?room='+encodeURIComponent(room))`),
+assert(page.includes(`txt('/api/tasks?room='+encodeURIComponent(tasksRoom))`),
   'loadTasks endpoint changed');
 assert(page.includes(`let ord=ps.filter(p=>p.a=='brainGAS'),` +
   `tsk=ps.filter(p=>p.a!='brainGAS')`),

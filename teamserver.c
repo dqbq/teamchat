@@ -811,7 +811,22 @@ static const char *PAGE =
 "async function loadAgents(){let t=await txt('/api/agents')||'';let ls=t.split('\\n').filter(x=>x);"
 "let nextAgentsHtml=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
 "return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>';if(nextAgentsHtml!=lastAgentsHtml){lastAgentsHtml=nextAgentsHtml;agents.innerHTML=nextAgentsHtml}}"
-"async function loadTasks(){let t=await txt('/api/tasks?room='+encodeURIComponent(room))||'';let ls=t.split('\\n').filter(x=>x);"
+/* ui-13: tasks-settle, reusing the ui-11
+   load-settle decision (src/ui/components/
+   load-settle.js) for the tasks panel.
+   loadTasks() captured nothing, so a slow
+   fetch for the old room painted its tasks
+   under the new room (order cards even
+   labelled with the room read after the
+   await), and same-room polls resolving out
+   of order let the older one overwrite the
+   fresher panel. It now captures tasksRoom/
+   tasksReqSeq up front; only the latest
+   load for the room still on screen renders,
+   on success or failure alike. Discard is a
+   bare return touching no panel state. */
+"let tasksSeq=0;"
+"async function loadTasks(){let tasksRoom=room,tasksReqSeq=++tasksSeq;let t=await txt('/api/tasks?room='+encodeURIComponent(tasksRoom))||'';if(tasksRoom!=room||tasksReqSeq!=tasksSeq)return;let ls=t.split('\\n').filter(x=>x);"
 "let ps=ls.map(l=>{let i=l.indexOf(' [');let j=l.indexOf('] ');return (i>0&&j>i)?{a:l.slice(0,i),s:l.slice(i+2,j),x:l.slice(j+2)}:{a:'',s:'',x:l}});"
 "let ord=ps.filter(p=>p.a=='brainGAS'),tsk=ps.filter(p=>p.a!='brainGAS');"
 "let badge=s=>({order:'Order received',received:'Order received',working:'Working',done:'Done'}[s]||s);"
@@ -821,7 +836,7 @@ static const char *PAGE =
 "+'<span class=\"tc-badge'+(bmod(p.s)?' tc-badge--'+bmod(p.s):'')+'\"><span class=\"tc-badge__label\">'+esc(badge(p.s))+'</span></span></header>'"
 "+'<p class=\"tc-order-card__text\">'+esc(p.x)+'</p>'"
 "+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\">'+esc(p.a)+'</span>'"
-"+'<span class=\"tc-order-card__room\">'+esc(room)+'</span></footer></article>').join('');"
+"+'<span class=\"tc-order-card__room\">'+esc(tasksRoom)+'</span></footer></article>').join('');"
 "let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\"><span class=\"tc-task-row__agent\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
 "let nextTasksHtml=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>';if(nextTasksHtml!=lastTasksHtml){lastTasksHtml=nextTasksHtml;tasks.innerHTML=nextTasksHtml}}"

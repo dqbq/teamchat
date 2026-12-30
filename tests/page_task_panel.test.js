@@ -91,7 +91,7 @@ for (const m of page.matchAll(/var\((--tc-[a-z0-9-]+)\)/g)) {
 
 // behaviour identical: same endpoint, partition, row markup,
 // escaping; panel is not a live region on its 3s refresh
-assert(page.includes(`txt('/api/tasks?room='+encodeURIComponent(room))`),
+assert(page.includes(`txt('/api/tasks?room='+encodeURIComponent(tasksRoom))`),
   'loadTasks endpoint changed');
 assert(page.includes(`let ord=ps.filter(p=>p.a=='brainGAS'),` +
   `tsk=ps.filter(p=>p.a!='brainGAS');`),

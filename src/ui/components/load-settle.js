@@ -17,7 +17,12 @@
    the fresher render. Now load() captures
    reqRoom/reqSeq up front and a result settles
    only while it is still the latest load for
-   the room still on screen. */
+   the room still on screen. ui-13 reuses the
+   same decision for the tasks panel:
+   loadTasks() captures tasksRoom/tasksReqSeq
+   against its own tasksSeq counter, so a
+   stale tasks fetch cannot paint the old
+   room's tasks under the new room. */
 (function (root) {
   'use strict';
 

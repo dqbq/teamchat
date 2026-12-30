@@ -82,7 +82,7 @@ assert(!page.includes("catch(e){return ''}"),
 for (const call of ["await txt('/api/rooms')||''",
                     "await txt('/api/agents')||''",
                     "await txt('/api/tasks?room='+" +
-                      "encodeURIComponent(room))||''"]) {
+                      "encodeURIComponent(tasksRoom))||''"]) {
   assert(page.includes(call), 'side-panel fallback missing: ' + call);
 }
 
