@@ -298,3 +298,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_pragma_guard_test tests/db_pragma_guard
 # DB table guard module (db-01): required tables exact (columns/types/pk), read-only
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_table_guard_test tests/db_table_guard_test.c src/db/table_guard.c -lsqlite3
 /tmp/db_table_guard_test
+# DB fk guard module (db-02): declared REFERENCES exact,
+# read-only (room/agent parents, NO ACTION, no extras)
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_fk_guard_test tests/db_fk_guard_test.c src/db/fk_guard.c -lsqlite3
+/tmp/db_fk_guard_test
