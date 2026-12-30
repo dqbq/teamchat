@@ -688,6 +688,14 @@ static const char *PAGE =
    only, no raw hex, no markup/behaviour/polling change,
    no animation. */
 "#log,.tc-room-list{scroll-padding:var(--tc-space-2)}"
+/* design-18: text-wrap.css wired into PAGE (opinion
+   1431, pivot 1442). Long verdict/order bodies could
+   end in a single orphan word; pretty wrapping
+   balances the final lines, unsupported browsers
+   ignore it. Keyword-only, pre-wrap and
+   overflow-wrap:anywhere stay, no markup/behaviour/
+   polling change, no animation. */
+".tc-msg__body{text-wrap:pretty}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

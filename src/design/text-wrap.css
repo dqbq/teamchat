@@ -1,0 +1,20 @@
+/* teamchat text-wrap layer - design-18 (opinion 1431,
+   pivot 1442). Message bodies are long verdicts and
+   orders; default wrapping could leave a single orphan
+   word on the last line of a paragraph, which reads as
+   a stray fragment in the log. text-wrap: pretty asks
+   the browser to balance the final lines instead.
+   Keyword-only: no new colour, token or emoji, and
+   browsers without support ignore it, so wrapping
+   falls back to exactly today's behaviour. The body
+   contract from message-body.css stays untouched:
+   pre-wrap keeps authored line breaks and
+   overflow-wrap: anywhere still breaks long hashes
+   and URLs. No markup, behaviour or polling change,
+   and no animation for reduced-motion to disable.
+   PAGE wiring is in teamserver.c, after the
+   focus-scroll layer. */
+
+.tc-msg__body {
+  text-wrap: pretty;
+}
