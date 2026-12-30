@@ -70,6 +70,7 @@
 #include "src/db/incremental_vacuum_guard_db41.h"
 #include "src/db/stat_table_guard_db42.h"
 #include "src/db/index_collate_guard_db43.h"
+#include "src/db/index_include_guard_db44.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -317,6 +318,13 @@ static const char *desc_index_word(int v){
 static const char *index_collate_word(int v){
   return v==TC_DB_INDEX_COLLATE_CLEAN?"clean"
        : v==TC_DB_INDEX_COLLATE_WRONG?"wrong":"missing";
+}
+/* db-44: doctor index-include verdict word, same
+   absence spelling as index-collate: CLEAN, never
+   PRESENT. */
+static const char *index_include_word(int v){
+  return v==TC_DB_INDEX_INCLUDE_CLEAN?"clean"
+       : v==TC_DB_INDEX_INCLUDE_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -683,7 +691,19 @@ int main(int argc,char **argv){
         CREATE TABLE text) while its
         keys compare under a sequence
         db.c never declared; doctor
-        must name it instead. */
+        must name it instead. db-44:
+        the index-include guard joins
+        them -- no canonical index
+        carries an INCLUDE payload, so
+        an index hand-recreated with
+        INCLUDE(body) passes every
+        facet above (index_info lists
+        key columns only, DESC and
+        index-collate skip non-key
+        rows) while the payload is
+        duplicated into a key-only
+        index; doctor must name it
+        instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -710,6 +730,7 @@ int main(int argc,char **argv){
     tc_db_incremental_vacuum_guard ivac;
     tc_db_stat_table_guard stat;
     tc_db_index_collate_guard icoll;
+    tc_db_index_include_guard iincl;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -767,7 +788,9 @@ int main(int argc,char **argv){
        ||tc_db_stat_table_guard_check(db,&stat)
            !=TC_DB_STAT_TABLE_GUARD_OK
        ||tc_db_index_collate_guard_check(db,&icoll)
-           !=TC_DB_INDEX_COLLATE_GUARD_OK){
+           !=TC_DB_INDEX_COLLATE_GUARD_OK
+       ||tc_db_index_include_guard_check(db,&iincl)
+           !=TC_DB_INDEX_INCLUDE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -825,6 +848,8 @@ int main(int argc,char **argv){
         tc_db_stat_table_guard_problems(&stat);
     long index_collate_problems=
         tc_db_index_collate_guard_problems(&icoll);
+    long index_include_problems=
+        tc_db_index_include_guard_problems(&iincl);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -854,7 +879,8 @@ int main(int argc,char **argv){
                 &&reserved_space_problems==0
                 &&incremental_vacuum_problems==0
                 &&stat_table_problems==0
-                &&index_collate_problems==0;
+                &&index_collate_problems==0
+                &&index_include_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1055,6 +1081,14 @@ int main(int argc,char **argv){
            index_collate_word(icoll.tasks_room),
            index_collate_word(icoll.members_agent),
            index_collate_problems);
+    printf("doctor: index_includes "
+           "messages_room=%s tasks_room=%s "
+           "members_agent=%s "
+           "index_include_problems=%ld\n",
+           index_include_word(iincl.messages_room),
+           index_include_word(iincl.tasks_room),
+           index_include_word(iincl.members_agent),
+           index_include_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
