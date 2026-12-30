@@ -404,6 +404,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/lock_token_api50.h
 # (63/1846) for the Lock-Token
 # declaration + doc.
+# security-50 added
+# src/security/x_auth_request_access_token_security50.h
+# (134/4136) for the
+# X-Auth-Request-Access-Token
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -549,6 +554,7 @@ BUDGETS = {
     "src/security/x_auth_request_email_security47.h": (131, 4009),
     "src/security/x_auth_request_groups_security48.h": (127, 4078),
     "src/security/x_auth_request_preferred_username_security49.h": (130, 3969),
+    "src/security/x_auth_request_access_token_security50.h": (134, 4136),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

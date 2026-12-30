@@ -725,12 +725,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # title wiring, logic in
 # src/ui/components/reply-bar-
 # quote-title-ui51.js.
+# security-50 raised teamserver.c to
+# 4512/248352 for its
+# x_auth_request_access_token_
+# security50 include + verdict + 400
+# arm, logic in src/security
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1719, 79404, 500),
-    "teamserver.c": (4461, 246204, 900),
-    "teamserver.c": (4461, 246204, 900),
+    "teamserver.c": (4512, 248352, 900),
+    "teamserver.c": (4512, 248352, 900),
 }
 
 # How far an entry may shrink below budget before the budget

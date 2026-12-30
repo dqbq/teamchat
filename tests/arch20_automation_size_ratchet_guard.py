@@ -547,7 +547,12 @@ BYTE_CAP = 3000
 # reply-bar-quote-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1314, 73698)}
+# security-50 NAMED RAISE -> 1323/74289
+# for x_auth_request_access_token_
+# security50 link + test wiring
+# (rebased over peers): split still
+# owed to leader.
+BUDGETS = {"run.sh": (1323, 74289)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
