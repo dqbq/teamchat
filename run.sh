@@ -457,6 +457,12 @@ python3 tests/arch19_docs_size_ratchet_guard.py
 # god-script; shrinking well below the ceiling forces tightening
 python3 tests/arch20_automation_size_ratchet_guard.py
 
+# Golden-size ratchet guard (arch-21): tests/golden/*.txt
+# fixtures stay under the 24-line/768-byte cap or a named
+# BUDGETS ceiling, closing the last unbudgeted file set;
+# shrinking well below a ceiling forces tightening
+python3 tests/arch21_golden_size_ratchet_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
