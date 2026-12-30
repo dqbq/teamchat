@@ -523,7 +523,11 @@ BYTE_CAP = 3000
 # username_security49 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1299, 72853)}
+# design-55 NAMED RAISE -> 1300/72897 for
+# proof literal precision/magnitude guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1300, 72897)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

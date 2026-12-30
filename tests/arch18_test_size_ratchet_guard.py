@@ -736,6 +736,10 @@ BYTE_CAP = 9000
 # comments (rebased over peers),
 # re-pinned below; its new tests sit
 # under cap.
+# design-55 grew arch18/20 with its proof
+# literal precision/magnitude guard wiring
+# raise (rebased over peers), re-pinned
+# below; test under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -746,8 +750,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (737, 28358),
     "tests/arch16_header_size_ratchet_guard.py": (694, 26453),
     "tests/arch17_component_size_ratchet_guard.py": (467, 18388),
-    "tests/arch18_test_size_ratchet_guard.py": (901, 34351),
-    "tests/arch20_automation_size_ratchet_guard.py": (744, 27825),
+    "tests/arch18_test_size_ratchet_guard.py": (905, 34501),
+    "tests/arch20_automation_size_ratchet_guard.py": (748, 27970),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
