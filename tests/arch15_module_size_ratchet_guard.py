@@ -154,6 +154,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (126/3701) for the declared-Cache-Control
 # only-if-cached judgement and grew
 # status_reason.c to 20/641 for 504.
+# security-26 added
+# src/security/x_moz_security26.c (84/2547),
+# its own one-concern module for legacy X-Moz
+# POST refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -219,6 +223,7 @@ BUDGETS = {
     "src/security/host_header.c": (95, 3337),
     "src/security/origin_guard.c": (170, 5634),
     "src/security/purpose_security25.c": (84, 2557),
+    "src/security/x_moz_security26.c": (84, 2547),
     "src/security/owner_token.c": (47, 1769),
     "src/security/reply_integrity.c": (40, 1275),
     "src/security/request_line.c": (38, 1541),

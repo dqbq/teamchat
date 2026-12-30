@@ -239,11 +239,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 2293/158231 for its cache_control_api25
 # include + verdict + 504 arm, logic in
 # src/api.
+# security-26 raised teamserver.c 2293/158231 ->
+# 2313/159154 for the x_moz_security26 include
+# + 403 dispatch arm, logic in src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1160, 56457, 500),
-    "teamserver.c": (2293, 158231, 900),
+    "teamserver.c": (2313, 159154, 900),
 }
 
 # How far an entry may shrink below budget before the budget

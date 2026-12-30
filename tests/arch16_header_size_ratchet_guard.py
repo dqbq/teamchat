@@ -143,6 +143,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-25 added src/api/cache_control_api25.h
 # (78/2628) for the Cache-Control declaration
 # + doc.
+# security-26 added
+# src/security/x_moz_security26.h (67/2399)
+# for the legacy X-Moz refusal declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -209,6 +213,7 @@ BUDGETS = {
     "src/security/host_header.h": (59, 2922),
     "src/security/origin_guard.h": (58, 2656),
     "src/security/purpose_security25.h": (67, 2449),
+    "src/security/x_moz_security26.h": (67, 2399),
     "src/security/owner_token.h": (57, 2743),
     "src/security/reply_integrity.h": (38, 1956),
     "src/security/request_line.h": (62, 2970),

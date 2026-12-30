@@ -145,7 +145,10 @@ BYTE_CAP = 3000
 # split still owed to leader.
 # arch-27 NAMED RAISE 794/42284 -> 796/42402 for
 # runner-boundary guard wiring: split owed.
-BUDGETS = {"run.sh": (796, 42402)}
+# security-26 NAMED RAISE -> 802/42764 for
+# x_moz_security26 link + test wiring:
+# split still owed to leader.
+BUDGETS = {"run.sh": (802, 42764)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
