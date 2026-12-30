@@ -1049,6 +1049,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/db/
 # separator_text_guard_db67.c
 # (rebased over peers).
+# db-69 raised teamchat.c to
+# 2121/95997 for its
+# replacement_text_guard_db69
+# include + doctor
+# replacement_text line, logic
+# in src/db/
+# replacement_text_guard_db69.c
+# (rebased over peers).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1136,7 +1144,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # room-row-main-title-ui69.js
 # (rebased over peers).
 BUDGETS = {
-    "teamchat.c": (2098, 95000, 500),
+    "teamchat.c": (2121, 95997, 500),
     "teamserver.c": (6164, 310715, 900),
     "teamserver.c": (6164, 310715, 900),
     "teamserver.c": (6164, 310715, 900),

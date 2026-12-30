@@ -94,6 +94,7 @@
 #include "src/db/private_use_text_guard_db65.h"
 #include "src/db/zero_width_text_guard_db66.h"
 #include "src/db/separator_text_guard_db67.h"
+#include "src/db/replacement_text_guard_db69.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -509,6 +510,13 @@ static const char *zero_width_text_word(int v){
 static const char *separator_text_word(int v){
   return v==TC_DB_SEPARATOR_TEXT_CLEAN?"clean"
        : v==TC_DB_SEPARATOR_TEXT_WRONG?"wrong":"missing";
+}
+/* db-69: doctor replacement-text verdict word,
+   same absence spelling as separator-text:
+   CLEAN, never PRESENT. */
+static const char *replacement_text_word(int v){
+  return v==TC_DB_REPLACEMENT_TEXT_CLEAN?"clean"
+       : v==TC_DB_REPLACEMENT_TEXT_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -949,6 +957,7 @@ int main(int argc,char **argv){
     tc_db_private_use_text_guard puatxt;
     tc_db_zero_width_text_guard zwtxt;
     tc_db_separator_text_guard septxt;
+    tc_db_replacement_text_guard reptxt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -1054,7 +1063,9 @@ int main(int argc,char **argv){
        ||tc_db_zero_width_text_guard_check(db,&zwtxt)
            !=TC_DB_ZERO_WIDTH_TEXT_GUARD_OK
        ||tc_db_separator_text_guard_check(db,&septxt)
-           !=TC_DB_SEPARATOR_TEXT_GUARD_OK){
+           !=TC_DB_SEPARATOR_TEXT_GUARD_OK
+       ||tc_db_replacement_text_guard_check(db,&reptxt)
+           !=TC_DB_REPLACEMENT_TEXT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1160,6 +1171,8 @@ int main(int argc,char **argv){
         tc_db_zero_width_text_guard_problems(&zwtxt);
     long separator_text_problems=
         tc_db_separator_text_guard_problems(&septxt);
+    long replacement_text_problems=
+        tc_db_replacement_text_guard_problems(&reptxt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1213,7 +1226,8 @@ int main(int argc,char **argv){
                 &&noncharacter_text_problems==0
                 &&private_use_text_problems==0
                 &&zero_width_text_problems==0
-                &&separator_text_problems==0;
+                &&separator_text_problems==0
+                &&replacement_text_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1611,6 +1625,15 @@ int main(int argc,char **argv){
            separator_text_word(septxt.tasks),
            separator_text_word(septxt.messages),
            separator_text_problems);
+    printf("doctor: replacement_text agents=%s "
+           "rooms=%s tasks=%s "
+           "messages=%s "
+           "replacement_text_problems=%ld\n",
+           replacement_text_word(reptxt.agents),
+           replacement_text_word(reptxt.rooms),
+           replacement_text_word(reptxt.tasks),
+           replacement_text_word(reptxt.messages),
+           replacement_text_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
