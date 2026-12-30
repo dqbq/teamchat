@@ -188,6 +188,8 @@ python3 tests/api02_agent_rooms_cli.py
 python3 tests/api03_room_members_cli.py
 # Room-show CLI (api-03): one room by name via tc_room_get, format room line
 python3 tests/api03_room_show_cli.py
+# Agent-show CLI (api-04): one agent by name via tc_agent_get, format agent line
+python3 tests/api04_agent_show_cli.py
 python3 tests/arch06_room_cursor_cli.py
 python3 tests/arch07_room_counts_cli.py
 python3 tests/arch06_search_cli.py
