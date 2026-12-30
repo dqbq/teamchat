@@ -110,7 +110,11 @@ BYTE_CAP = 3000
 # arch-25 NAMED RAISE 752/39699 -> 754/39826 for
 # trust-boundary guard wiring (rebased over
 # design-29/ui-23/api-23/security-23): split owed.
-BUDGETS = {"run.sh": (754, 39826)}
+# db-23 NAMED RAISE -> 758/40085 for
+# generated_guard link + test wiring: split owed.
+# generated_guard link + test wiring (rebased
+BUDGETS = {"run.sh": (758, 40085)}
+# over design-29/ui-23/api-23): split owed.
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

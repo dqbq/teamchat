@@ -203,10 +203,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # the upgrade_insecure_requests_security23
 # include + 403 dispatch arm, logic in
 # src/security.
+# db-23 (rebased over design-29/ui-23/api-23) raised
+# teamchat.c 1079/52952 -> 1105/54072 for the
+# generated_guard include, generated_word and
+# doctor generated wiring, logic in
+# src/db/generated_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1079, 52952, 500),
+    "teamchat.c": (1105, 54072, 500),
     "teamserver.c": (2143, 151732, 900),
 }
 

@@ -129,6 +129,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/upgrade_insecure_requests_security23.c
 # (85/2616), its own one-concern module for
 # Upgrade-Insecure-Requests POST refusal.
+# db-23 added src/db/generated_guard.c (142/4995),
+# its own one-concern module for unexpected-
+# generated-column refusal (table_xinfo hidden flag).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -162,6 +165,7 @@ BUDGETS = {
     "src/db/extra_table_guard.c": (51, 1844),
     "src/db/default_guard.c": (127, 4993),
     "src/db/fk_guard.c": (136, 5083),
+    "src/db/generated_guard.c": (142, 4995),
     "src/db/health.c": (92, 3395),
     "src/db/index_guard.c": (131, 5090),
     "src/db/notnull_guard.c": (119, 4417),

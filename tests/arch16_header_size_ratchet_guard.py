@@ -122,6 +122,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/upgrade_insecure_requests_security23.h
 # (64/2438) for the Upgrade-Insecure-Requests
 # refusal declaration + doc.
+# db-23 added src/db/generated_guard.h (74/3186)
+# for the generated-column declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -155,6 +157,7 @@ BUDGETS = {
     "src/db/extra_table_guard.h": (59, 2661),
     "src/db/default_guard.h": (53, 2379),
     "src/db/fk_guard.h": (53, 2324),
+    "src/db/generated_guard.h": (74, 3186),
     "src/db/health.h": (43, 1780),
     "src/db/index_guard.h": (45, 1958),
     "src/db/notnull_guard.h": (56, 2525),
