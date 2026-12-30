@@ -144,6 +144,7 @@ node tests/page_safe_area.test.js
 node tests/page_composer_draft.test.js
 node tests/page_touch.test.js
 node tests/page_send_guard.test.js
+node tests/page_enter_send.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

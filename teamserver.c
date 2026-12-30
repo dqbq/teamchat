@@ -769,7 +769,15 @@ static const char *PAGE =
 "body:payloadText()})}catch(e){senderror.textContent='Not sent - connection failed. Your text is kept; try again.';sending=0;updateCount();body.focus();return}"
 "if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';sending=0;updateCount();body.focus();return}"
 "sending=0;delete drafts[room];body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
-"body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
+/* ui-09: enter-send (src/ui/components/enter-send.js)
+   wired into PAGE composer keydown. Enter-to-send
+   had no IME guard, so Enter confirming an IME
+   candidate (for example typing Bangla) sent the
+   half-composed message; the global shortcuts
+   already refused composition, the composer did
+   not. Enter now sends only outside composition,
+   and legacy keyCode 229 never sends. */
+"body.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229)send()});"
 /* ui-02: keyboard-shortcuts (src/ui/components/
    keyboard-shortcuts.js) wired into PAGE. Escape
    cancels an active reply via the existing

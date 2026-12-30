@@ -141,7 +141,7 @@ assert(page.includes(
   "<button type=button class='send tc-composer-send' " +
   'onclick=send()>Send</button>'), 'send button wiring lost');
 assert(page.includes(
-  "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()})"),
+  "body.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229)send()})"),
   'Enter-to-send behaviour changed');
 assert(!page.includes('aria-live='),
   'live region added to wholesale re-rendered PAGE');

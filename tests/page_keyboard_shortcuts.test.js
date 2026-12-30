@@ -79,7 +79,7 @@ assert(page.includes(
   'PAGE keydown handler must mirror actionFor over replyTo/body');
 // Enter-to-send and composer count hooks untouched
 assert(page.includes(
-  "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()})"),
+  "body.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229)send()})"),
   'Enter-to-send handler must stay intact');
 assert(page.includes("body.addEventListener('input',updateCount)"),
   'composer count input hook must stay intact');

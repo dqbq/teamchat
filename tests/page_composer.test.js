@@ -42,7 +42,7 @@ assert(page.includes(
   'onclick=send()>Send</button>'),
   'send button missing tc-composer-send wiring');
 assert(page.includes(
-  "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()})"),
+  "body.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229)send()})"),
   'Enter-to-send behaviour changed');
 assert(page.includes('<a class=tc-skip-link href=#body>'),
   'skip link target lost');

@@ -123,7 +123,7 @@ assert(page.includes(
 assert(page.includes('body:payloadText()}'),
   'send() must post the payload the count measured');
 assert(page.includes(
-  "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()})"),
+  "body.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229)send()})"),
   'Enter-to-send behaviour changed');
 assert(!page.includes('aria-live='),
   'live region added to wholesale re-rendered PAGE');

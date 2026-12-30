@@ -110,7 +110,7 @@ assert(!page.includes('tc-composer-send" aria-busy') &&
 // prior wiring intact: Enter, failure words, draft,
 // polling, no live region on the wholesale log
 assert(page.includes(
-  "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()})"),
+  "body.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229)send()})"),
   'Enter-to-send behaviour changed');
 assert(page.includes('body:payloadText()}'),
   'send() must post the payload the count measured');
