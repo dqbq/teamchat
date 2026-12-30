@@ -13,7 +13,8 @@ Now: decoded length decides. Over-long room/agent/body is a
 truthful 400 "field too long" with nothing landed; a
 %-encoded value that decodes to fit lands whole; over-long
 reply_to neutralises to 0; over-long owner_token fails closed
-even when its truncated prefix equals the configured token.
+(a valid configured token caps at 128 bytes, so the old
+159-byte truncated prefix could never have matched one).
 """
 import os
 import subprocess
@@ -117,16 +118,18 @@ finally:
     srv.terminate()
     srv.wait()
 
-# Owner token: configured token is exactly the 159-byte prefix
-# an over-long presented value would have truncated to. The
-# over-long presentation must fail closed; the exact token
-# still posts as the owner name.
-token = "t" * 159
+# Owner token: an over-long presentation (decoded >= the
+# 160-byte presented buffer) must fail closed and the exact
+# token still posts as the owner name. A valid configured
+# token caps at 128 bytes (owner_token.h), so a truncated
+# 159-byte prefix could never have matched one anyway; this
+# pins the verdict, not a prefix-match exploit.
+token = "t" * 64
 srv = start(owner_token=token)
 try:
     st, _ = post({"room": "lab", "agent": "you",
                   "body": "overlong-token-must-not-land",
-                  "owner_token": token + "junk"})
+                  "owner_token": token + "x" * 100})
     assert st == 403, st
     assert "overlong-token-must-not-land" not in get("/api/messages?room=lab")
     st, _ = post({"room": "lab", "agent": "you",
