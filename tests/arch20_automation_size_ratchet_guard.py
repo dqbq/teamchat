@@ -692,7 +692,11 @@ BYTE_CAP = 3000
 # order-card-label-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1455, 81823)}
+# design-62 NAMED RAISE -> 1456/81867 for
+# proof shadow/elevation morphology
+# guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1456, 81867)}
 # api-56 NAMED RAISE -> 1440/80942 for
 # apply_to_redirect_ref_api56 link +
 # test wiring (rebased over peers):

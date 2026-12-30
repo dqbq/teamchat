@@ -912,6 +912,10 @@ BYTE_CAP = 9000
 # comments (rebased over peers),
 # re-pinned below; its new test
 # sits under cap.
+# design-62 grew arch18/20 with its proof
+# shadow/elevation morphology guard wiring
+# raise (rebased over peers), re-pinned
+# below; test under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -922,9 +926,9 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (847, 31862),
     "tests/arch16_header_size_ratchet_guard.py": (797, 29698),
     "tests/arch17_component_size_ratchet_guard.py": (507, 19780),
-    "tests/arch18_test_size_ratchet_guard.py": (1078, 40256),
-    "tests/arch18_test_size_ratchet_guard.py": (1078, 40256),
-    "tests/arch20_automation_size_ratchet_guard.py": (917, 33619),
+    "tests/arch18_test_size_ratchet_guard.py": (1082, 40406),
+    "tests/arch18_test_size_ratchet_guard.py": (1082, 40406),
+    "tests/arch20_automation_size_ratchet_guard.py": (921, 33764),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
