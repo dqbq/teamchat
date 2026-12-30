@@ -91,6 +91,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-19 added
 # src/security/fetch_mode_security19.h (58/2440)
 # for the Fetch-Mode refusal declaration + doc.
+# db-19 added src/db/extra_index_guard.h (63/2760) for
+# the extra-index declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -114,6 +116,7 @@ BUDGETS = {
     "src/core/core.h": (31, 1707),
     "src/db/backup.h": (36, 1714),
     "src/db/db.h": (21, 1047),
+    "src/db/extra_index_guard.h": (63, 2760),
     "src/db/default_guard.h": (53, 2379),
     "src/db/fk_guard.h": (53, 2324),
     "src/db/health.h": (43, 1780),

@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/db/index_guard.c src/db/pragma_guard.c src/db/notnull_guard.c src/db/unique_guard.c src/db/fk_guard.c src/db/table_guard.c src/db/default_guard.c src/db/trigger_guard.c src/core/core.c src/security/reply_integrity.c src/api/format.c src/api/id_parse.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/db/index_guard.c src/db/pragma_guard.c src/db/notnull_guard.c src/db/unique_guard.c src/db/fk_guard.c src/db/table_guard.c src/db/default_guard.c src/db/trigger_guard.c src/db/extra_index_guard.c src/core/core.c src/security/reply_integrity.c src/api/format.c src/api/id_parse.c -lsqlite3
 time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/security/header_name_pad.c src/security/header_field_line.c src/security/header_name_token.c src/security/request_line.c src/security/host_header.c src/security/expect_header.c src/security/origin_guard.c src/security/body_framing.c src/security/reserved_confusable_security17.c src/security/fetch_site_security18.c src/security/fetch_mode_security19.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c src/api/room_name.c src/api/status_reason.c src/api/allow_header.c src/api/date_header.c src/api/content_type.c src/api/post_content_type.c src/api/head_method.c src/api/options_method.c src/api/absolute_form_api17.c src/api/content_encoding_api18.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
@@ -677,3 +677,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_notnull_guard_test tests/db_notnull_gua
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_trigger_guard_test tests/db_trigger_guard_test.c src/db/trigger_guard.c -lsqlite3
 /tmp/db_trigger_guard_test
 python3 tests/db18_doctor_trigger_cli.py
+# db-19 extra-index guard + doctor
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_xidx_test tests/db_extra_index_guard_test.c src/db/extra_index_guard.c -lsqlite3
+/tmp/db_xidx_test
+python3 tests/db19_doctor_extra_index_cli.py

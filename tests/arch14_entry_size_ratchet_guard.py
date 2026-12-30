@@ -141,10 +141,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 1832/137140 for its mention-highlight comment
 # + token CSS + mentionHtml wiring, logic in
 # src/ui/components/mention-highlight-ui19.js.
+# db-19 (rebased over ui-19) raised teamchat.c
+# 1003/49400 -> 1030/50639 for the extra_index_guard
+# include, extra_index_word and doctor extra_indexes
+# wiring, logic in src/db/extra_index_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1003, 49400, 500),
+    "teamchat.c": (1030, 50639, 500),
     "teamserver.c": (1832, 137140, 900),
 }
 

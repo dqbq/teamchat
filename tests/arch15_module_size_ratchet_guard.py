@@ -92,6 +92,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/fetch_mode_security19.c (84/2755),
 # its own one-concern module for Fetch-Metadata
 # mode POST refusal.
+# db-19 added src/db/extra_index_guard.c (238/8849), its
+# own one-concern module for unexpected-index refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -115,6 +117,7 @@ BUDGETS = {
     "src/core/teamchat.c": (891, 37482),
     "src/db/backup.c": (111, 3681),
     "src/db/db.c": (380, 16545),
+    "src/db/extra_index_guard.c": (238, 8849),
     "src/db/default_guard.c": (127, 4993),
     "src/db/fk_guard.c": (136, 5083),
     "src/db/health.c": (92, 3395),

@@ -46,6 +46,7 @@
 #include "src/db/table_guard.h"
 #include "src/db/default_guard.h"
 #include "src/db/trigger_guard.h"
+#include "src/db/extra_index_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -217,6 +218,12 @@ static const char *default_word(int v){
 static const char *trigger_word(int v){
   return v==TC_DB_TRIGGER_CLEAN?"clean"
        : v==TC_DB_TRIGGER_WRONG?"wrong":"missing";
+}
+/* db-19: doctor extra-index verdict word, same absence
+   spelling as triggers: CLEAN, never PRESENT. */
+static const char *extra_index_word(int v){
+  return v==TC_DB_EXTRA_INDEX_CLEAN?"clean"
+       : v==TC_DB_EXTRA_INDEX_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -428,11 +435,17 @@ int main(int argc,char **argv){
         persistent trigger on a canonical table rewrites or
         rejects writes while every facet above reads clean;
         doctor must name the table instead of calling that
-        healthy. */
+        healthy. db-19: the extra-index guard joins
+        them -- the index guard proves the three indexes
+        db.c creates, but a hand-added UNIQUE index on
+        messages(body) or an extra UNIQUE constraint's
+        autoindex passes every facet above while duplicate
+        writes fail; doctor must name the table instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
     tc_db_default_guard dflt; tc_db_trigger_guard trg;
+    tc_db_extra_index_guard xidx;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -442,7 +455,9 @@ int main(int argc,char **argv){
        ||tc_db_default_guard_check(db,&dflt)
            !=TC_DB_DEFAULT_GUARD_OK
        ||tc_db_trigger_guard_check(db,&trg)
-           !=TC_DB_TRIGGER_GUARD_OK){
+           !=TC_DB_TRIGGER_GUARD_OK
+       ||tc_db_extra_index_guard_check(db,&xidx)
+           !=TC_DB_EXTRA_INDEX_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -454,12 +469,15 @@ int main(int argc,char **argv){
     long table_problems=tc_db_table_guard_problems(&tbl);
     long default_problems=tc_db_default_guard_problems(&dflt);
     long trigger_problems=tc_db_trigger_guard_problems(&trg);
+    long extra_index_problems=
+        tc_db_extra_index_guard_problems(&xidx);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
                 &&unique_problems==0&&fk_problems==0
                 &&table_problems==0&&default_problems==0
-                &&trigger_problems==0;
+                &&trigger_problems==0
+                &&extra_index_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -516,6 +534,15 @@ int main(int argc,char **argv){
            trigger_word(trg.agents),trigger_word(trg.rooms),
            trigger_word(trg.members),trigger_word(trg.tasks),
            trigger_word(trg.messages),trigger_problems);
+    printf("doctor: extra_indexes agents=%s rooms=%s "
+           "members=%s tasks=%s messages=%s "
+           "extra_index_problems=%ld\n",
+           extra_index_word(xidx.agents),
+           extra_index_word(xidx.rooms),
+           extra_index_word(xidx.members),
+           extra_index_word(xidx.tasks),
+           extra_index_word(xidx.messages),
+           extra_index_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
