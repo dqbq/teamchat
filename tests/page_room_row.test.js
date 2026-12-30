@@ -27,8 +27,8 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 assert(page.includes('<button type="button" class="room tc-room-row' +
   `'+(n==room?' on tc-room-row--active':'')+'`),
   'room button missing tc-room-row/--active wiring');
-assert(page.includes('<span class="tc-room-row__main">' +
-  '<span class="tc-room-row__name" title="'),
+assert(page.includes('<span class="tc-room-row__main" title="' +
+  `'+esc(rmainTitle(n,tp))+'"><span class="tc-room-row__name" title="`),
   'room name not in __main/__name spans');
 assert(page.includes('<span class="tc-room-row__topic" title="'),
   'room topic not in __topic span');
