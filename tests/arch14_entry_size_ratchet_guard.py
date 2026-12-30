@@ -170,11 +170,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 1042/51234 -> 1057/51923 for the extra_table_guard
 # include and doctor extra_tables wiring, logic in
 # src/db/extra_table_guard.c.
+# api-21 (rebased over ui-21/db-21) raised
+# teamserver.c to 1993/145067 for its
+# if_none_match_api21 include + verdict +
+# 304/412/400 arm, logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1057, 51923, 500),
-    "teamserver.c": (1944, 142936, 900),
+    "teamserver.c": (1993, 145067, 900),
 }
 
 # How far an entry may shrink below budget before the budget

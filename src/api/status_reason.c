@@ -3,6 +3,7 @@
 const char *tc_api_status_reason(int status){
   switch(status){
     case 200: return "OK";
+    case 304: return "Not Modified";
     case 400: return "Bad Request";
     case 403: return "Forbidden";
     case 404: return "Not Found";

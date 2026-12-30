@@ -66,8 +66,14 @@ BYTE_CAP = 3000
 # still owed to leader.
 # db-21 NAMED RAISE 708/36955 -> 712/37228 for
 # extra_table_guard link + test wiring (rebased
-# over ui-21): split still owed to leader. design-27 NAMED RAISE -> 713/37272 for proof wiring (rebased over db-21).
-BUDGETS = {"run.sh": (713, 37272)}
+# over ui-21): split still owed to leader.
+# design-27 NAMED RAISE -> 713/37272 for proof
+# wiring (rebased over db-21).
+# api-21 NAMED RAISE 713/37272 -> 718/37556 for
+# if_none_match_api21 link + test wiring (rebased
+# over ui-21/db-21/design-27): split still owed
+# to leader.
+BUDGETS = {"run.sh": (718, 37556)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

@@ -14,6 +14,7 @@ int main(void){
   /* Every status the server emits, phrase exactly as the call
      sites spelled it before extraction. */
   eq(200, "OK");
+  eq(304, "Not Modified");
   eq(400, "Bad Request");
   eq(403, "Forbidden");
   eq(404, "Not Found");

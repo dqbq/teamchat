@@ -104,6 +104,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the If-Match declaration + doc.
 # db-21 added src/db/extra_table_guard.h (59/2661)
 # for the extra-table declaration + doc.
+# api-21 added src/api/if_none_match_api21.h
+# (59/2225) for the If-None-Match declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -117,6 +120,7 @@ BUDGETS = {
     "src/api/format.h": (28, 1504),
     "src/api/head_method.h": (31, 1357),
     "src/api/if_match_api20.h": (57, 2142),
+    "src/api/if_none_match_api21.h": (59, 2225),
     "src/api/id_parse.h": (22, 1117),
     "src/api/message_time.h": (42, 1941),
     "src/api/options_method.h": (36, 1508),

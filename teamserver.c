@@ -57,6 +57,7 @@
 #include "src/api/content_encoding_api18.h"
 #include "src/api/accept_api19.h"
 #include "src/api/if_match_api20.h"
+#include "src/api/if_none_match_api21.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1318,6 +1319,18 @@ int main(int argc,char **argv){
        and sends 412/400 before any handler. */
     int if_match_v=tc_api_if_match_verdict_api20(
         buf,(size_t)n);
+    /* If-None-Match verdict (api-21,
+       src/api/if_none_match_api21): pure
+       header-byte judgement computed once here;
+       HEAD already dispatched as GET above, so
+       the GET flag covers both. The dispatch
+       arm after If-Match scopes it to known
+       routes and sends 304/412/400 before any
+       handler. */
+    int if_none_match_v=
+        tc_api_if_none_match_verdict_api21(
+            buf,(size_t)n,
+            strcmp(method,"GET")==0);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -1563,6 +1576,42 @@ int main(int argc,char **argv){
                        if_match_v==400
                          ?"invalid if-match\n"
                          :"precondition failed\n");
+    /* Declared If-None-Match refusal (api-21,
+       src/api/if_none_match_api21): a star
+       precondition was silently ignored and a
+       POST landed / a GET re-sent the body,
+       though every known route has a current
+       representation. Refuse 304 on GET/HEAD
+       (empty body), 412 on POST (nothing
+       lands), malformed 400, before the
+       handler; absent and specific tags (never
+       matching, no ETag issued) answer as
+       before. Unknown routes keep 404/405. */
+    else if(if_none_match_v
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,if_none_match_v,"text/plain",
+                       if_none_match_v==304
+                         ?""
+                         :if_none_match_v==400
+                           ?"invalid if-none-match\n"
+                           :"precondition failed\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

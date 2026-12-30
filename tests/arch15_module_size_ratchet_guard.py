@@ -108,6 +108,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-21 added src/db/extra_table_guard.c (51/1844),
 # its own one-concern module for unexpected-table
 # refusal.
+# api-21 added src/api/if_none_match_api21.c
+# (136/4037) for the declared-If-None-Match
+# judgement and grew status_reason.c to 19/601
+# for 304.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -120,6 +124,7 @@ BUDGETS = {
     "src/api/format.c": (45, 1654),
     "src/api/head_method.c": (11, 300),
     "src/api/if_match_api20.c": (136, 3975),
+    "src/api/if_none_match_api21.c": (136, 4037),
     "src/api/id_parse.c": (16, 477),
     "src/api/message_time.c": (92, 2542),
     "src/api/options_method.c": (12, 314),
@@ -127,7 +132,7 @@ BUDGETS = {
     "src/api/post_content_type.c": (129, 3984),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
-    "src/api/status_reason.c": (18, 564),
+    "src/api/status_reason.c": (19, 601),
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
     "src/core/teamchat.c": (891, 37482),
