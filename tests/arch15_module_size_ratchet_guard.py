@@ -319,10 +319,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (85/2363) for X-Rewrite-URL
 # refusal.
 # db-40 added
-# src/db/payload_fraction_guard_db40.c
-# (45/1404), its own one-concern module
-# for unexpected-payload-fraction
-# refusal (header offsets 21..23).
+# src/db/version_valid_for_guard_db40.c
+# (44/1484), its own one-concern module
+# for unexpected-version-valid-for
+# refusal (header offsets 24/92).
 # api-40 added src/api/signature_input_api40.c
 # (81/2367) for the declared
 # Signature-Input judgement.
@@ -395,7 +395,7 @@ BUDGETS = {
     "src/db/default_cache_size_guard_db37.c": (36, 1158),
     "src/db/schema_format_guard_db38.c": (35, 1180),
     "src/db/reserved_header_guard_db39.c": (37, 1214),
-    "src/db/payload_fraction_guard_db40.c": (45, 1404),
+    "src/db/version_valid_for_guard_db40.c": (44, 1484),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

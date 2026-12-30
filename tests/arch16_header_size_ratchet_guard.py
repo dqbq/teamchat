@@ -287,8 +287,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_rewrite_url_security39.h
 # (87/2607) for the X-Rewrite-URL
 # db-40 added
-# src/db/payload_fraction_guard_db40.h
-# (84/2886) for the payload-fraction
+# src/db/version_valid_for_guard_db40.h
+# (85/2824) for the version-valid-for
 # declaration + doc.
 # api-40 added src/api/signature_input_api40.h
 # (96/2837) for the Signature-Input
@@ -362,7 +362,7 @@ BUDGETS = {
     "src/db/default_cache_size_guard_db37.h": (70, 2548),
     "src/db/schema_format_guard_db38.h": (80, 2733),
     "src/db/reserved_header_guard_db39.h": (79, 2709),
-    "src/db/payload_fraction_guard_db40.h": (84, 2886),
+    "src/db/version_valid_for_guard_db40.h": (85, 2824),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

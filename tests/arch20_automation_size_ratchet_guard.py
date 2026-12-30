@@ -310,15 +310,15 @@ BYTE_CAP = 3000
 # proof property layer-incidence guard
 # wiring (rebased over security-39): split
 # still owed to leader.
-# db-40 NAMED RAISE -> 1087/60084 for
-# payload_fraction_guard_db40 link +
+# db-40 NAMED RAISE -> 1092/60405 for
+# version_valid_for_guard_db40 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
 # api-40 NAMED RAISE -> 1092/60398 for
 # signature_input_api40 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1092, 60398)}
+BUDGETS = {"run.sh": (1092, 60405)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
