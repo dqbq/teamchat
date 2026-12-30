@@ -1,0 +1,30 @@
+/* teamchat contrast layer - design-16 (opinion 1368).
+   Forced-colors was mapped, but a plain
+   prefers-contrast: more request (no forced palette)
+   changed nothing: muted text and borders stayed at
+   their low-contrast token values on the dark PAGE,
+   and the raw base surfaces that never adopted the
+   muted token stayed muted too. Screen-only and
+   forced-colors:none scoped, so print keeps its own
+   Canvas layer and forced-colors keeps system
+   colours. Token-only mixes of the existing text and
+   background tokens, no raw hex, no animation, no
+   markup, behaviour or polling change. PAGE wiring
+   is in teamserver.c, after the viewport layer. */
+
+@media screen and (prefers-contrast: more)
+    and (forced-colors: none) {
+  :root {
+    --tc-text-muted:
+      color-mix(in srgb, var(--tc-text) 88%, var(--tc-bg));
+    --tc-border:
+      color-mix(in srgb, var(--tc-text) 55%, var(--tc-bg));
+  }
+  header .sub, .card h3, .room small, .item small,
+  .empty {
+    color: var(--tc-text);
+  }
+  :focus-visible {
+    outline-width: 3px;
+  }
+}

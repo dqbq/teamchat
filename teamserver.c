@@ -662,6 +662,17 @@ static const char *PAGE =
    behaviour or polling change, no animation. */
 "@media screen{#log{height:58dvh}}"
 "@media screen and (max-width:900px){#log{height:46dvh}}"
+/* design-16: contrast.css wired into PAGE (opinion 1368).
+   Forced-colors was mapped, but a plain
+   prefers-contrast: more request changed nothing:
+   muted text and borders stayed low-contrast on the
+   dark PAGE, raw base surfaces that never adopted
+   the muted token stayed muted. Screen-only,
+   forced-colors:none scoped so print and forced
+   palettes keep their own layers; token-only mixes,
+   no raw hex, no markup/behaviour/polling change,
+   no animation. */
+"@media screen and (prefers-contrast:more) and (forced-colors:none){:root{--tc-text-muted:color-mix(in srgb,var(--tc-text) 88%,var(--tc-bg));--tc-border:color-mix(in srgb,var(--tc-text) 55%,var(--tc-bg))}header .sub,.card h3,.room small,.item small,.empty{color:var(--tc-text)}:focus-visible{outline-width:3px}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
