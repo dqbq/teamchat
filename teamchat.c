@@ -45,6 +45,7 @@
 #include "src/db/fk_guard.h"
 #include "src/db/table_guard.h"
 #include "src/db/default_guard.h"
+#include "src/db/trigger_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -209,6 +210,13 @@ static const char *table_word(int v){
 static const char *default_word(int v){
   return v==TC_DB_DEFAULT_PRESENT?"present"
        : v==TC_DB_DEFAULT_WRONG?"wrong":"missing";
+}
+/* db-18: doctor trigger verdict word. The expected state
+   is an absence, so CLEAN not PRESENT: "present" must
+   never read as good news about a trigger. */
+static const char *trigger_word(int v){
+  return v==TC_DB_TRIGGER_CLEAN?"clean"
+       : v==TC_DB_TRIGGER_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -415,11 +423,16 @@ int main(int argc,char **argv){
         messages.reply_to 0) is kept forever by CREATE TABLE IF
         NOT EXISTS and inserts NULL timestamps/status/reply_to
         while every guard above reads clean; doctor must name
-        the column instead. */
+        the column instead. db-18: the trigger guard joins
+        them -- db.c creates no triggers, so a hand-added
+        persistent trigger on a canonical table rewrites or
+        rejects writes while every facet above reads clean;
+        doctor must name the table instead of calling that
+        healthy. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
-    tc_db_default_guard dflt;
+    tc_db_default_guard dflt; tc_db_trigger_guard trg;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -427,7 +440,9 @@ int main(int argc,char **argv){
        ||tc_db_fk_guard_check(db,&fk)!=TC_DB_FK_GUARD_OK
        ||tc_db_table_guard_check(db,&tbl)!=TC_DB_TABLE_GUARD_OK
        ||tc_db_default_guard_check(db,&dflt)
-           !=TC_DB_DEFAULT_GUARD_OK){
+           !=TC_DB_DEFAULT_GUARD_OK
+       ||tc_db_trigger_guard_check(db,&trg)
+           !=TC_DB_TRIGGER_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -438,11 +453,13 @@ int main(int argc,char **argv){
     long fk_problems=tc_db_fk_guard_problems(&fk);
     long table_problems=tc_db_table_guard_problems(&tbl);
     long default_problems=tc_db_default_guard_problems(&dflt);
+    long trigger_problems=tc_db_trigger_guard_problems(&trg);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
                 &&unique_problems==0&&fk_problems==0
-                &&table_problems==0&&default_problems==0;
+                &&table_problems==0&&default_problems==0
+                &&trigger_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -494,6 +511,11 @@ int main(int argc,char **argv){
            default_word(dflt.tasks_created),
            default_word(dflt.messages_created),
            default_word(dflt.messages_reply_to),default_problems);
+    printf("doctor: triggers agents=%s rooms=%s members=%s "
+           "tasks=%s messages=%s trigger_problems=%ld\n",
+           trigger_word(trg.agents),trigger_word(trg.rooms),
+           trigger_word(trg.members),trigger_word(trg.tasks),
+           trigger_word(trg.messages),trigger_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

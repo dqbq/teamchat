@@ -79,6 +79,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/reserved_confusable_security17.c
 # (234/8617), its own one-concern module for lookalike
 # reserved/role-name refusal.
+# db-18 added src/db/trigger_guard.c (113/4203), its own
+# one-concern module for unexpected-trigger refusal in doctor.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -108,6 +110,7 @@ BUDGETS = {
     "src/db/notnull_guard.c": (119, 4417),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/table_guard.c": (173, 6594),
+    "src/db/trigger_guard.c": (113, 4203),
     "src/db/txn.c": (101, 3054),
     "src/db/unique_guard.c": (198, 7488),
     "src/loss/loss.c": (19, 687),

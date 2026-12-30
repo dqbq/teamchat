@@ -124,10 +124,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # message-time wiring comment + token-only CSS +
 # meta-head clock, logic in
 # src/ui/components/message-time-ui18.js.
+# db-18 (rebased over design-24/ui-18) raised teamchat.c
+# to 1003/49400 for the trigger_guard include, trigger_word
+# and doctor triggers wiring, logic in src/db/trigger_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (981, 48284, 500),
+    "teamchat.c": (1003, 49400, 500),
     "teamserver.c": (1766, 133536, 900),
 }
 

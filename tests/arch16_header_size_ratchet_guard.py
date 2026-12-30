@@ -80,6 +80,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/reserved_confusable_security17.h
 # (52/2439) for the confusable-name refusal
 # declaration + doc.
+# db-18 added src/db/trigger_guard.h (57/2457) for the
+# trigger-guard declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -109,6 +111,7 @@ BUDGETS = {
     "src/db/notnull_guard.h": (56, 2525),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/table_guard.h": (48, 2115),
+    "src/db/trigger_guard.h": (57, 2457),
     "src/db/txn.h": (45, 1928),
     "src/db/unique_guard.h": (54, 2535),
     "src/loss/loss.h": (21, 1083),
