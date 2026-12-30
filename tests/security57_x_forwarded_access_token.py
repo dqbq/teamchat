@@ -145,7 +145,7 @@ try:
     assert 'x-forwarded-access-token-refused-seed' \
         not in payload, payload
     assert 'x-forwarded-access-token-seed' in payload, payload
-    assert 'x-forwarded-roles-body-line-seed' \
+    assert 'x-forwarded-access-token-body-line-seed' \
         in payload, payload
 
     print('security57-x-forwarded-access-token-ok')
