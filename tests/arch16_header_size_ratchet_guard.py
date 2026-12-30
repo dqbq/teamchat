@@ -463,6 +463,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (155/4522) for the
 # invisible-operator-text declaration
 # + doc.
+# db-72 added
+# src/db/deprecated_format_text_guard_db72.h
+# (154/4488) for the
+# deprecated-format-text declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -744,6 +749,7 @@ BUDGETS = {
     "src/db/separator_text_guard_db67.h": (140, 4174),
     "src/db/replacement_text_guard_db69.h": (139, 4004),
     "src/db/invisible_operator_text_guard_db71.h": (155, 4522),
+    "src/db/deprecated_format_text_guard_db72.h": (154, 4488),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
