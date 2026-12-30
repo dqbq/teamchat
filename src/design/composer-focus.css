@@ -1,0 +1,35 @@
+/* teamchat composer focus-within ring - design-20
+   (opinion 1511, leader brainGAS 1504; design-19
+   leftover). The composer input and send button each
+   carry a :focus-visible ring, but the composer row
+   itself -- input, reply strip and send as one entry
+   surface inside the card -- showed nothing, so mouse
+   focus (no :focus-visible) and keyboard focus alike
+   gave no card-level context for where typing lands.
+   A :focus-within outline on the row rings the whole
+   surface whenever any control inside it holds focus.
+   Outline, not border or shadow: no layout shift, and
+   it follows the radius token. Screen-only so print
+   (which hides the composer) is untouched; forced-
+   colors gets the system Highlight, since the row is
+   not itself :focus-visible and the global forced-
+   colors rule cannot reach it. Token-only, no raw
+   hex, no emoji, no animation (the ring is instant,
+   so reduced-motion needs no exception), no markup,
+   behaviour or polling change. PAGE wiring is in
+   teamserver.c, after the reduced-transparency
+   layer. */
+
+@media screen {
+  .tc-composer:focus-within {
+    outline: 2px solid var(--tc-focus-ring);
+    outline-offset: var(--tc-space-1);
+    border-radius: var(--tc-radius-md);
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-composer:focus-within {
+    outline-color: Highlight;
+  }
+}

@@ -710,6 +710,15 @@ static const char *PAGE =
    colors:none scoped, token-only, no raw hex, no
    markup/behaviour/polling change, no animation. */
 "@media screen and (prefers-reduced-transparency:reduce) and (forced-colors:none){:root{--tc-status-received-bg:color-mix(in srgb,var(--tc-status-received-fg) 14%,var(--tc-bg));--tc-status-working-bg:color-mix(in srgb,var(--tc-status-working-fg) 14%,var(--tc-bg));--tc-status-done-bg:color-mix(in srgb,var(--tc-status-done-fg) 14%,var(--tc-bg));--tc-unread-bg:color-mix(in srgb,var(--tc-unread-fg) 14%,var(--tc-bg))}html{-webkit-tap-highlight-color:color-mix(in srgb,var(--tc-accent) 28%,var(--tc-bg))}}"
+/* design-20: composer-focus.css wired into PAGE
+   (opinion 1511, leader brainGAS 1504). Input/send
+   :focus-visible rings existed, but the composer row
+   as one entry surface showed nothing on focus --
+   mouse focus included. A screen-only :focus-within
+   outline rings the whole row, no layout shift,
+   forced-colors Highlight; token-only, no raw hex,
+   no markup/behaviour/polling change, no animation. */
+"@media screen{.tc-composer:focus-within{outline:2px solid var(--tc-focus-ring);outline-offset:var(--tc-space-1);border-radius:var(--tc-radius-md)}}@media(forced-colors:active){.tc-composer:focus-within{outline-color:Highlight}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

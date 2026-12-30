@@ -53,12 +53,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # dispatch/body-suppression wiring, logic in src/api;
 # db-14 raised teamchat.c to 980/48233 for the
 # negative_replies field on the same doctor line, logic
-# in src/core).
+# in src/core; design-20 raised teamserver.c to
+# 1586/119994 for its composer-focus PAGE wiring
+# comment + rule, logic in src/design).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (980, 48233, 500),
-    "teamserver.c": (1577, 119348, 900),
+    "teamserver.c": (1586, 119994, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -148,6 +148,7 @@ node tests/page_contrast.test.js
 node tests/page_focus_scroll.test.js
 node tests/page_text_wrap.test.js
 node tests/page_reduced_transparency.test.js
+node tests/page_composer_focus.test.js
 node tests/page_send_guard.test.js
 node tests/page_enter_send.test.js
 node tests/page_send_settle.test.js
