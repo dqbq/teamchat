@@ -96,7 +96,7 @@ PINNED = {
     "tests/arch14_entry_size_ratchet_guard.py": (252, 10369),
     "tests/arch15_module_size_ratchet_guard.py": (272, 10855),
     "tests/arch16_header_size_ratchet_guard.py": (277, 10989),
-    "tests/arch17_component_size_ratchet_guard.py": (320, 12909),
+    "tests/arch17_component_size_ratchet_guard.py": (321, 12957),
     "tests/arch18_test_size_ratchet_guard.py": (251, 9963),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),

@@ -278,6 +278,7 @@ def synthetic_controls():
         ("stale budget slack (ratchet tooth)",
          good,
          {"src/design/a.css": (100, 10000),
+          "src/ui/components/b.js": (10, 100)},
          0, True),
         ("component floor",
          good, budgets, 99, True),
