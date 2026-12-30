@@ -173,6 +173,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (69/2352) for the
 # X-HTTP-Method-Override refusal
 # declaration + doc.
+# db-28 added src/db/collate_guard_db28.h
+# (81/3208) for the COLLATE
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -212,6 +215,7 @@ BUDGETS = {
     "src/db/extra_index_guard.h": (63, 2760),
     "src/db/extra_table_guard.h": (59, 2661),
     "src/db/deferrable_guard.h": (82, 3295),
+    "src/db/collate_guard_db28.h": (81, 3208),
     "src/db/default_guard.h": (53, 2379),
     "src/db/fk_guard.h": (53, 2324),
     "src/db/generated_guard.h": (74, 3186),

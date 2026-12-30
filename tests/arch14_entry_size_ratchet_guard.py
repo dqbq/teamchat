@@ -289,10 +289,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # method_override_security28 include +
 # 403 dispatch arm, logic in
 # src/security.
+# db-28 raised teamchat.c to 1240/59743
+# for the collate_guard_db28 include,
+# collate_word and doctor collate wiring,
+# logic in src/db/collate_guard_db28.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1213, 58645, 500),
+    "teamchat.c": (1240, 59743, 500),
     "teamserver.c": (2523, 167894, 900),
 }
 

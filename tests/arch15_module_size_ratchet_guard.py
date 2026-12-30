@@ -188,6 +188,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (87/2598), its own
 # one-concern module for
 # X-HTTP-Method-Override POST refusal.
+# db-28 added src/db/collate_guard_db28.c
+# (178/5906), its own one-concern module
+# for unexpected COLLATE refusal (stored-text
+# scan).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -227,6 +231,7 @@ BUDGETS = {
     "src/db/extra_index_guard.c": (264, 9650),
     "src/db/extra_table_guard.c": (51, 1844),
     "src/db/deferrable_guard.c": (178, 5992),
+    "src/db/collate_guard_db28.c": (178, 5906),
     "src/db/default_guard.c": (127, 4993),
     "src/db/fk_guard.c": (136, 5083),
     "src/db/generated_guard.c": (142, 4995),
