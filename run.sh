@@ -891,6 +891,9 @@ python3 tests/arch55_workflow_run_command_boundary_guard.py
 # Workflow step-sequence boundary guard (arch-56): step order only
 python3 tests/arch56_workflow_step_sequence_boundary_guard.py
 
+# Workflow upload-input boundary guard (arch-57): exact upload inputs only
+python3 tests/arch57_workflow_upload_input_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

@@ -871,6 +871,11 @@ BYTE_CAP = 9000
 # provenance comments (rebased
 # over peers), re-pinned below;
 # its new tests sit under cap.
+# arch-57 grew arch18/20 with its
+# upload-input budget pins +
+# provenance comments (rebased
+# over peers), re-pinned below;
+# its new guard sits under cap.
 # security-54 fix restored 4 synthetic
 # control lines its rebase dedupe ate
 # (own CI 52794928692 red: arch18
@@ -891,8 +896,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (831, 31314),
     "tests/arch16_header_size_ratchet_guard.py": (781, 29173),
     "tests/arch17_component_size_ratchet_guard.py": (502, 19604),
-    "tests/arch18_test_size_ratchet_guard.py": (1046, 39203),
-    "tests/arch20_automation_size_ratchet_guard.py": (891, 32777),
+    "tests/arch18_test_size_ratchet_guard.py": (1051, 39361),
+    "tests/arch20_automation_size_ratchet_guard.py": (895, 32917),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

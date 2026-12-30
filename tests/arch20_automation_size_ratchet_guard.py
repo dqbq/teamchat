@@ -670,7 +670,11 @@ BYTE_CAP = 3000
 # task-panel-empty-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1431, 80388)}
+# arch-57 NAMED RAISE -> 1434/80525 for
+# workflow upload-input boundary
+# guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1434, 80525)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
