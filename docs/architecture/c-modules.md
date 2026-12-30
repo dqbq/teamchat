@@ -44,6 +44,16 @@ include/      public header: version, errors, opaque handle; no sqlite/socket le
    delegates to it; route/method names are not secrets and are not
    bound by this rule. Rules 7–9 are machine-checked by
    `tests/module_boundaries.py` alongside rules 1–4.
+10. Entry points are the only `getenv` readers (`TEAMCHAT_DB`,
+    `DEFAULT_ROOM`, `TEAMCHAT_OWNER_TOKEN`); `src/core/`, `src/db/`
+    and the public header read no environment. Cross-layer include
+    paths are pinned too: core includes no `../api/`, `../ui/` or
+    `../design/` (its downward `../db/` and
+    `../security/reply_integrity.h` arrows stay allowed), and db,
+    the leaf storage layer, includes no sibling module
+    (`../core/`, `../api/`, `../security/`, `../ui/`, `../design/`,
+    `../loss/`). Machine-checked by `tests/module_boundaries.py`
+    (arch-08).
 
 ## Migration order
 

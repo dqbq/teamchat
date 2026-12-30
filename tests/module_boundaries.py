@@ -51,6 +51,22 @@ if "tc_consttime_equal" not in read("src/security/owner_token.c"):
                  "secret compare to tc_consttime_equal")
 forbid("src/security/owner_token.c", read("src/security/owner_token.c"),
        ["strcmp(", "strncmp(", "memcmp("])
+# arch-08: the entry-owns-env rule above covered api/loss/security
+# but not core/db, and the db/core checks named header files
+# (core.h, /api/) without pinning cross-layer include paths, so
+# core could quietly grow a getenv or an ../api/ include and db
+# could include ../security/ while CI stayed green. Entries
+# (teamchat.c/teamserver.c) are the only getenv readers today
+# (TEAMCHAT_DB, DEFAULT_ROOM, TEAMCHAT_OWNER_TOKEN); core takes
+# values, db is the leaf storage layer and includes no sibling
+# module at all. Core's allowed downward arrows stay allowed:
+# ../db/db.h and ../security/reply_integrity.h are not forbidden.
+forbid("src/core", glob_text("src/core/*"),
+       ["getenv", "../api/", "../ui/", "../design/"])
+forbid("src/db", glob_text("src/db/*"),
+       ["getenv", "../core/", "../api/", "../security/",
+        "../ui/", "../design/", "../loss/"])
+forbid("include/teamchat.h", read("include/teamchat.h"), ["getenv"])
 if fails:
     print("module-boundaries FAIL")
     for f in fails: print(" -", f)
