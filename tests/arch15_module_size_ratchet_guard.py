@@ -428,6 +428,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (196/5769), its own one-concern
 # module for nul-text refusal
 # (byte-length NUL scan).
+# db-52 added
+# src/db/control_text_guard_db52.c
+# (217/6461), its own one-concern
+# module for control-text refusal
+# (byte scan, tab/LF/CR exempt).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -565,6 +570,7 @@ BUDGETS = {
     "src/db/empty_payload_guard_db49.c": (165, 5069),
     "src/db/utf8_text_guard_db50.c": (236, 6989),
     "src/db/nul_text_guard_db51.c": (196, 5769),
+    "src/db/control_text_guard_db52.c": (217, 6461),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

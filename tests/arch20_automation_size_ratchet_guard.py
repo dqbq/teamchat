@@ -589,7 +589,11 @@ BYTE_CAP = 3000
 # security51 link + test wiring
 # (rebased over peers): split still
 # owed to leader.
-BUDGETS = {"run.sh": (1355, 76038)}
+# db-52 NAMED RAISE -> 1359/76343 for
+# control_text_guard_db52 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1359, 76343)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
