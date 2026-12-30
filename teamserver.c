@@ -815,7 +815,7 @@ static const char *PAGE =
 "<button type=button class='send tc-composer-send' onclick=send()>Send</button></div>"
 "<div class=tc-composer-meta><span id=composercount class=tc-composer-count>0 / 8192</span></div><div id=senderror class=tc-send-error role=alert></div></section>"
 "<section class=card><h3 id=agentshead title='0 agents'>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
-"<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
+"<h3 id=taskshead style='margin-top:16px' title='0 orders, 0 tasks'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
 "<script>let room='__ROOM__',replyTo=0,msgMap={},logRoom='',seenMaxId=0,unseenNew=0,pillRoom='',pillShown=-1,forceScroll=0;" TC_ESCAPE_JS
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();if(t=='not found')return '';return r.ok?t:null}catch(e){return null}}"
 "function skeletonHtml(){let bar='<div class=\"tc-skeleton\" aria-hidden=\"true\"><div class=\"tc-skeleton__bar tc-skeleton__bar--author\"></div><div class=\"tc-skeleton__bar tc-skeleton__bar--line\"></div><div class=\"tc-skeleton__bar tc-skeleton__bar--line-short\"></div></div>';return '<div class=\"tc-empty-state tc-empty-state--loading\" data-state=\"loading\" aria-busy=\"true\"><svg class=\"tc-empty-state__icon tc-empty-state__icon--spin\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" opacity=\"0.35\"/><path d=\"M20.5 12a8.5 8.5 0 0 0-8.5-8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg><p class=\"tc-empty-state__title\">Loading messages</p><p class=\"tc-empty-state__body\">Please wait a moment.</p></div>'+bar+bar+bar}"
@@ -1021,6 +1021,16 @@ static const char *PAGE =
    visible heading, CSS and layout
    are unchanged (owner #1566). */
 "function acTitle(n){return n==1?'1 agent':n+' agents'}"
+/* ui-30: task-count-title (src/ui/
+   components/task-count-title-
+   ui30.js) wired into PAGE Tasks /
+   Orders head. tcTitle mirrors the
+   pure taskCountTitle: order/task
+   breakdown label. It lands solely
+   in the heading title, so the
+   visible heading, CSS and layout
+   are unchanged (owner #1566). */
+"function tcTitle(o,t){return (o==1?'1 order':o+' orders')+', '+(t==1?'1 task':t+' tasks')}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1085,7 +1095,7 @@ static const char *PAGE =
 "let tasksSeq=0;"
 "async function loadTasks(){let tasksRoom=room,tasksReqSeq=++tasksSeq;let t=await txt('/api/tasks?room='+encodeURIComponent(tasksRoom))||'';if(tasksRoom!=room||tasksReqSeq!=tasksSeq)return;let ls=t.split('\\n').filter(x=>x);"
 "let ps=ls.map(l=>{let i=l.indexOf(' [');let j=l.indexOf('] ');return (i>0&&j>i)?{a:l.slice(0,i),s:l.slice(i+2,j),x:l.slice(j+2)}:{a:'',s:'',x:l}});"
-"let ord=ps.filter(p=>p.a=='brainGAS'),tsk=ps.filter(p=>p.a!='brainGAS');"
+"let ord=ps.filter(p=>p.a=='brainGAS'),tsk=ps.filter(p=>p.a!='brainGAS');taskshead.title=tcTitle(ord.length,tsk.length);"
 "let badge=s=>({order:'Order received',received:'Order received',working:'Working',done:'Done'}[s]||s);"
 "let bmod=s=>({order:'received',received:'received',working:'working',done:'done'}[s]||'');"
 "let oh=ord.map(p=>'<article class=\"tc-order-card\" aria-label=\"'+esc('Owner order: '+p.x)+'\">'"

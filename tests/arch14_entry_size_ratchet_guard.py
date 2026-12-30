@@ -313,12 +313,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # raised teamserver.c to 2609/171534 for its
 # if_modified_since_api29 include +
 # verdict + 400 arm, logic in src/api.
+# ui-30 raised teamserver.c to 2619/172026
+# for its task-count-title comment +
+# tcTitle/title wiring, logic in
+# src/ui/components/task-count-
+# title-ui30.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1268, 60970, 500),
-    "teamserver.c": (2609, 171534, 900),
-    "teamserver.c": (2609, 171534, 900),
+    "teamserver.c": (2619, 172026, 900),
+    "teamserver.c": (2619, 172026, 900),
 }
 
 # How far an entry may shrink below budget before the budget
