@@ -153,7 +153,9 @@ BYTE_CAP = 3000
 # ui-26 NAMED RAISE -> 804/42857 for
 # page_message_agent_title_ui26 test
 # wiring: split still owed to leader.
-BUDGETS = {"run.sh": (804, 42857)}
+# arch-28 NAMED RAISE 804/42857 -> 806/42972 for
+# time-boundary guard wiring: split owed.
+BUDGETS = {"run.sh": (806, 42972)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

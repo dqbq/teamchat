@@ -532,6 +532,8 @@ python3 tests/arch25_workflow_trust_boundary_guard.py
 python3 tests/arch26_workflow_script_injection_guard.py
 # Workflow runner-boundary guard (arch-27): GitHub-hosted only
 python3 tests/arch27_workflow_runner_boundary_guard.py
+# Workflow time-boundary guard (arch-28): bounded job timeout
+python3 tests/arch28_workflow_time_boundary_guard.py
 
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
