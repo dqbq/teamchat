@@ -245,6 +245,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-33 added
 # src/security/set_cookie_security33.c
 # (81/2381) for Set-Cookie refusal.
+# db-34 added src/db/encoding_guard_db34.c
+# (39/1239), its own one-concern module
+# for unexpected-encoding refusal
+# (PRAGMA encoding value).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -300,6 +304,7 @@ BUDGETS = {
     "src/db/notnull_guard.c": (119, 4417),
     "src/db/desc_index_guard_db32.c": (155, 5317),
     "src/db/auto_vacuum_guard_db33.c": (32, 1022),
+    "src/db/encoding_guard_db34.c": (39, 1239),
     "src/db/partial_index_guard_db30.c": (123, 4247),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
