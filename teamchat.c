@@ -60,6 +60,7 @@
 #include "src/db/partial_index_guard_db30.h"
 #include "src/db/desc_index_guard_db32.h"
 #include "src/db/auto_vacuum_guard_db33.h"
+#include "src/db/encoding_guard_db34.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -590,7 +591,12 @@ int main(int argc,char **argv){
         hand-converted to FULL/INCREMENTAL
         passes every facet above while its
         storage behaviour silently changes;
-        doctor must name it instead. */
+        doctor must name it instead. db-34: the
+        encoding guard joins them -- db.c never
+        sets encoding, so a database created as
+        UTF-16le/be passes every facet above
+        while its stored text silently changes
+        form; doctor must name it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -607,6 +613,7 @@ int main(int argc,char **argv){
     tc_db_partial_index_guard pidx;
     tc_db_desc_index_guard didx;
     tc_db_auto_vacuum_guard avac;
+    tc_db_encoding_guard enc;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -644,7 +651,9 @@ int main(int argc,char **argv){
        ||tc_db_desc_index_guard_check(db,&didx)
            !=TC_DB_DESC_INDEX_GUARD_OK
        ||tc_db_auto_vacuum_guard_check(db,&avac)
-           !=TC_DB_AUTO_VACUUM_GUARD_OK){
+           !=TC_DB_AUTO_VACUUM_GUARD_OK
+       ||tc_db_encoding_guard_check(db,&enc)
+           !=TC_DB_ENCODING_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -682,6 +691,8 @@ int main(int argc,char **argv){
         tc_db_desc_index_guard_problems(&didx);
     long auto_vacuum_problems=
         tc_db_auto_vacuum_guard_problems(&avac);
+    long encoding_problems=
+        tc_db_encoding_guard_problems(&enc);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -701,7 +712,8 @@ int main(int argc,char **argv){
                 &&without_rowid_problems==0
                 &&partial_index_problems==0
                 &&desc_index_problems==0
-                &&auto_vacuum_problems==0;
+                &&auto_vacuum_problems==0
+                &&encoding_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -859,6 +871,9 @@ int main(int argc,char **argv){
            "auto_vacuum_problems=%ld\n",
            auto_vacuum_word(avac.auto_vacuum),
            auto_vacuum_problems);
+    printf("doctor: encoding=%s "
+           "encoding_problems=%ld\n",
+           enc.encoding,encoding_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
