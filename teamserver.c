@@ -88,6 +88,7 @@
 #include "src/api/sec_websocket_key_api34.h"
 #include "src/api/sec_websocket_version_api35.h"
 #include "src/api/sec_websocket_protocol_api36.h"
+#include "src/api/sec_websocket_extensions_api37.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1697,6 +1698,16 @@ int main(int argc,char **argv){
     int sec_websocket_protocol_bad=
         tc_api_sec_websocket_protocol_bad_api36(
             buf,(size_t)n);
+    /* Sec-WebSocket-Extensions verdict (api-37,
+       src/api/sec_websocket_extensions_api37):
+       pure header-byte judgement computed
+       once here; the dispatch arm after
+       Sec-WebSocket-Protocol scopes it to
+       known routes and sends 400 before
+       any handler. */
+    int sec_websocket_extensions_bad=
+        tc_api_sec_websocket_extensions_bad_api37(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -2808,6 +2819,42 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported sec-websocket-protocol\n");
+    /* Declared Sec-WebSocket-Extensions refusal
+       (api-37, src/api/
+       sec_websocket_extensions_api37): a
+       declared extension list asks this
+       origin to confirm one in a 101
+       WebSocket handshake (RFC 6455 4.1)
+       that this HTTP-only origin never
+       answers -- no extension confirmed,
+       no WebSocket handler -- yet it was
+       silently ignored. Refuse 400
+       before the handler, so a refused
+       POST lands nothing; absent, empty
+       and not-a-valid-list shapes answer
+       as before. Unknown routes keep
+       404/405. */
+    else if(sec_websocket_extensions_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported sec-websocket-extensions\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

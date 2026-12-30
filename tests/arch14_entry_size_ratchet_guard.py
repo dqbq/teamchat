@@ -424,12 +424,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # via_security36 include
 # + 403 dispatch arm, logic in
 # src/security.
+# api-37 raised teamserver.c to
+# 3236/197905 for its
+# sec_websocket_extensions_api37 include
+# + verdict + 400 arm, logic in src/api
+# (rebased over security-36).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1396, 66282, 500),
-    "teamserver.c": (3189, 195906, 900),
-    "teamserver.c": (3189, 195906, 900),
+    "teamserver.c": (3236, 197905, 900),
+    "teamserver.c": (3236, 197905, 900),
 }
 
 # How far an entry may shrink below budget before the budget

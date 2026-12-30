@@ -256,12 +256,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/via_security36.h
 # (73/2303) for the Via
 # declaration + doc (rebased over peers).
+# api-37 added src/api/sec_websocket_extensions_api37.h
+# (106/3227) for the Sec-WebSocket-Extensions
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
     "src/api/sec_websocket_version_api35.h": (97, 2998),
     "src/api/sec_websocket_protocol_api36.h": (101, 3092),
+    "src/api/sec_websocket_extensions_api37.h": (106, 3227),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
