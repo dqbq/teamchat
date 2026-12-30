@@ -610,7 +610,11 @@ BYTE_CAP = 3000
 # workflow action-identity boundary guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1373, 77193)}
+# db-53 NAMED RAISE -> 1377/77505 for
+# created_stamp_guard_db53 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1377, 77505)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
