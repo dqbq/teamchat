@@ -427,6 +427,12 @@ python3 tests/arch17_component_size_ratchet_guard.py
 # shrinking well below a pin forces tightening
 python3 tests/arch18_test_size_ratchet_guard.py
 
+# Docs-size ratchet guard (arch-19): every docs/**/*.md doc
+# and README.md stays at/under the 160-line/9000-byte cap or
+# its exact grandfathered pin, so no doc can accrete into a
+# god-doc; shrinking well below a pin forces tightening
+python3 tests/arch19_docs_size_ratchet_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
