@@ -242,6 +242,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/want_content_digest_api33.c
 # (146/4249) for the declared
 # Want-Content-Digest judgement.
+# security-33 added
+# src/security/set_cookie_security33.c
+# (81/2381) for Set-Cookie refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -337,6 +340,7 @@ BUDGETS = {
     "src/security/route_guard.c": (34, 1159),
     "src/security/sec_purpose_security24.c": (84, 2592),
     "src/security/security.c": (117, 4864),
+    "src/security/set_cookie_security33.c": (81, 2381),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }
