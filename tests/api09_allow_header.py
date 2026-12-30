@@ -72,7 +72,9 @@ try:
     expect_405('DELETE', '/api/tasks?room=agi-lab', 'GET')
     expect_405('PUT', '/api/wait?room=agi-lab&since=0&timeout=0', 'GET')
     expect_405('POST', '/', 'GET')
-    expect_405('HEAD', '/index.html', 'GET')
+    # api-13: HEAD is GET-minus-body now, not a 405;
+    # DELETE keeps the page-alias Allow coverage.
+    expect_405('DELETE', '/index.html', 'GET')
 
     # The one POST route names POST, and a wrong-method post with
     # a well-formed body still creates nothing.

@@ -48,11 +48,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # field on the same doctor line, logic in src/core;
 # design-19 raised teamserver.c to 1560/118613 for its
 # reduced-transparency PAGE wiring comment + rule, logic
-# in src/design). Floors sit well below today's counts so
-# ordinary extraction passes, but a collapsed read cannot.
+# in src/design; api-13 raised teamserver.c to
+# 1577/119348 for its head_method include + HEAD
+# dispatch/body-suppression wiring, logic in src/api).
+# Floors sit well below today's counts so ordinary
+# extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (979, 48176, 500),
-    "teamserver.c": (1560, 118613, 900),
+    "teamserver.c": (1577, 119348, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -59,6 +59,7 @@ BUDGETS = {
     "src/api/date_header.c": (64, 2570),
     "src/api/form.c": (116, 3849),
     "src/api/format.c": (45, 1654),
+    "src/api/head_method.c": (11, 300),
     "src/api/id_parse.c": (16, 477),
     "src/api/message_time.c": (92, 2542),
     "src/api/pagination.c": (50, 1582),

@@ -46,7 +46,11 @@
 #include "src/api/date_header.h"
 #include "src/api/content_type.h"
 #include "src/api/post_content_type.h"
+#include "src/api/head_method.h"
 static sqlite3 *db;
+/* api-13: set per request in main (one request per
+   forked child); send_resp_status_extra consults it. */
+static int head_only;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
 "<title>teamchat — agent team</title><style>"
@@ -946,7 +950,10 @@ static int write_all(int c,const char *buf,size_t len){
    comes from src/api/content_type, which validates the
    caller's media type against the strict grammar and
    fails closed to text/plain, so no caller value can
-   inject a header line through this formatter. */
+   inject a header line through this formatter.
+   api-13: a HEAD response keeps the would-be
+   Content-Length but never writes the body bytes
+   (RFC 9110 9.3.2), errors included. */
 static void send_resp_status_extra(int c,int status,
                                    const char *type,const char *body,
                                    const char *extra){
@@ -961,7 +968,8 @@ static void send_resp_status_extra(int c,int status,
   if(hn<0) return;
   char *h=malloc((size_t)hn+1); if(!h) return;
   snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\n%s%sContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,ctype,blen,extra,tc_security_headers());
-  if(write_all(c,h,(size_t)hn)==0) write_all(c,body,blen);
+  if(write_all(c,h,(size_t)hn)==0&&!head_only)
+    write_all(c,body,blen);
   free(h); }
 static void send_resp_status(int c,int status,
                              const char *type,const char *body){
@@ -1101,6 +1109,15 @@ int main(int argc,char **argv){
     if(n<=0){close(c); if(pid==0)_exit(0); continue;}
     char method[16],target[2048];
     parse_request_line(buf,method,sizeof method,target,sizeof target);
+    /* HEAD dispatch (api-13, src/api/head_method):
+       HEAD routes exactly as GET (a POST-only route
+       still 405s), head_only suppresses every body
+       byte in send_resp_status_extra. Assigned on
+       every parsed request, so the fork-failure
+       inline path cannot leak it into a later one. */
+    head_only=tc_api_is_head(method);
+    if(head_only)
+      strcpy(method,tc_api_dispatch_method(method));
     /* Transfer-Encoding refusal (security-01, src/security/
        transfer_encoding): this server frames bodies by
        Content-Length only, so any Transfer-Encoding header (or

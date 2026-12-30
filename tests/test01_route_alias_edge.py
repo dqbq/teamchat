@@ -13,9 +13,11 @@ refactor cannot silently reopen an alias or flip precedence:
   handler the spelling points at;
 - precedence: an unknown route answers 404 whatever the method --
   wrong-method 405 is only for a route that exists;
-- HEAD/OPTIONS are not implicit GET/POST: known routes answer 405
+- OPTIONS is not implicit GET/POST: known routes answer 405
   with the same body/headers as any wrong method, and POST on the
   page aliases (/, /index.html, query or not) is 405, not the page;
+  HEAD (api-13) is the one deliberate exception: GET dispatch with
+  the body suppressed, pinned in tests/api13_head_method.py;
 - oversized request-line tokens fail closed, never truncated into
   a match: a method token too long for the server buffer is 405 on
   a known route, a target token too long is 404 even when its
@@ -97,9 +99,12 @@ try:
     expect_not_found('DELETE', '/api/roomsXYZ')
     expect_not_found('PUT', '/api/nope')
 
-    # HEAD/OPTIONS are not implicit GET/POST; page aliases are
-    # GET-only, query string or not.
-    expect_method_not_allowed('HEAD', '/api/rooms')
+    # OPTIONS is not implicit GET/POST; page aliases are
+    # GET-only, query string or not. HEAD (api-13) serves
+    # the GET route bodyless instead of 405ing.
+    status, headers, payload = raw('HEAD', '/api/rooms')
+    assert status == 200 and payload == '', (status, payload)
+    assert int(headers.get('content-length', '0')) > 0, headers
     expect_method_not_allowed('OPTIONS', '/api/post')
     expect_method_not_allowed('POST', '/')
     expect_method_not_allowed('POST', '/index.html?room=agi-lab')
