@@ -235,6 +235,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-34 added
 # src/security/www_authenticate_security34.h
 # (72/2473) for the WWW-Authenticate
+# db-35 added
+# src/db/application_id_guard_db35.h
+# (68/2361) for the application-id
 # declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
@@ -273,6 +276,7 @@ BUDGETS = {
     "src/api/want_content_digest_api33.h": (88, 2869),
     "src/api/wait_params.h": (36, 1582),
     "src/core/core.h": (31, 1707),
+    "src/db/application_id_guard_db35.h": (68, 2361),
     "src/db/autoincrement_guard.h": (78, 3296),
     "src/db/backup.h": (36, 1714),
     "src/db/check_guard.h": (65, 2900),

@@ -257,6 +257,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/www_authenticate_security34.c
 # (83/2431) for WWW-Authenticate
 # refusal.
+# db-35 added
+# src/db/application_id_guard_db35.c
+# (35/1092), its own one-concern module
+# for foreign-application-id refusal
+# (PRAGMA application_id value).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -294,6 +299,7 @@ BUDGETS = {
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
     "src/core/teamchat.c": (891, 37482),
+    "src/db/application_id_guard_db35.c": (35, 1092),
     "src/db/autoincrement_guard.c": (178, 6091),
     "src/db/backup.c": (111, 3681),
     "src/db/check_guard.c": (167, 5923),

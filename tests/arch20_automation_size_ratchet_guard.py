@@ -203,7 +203,11 @@ BYTE_CAP = 3000
 # security-34 NAMED RAISE -> 978/53241 for
 # www_authenticate_security34 link +
 # test wiring: split still owed.
-BUDGETS = {"run.sh": (978, 53241)}
+BUDGETS = {"run.sh": (982, 53560)}
+# db-35 NAMED RAISE -> 982/53560 for
+# application_id_guard_db35 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

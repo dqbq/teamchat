@@ -387,9 +387,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1361, 64861, 500),
+    "teamchat.c": (1378, 65592, 500),
     "teamserver.c": (3017, 188812, 900),
-    "teamserver.c": (3017, 188812, 900),
+# db-35 raised teamchat.c to
+# 1378/65592 for its
+# application_id_guard_db35 include +
+# doctor application_id line, logic in
+# src/db/application_id_guard_db35.c.
+# Floors sit well below today's counts so ordinary
+# extraction passes, but a collapsed read cannot.
 }
 
 # How far an entry may shrink below budget before the budget
