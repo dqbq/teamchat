@@ -106,5 +106,12 @@ const char *tc_security_headers(void) {
          "picture-in-picture=(), "
          "publickey-credentials-get=(), "
          "screen-wake-lock=(), usb=(), "
-         "xr-spatial-tracking=()\r\n";
+         "xr-spatial-tracking=()\r\n"
+         /* security-13: COOP severs cross-origin
+            opener handles, CORP stops other
+            origins embedding our replies as
+            subresources; PAGE is same-origin
+            only. Headers only, not auth. */
+         "Cross-Origin-Opener-Policy: same-origin\r\n"
+         "Cross-Origin-Resource-Policy: same-origin\r\n";
 }

@@ -87,6 +87,11 @@ int main(void) {
                   "publickey-credentials-get=(), "
                   "screen-wake-lock=(), usb=(), "
                   "xr-spatial-tracking=()\r\n") != NULL);
+  /* security-13: COOP/CORP pin cross-origin use. */
+  CHECK(strstr(h, "Cross-Origin-Opener-Policy: "
+                  "same-origin\r\n") != NULL);
+  CHECK(strstr(h, "Cross-Origin-Resource-Policy: "
+                  "same-origin\r\n") != NULL);
 
   if (fails) { printf("security-module FAIL %d\n", fails); return 1; }
   printf("security-module-ok\n");

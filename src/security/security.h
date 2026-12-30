@@ -62,7 +62,10 @@ int tc_security_rate_allow(tc_security_rate *r, long now,
    Permissions-Policy (security-12) denies every
    powerful-feature API the PAGE never uses, empty
    allowlist, so embedded/injected content cannot
-   even prompt for camera/mic/location/payment. */
+   even prompt for camera/mic/location/payment.
+   Cross-Origin-Opener/Resource-Policy (security-13)
+   pin opener handles and subresource embedding to
+   same-origin; the PAGE loads nothing cross-origin. */
 const char *tc_security_headers(void);
 
 #endif

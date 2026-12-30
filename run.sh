@@ -235,6 +235,10 @@ python3 tests/security11_csp_header.py
 # deny-all powerful-feature policy on page/API/404/403,
 # older guards intact, inline page still served
 python3 tests/security12_permissions_policy.py
+# Cross-Origin-Opener/Resource-Policy (security-13):
+# exactly one same-origin COOP and CORP on
+# page/API/404/403 replies, older guards intact
+python3 tests/security13_cross_origin_policy.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py
