@@ -374,10 +374,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # set_cookie_security33 include
 # + 403 dispatch arm, logic in
 # src/security.
+# db-34 raised teamchat.c to
+# 1361/64861 for its
+# encoding_guard_db34 include +
+# doctor encoding line, logic in
+# src/db/encoding_guard_db34.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1346, 64239, 500),
+    "teamchat.c": (1361, 64861, 500),
     "teamserver.c": (2993, 187829, 900),
     "teamserver.c": (2993, 187829, 900),
 }
