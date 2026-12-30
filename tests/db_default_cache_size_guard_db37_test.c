@@ -1,7 +1,8 @@
 /* db default-cache-size guard module test
    (db-37): the database must keep the
-   header default_cache_size stamp unset
-   (0), which db.c never writes. The pragma
+   header default_cache_size at SQLite's
+   default (-2000), which db.c never
+   changes. The pragma
    guard reads only the four per-connection
    settings db.c applies and the auto-vacuum,
    encoding, application-id and page-size
@@ -46,14 +47,15 @@ int main(void) {
         == TC_DB_DEFAULT_CACHE_SIZE_GUARD_EINVAL);
   CHECK(tc_db_default_cache_size_guard_problems(NULL) == -1);
 
-  /* Unset database: stamp 0, no problem,
+  /* Default database: stamp -2000, no
+     problem,
      and a second audit agrees exactly
      (read-only); the pre-filled struct
      carries no stale verdict. */
   memset(&g, 7, sizeof g);
   CHECK(tc_db_default_cache_size_guard_check(empty, &g)
         == TC_DB_DEFAULT_CACHE_SIZE_GUARD_OK);
-  CHECK(g.default_cache_size == 0);
+  CHECK(g.default_cache_size == -2000);
   CHECK(tc_db_default_cache_size_guard_problems(&g) == 0);
   tc_db_default_cache_size_guard g2;
   CHECK(tc_db_default_cache_size_guard_check(empty, &g2)

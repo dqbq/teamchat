@@ -286,7 +286,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Sec-WebSocket-Extensions judgement.
 # db-37 added
 # src/db/default_cache_size_guard_db37.c
-# (36/1156), its own one-concern module
+# (36/1158), its own one-concern module
 # for unexpected-default-cache-size
 # refusal (PRAGMA default_cache_size,
 # rebased over peers).
@@ -353,7 +353,7 @@ BUDGETS = {
     "src/db/encoding_guard_db34.c": (39, 1239),
     "src/db/partial_index_guard_db30.c": (123, 4247),
     "src/db/page_size_guard_db36.c": (35, 1020),
-    "src/db/default_cache_size_guard_db37.c": (36, 1156),
+    "src/db/default_cache_size_guard_db37.c": (36, 1158),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

@@ -3,8 +3,9 @@
 default-cache-size guard.
 
 db.c never sets PRAGMA default_cache_size,
-so a database it creates keeps the header
-stamp unset (0) -- and no guard doctor
+so a database it creates keeps SQLite's
+default stamp (-2000) -- and no guard
+doctor
 already reports looks at it: the pragma
 guard reads the four per-connection
 settings db.c applies at open, the
@@ -20,7 +21,7 @@ default-cache-size guard beside the others
 and folds it into its exit status:
 
 - a CLI-created database reports
-  default_cache_size=0,
+  default_cache_size=-2000,
   default_cache_size_problems=0, healthy,
   exit 0;
 - the same schema and rows in a file
@@ -70,7 +71,7 @@ def seed(db):
 
 seed(DB)
 out = cli(DB, 'doctor').stdout
-assert ('doctor: default_cache_size=0 '
+assert ('doctor: default_cache_size=-2000 '
         'default_cache_size_problems=0') in out, out
 assert 'doctor: healthy' in out, out
 

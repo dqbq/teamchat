@@ -32,5 +32,5 @@ long tc_db_default_cache_size_guard_problems(
         const tc_db_default_cache_size_guard *guard) {
     if (!guard) return -1;
     return guard->default_cache_size
-               != TC_DB_DEFAULT_CACHE_SIZE_UNSET ? 1 : 0;
+               != TC_DB_DEFAULT_CACHE_SIZE_DEFAULT ? 1 : 0;
 }

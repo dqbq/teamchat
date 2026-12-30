@@ -2,10 +2,11 @@
    (db-37): read-only unexpected-default-
    cache-size audit. db.c never sets
    PRAGMA default_cache_size, so a database
-   it creates keeps the header field at
-   offset 48 unset (0): no suggested page-
-   cache size is stamped into the file for
-   whoever opens it next. No other guard
+   it creates keeps SQLite's own default
+   (-2000, i.e. about 2000 KiB of page
+   cache): no suggested page-cache size is
+   stamped into the file header at offset
+   48 for whoever opens it next. No other guard
    looks at the setting: the pragma guard
    (db-01) reads the four per-connection
    settings db.c applies at open
@@ -42,9 +43,9 @@
 #define TC_DB_DEFAULT_CACHE_SIZE_GUARD_ESQLITE (-2)
 
 /* The only default_cache_size db.c leaves
-   behind: unset. Any other value is a
-   stamp db.c never writes. */
-#define TC_DB_DEFAULT_CACHE_SIZE_UNSET 0L
+   behind: SQLite's own default. Any other
+   value is a stamp db.c never writes. */
+#define TC_DB_DEFAULT_CACHE_SIZE_DEFAULT (-2000L)
 
 typedef struct {
     long default_cache_size;
@@ -53,15 +54,16 @@ typedef struct {
 /* Fill *out with the database's
    default_cache_size as SQLite reports it.
    *out is zeroed first, so on failure it
-   reads 0 rather than stale data.
+   reads 0 rather than stale data, which
+   the problems count then names.
    Read-only: the no-argument PRAGMA form
    only queries. */
 int tc_db_default_cache_size_guard_check(
         sqlite3 *db,
         tc_db_default_cache_size_guard *out);
 
-/* 1 when the stamp is not unset, 0 when it
-   is, or -1 when guard is NULL. */
+/* 1 when the stamp is not the default, 0
+   when it is, or -1 when guard is NULL. */
 long tc_db_default_cache_size_guard_problems(
         const tc_db_default_cache_size_guard *guard);
 
