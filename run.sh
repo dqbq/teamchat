@@ -339,6 +339,11 @@ python3 tests/arch12_layer_direction_guard.py
 # paired .c fails, header-only escape_js.h named exception
 python3 tests/arch13_link_closure_guard.py
 
+# Entry-size ratchet guard (arch-14): teamchat.c/teamserver.c
+# stay at/under pinned line+byte budgets (rule 5, thin entries);
+# shrinking well below budget forces tightening in the same push
+python3 tests/arch14_entry_size_ratchet_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

@@ -103,6 +103,17 @@ include/      public header: version, errors, opaque handle; no sqlite/socket le
     guard and stale-proof. A new module joins a binary by
     include + link line in the same push. Machine-checked by
     `tests/arch13_link_closure_guard.py` (arch-13).
+15. Entry size is ratcheted, not just entry shape (rule 5):
+    `teamchat.c` and `teamserver.c` each stay at or under a
+    pinned line budget and byte budget (bytes close long-line
+    stuffing), so new logic cannot accrete back into a
+    single-file entry while every other guard stays green.
+    When an entry shrinks well below its budget, the budget
+    is tightened in the same push; raising a budget is a
+    deliberate, named act in the commit that grows the entry
+    (wiring a new `src/` module is the expected reason).
+    Machine-checked by
+    `tests/arch14_entry_size_ratchet_guard.py` (arch-14).
 
 ## Migration order
 

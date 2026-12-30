@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""arch-14: entry-size ratchet guard for the two entry TUs.
+
+arch-11 pins the include graph, arch-12 pins include direction,
+and arch-13 pins that each shipped binary links exactly its
+entry's include-closure, but none of them pins rule 5 of
+docs/architecture/c-modules.md: entry points stay thin. New
+logic can accrete line by line into teamchat.c / teamserver.c --
+the single-file shape the module split exists to prevent --
+while every existing guard stays green.
+
+The contract, machine-checked over the two entry files:
+
+* each entry stays at or under a pinned line budget AND a
+  pinned byte budget (bytes close the long-line stuffing
+  evasion: logic hidden in one giant line still counts);
+* budgets are a ratchet, not a target: when an entry shrinks
+  well below its budget the guard fails until the budget is
+  tightened in the same push, so headroom cannot quietly
+  accumulate and then be spent on accretion;
+* floors on each entry's line count plus a required main()
+  keep a truncated or wrong-path read from passing silently;
+* raising a budget is allowed only as a deliberate, named act:
+  edit BUDGETS here and say why in the commit, in the same
+  push that grows the entry. Wiring a new src/ module in is
+  the expected reason; new domain logic belongs in src/.
+
+Synthetic negative controls run first, so a broken checker
+cannot pass vacuously.
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+# entry -> (line budget, byte budget, line floor). Budgets are
+# pinned at the sizes on main when this guard landed (rebased
+# over ui-12 ca4d0b0: teamchat.c 977 lines / 48068 bytes,
+# teamserver.c 1525 lines / 116389 bytes). Floors sit well
+# below today's counts so ordinary extraction passes, but a
+# collapsed read cannot.
+BUDGETS = {
+    "teamchat.c": (977, 48068, 500),
+    "teamserver.c": (1525, 116389, 900),
+}
+
+# How far an entry may shrink below budget before the budget
+# must be tightened in the same push (the ratchet tooth).
+LINE_SLACK = 25
+BYTE_SLACK = 2048
+
+
+def check(entries, budgets):
+    """entries: {path: bytes or None}; budgets as BUDGETS.
+
+    Returns a list of problem strings; empty means the
+    contract holds.
+    """
+    problems = []
+    if set(entries) != set(budgets):
+        problems.append(
+            "entry set %s != budget set %s"
+            % (sorted(entries), sorted(budgets))
+        )
+        return problems
+    for path in sorted(budgets):
+        line_budget, byte_budget, line_floor = budgets[path]
+        data = entries[path]
+        if data is None:
+            problems.append("%s: missing" % path)
+            continue
+        lines = data.count(b"\n")
+        if data and not data.endswith(b"\n"):
+            lines += 1
+        nbytes = len(data)
+        if b"int main(" not in data:
+            problems.append("%s: no int main( found" % path)
+        if lines < line_floor:
+            problems.append(
+                "%s: %d lines below floor %d (truncated read, or "
+                "lower floor and budget together in this push)"
+                % (path, lines, line_floor)
+            )
+        if lines > line_budget:
+            problems.append(
+                "%s: %d lines over budget %d -- move logic into a "
+                "src/ module, or raise the budget in "
+                "tests/arch14_entry_size_ratchet_guard.py with a "
+                "named reason in this commit"
+                % (path, lines, line_budget)
+            )
+        if nbytes > byte_budget:
+            problems.append(
+                "%s: %d bytes over budget %d -- move logic into a "
+                "src/ module, or raise the budget in "
+                "tests/arch14_entry_size_ratchet_guard.py with a "
+                "named reason in this commit"
+                % (path, nbytes, byte_budget)
+            )
+        if line_budget - lines > LINE_SLACK:
+            problems.append(
+                "%s: budget %d lines is %d over actual %d -- "
+                "tighten the ratchet in this push"
+                % (path, line_budget, line_budget - lines, lines)
+            )
+        if byte_budget - nbytes > BYTE_SLACK:
+            problems.append(
+                "%s: budget %d bytes is %d over actual %d -- "
+                "tighten the ratchet in this push"
+                % (path, byte_budget, byte_budget - nbytes, nbytes)
+            )
+    return problems
+
+
+def synthetic_controls():
+    """Each negative case must be caught; the positive must pass."""
+    budgets = {"a.c": (10, 100, 5), "b.c": (10, 100, 5)}
+    good_a = b"int main(void) {\n" + b"x\n" * 8 + b"}\n"
+    good = {"a.c": good_a, "b.c": good_a}
+    cases = [
+        ("positive", good, False),
+        ("over line budget",
+         {"a.c": good_a + b"y\n", "b.c": good_a}, True),
+        ("over byte budget (long-line stuffing)",
+         {"a.c": b"int main(" + b"z" * 200 + b"\n" + b"x\n" * 8,
+          "b.c": good_a}, True),
+        ("missing entry", {"a.c": None, "b.c": good_a}, True),
+        ("entry set drift", {"a.c": good_a}, True),
+        ("no main (wrong file)",
+         {"a.c": b"x\n" * 10, "b.c": good_a}, True),
+        ("below floor (truncated)",
+         {"a.c": b"int main(\n}\n", "b.c": good_a}, True),
+        ("stale budget slack (ratchet tooth)",
+         {"a.c": good_a, "b.c": good_a}, True),
+    ]
+    failures = []
+    for name, entries, expect_problem in cases:
+        case_budgets = budgets
+        if name.startswith("stale budget"):
+            case_budgets = {"a.c": (100, 10000, 5), "b.c": (10, 100, 5)}
+        problems = check(entries, case_budgets)
+        if expect_problem and not problems:
+            failures.append("synthetic %r not caught" % name)
+        if not expect_problem and problems:
+            failures.append(
+                "synthetic %r wrongly flagged: %s" % (name, problems)
+            )
+    return failures
+
+
+def main():
+    failures = synthetic_controls()
+    entries = {}
+    for path in BUDGETS:
+        full = ROOT / path
+        entries[path] = full.read_bytes() if full.is_file() else None
+    failures.extend(check(entries, BUDGETS))
+    if failures:
+        for failure in failures:
+            print("arch14-entry-size-ratchet FAIL: %s" % failure)
+        return 1
+    summary = ", ".join(
+        "%s %d/%d lines" % (
+            path,
+            entries[path].count(b"\n")
+            + (0 if entries[path].endswith(b"\n") else 1),
+            BUDGETS[path][0],
+        )
+        for path in sorted(BUDGETS)
+    )
+    print("arch14-entry-size-ratchet-ok (%s)" % summary)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
