@@ -194,11 +194,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # ui-23 raised teamserver.c to 2076/148821 for its
 # room-title comment + rmTitle/title wiring,
 # logic in src/ui/components/room-title-ui23.js.
+# api-23 (rebased over design-29/ui-23) raised
+# teamserver.c 2076/148821 -> 2120/150693 for
+# its accept_language_api23 include + verdict +
+# 406 arm, logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1079, 52952, 500),
-    "teamserver.c": (2076, 148821, 900),
+    "teamserver.c": (2120, 150693, 900),
 }
 
 # How far an entry may shrink below budget before the budget

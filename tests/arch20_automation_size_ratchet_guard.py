@@ -99,7 +99,11 @@ BYTE_CAP = 3000
 # ui-23 NAMED RAISE -> 741/38885 for
 # page_room_title_ui23 test wiring (rebased
 # over design-29): split owed to leader.
-BUDGETS = {"run.sh": (741, 38885)}
+# api-23 NAMED RAISE 741/38885 -> 746/39191
+# for accept_language_api23 link + test wiring
+# (rebased over design-29/ui-23): split still
+# owed to leader.
+BUDGETS = {"run.sh": (746, 39191)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
