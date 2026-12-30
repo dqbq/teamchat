@@ -253,6 +253,9 @@ BYTE_CAP = 9000
 # arch-30 grew arch14/15/16/20 re-pinning
 # db-28 growth on rebase, re-pinned below;
 # its new guard sits under cap.
+# arch-31 grew arch18/20 with its env-file
+# boundary guard wiring raise, re-pinned
+# below; its new guard sits under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -263,8 +266,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (428, 17247),
     "tests/arch16_header_size_ratchet_guard.py": (416, 16421),
     "tests/arch17_component_size_ratchet_guard.py": (367, 14828),
-    "tests/arch18_test_size_ratchet_guard.py": (418, 16936),
-    "tests/arch20_automation_size_ratchet_guard.py": (337, 13267),
+    "tests/arch18_test_size_ratchet_guard.py": (421, 17059),
+    "tests/arch20_automation_size_ratchet_guard.py": (340, 13370),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
