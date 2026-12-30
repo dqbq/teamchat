@@ -702,7 +702,11 @@ BYTE_CAP = 3000
 # link + test wiring (rebased
 # over peers): split still
 # owed to leader.
-BUDGETS = {"run.sh": (1471, 82664)}
+# db-57 NAMED RAISE -> 1475/82983 for
+# created_parent_guard_db57 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1475, 82983)}
 # api-57 NAMED RAISE -> 1471/82664 for
 # position_api57 link + test
 # wiring (rebased over peers):

@@ -83,6 +83,7 @@
 #include "src/db/task_status_guard_db54.h"
 #include "src/db/future_created_guard_db55.h"
 #include "src/db/created_order_guard_db56.h"
+#include "src/db/created_parent_guard_db57.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -421,6 +422,13 @@ static const char *future_created_word(int v){
 static const char *created_order_word(int v){
   return v==TC_DB_CREATED_ORDER_CLEAN?"clean"
        : v==TC_DB_CREATED_ORDER_WRONG?"wrong":"missing";
+}
+/* db-57: doctor created-parent verdict word,
+   same absence spelling as created-order:
+   CLEAN, never PRESENT. */
+static const char *created_parent_word(int v){
+  return v==TC_DB_CREATED_PARENT_CLEAN?"clean"
+       : v==TC_DB_CREATED_PARENT_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -850,6 +858,7 @@ int main(int argc,char **argv){
     tc_db_task_status_guard tstatus;
     tc_db_future_created_guard fcreated;
     tc_db_created_order_guard corder;
+    tc_db_created_parent_guard cparent;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -933,7 +942,9 @@ int main(int argc,char **argv){
        ||tc_db_future_created_guard_check(db,&fcreated)
            !=TC_DB_FUTURE_CREATED_GUARD_OK
        ||tc_db_created_order_guard_check(db,&corder)
-           !=TC_DB_CREATED_ORDER_GUARD_OK){
+           !=TC_DB_CREATED_ORDER_GUARD_OK
+       ||tc_db_created_parent_guard_check(db,&cparent)
+           !=TC_DB_CREATED_PARENT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1017,6 +1028,8 @@ int main(int argc,char **argv){
         tc_db_future_created_guard_problems(&fcreated);
     long created_order_problems=
         tc_db_created_order_guard_problems(&corder);
+    long created_parent_problems=
+        tc_db_created_parent_guard_problems(&cparent);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1059,7 +1072,8 @@ int main(int argc,char **argv){
                 &&created_stamp_problems==0
                 &&task_status_problems==0
                 &&future_created_problems==0
-                &&created_order_problems==0;
+                &&created_order_problems==0
+                &&created_parent_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1360,6 +1374,15 @@ int main(int argc,char **argv){
            created_order_word(corder.tasks),
            created_order_word(corder.messages),
            created_order_problems);
+    printf("doctor: created_parent tasks_room=%s "
+           "tasks_agent=%s messages_room=%s "
+           "messages_agent=%s "
+           "created_parent_problems=%ld\n",
+           created_parent_word(cparent.tasks_room),
+           created_parent_word(cparent.tasks_agent),
+           created_parent_word(cparent.messages_room),
+           created_parent_word(cparent.messages_agent),
+           created_parent_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
