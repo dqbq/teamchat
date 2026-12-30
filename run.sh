@@ -339,6 +339,11 @@ cc -O2 -std=c11 -Wall -Wextra -Iinclude -o /tmp/test01_facade_edge_test tests/te
 # API form module (arch-08): urldecode/form-field/query-value single truth
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_form_test tests/api_form_test.c src/api/form.c
 /tmp/api_form_test
+# Form field too-long (api-07): over-long agent/room is a truthful
+# 400 with nothing landed (never a 127-byte prefix identity),
+# %-encoded fitting names land whole, over-long reply_to is
+# neutralised, over-long owner_token fails closed
+python3 tests/api07_form_field_too_long.py
 
 # API wait-params module (api-01): strict since/timeout, 400 on invalid
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_wait_params_test tests/api_wait_params_test.c src/api/wait_params.c src/api/pagination.c

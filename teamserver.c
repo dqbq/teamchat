@@ -1242,12 +1242,21 @@ int main(int argc,char **argv){
         status=400; resp="incomplete body\n";
       }else if(!request_complete){
         status=400; resp="incomplete body\n";
-      }else if(!tc_api_form_field(body,"room",room,sizeof room)
-               ||!tc_api_form_field(body,"agent",agent,sizeof agent)
-               ||!tc_api_form_field(body,"body",text,sizeof text)){
-        status=400; resp="missing room/agent/body\n";
       }else{
+        /* api-07: an over-long field is a truthful 400, never a
+           truncated prefix identity/room (form.h). */
+        int room_rc=tc_api_form_field(body,"room",room,sizeof room);
+        int agent_rc=tc_api_form_field(body,"agent",agent,sizeof agent);
+        int body_rc=tc_api_form_field(body,"body",text,sizeof text);
+        if(room_rc<0||agent_rc<0||body_rc<0){
+          status=400; resp="field too long\n";
+        }else if(!room_rc||!agent_rc||!body_rc){
+          status=400; resp="missing room/agent/body\n";
+        }else{
         tc_api_canonicalize_text(room); tc_api_canonicalize_text(agent); tc_api_canonicalize_text(text);
+        /* api-07: over-long owner_token returns -1 and leaves
+           presented empty, so the token check fails closed
+           instead of comparing a truncated prefix. */
         tc_api_form_field(body,"owner_token",presented,sizeof presented);
         /* security-02: coordinator/owner-role names are not
            claimable over the public endpoint (src/security).
@@ -1275,6 +1284,8 @@ int main(int argc,char **argv){
         long ag=tc_ensure_agent(db,agent,"guest");
         long r=tc_ensure_room(db,room,"chat");
         if(ag>0&&r>0) tc_ensure_member(db,r,ag);
+        /* api-07: over-long reply_to returns -1, rtbuf stays
+           "0" (neutralised), never a prefix-parsed parent. */
         tc_api_form_field(body,"reply_to",rtbuf,sizeof rtbuf);
         /* security-02: strict digits-only reply_to parse; junk
            suffix/sign/overflow neutralises to 0 (body still
@@ -1286,6 +1297,7 @@ int main(int argc,char **argv){
         }else if(strstr(text,"@brainGAS")){
           tc_add_task(db,r,bid,text,"order");
           tc_post(db,r,bid,"order received, database-e save korechi. kaj shuru korchi.",newid);
+        }
         }
         }
       }

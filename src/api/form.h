@@ -19,9 +19,18 @@
 void tc_api_urldecode(char *s);
 
 /* Form field lookup in a urlencoded body ("k=v&k2=v2"): 1 when
-   key is present at a field boundary (start or after '&'),
-   value copied to out (truncated to n-1) and url-decoded;
-   0 when absent. NULL body/key/out or n==0 returns 0. */
+   key is present at a field boundary (start or after '&') and
+   its url-decoded value fits out, copied decoded; 0 when
+   absent; -1 when present but the decoded value does not fit
+   (api-07) -- caller must treat -1 as invalid, never use a
+   truncated prefix: a 128-byte agent= used to land under its
+   127-byte prefix, an identity the poster never named, the
+   same shape tc_api_query_value already refuses for query
+   params. Decoded length decides, so %61 repeated 127 times
+   fits a 128-byte out and lands whole. On 0 and -1 out is
+   left untouched, so a caller default ("" owner token, "0"
+   reply_to) survives an over-long field. NULL body/key/out
+   or n==0 returns 0. */
 int tc_api_form_field(const char *body, const char *key,
                       char *out, size_t n);
 

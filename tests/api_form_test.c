@@ -37,10 +37,42 @@ int main(void)
     assert(tc_api_form_field(body, "missing", out, sizeof out) == 0);
     assert(tc_api_form_field(NULL, "room", out, sizeof out) == 0);
     assert(tc_api_form_field(body, "room", out, 0) == 0);
-    /* Truncation keeps a terminated prefix, never overflows. */
+    /* api-07: too long is -1, never a truncated prefix, and
+       out is left untouched so caller defaults survive. */
     char small[5];
-    assert(tc_api_form_field(body, "room", small, sizeof small) == 1);
-    assert(strcmp(small, "upgr") == 0);
+    snprintf(small, sizeof small, "keep");
+    assert(tc_api_form_field(body, "room", small, sizeof small) == -1);
+    assert(strcmp(small, "keep") == 0);
+    /* Exact fit (decoded length n-1) still lands whole. */
+    assert(tc_api_form_field("room=abcd", "room",
+                             small, sizeof small) == 1);
+    assert(strcmp(small, "abcd") == 0);
+    assert(tc_api_form_field("room=abcde", "room",
+                             small, sizeof small) == -1);
+    /* Decoded length decides: %-encoded values that decode to
+       fit land whole even though the raw value is longer. */
+    assert(tc_api_form_field("agent=%61%62%63%64", "agent",
+                             small, sizeof small) == 1);
+    assert(strcmp(small, "abcd") == 0);
+    snprintf(small, sizeof small, "keep");
+    assert(tc_api_form_field("agent=%61%62%63%64%65", "agent",
+                             small, sizeof small) == -1);
+    assert(strcmp(small, "keep") == 0);
+    /* %00 stays literal, so it counts as three decoded bytes. */
+    assert(tc_api_form_field("agent=a%00b", "agent",
+                             small, sizeof small) == -1);
+    assert(tc_api_form_field("agent=a%00b", "agent",
+                             out, sizeof out) == 1);
+    assert(strcmp(out, "a%00b") == 0);
+    /* A '%' at the field end borrows no hex from the next
+       field: "a%4" then "&62=x" decodes as itself. */
+    assert(tc_api_form_field("agent=a%4&62=x", "agent",
+                             out, sizeof out) == 1);
+    assert(strcmp(out, "a%4") == 0);
+    /* Present-but-empty fits and returns 1 with "". */
+    assert(tc_api_form_field("room=&agent=x", "room",
+                             out, sizeof out) == 1);
+    assert(strcmp(out, "") == 0);
 
     const char *req = "GET /api/messages?room=lab&since=42&limit= HTTP/1.1";
     assert(tc_api_query_value(req, "since", out, sizeof out) == 1);

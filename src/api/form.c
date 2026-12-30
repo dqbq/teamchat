@@ -26,6 +26,26 @@ void tc_api_urldecode(char *s)
     *w = 0;
 }
 
+/* Decoded length of a raw field value slice, under the same
+   rules tc_api_urldecode applies: '+' and a valid %XX (byte
+   > 0) are one byte, %00 / non-hex escapes stay literal. The
+   slice bound matters: a '%' near the '&' must not borrow hex
+   digits from the next field. */
+static size_t form_decoded_len(const char *p, size_t l)
+{
+    size_t d = 0;
+    for (size_t i = 0; i < l; ) {
+        if (p[i] == '%' && i + 2 < l) {
+            int hi = hex_digit(p[i + 1]), lo = hex_digit(p[i + 2]);
+            if (hi >= 0 && lo >= 0 && hi * 16 + lo > 0) {
+                d++; i += 3; continue;
+            }
+        }
+        d++; i++;
+    }
+    return d;
+}
+
 int tc_api_form_field(const char *body, const char *key,
                       char *out, size_t n)
 {
@@ -37,10 +57,24 @@ int tc_api_form_field(const char *body, const char *key,
             p += k + 1;
             const char *e = strchr(p, '&');
             size_t l = e ? (size_t)(e - p) : strlen(p);
-            if (l >= n) l = n - 1;
-            memcpy(out, p, l);
-            out[l] = 0;
-            tc_api_urldecode(out);
+            /* api-07: refuse, never truncate (see form.h). The
+               length pass runs first so out stays untouched. */
+            if (form_decoded_len(p, l) >= n) return -1;
+            size_t w = 0;
+            for (size_t i = 0; i < l; ) {
+                if (p[i] == '+') { out[w++] = ' '; i++; continue; }
+                if (p[i] == '%' && i + 2 < l) {
+                    int hi = hex_digit(p[i + 1]);
+                    int lo = hex_digit(p[i + 2]);
+                    int byte = (hi >= 0 && lo >= 0)
+                               ? hi * 16 + lo : -1;
+                    if (byte > 0) {
+                        out[w++] = (char)byte; i += 3; continue;
+                    }
+                }
+                out[w++] = p[i++];
+            }
+            out[w] = 0;
             return 1;
         }
         p = strchr(p, '&');
