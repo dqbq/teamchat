@@ -116,6 +116,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/fetch_user_security21.c (81/2615),
 # its own one-concern module for Fetch-Metadata
 # user-activation POST refusal.
+# db-22 added src/db/check_guard.c (167/5923), its
+# own one-concern module for unexpected-CHECK
+# refusal (stored-declaration token scan).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -141,6 +144,7 @@ BUDGETS = {
     "src/core/core.c": (86, 4048),
     "src/core/teamchat.c": (891, 37482),
     "src/db/backup.c": (111, 3681),
+    "src/db/check_guard.c": (167, 5923),
     "src/db/db.c": (380, 16545),
     "src/db/extra_index_guard.c": (264, 9650),
     "src/db/extra_table_guard.c": (51, 1844),

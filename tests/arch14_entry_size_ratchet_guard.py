@@ -182,10 +182,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # raised teamserver.c to 2021/146414 for its
 # reply-title comment + rTitle/title wiring,
 # logic in src/ui/components/reply-title-ui22.js.
+# db-22 (rebased over ui-22) raised teamchat.c
+# 1057/51923 -> 1079/52952 for the check_guard
+# include, check_word and doctor checks wiring,
+# logic in src/db/check_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1057, 51923, 500),
+    "teamchat.c": (1079, 52952, 500),
     "teamserver.c": (2021, 146414, 900),
 }
 

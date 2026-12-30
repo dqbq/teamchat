@@ -49,6 +49,7 @@
 #include "src/db/extra_index_guard.h"
 #include "src/db/view_guard.h"
 #include "src/db/extra_table_guard.h"
+#include "src/db/check_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -226,6 +227,12 @@ static const char *trigger_word(int v){
 static const char *extra_index_word(int v){
   return v==TC_DB_EXTRA_INDEX_CLEAN?"clean"
        : v==TC_DB_EXTRA_INDEX_WRONG?"wrong":"missing";
+}
+/* db-22: doctor CHECK-constraint verdict word, same
+   absence spelling as triggers: CLEAN, never PRESENT. */
+static const char *check_word(int v){
+  return v==TC_DB_CHECK_CLEAN?"clean"
+       : v==TC_DB_CHECK_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -452,13 +459,18 @@ int main(int argc,char **argv){
         guard proves the canonical five exact but counts
         no sixth, so a hand-added persistent table (a
         shadow copy of messages, say) passes every facet
-        above; doctor must count it instead. */
+        above; doctor must count it instead. db-22: the
+        check guard joins them -- db.c declares no CHECK
+        constraint, so a hand-added one on a canonical
+        table (a body length cap, say) passes every facet
+        above while legitimate writes fail; doctor must
+        name the table instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
     tc_db_default_guard dflt; tc_db_trigger_guard trg;
     tc_db_extra_index_guard xidx; tc_db_view_guard vw;
-    tc_db_extra_table_guard xtbl;
+    tc_db_extra_table_guard xtbl; tc_db_check_guard chk;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -474,7 +486,9 @@ int main(int argc,char **argv){
        ||tc_db_view_guard_check(db,&vw)
            !=TC_DB_VIEW_GUARD_OK
        ||tc_db_extra_table_guard_check(db,&xtbl)
-           !=TC_DB_EXTRA_TABLE_GUARD_OK){
+           !=TC_DB_EXTRA_TABLE_GUARD_OK
+       ||tc_db_check_guard_check(db,&chk)
+           !=TC_DB_CHECK_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -491,6 +505,7 @@ int main(int argc,char **argv){
     long view_problems=tc_db_view_guard_problems(&vw);
     long extra_table_problems=
         tc_db_extra_table_guard_problems(&xtbl);
+    long check_problems=tc_db_check_guard_problems(&chk);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -499,7 +514,8 @@ int main(int argc,char **argv){
                 &&trigger_problems==0
                 &&extra_index_problems==0
                 &&view_problems==0
-                &&extra_table_problems==0;
+                &&extra_table_problems==0
+                &&check_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -570,6 +586,12 @@ int main(int argc,char **argv){
     printf("doctor: extra_tables count=%ld "
            "extra_table_problems=%ld\n",
            xtbl.tables,extra_table_problems);
+    printf("doctor: checks agents=%s rooms=%s "
+           "members=%s tasks=%s messages=%s "
+           "check_problems=%ld\n",
+           check_word(chk.agents),check_word(chk.rooms),
+           check_word(chk.members),check_word(chk.tasks),
+           check_word(chk.messages),check_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

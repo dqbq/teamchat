@@ -87,7 +87,10 @@ BYTE_CAP = 3000
 # arch-24 NAMED RAISE -> 730/38263 for
 # checkout-credentials guard wiring (rebased
 # over design-28/security-22/ui-22): split owed.
-BUDGETS = {"run.sh": (730, 38263)}
+# db-22 NAMED RAISE 730/38263 -> 734/38494 for
+# check_guard link + test wiring (rebased over
+# arch-24): split still owed to leader.
+BUDGETS = {"run.sh": (734, 38494)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

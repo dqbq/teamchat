@@ -110,6 +110,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-21 added
 # src/security/fetch_user_security21.h (56/2286)
 # for the Fetch-User refusal declaration + doc.
+# db-22 added src/db/check_guard.h (65/2900) for
+# the CHECK-constraint declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -135,6 +137,7 @@ BUDGETS = {
     "src/api/wait_params.h": (36, 1582),
     "src/core/core.h": (31, 1707),
     "src/db/backup.h": (36, 1714),
+    "src/db/check_guard.h": (65, 2900),
     "src/db/db.h": (21, 1047),
     "src/db/extra_index_guard.h": (63, 2760),
     "src/db/extra_table_guard.h": (59, 2661),
