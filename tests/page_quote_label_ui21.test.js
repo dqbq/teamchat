@@ -63,14 +63,14 @@ assert(page.includes(
   'ql must derive from the quoted message or its id');
 assert(page.includes(
   `'<span class="q tc-msg__quote"'` +
-  `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>'` +
+  `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>` +
   `<span class="tc-msg__quote-agent">'+esc(msgMap[m.rid].a)+':</span>` +
   `<span class="tc-msg__quote-body">` +
   `'+esc(msgMap[m.rid].b.slice(0,80))+'</span></span>'`),
   'known quote must carry title/aria-label, visible text unchanged');
 assert(page.includes(
   `'<span class="q tc-msg__quote"'` +
-  `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>'` +
+  `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>` +
   `<span class="tc-msg__quote-id">reply to #'+m.rid+'</span></span>'`),
   'id fallback quote must carry title/aria-label, words unchanged');
 // visible look untouched: no new CSS rule, no live region
