@@ -29,6 +29,7 @@
 #include "src/security/header_name_pad.h"
 #include "src/security/header_field_line.h"
 #include "src/security/header_name_token.h"
+#include "src/security/request_line.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -939,6 +940,19 @@ int main(int argc,char **argv){
     { char *e=strstr(buf,"\r\n\r\n");
       if(e) hlen=(size_t)(e-buf)+4;
       else { e=strstr(buf,"\n\n"); if(e) hlen=(size_t)(e-buf)+2; } }
+    /* Request-line refusal (security-07, src/security/
+       request_line): the first line must be exactly
+       METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
+       missing or future version, an extra token, or
+       doubled/HTAB separators served and posted before
+       while a proxy may reject or normalise the line.
+       Refuse 400 before any handler, on any route.
+       Scanned by byte count (n); method/target bytes keep
+       route_guard's 404/405, headers and body keep their
+       own guards. */
+    if(tc_security_request_line_bad(buf,(size_t)n))
+      send_resp_status(c,400,"Bad Request","text/plain",
+                       "invalid request line\n");
     /* Header control-byte refusal (security-02, src/security/
        header_bytes): a NUL/VT/FF/DEL/bare-CR in a header line
        makes this C-string dispatch and any proxy disagree
@@ -946,7 +960,7 @@ int main(int argc,char **argv){
        on any route. Scanned by byte count (n), never by string
        search, so an embedded NUL cannot hide the terminator;
        request line and body are not scanned. */
-    if(tc_security_header_bytes_bad(buf,(size_t)n))
+    else if(tc_security_header_bytes_bad(buf,(size_t)n))
       send_resp_status(c,400,"Bad Request","text/plain",
                        "invalid header bytes\n");
     /* Obs-fold refusal (security-03, src/security/header_fold):
