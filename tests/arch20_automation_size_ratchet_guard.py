@@ -630,7 +630,11 @@ BYTE_CAP = 3000
 # proof token-name morphology guard
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1398, 78533)}
+# arch-55 NAMED RAISE -> 1401/78672 for
+# workflow run-command identity boundary
+# guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1401, 78672)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

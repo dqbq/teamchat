@@ -871,6 +871,9 @@ python3 tests/arch53_workflow_trigger_event_boundary_guard.py
 # Workflow action-identity boundary guard (arch-54): known actions only
 python3 tests/arch54_workflow_action_identity_boundary_guard.py
 
+# Workflow run-command identity boundary guard (arch-55): known commands only
+python3 tests/arch55_workflow_run_command_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
