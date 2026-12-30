@@ -357,6 +357,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-43 added src/api/repr_digest_api43.c
 # (78/2205) for the declared
 # Repr-Digest judgement.
+# db-43 added
+# src/db/index_collate_guard_db43.c
+# (171/5649), its own one-concern
+# module for unexpected-index-COLLATE
+# refusal (index_xinfo coll column).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -432,6 +437,7 @@ BUDGETS = {
     "src/db/reserved_space_guard_db40.c": (35, 1113),
     "src/db/incremental_vacuum_guard_db41.c": (37, 1268),
     "src/db/stat_table_guard_db42.c": (36, 1085),
+    "src/db/index_collate_guard_db43.c": (171, 5649),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

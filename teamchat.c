@@ -69,6 +69,7 @@
 #include "src/db/reserved_space_guard_db40.h"
 #include "src/db/incremental_vacuum_guard_db41.h"
 #include "src/db/stat_table_guard_db42.h"
+#include "src/db/index_collate_guard_db43.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -309,6 +310,13 @@ static const char *partial_index_word(int v){
 static const char *desc_index_word(int v){
   return v==TC_DB_DESC_INDEX_CLEAN?"clean"
        : v==TC_DB_DESC_INDEX_WRONG?"wrong":"missing";
+}
+/* db-43: doctor index-collate verdict word, same
+   absence spelling as DESC-index: CLEAN, never
+   PRESENT. */
+static const char *index_collate_word(int v){
+  return v==TC_DB_INDEX_COLLATE_CLEAN?"clean"
+       : v==TC_DB_INDEX_COLLATE_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -665,7 +673,17 @@ int main(int argc,char **argv){
         excludes every sqlite_* table)
         while stale statistics steer
         the planner; doctor must name
-        it instead. */
+        it instead. db-43: the
+        index-collate guard joins them
+        -- every canonical index key
+        compares BINARY, so an index
+        hand-recreated with a COLLATE
+        key passes every facet above
+        (the collate guard scans only
+        CREATE TABLE text) while its
+        keys compare under a sequence
+        db.c never declared; doctor
+        must name it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -691,6 +709,7 @@ int main(int argc,char **argv){
     tc_db_reserved_space_guard rspc;
     tc_db_incremental_vacuum_guard ivac;
     tc_db_stat_table_guard stat;
+    tc_db_index_collate_guard icoll;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -746,7 +765,9 @@ int main(int argc,char **argv){
        ||tc_db_incremental_vacuum_guard_check(db,&ivac)
            !=TC_DB_INCREMENTAL_VACUUM_GUARD_OK
        ||tc_db_stat_table_guard_check(db,&stat)
-           !=TC_DB_STAT_TABLE_GUARD_OK){
+           !=TC_DB_STAT_TABLE_GUARD_OK
+       ||tc_db_index_collate_guard_check(db,&icoll)
+           !=TC_DB_INDEX_COLLATE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -802,6 +823,8 @@ int main(int argc,char **argv){
         tc_db_incremental_vacuum_guard_problems(&ivac);
     long stat_table_problems=
         tc_db_stat_table_guard_problems(&stat);
+    long index_collate_problems=
+        tc_db_index_collate_guard_problems(&icoll);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -830,7 +853,8 @@ int main(int argc,char **argv){
                 &&reserved_header_problems==0
                 &&reserved_space_problems==0
                 &&incremental_vacuum_problems==0
-                &&stat_table_problems==0;
+                &&stat_table_problems==0
+                &&index_collate_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1023,6 +1047,14 @@ int main(int argc,char **argv){
            "stat_table_problems=%ld\n",
            stat.stat_tables,
            stat_table_problems);
+    printf("doctor: index_collates "
+           "messages_room=%s tasks_room=%s "
+           "members_agent=%s "
+           "index_collate_problems=%ld\n",
+           index_collate_word(icoll.messages_room),
+           index_collate_word(icoll.tasks_room),
+           index_collate_word(icoll.members_agent),
+           index_collate_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

@@ -321,6 +321,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-43 added src/api/repr_digest_api43.h
 # (56/1616) for the Repr-Digest
 # declaration + doc.
+# db-43 added
+# src/db/index_collate_guard_db43.h
+# (127/4038) for the index-collate
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -396,6 +400,7 @@ BUDGETS = {
     "src/db/reserved_space_guard_db40.h": (81, 2591),
     "src/db/incremental_vacuum_guard_db41.h": (92, 2927),
     "src/db/stat_table_guard_db42.h": (86, 2668),
+    "src/db/index_collate_guard_db43.h": (127, 4038),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
