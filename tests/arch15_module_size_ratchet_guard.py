@@ -158,6 +158,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_moz_security26.c (84/2547),
 # its own one-concern module for legacy X-Moz
 # POST refusal.
+# api-26 added
+# src/api/if_unmodified_since_api26.c
+# (237/7348) for the declared
+# If-Unmodified-Since judgement (three
+# HTTP-date formats).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -175,6 +180,7 @@ BUDGETS = {
     "src/api/head_method.c": (11, 300),
     "src/api/if_match_api20.c": (136, 3975),
     "src/api/if_none_match_api21.c": (136, 4037),
+    "src/api/if_unmodified_since_api26.c": (237, 7348),
     "src/api/id_parse.c": (16, 477),
     "src/api/message_time.c": (92, 2542),
     "src/api/options_method.c": (12, 314),

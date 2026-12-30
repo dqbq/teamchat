@@ -147,6 +147,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_moz_security26.h (67/2399)
 # for the legacy X-Moz refusal declaration
 # + doc.
+# api-26 added
+# src/api/if_unmodified_since_api26.h
+# (74/2459) for the If-Unmodified-Since
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -165,6 +169,7 @@ BUDGETS = {
     "src/api/head_method.h": (31, 1357),
     "src/api/if_match_api20.h": (57, 2142),
     "src/api/if_none_match_api21.h": (59, 2225),
+    "src/api/if_unmodified_since_api26.h": (74, 2459),
     "src/api/id_parse.h": (22, 1117),
     "src/api/message_time.h": (42, 1941),
     "src/api/options_method.h": (36, 1508),

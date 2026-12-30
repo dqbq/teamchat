@@ -155,7 +155,11 @@ BYTE_CAP = 3000
 # wiring: split still owed to leader.
 # arch-28 NAMED RAISE 804/42857 -> 806/42972 for
 # time-boundary guard wiring: split owed.
-BUDGETS = {"run.sh": (806, 42972)}
+# api-26 NAMED RAISE -> 811/43300 for
+# if_unmodified_since_api26 link + test
+# wiring (rebased over rotation-26
+# peers): split still owed to leader.
+BUDGETS = {"run.sh": (811, 43300)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
