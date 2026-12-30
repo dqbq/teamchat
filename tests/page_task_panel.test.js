@@ -45,7 +45,7 @@ assert(page.includes('<span title="' +
   'class="tc-task-panel__count" aria-hidden="true">'),
   'section count missing, untitled or not aria-hidden');
 assert(page.includes('<div class="tc-task-panel__list" title="' +
-  "'+esc(tplTitle(title,kind,n))+'\">'),
+  "'+esc(tplTitle(title,kind,n))+'\">"),
   'section list missing');
 assert(page.includes(`'<span class="tc-task-panel__empty" title="'` +
   `+esc(tpeTitle('no tasks'))+'">no tasks</span>'`),
