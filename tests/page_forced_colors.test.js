@@ -54,7 +54,9 @@ for (const sel of [
 assert(page.includes('/* design-03: global'), 'design-03 block missing');
 // start at the CSS itself: the comment cites leader #1139 /
 // opinion #1147, which a naive hex regex would false-match
-const block = page.slice(page.indexOf(':focus-visible{outline:2px'));
+// leading quote anchors the bare global rule, not the
+// earlier .tc-*:focus-visible component rules
+const block = page.slice(page.indexOf('":focus-visible{outline:2px'));
 assert(block.length > 0, 'design-03 CSS missing');
 assert(!/#[0-9a-fA-F]{3,8}\b/.test(block.slice(0, block.indexOf('</style>'))),
   'design-03 PAGE block must not add raw hex');
