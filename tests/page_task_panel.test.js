@@ -40,9 +40,10 @@ assert(page.includes('class="tc-task-panel__section ' +
   'section kind class missing');
 assert(page.includes('<h4 class="tc-task-panel__title">'),
   'section title is not a heading');
-assert(page.includes('<span class="tc-task-panel__count" ' +
-  'aria-hidden="true">'),
-  'section count missing or not aria-hidden');
+assert(page.includes('<span title="' +
+  "'+esc(scTitle(kind,n))+'\" " +
+  'class="tc-task-panel__count" aria-hidden="true">'),
+  'section count missing, untitled or not aria-hidden');
 assert(page.includes('<div class="tc-task-panel__list">'),
   'section list missing');
 assert(page.includes(`'<span class="tc-task-panel__empty">no tasks</span>'`),
