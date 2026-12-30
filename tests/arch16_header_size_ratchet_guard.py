@@ -438,6 +438,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (138/4198) for the
 # noncharacter-text declaration
 # + doc.
+# db-65 added
+# src/db/private_use_text_guard_db65.h
+# (145/4426) for the
+# private-use-text declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -709,6 +714,7 @@ BUDGETS = {
     "src/db/bidi_text_guard_db62.h": (121, 3692),
     "src/db/tag_text_guard_db63.h": (124, 3648),
     "src/db/noncharacter_text_guard_db64.h": (138, 4198),
+    "src/db/private_use_text_guard_db65.h": (145, 4426),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

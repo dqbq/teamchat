@@ -91,6 +91,7 @@
 #include "src/db/bidi_text_guard_db62.h"
 #include "src/db/tag_text_guard_db63.h"
 #include "src/db/noncharacter_text_guard_db64.h"
+#include "src/db/private_use_text_guard_db65.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -485,6 +486,13 @@ static const char *tag_text_word(int v){
 static const char *noncharacter_text_word(int v){
   return v==TC_DB_NONCHARACTER_TEXT_CLEAN?"clean"
        : v==TC_DB_NONCHARACTER_TEXT_WRONG?"wrong":"missing";
+}
+/* db-65: doctor private-use-text verdict word,
+   same absence spelling as noncharacter-text:
+   CLEAN, never PRESENT. */
+static const char *private_use_text_word(int v){
+  return v==TC_DB_PRIVATE_USE_TEXT_CLEAN?"clean"
+       : v==TC_DB_PRIVATE_USE_TEXT_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -922,6 +930,7 @@ int main(int argc,char **argv){
     tc_db_bidi_text_guard biditxt;
     tc_db_tag_text_guard tagtxt;
     tc_db_noncharacter_text_guard nonchartxt;
+    tc_db_private_use_text_guard puatxt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -1021,7 +1030,9 @@ int main(int argc,char **argv){
        ||tc_db_tag_text_guard_check(db,&tagtxt)
            !=TC_DB_TAG_TEXT_GUARD_OK
        ||tc_db_noncharacter_text_guard_check(db,&nonchartxt)
-           !=TC_DB_NONCHARACTER_TEXT_GUARD_OK){
+           !=TC_DB_NONCHARACTER_TEXT_GUARD_OK
+       ||tc_db_private_use_text_guard_check(db,&puatxt)
+           !=TC_DB_PRIVATE_USE_TEXT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1121,6 +1132,8 @@ int main(int argc,char **argv){
         tc_db_tag_text_guard_problems(&tagtxt);
     long noncharacter_text_problems=
         tc_db_noncharacter_text_guard_problems(&nonchartxt);
+    long private_use_text_problems=
+        tc_db_private_use_text_guard_problems(&puatxt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1171,7 +1184,8 @@ int main(int argc,char **argv){
                 &&c1_text_problems==0
                 &&bidi_text_problems==0
                 &&tag_text_problems==0
-                &&noncharacter_text_problems==0;
+                &&noncharacter_text_problems==0
+                &&private_use_text_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1542,6 +1556,15 @@ int main(int argc,char **argv){
            noncharacter_text_word(nonchartxt.tasks),
            noncharacter_text_word(nonchartxt.messages),
            noncharacter_text_problems);
+    printf("doctor: private_use_text agents=%s "
+           "rooms=%s tasks=%s "
+           "messages=%s "
+           "private_use_text_problems=%ld\n",
+           private_use_text_word(puatxt.agents),
+           private_use_text_word(puatxt.rooms),
+           private_use_text_word(puatxt.tasks),
+           private_use_text_word(puatxt.messages),
+           private_use_text_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

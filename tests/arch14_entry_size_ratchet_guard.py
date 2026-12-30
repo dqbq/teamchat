@@ -1025,6 +1025,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/db/
 # noncharacter_text_guard_db64.c
 # (rebased over peers).
+# db-65 raised teamchat.c to
+# 2052/93064 for its
+# private_use_text_guard_db65
+# include + doctor
+# private_use_text line, logic
+# in src/db/
+# private_use_text_guard_db65.c
+# (rebased over peers).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1076,7 +1084,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 400 arm, logic in src/security
 # (rebased over peers).
 BUDGETS = {
-    "teamchat.c": (2029, 92064, 500),
+    "teamchat.c": (2052, 93064, 500),
     "teamserver.c": (6061, 306898, 900),
     "teamserver.c": (6061, 306898, 900),
     "teamserver.c": (6061, 306898, 900),
