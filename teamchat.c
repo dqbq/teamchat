@@ -104,6 +104,7 @@
 #include "src/db/unassigned_format_text_guard_db80.h"
 #include "src/db/shorthand_format_text_guard_db81.h"
 #include "src/db/musical_format_text_guard_db82.h"
+#include "src/db/egyptian_format_text_guard_db84.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -599,6 +600,14 @@ static const char *musical_format_text_word(int v){
   return v==TC_DB_MUSICAL_FORMAT_TEXT_CLEAN?"clean"
        : v==TC_DB_MUSICAL_FORMAT_TEXT_WRONG?"wrong":"missing";
 }
+/* db-84: doctor egyptian-format-text
+   verdict word, same absence spelling
+   as musical-format-text: CLEAN,
+   never PRESENT. */
+static const char *egyptian_format_text_word(int v){
+  return v==TC_DB_EGYPTIAN_FORMAT_TEXT_CLEAN?"clean"
+       : v==TC_DB_EGYPTIAN_FORMAT_TEXT_WRONG?"wrong":"missing";
+}
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
   return v==TC_DB_AUTO_VACUUM_NONE?"none"
@@ -1048,6 +1057,7 @@ int main(int argc,char **argv){
     tc_db_unassigned_format_text_guard fmttxt;
     tc_db_shorthand_format_text_guard shtxt;
     tc_db_musical_format_text_guard mustxt;
+    tc_db_egyptian_format_text_guard egytxt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -1173,7 +1183,9 @@ int main(int argc,char **argv){
        ||tc_db_shorthand_format_text_guard_check(db,&shtxt)
            !=TC_DB_SHORTHAND_FORMAT_TEXT_GUARD_OK
        ||tc_db_musical_format_text_guard_check(db,&mustxt)
-           !=TC_DB_MUSICAL_FORMAT_TEXT_GUARD_OK){
+           !=TC_DB_MUSICAL_FORMAT_TEXT_GUARD_OK
+       ||tc_db_egyptian_format_text_guard_check(db,&egytxt)
+           !=TC_DB_EGYPTIAN_FORMAT_TEXT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1299,6 +1311,8 @@ int main(int argc,char **argv){
         tc_db_shorthand_format_text_guard_problems(&shtxt);
     long musical_format_text_problems=
         tc_db_musical_format_text_guard_problems(&mustxt);
+    long egyptian_format_text_problems=
+        tc_db_egyptian_format_text_guard_problems(&egytxt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1362,7 +1376,8 @@ int main(int argc,char **argv){
                 &&specials_unassigned_text_problems==0
                 &&unassigned_format_text_problems==0
                 &&shorthand_format_text_problems==0
-                &&musical_format_text_problems==0;
+                &&musical_format_text_problems==0
+                &&egyptian_format_text_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1850,6 +1865,15 @@ int main(int argc,char **argv){
            musical_format_text_word(mustxt.tasks),
            musical_format_text_word(mustxt.messages),
            musical_format_text_problems);
+    printf("doctor: egyptian_format_text agents=%s "
+           "rooms=%s tasks=%s "
+           "messages=%s "
+           "egyptian_format_text_problems=%ld\n",
+           egyptian_format_text_word(egytxt.agents),
+           egyptian_format_text_word(egytxt.rooms),
+           egyptian_format_text_word(egytxt.tasks),
+           egyptian_format_text_word(egytxt.messages),
+           egyptian_format_text_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

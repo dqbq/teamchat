@@ -1129,6 +1129,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/db/
 # musical_format_text_guard_db82.c
 # (fresh clone at 6f9dd90).
+# db-84 raised teamchat.c to
+# 2361/106991 for its
+# egyptian_format_text_guard_db84
+# include + doctor
+# egyptian_format_text line, logic
+# in src/db/
+# egyptian_format_text_guard_db84.c
+# (fresh clone at 7bbed04).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1286,7 +1294,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # list-section-title-ui84.js
 # (fresh clone at 7bbed04).
 BUDGETS = {
-    "teamchat.c": (2337, 105914, 500),
+    "teamchat.c": (2361, 106991, 500),
     "teamserver.c": (6281, 316539, 900),
     "teamserver.c": (6281, 316539, 900),
     "teamserver.c": (6281, 316539, 900),
