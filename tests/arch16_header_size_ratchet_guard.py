@@ -269,6 +269,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-38 added src/api/sec_websocket_accept_api38.h
 # (105/3154) for the Sec-WebSocket-Accept
 # declaration + doc.
+# db-38 added
+# src/db/schema_format_guard_db38.h
+# (79/2747) for the schema-format
+# declaration + doc (rebased over peers).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -334,6 +338,7 @@ BUDGETS = {
     "src/db/partial_index_guard_db30.h": (87, 3401),
     "src/db/page_size_guard_db36.h": (67, 2294),
     "src/db/default_cache_size_guard_db37.h": (70, 2548),
+    "src/db/schema_format_guard_db38.h": (79, 2747),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

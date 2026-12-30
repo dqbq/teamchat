@@ -273,7 +273,11 @@ BYTE_CAP = 3000
 # sec_websocket_accept_api38 link + test
 # wiring (rebased over security-37):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1047, 57585)}
+# db-38 NAMED RAISE -> 1051/57897 for
+# schema_format_guard_db38 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1051, 57897)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

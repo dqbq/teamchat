@@ -451,10 +451,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # sec_websocket_accept_api38 include
 # + verdict + 400 arm, logic in src/api
 # (rebased over security-37).
+# db-38 raised teamchat.c to
+# 1432/67842 for its
+# schema_format_guard_db38 include
+# + doctor schema_format line, logic
+# in src/db/schema_format_guard_db38.c
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1414, 67084, 500),
+    "teamchat.c": (1432, 67842, 500),
     "teamserver.c": (3320, 201348, 900),
     "teamserver.c": (3320, 201348, 900),
 }
