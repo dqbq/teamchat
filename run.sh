@@ -193,6 +193,7 @@ node tests/page_task_count_title_ui30.test.js
 node tests/page_agent_name_title_ui31.test.js
 node tests/page_owner_token_title_ui32.test.js
 node tests/page_message_draft_title_ui33.test.js
+node tests/page_send_button_title_ui34.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
