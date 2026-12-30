@@ -143,7 +143,9 @@ BYTE_CAP = 3000
 # cache_control_api25 link + test wiring
 # (rebased over security-25/db-25/ui-25):
 # split still owed to leader.
-BUDGETS = {"run.sh": (794, 42284)}
+# arch-27 NAMED RAISE 794/42284 -> 796/42402 for
+# runner-boundary guard wiring: split owed.
+BUDGETS = {"run.sh": (796, 42402)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
