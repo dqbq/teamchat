@@ -279,11 +279,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # rcTitle/title wiring, logic in
 # src/ui/components/room-count-
 # title-ui28.js.
+# api-28 (rebased over peers)
+# raised teamserver.c to
+# 2499/166860 for its
+# prefer_api28 include +
+# verdict + 400 arm, logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1213, 58645, 500),
-    "teamserver.c": (2456, 165180, 900),
+    "teamserver.c": (2499, 166860, 900),
 }
 
 # How far an entry may shrink below budget before the budget
