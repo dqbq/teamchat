@@ -482,6 +482,8 @@ python3 tests/arch20_automation_size_ratchet_guard.py
 python3 tests/arch21_golden_size_ratchet_guard.py
 # Workflow pin guard (arch-22): uses: refs version/SHA-pinned
 python3 tests/arch22_workflow_pin_guard.py
+# Workflow permissions guard (arch-23): read-only token scope
+python3 tests/arch23_workflow_permissions_guard.py
 
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py

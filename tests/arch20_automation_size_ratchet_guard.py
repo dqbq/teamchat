@@ -73,7 +73,9 @@ BYTE_CAP = 3000
 # if_none_match_api21 link + test wiring (rebased
 # over ui-21/db-21/design-27): split still owed
 # to leader.
-BUDGETS = {"run.sh": (718, 37556)}
+# arch-23 NAMED RAISE 718/37556 -> 720/37669 for
+# workflow-permissions guard wiring: split owed.
+BUDGETS = {"run.sh": (720, 37669)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

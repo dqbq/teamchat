@@ -136,6 +136,8 @@ BYTE_CAP = 9000
 # ui-21 grew arch14/17/20 with its quote-label
 # budget pins + provenance comments, re-pinned
 # below; its new test sits under the cap.
+# arch-23 (rebased over ui-21) grew arch20 likewise,
+# re-pinned below; its new guard sits under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -146,8 +148,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (316, 12849),
     "tests/arch16_header_size_ratchet_guard.py": (316, 12664),
     "tests/arch17_component_size_ratchet_guard.py": (339, 13730),
-    "tests/arch18_test_size_ratchet_guard.py": (301, 12328),
-    "tests/arch20_automation_size_ratchet_guard.py": (209, 8183),
+    "tests/arch18_test_size_ratchet_guard.py": (303, 12430),
+    "tests/arch20_automation_size_ratchet_guard.py": (217, 8444),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
