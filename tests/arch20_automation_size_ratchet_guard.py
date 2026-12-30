@@ -425,7 +425,10 @@ BYTE_CAP = 3000
 # extra_notnull_guard_db45 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1202, 66869)}
+# arch-47 NAMED RAISE -> 1205/66981 for tag
+# boundary guard wiring (rebased over
+# peers): split still owed to leader.
+BUDGETS = {"run.sh": (1205, 66981)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
