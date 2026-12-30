@@ -286,6 +286,11 @@ python3 tests/arch06_run_wiring_guard.py
 # fails CI (extract behind facade/module), stale entries fail too
 python3 tests/arch07_entry_sql_guard.py
 
+# Include-graph guard (arch-11): own header first in every src
+# .c, headers are leaves (no quoted project include), module
+# include graph acyclic, no duplicate include in a TU
+python3 tests/arch11_include_graph_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

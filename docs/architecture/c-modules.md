@@ -66,6 +66,17 @@ include/      public header: version, errors, opaque handle; no sqlite/socket le
     is header-only. A new layer must join this contract (and the
     guard's allowlist) in the same push that creates it.
     Machine-checked by `tests/module_boundaries.py` (arch-10).
+12. The include graph is pinned, not just module shape: every
+    paired `src/**/*.c` includes its own header first (the facade
+    `src/core/teamchat.c` includes the public `teamchat.h` first),
+    so each header is proven self-contained in its own TU; no
+    `src/**/*.h` and not `include/teamchat.h` includes a quoted
+    project header — headers are leaves over system/sqlite
+    headers, and module coupling stays visible in `.c` files; the
+    module include graph (`A.c` includes `B.h` ⇒ A → B) is
+    acyclic, so modules stay separately buildable; and no TU
+    includes the same header twice. Machine-checked by
+    `tests/arch11_include_graph_guard.py` (arch-11).
 
 ## Migration order
 
