@@ -932,6 +932,10 @@ BYTE_CAP = 9000
 # provenance comments (rebased over
 # peers), re-pinned below; its new
 # tests sit under cap.
+# api-57 fix restored arch-58
+# provenance clobbered by its API
+# push race; arch20/arch18 pins
+# re-pinned below.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -942,9 +946,9 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (863, 32384),
     "tests/arch16_header_size_ratchet_guard.py": (813, 30189),
     "tests/arch17_component_size_ratchet_guard.py": (507, 19780),
-    "tests/arch18_test_size_ratchet_guard.py": (1098, 40910),
-    "tests/arch18_test_size_ratchet_guard.py": (1098, 40910),
-    "tests/arch20_automation_size_ratchet_guard.py": (935, 34184),
+    "tests/arch18_test_size_ratchet_guard.py": (1102, 41025),
+    "tests/arch18_test_size_ratchet_guard.py": (1102, 41025),
+    "tests/arch20_automation_size_ratchet_guard.py": (939, 34332),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
