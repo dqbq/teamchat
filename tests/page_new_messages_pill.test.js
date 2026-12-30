@@ -157,9 +157,13 @@ assert(page.includes('renderPill();if(near)log.scrollTop=log.scrollHeight'),
 assert(page.includes(
   "body.value='';clearReply();forceScroll=1;load();"),
   'own send must autoscroll (decideScroll ownMessage)');
+// ui-07 (ee69bf7) prepended draft save/restore to pick();
+// pill clear after title intact. Pin new exact prefix.
 assert(page.includes(
-  'function pick(n){room=n;title.textContent=n;' +
-  'unseenNew=0;renderPill();load();'),
+  'function pick(n){if(n!=room){' +
+  'if(body.value)drafts[room]=body.value;else delete drafts[room];' +
+  "room=n;body.value=drafts[room]||'';clearReply()}" +
+  'title.textContent=n;unseenNew=0;renderPill();load();'),
   'room switch must clear the old room pill immediately');
 assert(page.includes(
   "log.addEventListener('scroll',()=>{if(unseenNew&&" +
