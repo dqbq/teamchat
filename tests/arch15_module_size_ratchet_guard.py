@@ -379,6 +379,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_forwarded_email_security44.c
 # (176/4865) for X-Forwarded-Email
 # refusal.
+# api-45 added
+# src/api/http2_settings_api45.c
+# (107/3200) for the declared
+# HTTP2-Settings judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -393,6 +397,7 @@ BUDGETS = {
     "src/api/signature_api42.c": (81, 2315),
     "src/api/repr_digest_api43.c": (78, 2205),
     "src/api/want_repr_digest_api44.c": (146, 4234),
+    "src/api/http2_settings_api45.c": (107, 3200),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

@@ -104,6 +104,7 @@
 #include "src/api/signature_api42.h"
 #include "src/api/repr_digest_api43.h"
 #include "src/api/want_repr_digest_api44.h"
+#include "src/api/http2_settings_api45.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1887,6 +1888,15 @@ int main(int argc,char **argv){
     int want_repr_digest_bad=
         tc_api_want_repr_digest_bad_api44(
             buf,(size_t)n);
+    /* HTTP2-Settings verdict (api-45,
+       src/api/http2_settings_api45):
+       pure header-byte judgement;
+       dispatch arm after Want-Repr-
+       Digest scopes it to known
+       routes, 400 before handler. */
+    int http2_settings_bad=
+        tc_api_http2_settings_bad_api45(
+            buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
        x_forwarded_email_security44):
@@ -3479,6 +3489,36 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported want-repr-digest\n");
+    /* Declared HTTP2-Settings refusal
+       (api-45, src/api/http2_settings_api45):
+       HTTP2-Settings (RFC 9113 3.2), left
+       inert by api-32, declares h2c SETTINGS
+       this origin never applies -- yet it
+       was silently ignored. Refuse 400
+       before the handler, refused POST
+       lands nothing; absent/empty/invalid
+       as before, unknown routes 404. */
+    else if(http2_settings_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported http2-settings\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):

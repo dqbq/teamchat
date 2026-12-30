@@ -339,6 +339,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_forwarded_email_security44.h
 # (117/3465) for the X-Forwarded-Email
 # declaration + doc.
+# api-45 added
+# src/api/http2_settings_api45.h
+# (66/2066) for the HTTP2-Settings
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -353,6 +357,7 @@ BUDGETS = {
     "src/api/signature_api42.h": (99, 2842),
     "src/api/repr_digest_api43.h": (56, 1616),
     "src/api/want_repr_digest_api44.h": (69, 2190),
+    "src/api/http2_settings_api45.h": (66, 2066),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

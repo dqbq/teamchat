@@ -597,12 +597,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # x_forwarded_email_security44 include +
 # verdict + 400 arm, logic in
 # src/security (rebased over peers).
+# api-45 raised teamserver.c to
+# 3937/225560 for its
+# http2_settings_api45 include +
+# verdict + 400 arm, logic in
+# src/api (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1572, 73419, 500),
-    "teamserver.c": (3897, 223874, 900),
-    "teamserver.c": (3897, 223874, 900),
+    "teamserver.c": (3937, 225560, 900),
+    "teamserver.c": (3937, 225560, 900),
 }
 
 # How far an entry may shrink below budget before the budget

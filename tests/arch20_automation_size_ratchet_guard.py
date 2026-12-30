@@ -417,7 +417,11 @@ BYTE_CAP = 3000
 # for x_forwarded_email_security44 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1193, 66253)}
+# api-45 NAMED RAISE -> 1198/66557 for
+# http2_settings_api45 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1198, 66557)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
