@@ -871,14 +871,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # include + verdict + 400 arm,
 # logic in src/security (rebased
 # over peers).
+# api-57 raised teamserver.c to
+# 5202/274917 for its
+# position_api57 include +
+# verdict + 400 arm, logic in
+# src/api (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1847, 84633, 500),
-    "teamserver.c": (5157, 273241, 900),
-    "teamserver.c": (5157, 273241, 900),
-    "teamserver.c": (5157, 273241, 900),
-    "teamserver.c": (5157, 273241, 900),
+    "teamserver.c": (5202, 274917, 900),
+    "teamserver.c": (5202, 274917, 900),
+    "teamserver.c": (5202, 274917, 900),
+    "teamserver.c": (5202, 274917, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -702,11 +702,11 @@ BYTE_CAP = 3000
 # link + test wiring (rebased
 # over peers): split still
 # owed to leader.
-# arch-58 NAMED RAISE -> 1469/82533 for
-# workflow permissions-exact boundary
-# guard wiring (rebased over peers):
+BUDGETS = {"run.sh": (1471, 82664)}
+# api-57 NAMED RAISE -> 1471/82664 for
+# position_api57 link + test
+# wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1469, 82533)}
 # api-56 NAMED RAISE -> 1440/80942 for
 # apply_to_redirect_ref_api56 link +
 # test wiring (rebased over peers):

@@ -484,6 +484,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (125/3619) for the
 # X-Forwarded-Roles declaration
 # + doc.
+# api-57 added
+# src/api/position_api57.h
+# (64/1856) for the Position
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -509,6 +513,7 @@ BUDGETS = {
     "src/api/overwrite_api54.h": (58, 1678),
     "src/api/destination_api55.h": (59, 1742),
     "src/api/apply_to_redirect_ref_api56.h": (62, 1860),
+    "src/api/position_api57.h": (64, 1856),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

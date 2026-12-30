@@ -536,6 +536,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_forwarded_roles_security56.c
 # (138/3774) for the
 # X-Forwarded-Roles refusal.
+# api-57 added
+# src/api/position_api57.c
+# (138/3759) for the declared
+# Position judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -561,6 +565,7 @@ BUDGETS = {
     "src/api/overwrite_api54.c": (83, 2339),
     "src/api/destination_api55.c": (129, 3585),
     "src/api/apply_to_redirect_ref_api56.c": (87, 2502),
+    "src/api/position_api57.c": (138, 3759),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),
