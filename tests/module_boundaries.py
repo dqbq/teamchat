@@ -77,12 +77,19 @@ forbid("include/teamchat.h", read("include/teamchat.h"), ["getenv"])
 # snprintf/vsnprintf into caller buffers legal while forbidding
 # real stdio/process calls in every src layer. Same-line only:
 # \s* crossed a newline and matched the comment "early exit\n# (owner_token.c)" in consttime.h - a false positive (CI red).
+# Comments are stripped before scanning: prose like "plain socket
+# (a proxy...)" in request_line.h is not a call (CI red again).
+# Limit: a string literal containing /* or // could hide a call
+# after it on that span; no src string does today.
 _stdio_process = re.compile(
     r"\b(printf|fprintf|puts|fputs|putchar|perror|exit|_exit|"
     r"abort|system|popen|fork|socket|fopen)[ \t]*\(|\b(stdout|stderr)\b")
+def _strip_c_comments(text):
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"//[^\n]*", "", text)
 for _layer in ("api", "core", "db", "loss", "security"):
     for _m in sorted(set(_stdio_process.findall(
-            glob_text(f"src/{_layer}/*")))):
+            _strip_c_comments(glob_text(f"src/{_layer}/*"))))):
         _name = _m[0] or _m[1]
         fails.append(f"src/{_layer} must not use {_name} "
                      "(entry points own stdio/process)")
