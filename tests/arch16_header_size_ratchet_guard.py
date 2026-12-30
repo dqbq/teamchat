@@ -522,6 +522,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/schedule_reply_api59.h
 # (63/1898) for the Schedule-
 # Reply declaration + doc.
+# api-60 added
+# src/api/if_schedule_tag_match_api60.h
+# (63/1914) for the If-Schedule-
+# Tag-Match declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -550,6 +554,7 @@ BUDGETS = {
     "src/api/position_api57.h": (64, 1856),
     "src/api/ordering_type_api58.h": (63, 1844),
     "src/api/schedule_reply_api59.h": (63, 1898),
+    "src/api/if_schedule_tag_match_api60.h": (63, 1914),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

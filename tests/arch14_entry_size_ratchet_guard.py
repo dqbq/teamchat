@@ -942,30 +942,36 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # logic in src/ui/components/
 # quote-agent-title-ui60.js
 # (rebased over peers).
+# api-60 raised teamserver.c to
+# 5491/285809 for its
+# if_schedule_tag_match_api60
+# include + verdict + dispatch
+# arm, logic in src/api
+# (rebased over peers).
 BUDGETS = {
     "teamchat.c": (1911, 87337, 500),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
-    "teamserver.c": (5445, 284004, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5491, 285809, 900),
 }
 
 # How far an entry may shrink below budget before the budget
