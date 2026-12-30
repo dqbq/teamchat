@@ -493,6 +493,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (163/4667) for the
 # unassigned-format-text declaration
 # + doc.
+# db-81 added
+# src/db/shorthand_format_text_guard_db81.h
+# (167/4707) for the
+# shorthand-format-text declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -780,6 +785,7 @@ BUDGETS = {
     "src/db/grapheme_joiner_text_guard_db75.h": (161, 4554),
     "src/db/specials_unassigned_text_guard_db79.h": (152, 4452),
     "src/db/unassigned_format_text_guard_db80.h": (163, 4667),
+    "src/db/shorthand_format_text_guard_db81.h": (167, 4707),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

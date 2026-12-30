@@ -558,6 +558,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (234/7111), its own one-concern
 # module for unassigned-format-text
 # refusal (stored U+2065 in TEXT).
+# db-81 added
+# src/db/shorthand_format_text_guard_db81.c
+# (234/7085), its own one-concern
+# module for shorthand-format-text
+# refusal (stored U+1BCA0-U+1BCA3 in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -836,6 +841,7 @@ BUDGETS = {
     "src/db/grapheme_joiner_text_guard_db75.c": (228, 6856),
     "src/db/specials_unassigned_text_guard_db79.c": (237, 7294),
     "src/db/unassigned_format_text_guard_db80.c": (234, 7111),
+    "src/db/shorthand_format_text_guard_db81.c": (234, 7085),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
