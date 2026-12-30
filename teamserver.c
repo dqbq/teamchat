@@ -28,6 +28,7 @@
 #include "src/security/header_fold.h"
 #include "src/security/header_name_pad.h"
 #include "src/security/header_field_line.h"
+#include "src/security/header_name_token.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -951,6 +952,16 @@ int main(int argc,char **argv){
     else if(tc_security_header_field_line_bad(buf,(size_t)n))
       send_resp_status(c,400,"Bad Request","text/plain",
                        "invalid header field line\n");
+    /* Non-token field-name refusal (security-06, src/security/
+       header_name_token): a field name carrying non-tchar
+       bytes ("Bad Name: x", "X@Y: x") is silently skipped
+       here and read differently by a proxy. Refuse 400
+       before any handler, on any route. Scanned by byte
+       count (n); value bytes, the request line and body are
+       not scanned. */
+    else if(tc_security_header_name_token_bad(buf,(size_t)n))
+      send_resp_status(c,400,"Bad Request","text/plain",
+                       "invalid header field name\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"Bad Request","text/plain",
                        "transfer-encoding not supported\n");
