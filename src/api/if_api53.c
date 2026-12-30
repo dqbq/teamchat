@@ -39,7 +39,7 @@ static int bytes_ieq(const char *buf, size_t at,
 static int token_ok(const char *buf, size_t lo,
                     size_t hi, char close) {
   size_t i;
-  if (hi <= lo + 1 || buf[hi - 1] != close)
+  if (hi < lo + 3 || buf[hi - 1] != close)
     return 0;
   for (i = lo + 1; i + 1 < hi; i++)
     if (is_ows(buf[i]) || buf[i] == buf[lo])

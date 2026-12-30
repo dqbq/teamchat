@@ -491,7 +491,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # refusal.
 # api-53 added
 # src/api/if_api53.c
-# (133/3590) for the declared
+# (133/3589) for the declared
 # If judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -514,7 +514,7 @@ BUDGETS = {
     "src/api/lock_token_api50.c": (130, 3649),
     "src/api/depth_api51.c": (82, 2310),
     "src/api/timeout_api52.c": (100, 2820),
-    "src/api/if_api53.c": (133, 3590),
+    "src/api/if_api53.c": (133, 3589),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),
