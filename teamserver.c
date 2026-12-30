@@ -633,9 +633,22 @@ static const char *PAGE =
 "<script>let room='__ROOM__',replyTo=0,msgMap={},logRoom='',seenMaxId=0,unseenNew=0,pillRoom='',pillShown=-1,forceScroll=0;" TC_ESCAPE_JS
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();if(t=='not found')return '';return r.ok?t:null}catch(e){return null}}"
 "function skeletonHtml(){let bar='<div class=\"tc-skeleton\" aria-hidden=\"true\"><div class=\"tc-skeleton__bar tc-skeleton__bar--author\"></div><div class=\"tc-skeleton__bar tc-skeleton__bar--line\"></div><div class=\"tc-skeleton__bar tc-skeleton__bar--line-short\"></div></div>';return '<div class=\"tc-empty-state tc-empty-state--loading\" data-state=\"loading\" aria-busy=\"true\"><svg class=\"tc-empty-state__icon tc-empty-state__icon--spin\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" opacity=\"0.35\"/><path d=\"M20.5 12a8.5 8.5 0 0 0-8.5-8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg><p class=\"tc-empty-state__title\">Loading messages</p><p class=\"tc-empty-state__body\">Please wait a moment.</p></div>'+bar+bar+bar}"
+/* ui-06: panel-refresh (src/ui/components/
+   panel-refresh.js) wired into PAGE side panels.
+   ui-05 kept the log DOM on an unchanged poll,
+   but loadTasks (3s) and loadRooms/loadAgents
+   (15s) still reassigned innerHTML wholesale,
+   wiping a selection copied from an order/task
+   and dropping keyboard focus from a room
+   button. Each panel now renders to a candidate
+   and assigns only when it differs from the
+   last rendered HTML; caches start null so the
+   initial loading markup is always replaced.
+   Polling, markup, escaping and aria untouched. */
+"let lastRoomsHtml=null,lastAgentsHtml=null,lastTasksHtml=null;"
 "async function loadRooms(){let t=await txt('/api/rooms')||'';let ls=t.split('\\n').filter(x=>x);"
-"roomcount.textContent=ls.length;rooms.innerHTML=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
-"return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(l.slice(n.length+1).trim())+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>'}"
+"roomcount.textContent=ls.length;let nextRoomsHtml=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
+"return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(l.slice(n.length+1).trim())+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>';if(nextRoomsHtml!=lastRoomsHtml){lastRoomsHtml=nextRoomsHtml;rooms.innerHTML=nextRoomsHtml}}"
 "function pick(n){room=n;title.textContent=n;unseenNew=0;renderPill();load();loadRooms();loadTasks();updateCount()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
@@ -676,8 +689,8 @@ static const char *PAGE =
 "return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+'<p class=\"tc-msg__body\">'+esc(m.b)+'</p>'+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<div class=\"tc-empty-state tc-empty-state--empty\" data-state=\"empty\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M3 10h6l1.5 2h3L15 10h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><p class=\"tc-empty-state__title\">No messages yet</p><p class=\"tc-empty-state__body\">When something arrives, it will show up here.</p></div>';if(nextLogHtml!=lastLogHtml||log.querySelector('[data-state=loading]')||log.querySelector('[data-state=error]')){lastLogHtml=nextLogHtml;log.innerHTML=nextLogHtml}"
 "renderPill();if(near)log.scrollTop=log.scrollHeight}"
 "async function loadAgents(){let t=await txt('/api/agents')||'';let ls=t.split('\\n').filter(x=>x);"
-"agents.innerHTML=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
-"return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>'}"
+"let nextAgentsHtml=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
+"return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>';if(nextAgentsHtml!=lastAgentsHtml){lastAgentsHtml=nextAgentsHtml;agents.innerHTML=nextAgentsHtml}}"
 "async function loadTasks(){let t=await txt('/api/tasks?room='+encodeURIComponent(room))||'';let ls=t.split('\\n').filter(x=>x);"
 "let ps=ls.map(l=>{let i=l.indexOf(' [');let j=l.indexOf('] ');return (i>0&&j>i)?{a:l.slice(0,i),s:l.slice(i+2,j),x:l.slice(j+2)}:{a:'',s:'',x:l}});"
 "let ord=ps.filter(p=>p.a=='brainGAS'),tsk=ps.filter(p=>p.a!='brainGAS');"
@@ -691,7 +704,7 @@ static const char *PAGE =
 "+'<span class=\"tc-order-card__room\">'+esc(room)+'</span></footer></article>').join('');"
 "let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\"><span class=\"tc-task-row__agent\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
-"tasks.innerHTML=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>'}"
+"let nextTasksHtml=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>';if(nextTasksHtml!=lastTasksHtml){lastTasksHtml=nextTasksHtml;tasks.innerHTML=nextTasksHtml}}"
 "async function send(){if(!body.value||!updateCount())return;senderror.textContent='';let r;try{r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
 "body:payloadText()})}catch(e){senderror.textContent='Not sent - connection failed. Your text is kept; try again.';body.focus();return}"
 "if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';body.focus();return}"
