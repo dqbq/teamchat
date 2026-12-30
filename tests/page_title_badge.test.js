@@ -91,7 +91,7 @@ assert(page.includes(
 assert(page.includes(
   'function pick(n){if(n!=room){') &&
   page.includes('unseenNew=0}title.textContent=n;' +
-  'renderPill();load();'),
+  'title.title=rhTitle(n);renderPill();load();'),
   'pick must still clear unseen on room switch');
 assert(!page.includes('aria-live='),
   'live region added to wholesale re-rendered PAGE');
