@@ -49,6 +49,7 @@
 #include "src/api/post_content_type.h"
 #include "src/api/head_method.h"
 #include "src/api/options_method.h"
+#include "src/api/absolute_form_api17.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1215,6 +1216,19 @@ int main(int argc,char **argv){
     if(n<=0){close(c); if(pid==0)_exit(0); continue;}
     char method[16],target[2048];
     parse_request_line(buf,method,sizeof method,target,sizeof target);
+    /* Absolute-form target (api-17,
+       src/api/absolute_form_api17): a proxy sends
+       "GET http://host/api/rooms" (RFC 9112 3.2.2
+       MUST accept); normalise it to its
+       path-plus-query here, authority dropped and
+       Host left as the authority truth, so every
+       guard and route below sees the origin-form
+       spelling. Near misses stay untouched and
+       keep their 404/405. */
+    { char abs_target[2048];
+      if(tc_api_absolute_form_path_api17(
+             target,abs_target,sizeof abs_target))
+        strcpy(target,abs_target); }
     /* HEAD dispatch (api-13, src/api/head_method):
        HEAD routes exactly as GET (a POST-only route
        still 405s), head_only suppresses every body

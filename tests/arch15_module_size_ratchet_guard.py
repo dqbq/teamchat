@@ -72,8 +72,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/body_framing.c (33/1182), its own
 # one-concern module for bytes-past-Content-Length
 # refusal.
+# api-17 added src/api/absolute_form_api17.c
+# (57/1739), its own one-concern module for the
+# absolute-form target judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
+    "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/allow_header.c": (79, 2379),
     "src/api/content_type.c": (76, 2376),
     "src/api/date_header.c": (64, 2570),

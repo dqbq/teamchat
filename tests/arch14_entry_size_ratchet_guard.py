@@ -106,11 +106,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # design-23 raised teamserver.c to 1722/130667 for
 # the proof-piece spacing refinement PAGE mirror +
 # comment, logic in src/design/proof-main.css.
+# api-17 (rebased over design-23) raised it to
+# 1736/131276 for its absolute_form_api17 include +
+# target-normalise wiring, logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1722, 130667, 900),
+    "teamserver.c": (1736, 131276, 900),
 }
 
 # How far an entry may shrink below budget before the budget

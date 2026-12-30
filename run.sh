@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/db/index_guard.c src/db/pragma_guard.c src/db/notnull_guard.c src/db/unique_guard.c src/db/fk_guard.c src/db/table_guard.c src/db/default_guard.c src/core/core.c src/security/reply_integrity.c src/api/format.c src/api/id_parse.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/security/header_name_pad.c src/security/header_field_line.c src/security/header_name_token.c src/security/request_line.c src/security/host_header.c src/security/expect_header.c src/security/origin_guard.c src/security/body_framing.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c src/api/room_name.c src/api/status_reason.c src/api/allow_header.c src/api/date_header.c src/api/content_type.c src/api/post_content_type.c src/api/head_method.c src/api/options_method.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/security/header_name_pad.c src/security/header_field_line.c src/security/header_name_token.c src/security/request_line.c src/security/host_header.c src/security/expect_header.c src/security/origin_guard.c src/security/body_framing.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c src/api/room_name.c src/api/status_reason.c src/api/allow_header.c src/api/date_header.c src/api/content_type.c src/api/post_content_type.c src/api/head_method.c src/api/options_method.c src/api/absolute_form_api17.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -514,6 +514,15 @@ python3 tests/api15_allow_methods.py
 # Asterisk-form OPTIONS guard (api-16): OPTIONS * answers
 # 200, no body, server-wide Allow; near misses keep 404
 python3 tests/api16_options_asterisk.py
+
+# Absolute-form target guard (api-17): a proxied
+# "GET http://host/api/rooms" dispatches as its
+# origin-form spelling, authority dropped, Host the
+# authority truth; userinfo/other-scheme/fragment
+# near misses keep 404, guards still bite first
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_absolute_form_api17_test tests/api_absolute_form_api17_test.c src/api/absolute_form_api17.c
+/tmp/api_absolute_form_api17_test
+python3 tests/api17_absolute_form.py
 
 # DB backup module (db-02): WAL checkpoint + consistent snapshot
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/backup_test tests/backup_test.c src/db/backup.c -lsqlite3

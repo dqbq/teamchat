@@ -74,9 +74,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-16 (rebased over api-16/db-16) added
 # src/security/body_framing.h (49/2274) for the
 # body-framing refusal declaration + doc.
+# api-17 added src/api/absolute_form_api17.h
+# (39/1809) for the absolute-form declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
+    "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/allow_header.h": (59, 2886),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),
