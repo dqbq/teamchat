@@ -79,6 +79,9 @@ PATTERNS = (
 # grew tokens.css 83/3071 -> 86/3246 for its three
 # tokens (radius-lg/font-xl/shadow-card), re-pinned
 # named-act in the same push.
+# design-23 grew src/design/proof-main.css 186/5644
+# -> 193/6036 for the message-body spacing refinement
+# + comment (proof piece only, owner #1566 gate).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -107,7 +110,7 @@ BUDGETS = {
     "src/design/new-messages-pill.css": (96, 2963),
     "src/design/order-card.css": (166, 4604),
     "src/design/print.css": (108, 2448),
-    "src/design/proof-main.css": (186, 5644),
+    "src/design/proof-main.css": (193, 6036),
     "src/design/reduced-transparency.css": (37, 1585),
     "src/design/reply-context.css": (119, 3256),
     "src/design/room-header.css": (125, 3670),

@@ -151,6 +151,7 @@ node tests/page_reduced_transparency.test.js
 node tests/page_composer_focus.test.js
 node tests/page_badge_forced_colors.test.js
 node tests/page_proof_main.test.js
+node tests/page_proof_main_design23.test.js
 node tests/page_send_guard.test.js
 node tests/page_enter_send.test.js
 node tests/page_send_settle.test.js

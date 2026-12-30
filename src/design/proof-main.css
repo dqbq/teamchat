@@ -20,7 +20,13 @@
    raw hex (page_tokens_badge guard). Wired into PAGE
    as the final layer, after design-21 badge
    forced-colors, so it wins by cascade order without
-   deleting any pinned rule. */
+   deleting any pinned rule. design-23 refinement
+   (leader 1703, opinion 1716): message body gains a
+   space-2 top margin so the agent and id meta line
+   breathes above the body text, owner and engineer
+   alike; numeric contrast guard in the design23 test
+   pins text and rail tokens on the proof surfaces.
+   Still proof piece only, owner verdict gate stands. */
 
 @media screen {
   body {
@@ -122,6 +128,7 @@
     font-size: var(--tc-font-size-sm);
     font-variant-numeric: tabular-nums;
   }
+  .m .tc-msg__body { margin-top: var(--tc-space-2); }
   .tc-msg--owner {
     align-self: stretch;
     max-width: 100%;

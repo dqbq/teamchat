@@ -103,11 +103,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # piece PAGE wiring comment + final visual layer +
 # three token definitions, logic in
 # src/design/proof-main.css (owner #1566).
+# design-23 raised teamserver.c to 1722/130667 for
+# the proof-piece spacing refinement PAGE mirror +
+# comment, logic in src/design/proof-main.css.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1717, 130360, 900),
+    "teamserver.c": (1722, 130667, 900),
 }
 
 # How far an entry may shrink below budget before the budget
