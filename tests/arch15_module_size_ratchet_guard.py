@@ -375,6 +375,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (148/4661), its own one-concern
 # module for unexpected-pk-DESC
 # refusal (pk autoindex desc flag).
+# security-44 added
+# src/security/x_forwarded_email_security44.c
+# (176/4865) for X-Forwarded-Email
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -503,6 +507,7 @@ BUDGETS = {
     "src/security/x_forwarded_user_security41.c": (85, 2388),
     "src/security/remote_user_security42.c": (85, 2358),
     "src/security/remote_groups_security43.c": (86, 2386),
+    "src/security/x_forwarded_email_security44.c": (176, 4865),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

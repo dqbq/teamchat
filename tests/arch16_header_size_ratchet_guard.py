@@ -335,6 +335,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/pk_desc_guard_db44.h
 # (124/3838) for the pk-desc
 # declaration + doc.
+# security-44 added
+# src/security/x_forwarded_email_security44.h
+# (117/3465) for the X-Forwarded-Email
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -464,6 +468,7 @@ BUDGETS = {
     "src/security/x_forwarded_user_security41.h": (99, 2945),
     "src/security/remote_user_security42.h": (103, 2872),
     "src/security/remote_groups_security43.h": (104, 2941),
+    "src/security/x_forwarded_email_security44.h": (117, 3465),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

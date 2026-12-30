@@ -413,7 +413,11 @@ BYTE_CAP = 3000
 # arch-46 NAMED RAISE -> 1185/65735 for anchor
 # boundary guard wiring (rebased over
 # peers): split still owed to leader.
-BUDGETS = {"run.sh": (1185, 65735)}
+# security-44 NAMED RAISE -> 1193/66253
+# for x_forwarded_email_security44 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1193, 66253)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
