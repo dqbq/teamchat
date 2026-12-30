@@ -138,10 +138,15 @@ PATTERNS = (
 # (42/1374): ui-34 component landed
 # without a size budget and blocked CI
 # for every later push.
+# ui-35 added src/ui/components/
+# cancel-reply-title-ui35.js
+# 38/1214, budgeted at its
+# landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
     "src/ui/components/send-button-title-ui34.js": (42, 1374),
+    "src/ui/components/cancel-reply-title-ui35.js": (38, 1214),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

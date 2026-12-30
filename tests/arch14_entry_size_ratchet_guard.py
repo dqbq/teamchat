@@ -389,12 +389,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # sec_websocket_version_api35 include
 # + verdict + 400 arm, logic in src/api
 # (rebased over security-34).
+# ui-35 raised teamserver.c to
+# 3073/191158 for its crTitle
+# PAGE mirror + Cancel title
+# wiring, logic in src/ui.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1378, 65592, 500),
-    "teamserver.c": (3063, 190738, 900),
-    "teamserver.c": (3063, 190738, 900),
+    "teamserver.c": (3073, 191158, 900),
+    "teamserver.c": (3073, 191158, 900),
 }
 
 # How far an entry may shrink below budget before the budget

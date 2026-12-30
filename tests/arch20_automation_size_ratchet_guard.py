@@ -211,7 +211,10 @@ BYTE_CAP = 3000
 # sec_websocket_version_api35 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (987, 53918)}
+# ui-35 NAMED RAISE -> 988/53966 for
+# cancel-reply-title test wiring:
+# split still owed to leader.
+BUDGETS = {"run.sh": (988, 53966)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

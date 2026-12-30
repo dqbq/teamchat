@@ -894,7 +894,7 @@ static const char *PAGE =
 "function pick(n){if(n!=room){if(body.value)drafts[room]=body.value;else delete drafts[room];room=n;body.value=drafts[room]||'';clearReply();unseenNew=0}title.textContent=n;title.title=rhTitle(n);renderPill();load();loadRooms();loadTasks();updateCount()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
-"replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"
+"replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" title=\"'+esc(crTitle(id,a))+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"
 "function clearReply(){replyTo=0;replybar.innerHTML='';updateCount()}"
 /* ui-01: title-badge (src/ui/components/title-badge.js)
    wired into PAGE. The ui-02 pill counts unseen arrivals
@@ -1089,6 +1089,16 @@ static const char *PAGE =
    CSS and layout are unchanged
    (owner #1566). */
 "function sbTitle(s){return s=='ready'?'Send message':s=='over'?'Message too long to send':s=='empty'?'Write a message to send':''}"
+/* ui-35: cancel-reply-title (src/ui/
+   components/cancel-reply-title-
+   ui35.js) wired into PAGE reply
+   bar. crTitle mirrors the pure
+   cancelReplyTitle: target label
+   only, in the Cancel button
+   title, so the visible button,
+   aria-label, CSS and layout are
+   unchanged (owner #1566). */
+"function crTitle(id,a){return id>0&&a?'Cancel reply to message #'+id+' from '+a:''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
