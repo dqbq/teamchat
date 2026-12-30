@@ -85,10 +85,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/fetch_site_security18.c (82/2724), its
 # own one-concern module for Fetch-Metadata
 # cross-site POST refusal.
+# api-18 added src/api/content_encoding_api18.c
+# (88/2720), its own one-concern module for the
+# declared content-coding judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/allow_header.c": (79, 2379),
+    "src/api/content_encoding_api18.c": (88, 2720),
     "src/api/content_type.c": (76, 2376),
     "src/api/date_header.c": (64, 2570),
     "src/api/form.c": (116, 3849),

@@ -85,11 +85,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-18 added
 # src/security/fetch_site_security18.h (57/2463) for
 # the Fetch-Metadata refusal declaration + doc.
+# api-18 added src/api/content_encoding_api18.h
+# (60/2510) for the content-coding declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/allow_header.h": (59, 2886),
+    "src/api/content_encoding_api18.h": (60, 2510),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),
     "src/api/form.h": (51, 2447),

@@ -52,6 +52,7 @@
 #include "src/api/head_method.h"
 #include "src/api/options_method.h"
 #include "src/api/absolute_form_api17.h"
+#include "src/api/content_encoding_api18.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1402,6 +1403,19 @@ int main(int argc,char **argv){
             &&tc_api_post_content_type_bad(buf,(size_t)n))
       send_resp_status(c,415,"text/plain",
                        "unsupported media type\n");
+    /* Declared content-coding refusal (api-18,
+       src/api/content_encoding_api18): a body
+       declared gzip/deflate/br was silently
+       misread as raw form fields; any coding
+       other than a single identity (list, empty
+       or duplicate too) is 415 before the
+       handler, nothing lands; absent and
+       identity post as before. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_api_content_encoding_bad_api18(
+                buf,(size_t)n))
+      send_resp_status(c,415,"text/plain",
+                       "unsupported content-encoding\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
