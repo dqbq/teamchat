@@ -216,6 +216,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (66/2267) for the Proxy-Authorization
 # db-33 added src/db/include_index_guard_db33.h
 # (95/3710) for the INCLUDE-index
+# api-33 added
+# src/api/want_content_digest_api33.h
+# (88/2869) for the Want-Content-Digest
 # declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
@@ -250,6 +253,7 @@ BUDGETS = {
     "src/api/status_reason.h": (23, 1165),
     "src/api/trailer_api31.h": (81, 2699),
     "src/api/upgrade_api32.h": (82, 2701),
+    "src/api/want_content_digest_api33.h": (88, 2869),
     "src/api/wait_params.h": (36, 1582),
     "src/core/core.h": (31, 1707),
     "src/db/autoincrement_guard.h": (78, 3296),

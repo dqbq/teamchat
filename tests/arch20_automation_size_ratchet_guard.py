@@ -192,7 +192,7 @@ BYTE_CAP = 3000
 # security-28 NAMED RAISE 848/45426 -> 855/45879
 # for method_override_security28 link +
 # test wiring: split still owed to leader.
-BUDGETS = {"run.sh": (938, 50898)}
+BUDGETS = {"run.sh": (943, 51235)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
@@ -257,6 +257,10 @@ BUDGETS = {"run.sh": (938, 50898)}
 # proxy_authorization_security32 link +
 # test wiring (rebased over ui-33):
 # split still owed.
+# api-33 NAMED RAISE -> 943/51235 for
+# want_content_digest_api33 link + test
+# wiring (rebased over design-38): split
+# still owed.
 
 # design-38 NAMED RAISE -> 938/50898 for
 # proof literal-value guard wiring

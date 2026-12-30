@@ -363,12 +363,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the include_index_guard_db33 include,
 # include_index_word and doctor wiring,
 # logic in src/db/include_index_guard_db33.c.
+# api-33 raised teamserver.c to
+# 2912/184190 for its
+# want_content_digest_api33 include +
+# verdict + 400 arm, logic in src/api
+# (rebased over db-33).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1349, 64442, 500),
-    "teamserver.c": (2866, 182290, 900),
-    "teamserver.c": (2866, 182290, 900),
+    "teamserver.c": (2912, 184190, 900),
+    "teamserver.c": (2912, 184190, 900),
 }
 
 # How far an entry may shrink below budget before the budget

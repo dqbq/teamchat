@@ -238,6 +238,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (162/5656), its own one-concern module
 # for unexpected INCLUDE-index refusal
 # (index_xinfo non-key cid).
+# api-33 added
+# src/api/want_content_digest_api33.c
+# (146/4249) for the declared
+# Want-Content-Digest judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -267,6 +271,7 @@ BUDGETS = {
     "src/api/range_api30.c": (160, 5098),
     "src/api/trailer_api31.c": (112, 3082),
     "src/api/upgrade_api32.c": (136, 3701),
+    "src/api/want_content_digest_api33.c": (146, 4249),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
     "src/api/status_reason.c": (20, 641),
