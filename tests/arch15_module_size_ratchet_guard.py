@@ -580,6 +580,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/if_schedule_tag_match_api60.c
 # (104/2930) for the declared
 # If-Schedule-Tag-Match judgement.
+# security-59 added
+# src/security/x_forwarded_subject_security59.c
+# (129/3522) for the
+# X-Forwarded-Subject refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -752,6 +756,7 @@ BUDGETS = {
     "src/security/x_forwarded_roles_security56.c": (138, 3774),
     "src/security/x_forwarded_access_token_security57.c": (127, 3572),
     "src/security/x_forwarded_id_token_security58.c": (131, 3613),
+    "src/security/x_forwarded_subject_security59.c": (129, 3522),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

@@ -526,6 +526,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/if_schedule_tag_match_api60.h
 # (63/1914) for the If-Schedule-
 # Tag-Match declaration + doc.
+# security-59 added
+# src/security/x_forwarded_subject_security59.h
+# (153/4389) for the
+# X-Forwarded-Subject
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -699,6 +704,7 @@ BUDGETS = {
     "src/security/x_forwarded_roles_security56.h": (125, 3619),
     "src/security/x_forwarded_access_token_security57.h": (141, 4176),
     "src/security/x_forwarded_id_token_security58.h": (147, 4330),
+    "src/security/x_forwarded_subject_security59.h": (153, 4389),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

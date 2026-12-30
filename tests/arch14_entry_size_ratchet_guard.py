@@ -935,6 +935,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # to 1911/87337 (null_default line
 # drops messages_reply_to;
 # NULL reply_to is db-13 legacy).
+# security-59 raised teamserver.c to
+# 5549/287966 for its
+# x_forwarded_subject_
+# security59 include + verdict +
+# 400 arm, logic in src/security
+# (rebased over peers).
 # ui-60 raised teamserver.c to
 # 5445/284004 for its quote-
 # agent-title helper + quote
@@ -950,28 +956,28 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (rebased over peers).
 BUDGETS = {
     "teamchat.c": (1911, 87337, 500),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
-    "teamserver.c": (5491, 285809, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
+    "teamserver.c": (5549, 287966, 900),
 }
 
 # How far an entry may shrink below budget before the budget
