@@ -519,6 +519,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/destination_api55.c
 # (129/3585) for the declared
 # Destination judgement.
+# api-56 added
+# src/api/apply_to_redirect_ref_api56.c
+# (87/2502) for the declared
+# Apply-To-Redirect-Ref judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -543,6 +547,7 @@ BUDGETS = {
     "src/api/if_api53.c": (133, 3589),
     "src/api/overwrite_api54.c": (83, 2339),
     "src/api/destination_api55.c": (129, 3585),
+    "src/api/apply_to_redirect_ref_api56.c": (87, 2502),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

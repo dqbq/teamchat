@@ -678,7 +678,11 @@ BYTE_CAP = 3000
 # proof border-triple morphology
 # guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1435, 80569)}
+BUDGETS = {"run.sh": (1440, 80942)}
+# api-56 NAMED RAISE -> 1440/80942 for
+# apply_to_redirect_ref_api56 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

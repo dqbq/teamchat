@@ -839,13 +839,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # span title wiring, logic in
 # src/ui/components/task-panel-
 # empty-title-ui56.js (rebased
+# api-56 raised teamserver.c to
+# 5039/268706 for its
+# apply_to_redirect_ref_api56
+# include + verdict + 400 arm,
+# logic in src/api (rebased
 # over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1825, 83704, 500),
-    "teamserver.c": (4993, 266892, 900),
-    "teamserver.c": (4993, 266892, 900),
+    "teamserver.c": (5039, 268706, 900),
+    "teamserver.c": (5039, 268706, 900),
+    "teamserver.c": (5039, 268706, 900),
+    "teamserver.c": (5039, 268706, 900),
 }
 
 # How far an entry may shrink below budget before the budget

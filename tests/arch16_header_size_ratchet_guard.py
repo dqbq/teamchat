@@ -466,6 +466,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/destination_api55.h
 # (59/1742) for the Destination
 # declaration + doc.
+# api-56 added
+# src/api/apply_to_redirect_ref_api56.h
+# (62/1860) for the Apply-To-
+# Redirect-Ref declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -490,6 +494,7 @@ BUDGETS = {
     "src/api/if_api53.h": (59, 1729),
     "src/api/overwrite_api54.h": (58, 1678),
     "src/api/destination_api55.h": (59, 1742),
+    "src/api/apply_to_redirect_ref_api56.h": (62, 1860),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
