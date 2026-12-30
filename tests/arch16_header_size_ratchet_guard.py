@@ -107,6 +107,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-21 added src/api/if_none_match_api21.h
 # (59/2225) for the If-None-Match declaration
 # + doc.
+# security-21 added
+# src/security/fetch_user_security21.h (56/2286)
+# for the Fetch-User refusal declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -156,6 +159,7 @@ BUDGETS = {
     "src/security/fetch_dest_security20.h": (59, 2428),
     "src/security/fetch_mode_security19.h": (58, 2440),
     "src/security/fetch_site_security18.h": (57, 2463),
+    "src/security/fetch_user_security21.h": (56, 2286),
     "src/security/header_bytes.h": (45, 2194),
     "src/security/header_field_line.h": (47, 2337),
     "src/security/header_fold.h": (40, 1939),

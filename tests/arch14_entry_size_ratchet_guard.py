@@ -174,11 +174,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # teamserver.c to 1993/145067 for its
 # if_none_match_api21 include + verdict +
 # 304/412/400 arm, logic in src/api.
+# security-21 (rebased over api-21) raised
+# teamserver.c 1993/145067 -> 2012/146007 for
+# the fetch_user_security21 include + 403
+# dispatch arm, logic in src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1057, 51923, 500),
-    "teamserver.c": (1993, 145067, 900),
+    "teamserver.c": (2012, 146007, 900),
 }
 
 # How far an entry may shrink below budget before the budget

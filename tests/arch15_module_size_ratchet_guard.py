@@ -112,6 +112,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (136/4037) for the declared-If-None-Match
 # judgement and grew status_reason.c to 19/601
 # for 304.
+# security-21 added
+# src/security/fetch_user_security21.c (81/2615),
+# its own one-concern module for Fetch-Metadata
+# user-activation POST refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -160,6 +164,7 @@ BUDGETS = {
     "src/security/fetch_dest_security20.c": (81, 2643),
     "src/security/fetch_mode_security19.c": (84, 2755),
     "src/security/fetch_site_security18.c": (82, 2724),
+    "src/security/fetch_user_security21.c": (81, 2615),
     "src/security/header_bytes.c": (40, 1266),
     "src/security/header_field_line.c": (47, 1663),
     "src/security/header_fold.c": (40, 1426),

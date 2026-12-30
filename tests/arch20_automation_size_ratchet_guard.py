@@ -75,7 +75,11 @@ BYTE_CAP = 3000
 # to leader.
 # arch-23 NAMED RAISE 718/37556 -> 720/37669 for
 # workflow-permissions guard wiring: split owed.
-BUDGETS = {"run.sh": (720, 37669)}
+# security-21 NAMED RAISE 720/37669 ->
+# 726/38065 for fetch_user_security21 link
+# + test wiring (rebased over arch-23): split
+# still owed to leader.
+BUDGETS = {"run.sh": (726, 38065)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
