@@ -242,6 +242,11 @@ python3 tests/arch05_entrypoint_symbol_guard.py
 # an unwired test/module would go green in CI without ever running
 python3 tests/arch06_run_wiring_guard.py
 
+# Entry SQL ratchet guard (arch-07): root teamchat.c/teamserver.c
+# hold exactly the allowlisted SQL literals; new raw SQL there
+# fails CI (extract behind facade/module), stale entries fail too
+python3 tests/arch07_entry_sql_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
