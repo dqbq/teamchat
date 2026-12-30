@@ -999,7 +999,15 @@ static int write_all(int c,const char *buf,size_t len){
    guard rejects included; the interim 100 Continue
    in read_request is the sole write outside it and
    carries no content. Guarded by
-   tests/security14_response_headers.py. */
+   tests/security14_response_headers.py. security-15:
+   no silent no-response path here -- every header
+   input is bounded (date/ctype buffers, allow[40]
+   or NULL extra, fixed security block; worst header
+   ~1KB), so the block formats into a stack buffer
+   instead of malloc, and a format/truncation failure
+   retries through this same formatter as a truthful
+   500 rather than returning a bare close. Guarded by
+   tests/security15_silent_response.py. */
 static void send_resp_status_extra(int c,int status,
                                    const char *type,const char *body,
                                    const char *extra){
@@ -1010,13 +1018,13 @@ static void send_resp_status_extra(int c,int status,
   tc_api_date_header((long long)time(NULL),date,sizeof date);
   tc_api_content_type_header(type,ctype,sizeof ctype);
   if(!extra) extra="";
-  int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\n%s%sContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,ctype,blen,extra,tc_security_headers());
-  if(hn<0) return;
-  char *h=malloc((size_t)hn+1); if(!h) return;
-  snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\n%s%sContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,ctype,blen,extra,tc_security_headers());
-  if(write_all(c,h,(size_t)hn)==0&&!head_only)
-    write_all(c,body,blen);
-  free(h); }
+  char h[2048];
+  int hn=snprintf(h,sizeof h,"HTTP/1.1 %d %s\r\n%s%sContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,ctype,blen,extra,tc_security_headers());
+  if(hn<0||hn>=(int)sizeof h){
+    body="internal error"; blen=strlen(body);
+    hn=snprintf(h,sizeof h,"HTTP/1.1 %d %s\r\n%s%sContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",500,tc_api_status_reason(500),date,ctype,blen,"",tc_security_headers()); }
+  if(hn>=0&&hn<(int)sizeof h&&write_all(c,h,(size_t)hn)==0&&!head_only)
+    write_all(c,body,blen); }
 static void send_resp_status(int c,int status,
                              const char *type,const char *body){
   send_resp_status_extra(c,status,type,body,NULL); }

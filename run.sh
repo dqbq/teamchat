@@ -250,6 +250,10 @@ python3 tests/security13_cross_origin_policy.py
 # exactly one full header set on success, routing errors
 # and early guard rejects (400/403/405/415/417, HEAD 404)
 python3 tests/security14_response_headers.py
+# Silent no-response audit (security-15): send formatter has
+# no malloc/bare return, stack header buffer with truthful
+# 500 fallback; live replies complete with exact lengths
+python3 tests/security15_silent_response.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py
