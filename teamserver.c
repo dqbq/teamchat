@@ -526,6 +526,31 @@ static const char *PAGE =
 "::selection{background:var(--tc-accent);color:var(--tc-bg)}"
 "input{caret-color:var(--tc-accent)}"
 "@media(forced-colors:active){::selection{background:Highlight;color:HighlightText}input{caret-color:Highlight}}"
+/* design-03: global :focus-visible + forced-colors base
+   layer wired into PAGE (leader #1139, opinion #1147).
+   accessibility.css staged the global ring; the skip-link
+   slice left it staged, so focusables without a component
+   class had no token ring, and the raw PAGE base surfaces
+   (body/header/.card/.room/.m/input/button.send/.item)
+   had no forced-colors mapping. Token-only ring (component
+   .tc-*:focus-visible rules still win on specificity);
+   forced-colors hands base surfaces to system colours,
+   current room and order messages keep a Highlight cue
+   that is not colour-alone in normal mode either. No
+   markup, behaviour or polling change; tc-sr-only and
+   tc-tap-target stay staged for their own slices. */
+":focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:2px}"
+"@media(forced-colors:active){:focus-visible{outline-color:Highlight}"
+"body,header,.card{background:Canvas;color:CanvasText}"
+"header,.card{border-color:CanvasText}"
+".room{background:Canvas;color:CanvasText}"
+".room.on{outline:2px solid Highlight;outline-offset:-2px}"
+"input{background:Field;border-color:ButtonText;color:FieldText}"
+"button.send{background:ButtonFace;border:1px solid ButtonText;color:ButtonText}"
+".m,.item,.tc-order-card{background:Canvas;border-color:CanvasText;color:CanvasText}"
+".m.me{border-color:CanvasText}"
+".m.ord{border-inline-start:6px solid Highlight}"
+"a{color:LinkText}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
