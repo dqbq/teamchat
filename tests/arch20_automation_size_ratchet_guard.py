@@ -560,7 +560,11 @@ BYTE_CAP = 3000
 # proof embedded-identifier guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1327, 74465)}
+# db-51 NAMED RAISE -> 1331/74742 for
+# nul_text_guard_db51 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1331, 74742)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
