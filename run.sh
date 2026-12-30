@@ -351,3 +351,8 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_unique_guard_test tests/db_unique_guard
 # read-only (CURRENT_TIMESTAMP/'assigned'/reply_to 0, no-default WRONG)
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_default_guard_test tests/db_default_guard_test.c src/db/default_guard.c -lsqlite3
 /tmp/db_default_guard_test
+# DB not-null guard module (db-05): payload NOT NULL declarations
+# exact, read-only (role/topic/task/body; name pair is unique
+# guard's, members PK reports notnull=0 under db.c itself)
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_notnull_guard_test tests/db_notnull_guard_test.c src/db/notnull_guard.c -lsqlite3
+/tmp/db_notnull_guard_test
