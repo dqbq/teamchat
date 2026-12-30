@@ -44,6 +44,7 @@
 #include "src/db/unique_guard.h"
 #include "src/db/fk_guard.h"
 #include "src/db/table_guard.h"
+#include "src/db/default_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -203,6 +204,11 @@ static const char *fk_word(int v){
 static const char *table_word(int v){
   return v==TC_DB_TABLE_PRESENT?"present"
        : v==TC_DB_TABLE_WRONG?"wrong":"missing";
+}
+/* db-11: doctor default verdict word, same spelling. */
+static const char *default_word(int v){
+  return v==TC_DB_DEFAULT_PRESENT?"present"
+       : v==TC_DB_DEFAULT_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -401,16 +407,27 @@ int main(int argc,char **argv){
         above, which each check one facet) could still read
         healthy until a query selecting a missing column failed
         as scattered storage errors; doctor must name the table
-        instead. */
+        instead. db-11: the default guard (db-04) joins them --
+        it was likewise module-tested only, and the table guard
+        checks column name/type/pk but not declared defaults, so
+        a pre-existing table missing a DEFAULT db.c relies on
+        (created CURRENT_TIMESTAMP, tasks.status 'assigned',
+        messages.reply_to 0) is kept forever by CREATE TABLE IF
+        NOT EXISTS and inserts NULL timestamps/status/reply_to
+        while every guard above reads clean; doctor must name
+        the column instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
+    tc_db_default_guard dflt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
        ||tc_db_unique_guard_check(db,&uq)!=TC_DB_UNIQUE_GUARD_OK
        ||tc_db_fk_guard_check(db,&fk)!=TC_DB_FK_GUARD_OK
-       ||tc_db_table_guard_check(db,&tbl)!=TC_DB_TABLE_GUARD_OK){
+       ||tc_db_table_guard_check(db,&tbl)!=TC_DB_TABLE_GUARD_OK
+       ||tc_db_default_guard_check(db,&dflt)
+           !=TC_DB_DEFAULT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -420,11 +437,12 @@ int main(int argc,char **argv){
     long unique_problems=tc_db_unique_guard_problems(&uq);
     long fk_problems=tc_db_fk_guard_problems(&fk);
     long table_problems=tc_db_table_guard_problems(&tbl);
+    long default_problems=tc_db_default_guard_problems(&dflt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
                 &&unique_problems==0&&fk_problems==0
-                &&table_problems==0;
+                &&table_problems==0&&default_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -463,6 +481,15 @@ int main(int argc,char **argv){
            table_word(tbl.agents),table_word(tbl.rooms),
            table_word(tbl.members),table_word(tbl.tasks),
            table_word(tbl.messages),table_problems);
+    printf("doctor: defaults agents_created=%s rooms_created=%s "
+           "tasks_status=%s tasks_created=%s messages_created=%s "
+           "messages_reply_to=%s default_problems=%ld\n",
+           default_word(dflt.agents_created),
+           default_word(dflt.rooms_created),
+           default_word(dflt.tasks_status),
+           default_word(dflt.tasks_created),
+           default_word(dflt.messages_created),
+           default_word(dflt.messages_reply_to),default_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
