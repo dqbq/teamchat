@@ -37,7 +37,11 @@ assert(page.includes('<div class=tc-room-header>' +
   "<div id=log><div class='tc-empty-state " +
   "tc-empty-state--loading' data-state=loading aria-busy=true>"),
   'room header title markup missing');
-assert(page.includes('function pick(n){room=n;title.textContent=n;'),
+// ui-07 composer-draft seam: pick() now saves/restores the
+// per-room draft and clears reply before the title update;
+// title behaviour itself is unchanged and still pinned.
+assert(page.includes('function pick(n){if(n!=room){') &&
+       page.includes('}title.textContent=n;unseenNew=0;'),
   'pick() title behaviour changed');
 // meta/actions stay staged, not half-wired with fake data
 for (const cls of ['tc-room-header__meta', 'tc-room-header__actions']) {

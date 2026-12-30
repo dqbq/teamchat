@@ -86,8 +86,11 @@ assert(page.includes(
   'renderPill early return must stay intact');
 // room switch still clears unseen before load, so the
 // next title refresh drops the old room badge
+// ui-07 composer-draft seam: draft save/restore + reply
+// clear now precede the title/unseen reset in pick().
 assert(page.includes(
-  'function pick(n){room=n;title.textContent=n;' +
+  'function pick(n){if(n!=room){') &&
+  page.includes('}title.textContent=n;' +
   'unseenNew=0;renderPill();load();'),
   'pick must still clear unseen on room switch');
 assert(!page.includes('aria-live='),
