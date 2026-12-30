@@ -52,8 +52,8 @@ assert(page.includes(
   "&&x.trim()?'Task section: '+x.trim():''}"),
   'PAGE tshTitle must mirror the module');
 assert(page.includes(
-  "'<h4 class=\"tc-task-panel__title\" title=\"'" +
-  "+esc(tshTitle(title))+'\">'+title+'</h4>'"),
+  "<h4 class=\"tc-task-panel__title\" title=\"'" +
+  "+esc(tshTitle(title))+'\">'+title+'</h4>"),
   'section heading must carry tshTitle title beside its text');
 assert(!page.includes('.tc-task-section-heading-title'),
   'new visible task-section-heading-title styling added');
