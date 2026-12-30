@@ -84,7 +84,10 @@ BYTE_CAP = 3000
 # ui-22 NAMED RAISE -> 728/38135 for
 # page_reply_title_ui22 test wiring (rebased
 # over design-28/security-22): split owed.
-BUDGETS = {"run.sh": (728, 38135)}
+# arch-24 NAMED RAISE -> 730/38263 for
+# checkout-credentials guard wiring (rebased
+# over design-28/security-22/ui-22): split owed.
+BUDGETS = {"run.sh": (730, 38263)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
