@@ -44,6 +44,7 @@
 #include "src/api/status_reason.h"
 #include "src/api/allow_header.h"
 #include "src/api/date_header.h"
+#include "src/api/content_type.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
@@ -896,19 +897,25 @@ static int write_all(int c,const char *buf,size_t len){
    every response also carries Date (RFC 9110 6.6.1 MUST,
    src/api/date_header) from the entry point's clock; a
    clock the module refuses formats as an empty line slot,
-   never a guessed date. */
+   never a guessed date. api-11: Content-Type likewise
+   comes from src/api/content_type, which validates the
+   caller's media type against the strict grammar and
+   fails closed to text/plain, so no caller value can
+   inject a header line through this formatter. */
 static void send_resp_status_extra(int c,int status,
                                    const char *type,const char *body,
                                    const char *extra){
   const char *reason=tc_api_status_reason(status);
   size_t blen=strlen(body);
   char date[48];
+  char ctype[96];
   tc_api_date_header((long long)time(NULL),date,sizeof date);
+  tc_api_content_type_header(type,ctype,sizeof ctype);
   if(!extra) extra="";
-  int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\n%sContent-Type: %s\r\nContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,type,blen,extra,tc_security_headers());
+  int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\n%s%sContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,ctype,blen,extra,tc_security_headers());
   if(hn<0) return;
   char *h=malloc((size_t)hn+1); if(!h) return;
-  snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\n%sContent-Type: %s\r\nContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,type,blen,extra,tc_security_headers());
+  snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\n%s%sContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,ctype,blen,extra,tc_security_headers());
   if(write_all(c,h,(size_t)hn)==0) write_all(c,body,blen);
   free(h); }
 static void send_resp_status(int c,int status,
