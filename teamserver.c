@@ -436,6 +436,18 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-new-messages-pill{max-width:calc(100vw - var(--tc-space-6))}}"
 "@media(prefers-reduced-motion:reduce){.tc-new-messages-pill{transition:none}}"
 "@media(forced-colors:active){.tc-new-messages-pill{background:Canvas;border-color:ButtonText;color:CanvasText}.tc-new-messages-pill__count{background:Canvas;border-color:Highlight;color:CanvasText}.tc-new-messages-pill:focus-visible{outline-color:Highlight}}"
+/* ui-03: send-result (src/ui/components/send-result.js)
+   wired into PAGE send(). It used to clear the composer
+   after any HTTP response, so a 403/413/500 silently ate
+   the message, and a network failure threw with no words.
+   Now only a 2xx clears the text; failures keep it, keep
+   the reply target, and say so in words under the
+   composer (role=alert, sender action only, never a poll
+   re-render; set via textContent, escaping intact).
+   Token-only, no new colour values. */
+".tc-send-error{margin-top:var(--tc-space-1);padding:0 var(--tc-space-3);color:var(--tc-order-accent);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);font-weight:600;line-height:1.4}"
+".tc-send-error:empty{display:none;margin-top:0}"
+"@media(forced-colors:active){.tc-send-error{color:CanvasText}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
 "<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -444,7 +456,7 @@ static const char *PAGE =
 "<div id=newpill></div>"
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' aria-describedby=composercount class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class='send tc-composer-send' onclick=send()>Send</button></div>"
-"<div class=tc-composer-meta><span id=composercount class=tc-composer-count>0 / 8192</span></div></section>"
+"<div class=tc-composer-meta><span id=composercount class=tc-composer-count>0 / 8192</span></div><div id=senderror class=tc-send-error role=alert></div></section>"
 "<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
 "<script>let room='__ROOM__',replyTo=0,msgMap={},logRoom='',seenMaxId=0,unseenNew=0,pillRoom='',pillShown=-1,forceScroll=0;" TC_ESCAPE_JS
@@ -484,8 +496,10 @@ static const char *PAGE =
 "let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\"><span class=\"tc-task-row__agent\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
 "tasks.innerHTML=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>'}"
-"async function send(){if(!body.value||!updateCount())return;await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
-"body:payloadText()});body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
+"async function send(){if(!body.value||!updateCount())return;senderror.textContent='';let r;try{r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
+"body:payloadText()})}catch(e){senderror.textContent='Not sent - connection failed. Your text is kept; try again.';body.focus();return}"
+"if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';body.focus();return}"
+"body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 "log.addEventListener('scroll',()=>{if(unseenNew&&log.scrollHeight-log.scrollTop-log.clientHeight<80){unseenNew=0;renderPill()}});"
 "body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();"
