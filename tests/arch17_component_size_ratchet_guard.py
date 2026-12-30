@@ -246,6 +246,10 @@ PATTERNS = (
 # quote-body-title-ui61.js
 # 38/1061, budgeted at its
 # landed size.
+# ui-62 added src/ui/components/
+# quote-id-title-ui62.js
+# 39/1102, budgeted at its
+# landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -277,6 +281,7 @@ BUDGETS = {
     "src/ui/components/day-divider-label-title-ui59.js": (35, 1055),
     "src/ui/components/quote-agent-title-ui60.js": (36, 1029),
     "src/ui/components/quote-body-title-ui61.js": (38, 1061),
+    "src/ui/components/quote-id-title-ui62.js": (39, 1102),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

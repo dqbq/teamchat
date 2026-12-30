@@ -986,30 +986,37 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor c1_text line, logic in
 # src/db/c1_text_guard_db61.c
 # (rebased over peers).
+# ui-62 raised teamserver.c to
+# 5673/292591 for its quote-
+# id-title helper + quote id
+# span title wiring, logic
+# in src/ui/components/
+# quote-id-title-ui62.js
+# (rebased over peers).
 BUDGETS = {
     "teamchat.c": (1960, 89308, 500),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
-    "teamserver.c": (5662, 292173, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5673, 292591, 900),
 }
 
 # How far an entry may shrink below budget before the budget

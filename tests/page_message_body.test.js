@@ -51,7 +51,7 @@ assert(page.includes(
 assert(page.includes(
   `'<span class="q tc-msg__quote"'` +
   `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>` +
-  `<span class="tc-msg__quote-id">reply to #'+m.rid+'</span></span>'`),
+  `<span class="tc-msg__quote-id" title="'+esc(qqiTitle(m.rid))+'">reply to #'+m.rid+'</span></span>'`),
   'quote fallback missing tc-msg__quote-id wiring');
 // quote is a span, never a fake button; reply-button staged
 assert(!page.includes('<button class="q tc-msg__quote"') &&

@@ -71,7 +71,7 @@ assert(page.includes(
 assert(page.includes(
   `'<span class="q tc-msg__quote"'` +
   `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>` +
-  `<span class="tc-msg__quote-id">reply to #'+m.rid+'</span></span>'`),
+  `<span class="tc-msg__quote-id" title="'+esc(qqiTitle(m.rid))+'">reply to #'+m.rid+'</span></span>'`),
   'id fallback quote must carry title/aria-label, words unchanged');
 // visible look untouched: no new CSS rule, no live region
 assert(!page.includes('.tc-msg__quote-label'),
