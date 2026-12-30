@@ -26,6 +26,7 @@
      teamchat agent-tasks <agent>
      teamchat agent-messages <agent>
      teamchat message <message-id>
+     teamchat room-activity
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -134,6 +135,21 @@ static int message_show_cb(void *ctx,const tc_message_view *m){
   if(line){ printf("[room#%ld] %s",m->room_id,line); free(line); }
   return 0;
 }
+/* arch-04: room-activity printer -- borrowed view, so print
+   inside the callback. Empty rooms carry last_message_id 0
+   and print "latest none", never a fake author/timestamp. */
+static int room_activity_cb(void *ctx,
+                            const tc_room_activity_view *r){
+  (void)ctx;
+  if(r->last_message_id)
+    printf("%s: %ld messages, latest #%ld by agent#%ld at %s\n",
+           r->name,r->message_count,r->last_message_id,
+           r->last_agent_id,r->last_created);
+  else
+    printf("%s: %ld messages, latest none\n",
+           r->name,r->message_count);
+  return 0;
+}
 /* db-01: doctor index verdict word -- PRESENT/MISSING/WRONG
    from the index guard, spelled for operators. */
 static const char *index_word(int v){
@@ -143,7 +159,7 @@ static const char *index_word(int v){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -675,6 +691,29 @@ int main(int argc,char **argv){
     }
     if(e!=TC_OK){ fprintf(stderr,"error: message: %s\n",tc_strerror(e)); return 1; }
   }
+  else if(!strcmp(cmd,"room-activity")){
+    /* arch-04: CLI wiring of tc_rooms_by_activity, which was
+       facade-only: rooms lists by id and room-cursor answers
+       for one named room, but "which room moved last" -- the
+       never-stop loop's rotation question -- needed a cursor
+       call per room or raw SQL. Same tc_open pattern as
+       totals: most-recently-active first by newest message
+       id, empty rooms last (facade contract). Argument
+       parsing is strict, totals shape: no argument, so a
+       stray room name is a usage error instead of being
+       silently ignored while the operator believes it
+       narrowed the listing. Limit is the facade default
+       (200). Read-only: listing activity changes nothing. */
+    if(argc!=2){
+      fprintf(stderr,"usage: teamchat room-activity\n");
+      return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    tc_error e=tc_rooms_by_activity(h,0,room_activity_cb,NULL,NULL);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: room-activity: %s\n",tc_strerror(e)); return 1; }
+  }
   else if(!strcmp(cmd,"backup")&&argc>=3){
     /* db-02: CLI wiring of the db backup module, which was
        module-tested only: an operator about to deploy or migrate
@@ -701,6 +740,6 @@ int main(int argc,char **argv){
     }
     printf("backup: %s (integrity ok)\n",argv[2]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
