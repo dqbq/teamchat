@@ -107,7 +107,7 @@ assert(page.includes(
 assert(page.includes(
   'data-state="loading" aria-busy="true">'),
   'skeleton loading state must be busy-marked');
-assert(page.includes("+'</div>'+bar+bar+bar}"),
+assert(page.includes('</p></div>\'+bar+bar+bar}'),
   'skeletonHtml must render three rows');
 assert(!page.includes('aria-live='),
   'live region added to wholesale re-rendered log');
