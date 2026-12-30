@@ -77,6 +77,7 @@
 #include "src/api/prefer_api28.h"
 #include "src/api/if_modified_since_api29.h"
 #include "src/api/range_api30.h"
+#include "src/api/trailer_api31.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1543,6 +1544,16 @@ int main(int argc,char **argv){
         tc_api_range_bad_api30(
             buf,(size_t)n,
             strcmp(method,"GET")==0);
+    /* Trailer verdict (api-31,
+       src/api/trailer_api31): pure
+       header-byte judgement computed
+       once here; the dispatch arm after
+       Range scopes it to known routes
+       and sends 400 before any
+       handler. */
+    int trailer_bad=
+        tc_api_trailer_bad_api31(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -2333,6 +2344,39 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported range\n");
+    /* Declared Trailer refusal (api-31,
+       src/api/trailer_api31): a valid
+       field-name list declares trailer
+       fields (RFC 9110 6.5.1) that can
+       never arrive here -- no chunked
+       coding, no trailer section read --
+       yet it was silently ignored. Refuse
+       400 before the handler, so a refused
+       POST lands nothing; absent, empty
+       and not-a-field-name-list shapes
+       answer as before. Unknown routes
+       keep 404/405. */
+    else if(trailer_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported trailer\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
