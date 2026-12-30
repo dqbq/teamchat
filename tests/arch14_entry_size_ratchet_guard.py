@@ -630,12 +630,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # x_forwarded_groups_security45 include +
 # verdict + 400 arm, logic in
 # src/security (rebased over peers).
+# ui-47 raised teamserver.c to
+# 4048/229944 for its task-
+# agent-title taTitle mirror +
+# agent span title wiring,
+# logic in src/ui/components/
+# task-agent-title-ui47.js
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1631, 75811, 500),
-    "teamserver.c": (4037, 229547, 900),
-    "teamserver.c": (4037, 229547, 900),
+    "teamserver.c": (4048, 229944, 900),
+    "teamserver.c": (4048, 229944, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -448,7 +448,11 @@ BYTE_CAP = 3000
 # for x_forwarded_groups_security45 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1224, 68187)}
+# ui-47 NAMED RAISE -> 1225/68233 for
+# task-agent-title test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1225, 68233)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

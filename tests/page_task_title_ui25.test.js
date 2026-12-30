@@ -57,7 +57,7 @@ assert(page.includes(
   `'<div class="tc-task-row" aria-label="'+` +
   `esc(p.a+', '+p.s+': '+p.x)+'" title="'+` +
   `esc(tkTitle(p.a,p.s,p.x))+'">` +
-  `<span class="tc-task-row__agent">'+esc(p.a)+'</span>'`),
+  `<span class="tc-task-row__agent" title="'+esc(taTitle(p.a))+'">'+esc(p.a)+'</span>'`),
   'task row must carry title, aria/agent unchanged');
 assert(page.includes(
   `'<span class="tc-task-row__status" title="'+esc(tsTitle(p.s))+'">'+esc(p.s)+'</span>'`),
