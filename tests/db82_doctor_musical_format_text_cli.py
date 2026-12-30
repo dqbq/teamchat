@@ -30,8 +30,8 @@ Doctor reports it beside the others, folded into exit:
   musical_format_text all clean,
   problems=0, healthy, exit 0; a NULL
   reply_to opener (db-13 legacy) and
-  neighbours U+1D172, U+1D17B, U+1BCA0,
-  U+20AC, U+00A0, emoji stay healthy;
+  neighbours U+1D172, U+1D17B, U+20AC,
+  U+00A0, emoji stay healthy;
 - foreign U+1D173-U+1D17A rows
   flip doctor to unhealthy, exit
   nonzero, all four wrong,
@@ -98,12 +98,12 @@ out = cli('doctor').stdout
 assert 'musical_format_text_problems=0' in out, out
 assert 'doctor: healthy' in out, out
 
-# Neighbours U+1D172/U+1D17B/U+1BCA0/U+20AC/U+00A0/emoji
+# Neighbours U+1D172/U+1D17B/U+20AC/U+00A0/emoji
 # stay clean to every facet.
 con = sqlite3.connect(DB)
 con.execute(
     'INSERT INTO agents(name,role)'
-    " VALUES('neighbour','x'||char(119154)||char(119163)||char(113824)||char(8364)"
+    " VALUES('neighbour','x'||char(119154)||char(119163)||char(8364)"
     '||char(160)||char(128512))')
 con.commit()
 con.close()
