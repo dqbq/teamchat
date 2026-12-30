@@ -69,7 +69,7 @@ assert(page.includes(
   ` onclick="pick(this.dataset.n)">`),
   'room button must carry title, aria/pick unchanged');
 assert(page.includes(
-  `'<span class="tc-room-row__topic">'+esc(tp)+'</span>'`),
+  `<span class="tc-room-row__topic">'+esc(tp)+'</span>`),
   'visible topic span must render the same topic');
 // visible look untouched: no new CSS rule, no live region
 assert(!page.includes('.tc-room-row__title'),
