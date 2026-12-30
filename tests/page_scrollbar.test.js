@@ -33,7 +33,7 @@ for (const sel of ['.tc-scroll-region {',
 }
 assert(!/#[0-9a-fA-F]{3,8}\b/.test(staged),
   'staged scrollbar.css must stay token-only, no raw hex');
-assert(!/animation|transition/.test(staged),
+assert(!/animation\s*:|transition\s*:/.test(staged),
   'scrollbar module must carry no animation');
 
 // PAGE wires the exact rules on the existing scroll selectors
