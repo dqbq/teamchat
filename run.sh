@@ -362,6 +362,12 @@ python3 tests/arch13_link_closure_guard.py
 # shrinking well below budget forces tightening in the same push
 python3 tests/arch14_entry_size_ratchet_guard.py
 
+# Module-size ratchet guard (arch-15): every src/**/*.c module
+# stays at/under its pinned line+byte budget, so no module can
+# accrete into a god-module inside src/; new module needs a
+# budget, shrinking well below budget forces tightening
+python3 tests/arch15_module_size_ratchet_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

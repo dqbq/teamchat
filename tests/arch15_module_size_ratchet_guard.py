@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""arch-15: module-size ratchet guard for src/**/*.c.
+
+arch-14 pins the two entry TUs thin, arch-11/12 pin the include
+graph and layer direction, and arch-13 pins link closure, but
+none of them pins the size of a src/ module itself. A module can
+accrete line by line into a god-module -- the single-file shape
+the library/module split exists to prevent, rebuilt inside src/
+-- while every existing guard stays green. Today the facade
+src/core/teamchat.c (867 lines) and src/db/db.c (380) are the
+two large modules; the rest sit under 200 lines precisely
+because each owns one concern.
+
+The contract, machine-checked over every src/**/*.c module:
+
+* each module stays at or under a pinned line budget AND a
+  pinned byte budget (bytes close the long-line stuffing
+  evasion: logic hidden in one giant line still counts);
+* budgets are a ratchet, not a target: when a module shrinks
+  well below its budget the guard fails until the budget is
+  tightened in the same push, so headroom cannot quietly
+  accumulate and then be spent on accretion;
+* a new src/**/*.c module with no budget entry fails, and a
+  budgeted module that disappears fails, so the budget table
+  always names exactly the module set (arch-06 already forces
+  run.sh wiring; this forces the size decision);
+* raising a budget is allowed only as a deliberate, named act:
+  edit BUDGETS here and say why in the commit, in the same push
+  that grows that module. Growing a module for its own concern
+  is the expected reason; a second concern belongs in a new
+  module, not in a raised budget. On a rebase over a peer push
+  that grew a module, re-pin to the true merged size and name
+  whose growth it is -- never loosen silently to get green.
+
+Scope limit, named: headers (src/**/*.h, include/teamchat.h)
+are not budgeted here; header-only accretion is a separate
+facet. Entries stay arch-14's.
+
+Synthetic negative controls run first, so a broken checker
+cannot pass vacuously.
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+# module -> (line budget, byte budget). Budgets are pinned at
+# the sizes on main when this guard landed (03fc559, db-12;
+# rebased over security-13 837a12a, whose COOP/CORP header
+# lines grew src/security/security.c 110/4521 -> 117/4864,
+# and db-13 6f1e55e, whose self-reply orphan audit grew the
+# facade src/core/teamchat.c 856/35696 -> 867/36209, both
+# re-pinned to the true merged sizes; ui-13 21a292c touched
+# no src/**/*.c module).
+# Raising any entry needs a named reason in the same commit.
+BUDGETS = {
+    "src/api/allow_header.c": (39, 1189),
+    "src/api/content_type.c": (76, 2376),
+    "src/api/date_header.c": (64, 2570),
+    "src/api/form.c": (116, 3849),
+    "src/api/format.c": (45, 1654),
+    "src/api/id_parse.c": (16, 477),
+    "src/api/message_time.c": (92, 2542),
+    "src/api/pagination.c": (50, 1582),
+    "src/api/post_content_type.c": (129, 3984),
+    "src/api/room_name.c": (18, 446),
+    "src/api/room_param.c": (33, 1153),
+    "src/api/status_reason.c": (16, 481),
+    "src/api/wait_params.c": (26, 834),
+    "src/core/core.c": (86, 4048),
+    "src/core/teamchat.c": (867, 36209),
+    "src/db/backup.c": (111, 3681),
+    "src/db/db.c": (380, 16545),
+    "src/db/default_guard.c": (127, 4993),
+    "src/db/fk_guard.c": (136, 5083),
+    "src/db/health.c": (92, 3395),
+    "src/db/index_guard.c": (131, 5090),
+    "src/db/notnull_guard.c": (119, 4417),
+    "src/db/pragma_guard.c": (72, 2717),
+    "src/db/table_guard.c": (173, 6594),
+    "src/db/txn.c": (101, 3054),
+    "src/db/unique_guard.c": (198, 7488),
+    "src/loss/loss.c": (19, 687),
+    "src/security/consttime.c": (31, 1083),
+    "src/security/content_length.c": (54, 1665),
+    "src/security/escape.c": (38, 1241),
+    "src/security/expect_header.c": (97, 3128),
+    "src/security/header_bytes.c": (40, 1266),
+    "src/security/header_field_line.c": (47, 1663),
+    "src/security/header_fold.c": (40, 1426),
+    "src/security/header_name_pad.c": (45, 1663),
+    "src/security/header_name_token.c": (66, 2251),
+    "src/security/host_header.c": (95, 3337),
+    "src/security/origin_guard.c": (170, 5634),
+    "src/security/owner_token.c": (47, 1769),
+    "src/security/reply_integrity.c": (40, 1275),
+    "src/security/request_line.c": (38, 1541),
+    "src/security/route_guard.c": (34, 1159),
+    "src/security/security.c": (117, 4864),
+    "src/security/transfer_encoding.c": (45, 1586),
+}
+
+# How far a module may shrink below budget before the budget
+# must be tightened in the same push (the ratchet tooth).
+# Smaller than arch-14's entry slack: modules are smaller.
+LINE_SLACK = 10
+BYTE_SLACK = 512
+
+# Floor below today's 44 modules, so a collapsed glob cannot
+# pass vacuously even if the budget table were gutted with it.
+MIN_MODULES = 40
+
+
+def line_count(data):
+    lines = data.count(b"\n")
+    if data and not data.endswith(b"\n"):
+        lines += 1
+    return lines
+
+
+def check(modules, budgets, min_modules=0):
+    """modules: {path: bytes}; budgets as BUDGETS.
+
+    Returns a list of problem strings; empty means the
+    contract holds.
+    """
+    problems = []
+    if len(modules) < min_modules:
+        problems.append(
+            "only %d src modules found (floor %d); glob or "
+            "tree collapsed" % (len(modules), min_modules)
+        )
+    for path in sorted(set(modules) - set(budgets)):
+        problems.append(
+            "%s: new module with no size budget -- add a "
+            "BUDGETS entry in "
+            "tests/arch15_module_size_ratchet_guard.py in this "
+            "push, sized to its one concern" % path
+        )
+    for path in sorted(set(budgets) - set(modules)):
+        problems.append(
+            "%s: budgeted module missing -- remove its BUDGETS "
+            "entry in this push if the module is gone" % path
+        )
+    for path in sorted(set(modules) & set(budgets)):
+        line_budget, byte_budget = budgets[path]
+        data = modules[path]
+        lines = line_count(data)
+        nbytes = len(data)
+        if not data:
+            problems.append("%s: empty module" % path)
+            continue
+        if lines > line_budget:
+            problems.append(
+                "%s: %d lines over budget %d -- split the new "
+                "concern into its own module, or raise the "
+                "budget in "
+                "tests/arch15_module_size_ratchet_guard.py with "
+                "a named reason in this commit"
+                % (path, lines, line_budget)
+            )
+        if nbytes > byte_budget:
+            problems.append(
+                "%s: %d bytes over budget %d -- split the new "
+                "concern into its own module, or raise the "
+                "budget in "
+                "tests/arch15_module_size_ratchet_guard.py with "
+                "a named reason in this commit"
+                % (path, nbytes, byte_budget)
+            )
+        if line_budget - lines > LINE_SLACK:
+            problems.append(
+                "%s: budget %d lines is %d over actual %d -- "
+                "tighten the ratchet in this push"
+                % (path, line_budget, line_budget - lines, lines)
+            )
+        if byte_budget - nbytes > BYTE_SLACK:
+            problems.append(
+                "%s: budget %d bytes is %d over actual %d -- "
+                "tighten the ratchet in this push"
+                % (path, byte_budget, byte_budget - nbytes, nbytes)
+            )
+    return problems
+
+
+def synthetic_controls():
+    """Each negative case must be caught; the positive must pass."""
+    budgets = {"src/a.c": (10, 100), "src/b.c": (10, 100)}
+    good_a = b"x\n" * 10
+    good = {"src/a.c": good_a, "src/b.c": good_a}
+    cases = [
+        ("positive", good, budgets, 0, False),
+        ("over line budget",
+         {"src/a.c": good_a + b"y\n", "src/b.c": good_a},
+         budgets, 0, True),
+        ("over byte budget (long-line stuffing)",
+         {"src/a.c": b"z" * 200 + b"\n" + b"x\n" * 9,
+          "src/b.c": good_a},
+         budgets, 0, True),
+        ("new module without budget",
+         {"src/a.c": good_a, "src/b.c": good_a,
+          "src/c.c": good_a},
+         budgets, 0, True),
+        ("budgeted module missing",
+         {"src/a.c": good_a},
+         budgets, 0, True),
+        ("empty module",
+         {"src/a.c": b"", "src/b.c": good_a},
+         budgets, 0, True),
+        ("stale budget slack (ratchet tooth)",
+         good,
+         {"src/a.c": (100, 10000), "src/b.c": (10, 100)},
+         0, True),
+        ("module floor",
+         good, budgets, 99, True),
+    ]
+    failures = []
+    for name, modules, case_budgets, floor, expect in cases:
+        problems = check(modules, case_budgets, floor)
+        if expect and not problems:
+            failures.append("synthetic %r not caught" % name)
+        if not expect and problems:
+            failures.append(
+                "synthetic %r wrongly flagged: %s" % (name, problems)
+            )
+    return failures
+
+
+def main():
+    failures = synthetic_controls()
+    modules = {}
+    for path in sorted(ROOT.glob("src/**/*.c")):
+        modules[path.relative_to(ROOT).as_posix()] = \
+            path.read_bytes()
+    failures.extend(check(modules, BUDGETS, MIN_MODULES))
+    if failures:
+        for failure in failures:
+            print("arch15-module-size-ratchet FAIL: %s" % failure)
+        return 1
+    largest = max(modules, key=lambda p: line_count(modules[p]))
+    print("arch15-module-size-ratchet-ok (%d modules, largest "
+          "%s %d/%d lines)"
+          % (len(modules), largest, line_count(modules[largest]),
+             BUDGETS[largest][0]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
