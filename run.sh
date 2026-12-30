@@ -967,6 +967,9 @@ python3 tests/arch60_workflow_timeout_exact_boundary_guard.py
 # Workflow action-ref-exact boundary guard (arch-61): exact refs only
 python3 tests/arch61_workflow_action_ref_exact_boundary_guard.py
 
+# Workflow top-level-key-exact boundary guard (arch-62): exact keys only
+python3 tests/arch62_workflow_top_level_key_exact_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
