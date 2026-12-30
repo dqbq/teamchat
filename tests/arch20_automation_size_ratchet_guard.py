@@ -752,17 +752,22 @@ BYTE_CAP = 3000
 # growth re-pinned true, rebased
 # over peers): split still
 # owed to leader.
-BUDGETS = {"run.sh": (1527, 85947)}
+# ui-60 NAMED RAISE -> 1531/86130 for
+# quote-agent-title test
+# wiring (incl. arch-61 run.sh
+# growth, rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1531, 86130)}
 # api-59 NAMED RAISE -> 1522/85589 for
 # schedule_reply_api59 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1527, 85947)}
+BUDGETS = {"run.sh": (1531, 86130)}
 # arch-61 NAMED RAISE -> 1530/86083 for
 # action-ref-exact guard test wiring
 # (after arch60): split still owed
 # to leader.
-BUDGETS = {"run.sh": (1530, 86083)}
+BUDGETS = {"run.sh": (1531, 86130)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased

@@ -64,7 +64,7 @@ assert(page.includes(
 assert(page.includes(
   `'<span class="q tc-msg__quote"'` +
   `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>` +
-  `<span class="tc-msg__quote-agent">'+esc(msgMap[m.rid].a)+':</span>` +
+  `<span class="tc-msg__quote-agent" title="'+esc(qqaTitle(msgMap[m.rid].a))+'">'+esc(msgMap[m.rid].a)+':</span>` +
   `<span class="tc-msg__quote-body">` +
   `'+esc(msgMap[m.rid].b.slice(0,80))+'</span></span>'`),
   'known quote must carry title/aria-label, visible text unchanged');
