@@ -68,6 +68,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # asterisk-form judgement, same concerns; db-16 raised
 # the facade 888/37337 -> 891/37482 for the same-room
 # IS that keeps future disjoint from cross-room).
+# security-16 (rebased over api-16/db-16) added
+# src/security/body_framing.c (33/1182), its own
+# one-concern module for bytes-past-Content-Length
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/allow_header.c": (79, 2379),
@@ -99,6 +103,7 @@ BUDGETS = {
     "src/db/txn.c": (101, 3054),
     "src/db/unique_guard.c": (198, 7488),
     "src/loss/loss.c": (19, 687),
+    "src/security/body_framing.c": (33, 1182),
     "src/security/consttime.c": (31, 1083),
     "src/security/content_length.c": (54, 1665),
     "src/security/escape.c": (38, 1241),

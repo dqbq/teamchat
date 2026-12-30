@@ -71,6 +71,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # the asterisk-form declaration + doc; db-16 raised
 # include/teamchat.h 509/25257 -> 510/25310 naming
 # the later cross-room parent as cross-room only).
+# security-16 (rebased over api-16/db-16) added
+# src/security/body_framing.h (49/2274) for the
+# body-framing refusal declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -102,6 +105,7 @@ BUDGETS = {
     "src/db/txn.h": (45, 1928),
     "src/db/unique_guard.h": (54, 2535),
     "src/loss/loss.h": (21, 1083),
+    "src/security/body_framing.h": (49, 2274),
     "src/security/consttime.h": (27, 1354),
     "src/security/content_length.h": (39, 1840),
     "src/security/escape.h": (32, 1428),

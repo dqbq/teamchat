@@ -33,6 +33,7 @@
 #include "src/security/host_header.h"
 #include "src/security/expect_header.h"
 #include "src/security/origin_guard.h"
+#include "src/security/body_framing.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1329,6 +1330,22 @@ int main(int argc,char **argv){
          handler reads a body whose extent is a guess. */
       send_resp_status(c,400,"text/plain",
                        "invalid content-length\n");
+    /* Body-framing refusal (security-16, src/security/
+       body_framing): bytes received past the declared
+       Content-Length (or any body bytes with no declared
+       length) stayed in buf and the POST handler parsed
+       form fields from the whole remainder, so a zero or
+       short length plus extra fields in the same packet
+       landed a post the declared framing never contained
+       while a proxy saw a second request. Refuse 400
+       before any handler, on any route; exact-length
+       bodies are untouched. Scanned by byte count (n).
+       Framing integrity only, not authentication --
+       owner impersonation remains unsolved. */
+    else if(tc_security_body_framing_bad(buf,(size_t)n,
+                                         content_length))
+      send_resp_status(c,400,"text/plain",
+                       "body beyond content-length\n");
     else if(route_ok(method,target,"/","GET")
        ||route_ok(method,target,"/index","GET")
        ||route_ok(method,target,"/index.html","GET")){

@@ -69,18 +69,24 @@ BYTE_CAP = 9000
 # -> 273/10804, re-pinned likewise; ui-16 (rebased
 # over arch-18) grew arch14 -> 232/9451 and arch17
 # -> 308/12312 for its composer-presence budget
-# entries, re-pinned to the true merged sizes.
+# entries, re-pinned to the true merged sizes;
+# security-16 (rebased over arch-18/ui-16) grew
+# arch15 -> 272/10855 and arch16 -> 277/10989 with
+# its budget pins + provenance comments, and arch14
+# past ui-16's pin with its own, all re-pinned to
+# the true merged sizes below; its new tests sit
+# under the cap, unpinned.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (232, 9451),
-    "tests/arch15_module_size_ratchet_guard.py": (267, 10649),
-    "tests/arch16_header_size_ratchet_guard.py": (273, 10804),
+    "tests/arch14_entry_size_ratchet_guard.py": (236, 9623),
+    "tests/arch15_module_size_ratchet_guard.py": (272, 10855),
+    "tests/arch16_header_size_ratchet_guard.py": (277, 10989),
     "tests/arch17_component_size_ratchet_guard.py": (308, 12312),
-    "tests/arch18_test_size_ratchet_guard.py": (234, 9174),
+    "tests/arch18_test_size_ratchet_guard.py": (240, 9451),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

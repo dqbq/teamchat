@@ -92,12 +92,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # composer-presence wiring comment + data-state/Send
 # gating in updateCount() and focus return on send
 # success, decision in
-# src/ui/components/composer-presence.js.
+# src/ui/components/composer-presence.js;
+# security-16 (rebased over api-16/db-16/arch-18/
+# ui-16) raised it 1676/124838 -> 1693/125754 for
+# the body_framing include + 400 dispatch arm,
+# logic in src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1676, 124838, 900),
+    "teamserver.c": (1693, 125754, 900),
 }
 
 # How far an entry may shrink below budget before the budget
