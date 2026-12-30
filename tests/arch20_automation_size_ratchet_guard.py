@@ -706,7 +706,11 @@ BYTE_CAP = 3000
 # created_parent_guard_db57 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1478, 83128)}
+# arch-59 NAMED RAISE -> 1481/83258 for
+# workflow runner-exact boundary
+# guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1481, 83258)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased

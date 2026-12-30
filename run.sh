@@ -920,6 +920,9 @@ python3 tests/arch57_workflow_upload_input_boundary_guard.py
 # Workflow permissions-exact boundary guard (arch-58): exact token scope only
 python3 tests/arch58_workflow_permissions_exact_boundary_guard.py
 
+# Workflow runner-exact boundary guard (arch-59): exact runner only
+python3 tests/arch59_workflow_runner_exact_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
