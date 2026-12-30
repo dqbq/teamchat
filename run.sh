@@ -512,6 +512,8 @@ python3 tests/arch23_workflow_permissions_guard.py
 python3 tests/arch24_workflow_checkout_credentials_guard.py
 # Workflow trust-boundary guard (arch-25): no privileged trigger/secrets
 python3 tests/arch25_workflow_trust_boundary_guard.py
+# Workflow script-injection guard (arch-26): no ${{ }} inside run:
+python3 tests/arch26_workflow_script_injection_guard.py
 
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py

@@ -127,6 +127,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-24 added src/api/accept_charset_api24.h
 # (77/2733) for the Accept-Charset declaration
 # + doc.
+# security-24 added
+# src/security/sec_purpose_security24.h (68/2508)
+# for the Sec-Purpose refusal declaration + doc;
+# arch-26 pins it (rebased over design-30).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -194,6 +198,7 @@ BUDGETS = {
     "src/security/request_line.h": (62, 2970),
     "src/security/reserved_confusable_security17.h": (52, 2439),
     "src/security/route_guard.h": (39, 1912),
+    "src/security/sec_purpose_security24.h": (68, 2508),
     "src/security/security.h": (71, 3267),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),

@@ -135,6 +135,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-24 added src/api/accept_charset_api24.c
 # (187/5652) for the declared-Accept-Charset
 # UTF-8-exclusion judgement.
+# security-24 added
+# src/security/sec_purpose_security24.c (84/2592),
+# its own one-concern module for Sec-Purpose POST
+# refusal; arch-26 pins it (rebased over design-30).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -201,6 +205,7 @@ BUDGETS = {
     "src/security/request_line.c": (38, 1541),
     "src/security/reserved_confusable_security17.c": (234, 8617),
     "src/security/route_guard.c": (34, 1159),
+    "src/security/sec_purpose_security24.c": (84, 2592),
     "src/security/security.c": (117, 4864),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
