@@ -479,12 +479,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # x_original_url_security38 include
 # + 403 dispatch arm, logic in
 # src/security.
+# security-39 raised teamserver.c to
+# 3433/205731 for its
+# x_rewrite_url_security39 include
+# + 403 dispatch arm, logic in
+# src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1450, 68617, 500),
-    "teamserver.c": (3406, 204705, 900),
-    "teamserver.c": (3406, 204705, 900),
+    "teamserver.c": (3433, 205731, 900),
+    "teamserver.c": (3433, 205731, 900),
 }
 
 # How far an entry may shrink below budget before the budget

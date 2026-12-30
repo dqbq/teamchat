@@ -302,7 +302,11 @@ BYTE_CAP = 3000
 # arch-41 NAMED RAISE -> 1075/59273 for run-name
 # boundary guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1075, 59273)}
+# security-39 NAMED RAISE -> 1082/59707
+# for x_rewrite_url_security39 link +
+# test wiring (rebased over arch-41):
+# split still owed.
+BUDGETS = {"run.sh": (1082, 59707)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

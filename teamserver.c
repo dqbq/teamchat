@@ -55,6 +55,7 @@
 #include "src/security/via_security36.h"
 #include "src/security/proxy_security37.h"
 #include "src/security/x_original_url_security38.h"
+#include "src/security/x_rewrite_url_security39.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2286,6 +2287,32 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "x-original-url refused\n");
+    /* X-Rewrite-URL refusal
+       (security-39, src/security/
+       x_rewrite_url_security39):
+       X-Rewrite-URL is the rewrite
+       field a front layer stamps with
+       the rewritten URL, never
+       origin request state; one here
+       claims a different rewritten
+       path than asked for, or probes
+       rewrite/origin confusion. No
+       legal client sends it, so any
+       field -- path, full URL, empty,
+       duplicate, junk -- is refused
+       403 before the handler; absent
+       posts, reads untouched. Scanned
+       by byte count (n); body not
+       scanned. Forged-claim refusal
+       only, not authentication --
+       exact-name "you" impersonation
+       remains token-dependent, not
+       solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security39_x_rewrite_url_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "x-rewrite-url refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

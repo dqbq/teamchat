@@ -314,6 +314,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_original_url_security38.c
 # (85/2369) for X-Original-URL
 # refusal.
+# security-39 added
+# src/security/x_rewrite_url_security39.c
+# (85/2363) for X-Rewrite-URL
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -427,6 +431,7 @@ BUDGETS = {
     "src/security/via_security36.c": (83, 2296),
     "src/security/proxy_security37.c": (83, 2299),
     "src/security/x_original_url_security38.c": (85, 2369),
+    "src/security/x_rewrite_url_security39.c": (85, 2363),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

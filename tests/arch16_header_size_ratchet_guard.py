@@ -283,6 +283,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_original_url_security38.h
 # (86/2582) for the X-Original-URL
 # declaration + doc.
+# security-39 added
+# src/security/x_rewrite_url_security39.h
+# (87/2607) for the X-Rewrite-URL
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -397,6 +401,7 @@ BUDGETS = {
     "src/security/via_security36.h": (73, 2303),
     "src/security/proxy_security37.h": (80, 2507),
     "src/security/x_original_url_security38.h": (86, 2582),
+    "src/security/x_rewrite_url_security39.h": (87, 2607),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
