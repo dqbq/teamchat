@@ -553,6 +553,8 @@ python3 tests/arch27_workflow_runner_boundary_guard.py
 python3 tests/arch28_workflow_time_boundary_guard.py
 # Workflow failure-boundary guard (arch-29): no continue-on-error masking
 python3 tests/arch29_workflow_failure_boundary_guard.py
+# Workflow condition-boundary guard (arch-30): no if: skipping
+python3 tests/arch30_workflow_condition_boundary_guard.py
 
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py

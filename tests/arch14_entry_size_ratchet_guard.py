@@ -293,10 +293,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the collate_guard_db28 include,
 # collate_word and doctor collate wiring,
 # logic in src/db/collate_guard_db28.c.
+# logic in src/db/collate_guard_db28.c
+# (re-pinned by arch-30 on rebase).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1240, 59743, 500),
+    "teamserver.c": (2523, 167894, 900),
     "teamserver.c": (2523, 167894, 900),
 }
 
