@@ -59,7 +59,7 @@ assert(page.includes(
   '\'+esc(ocTitle(p.x,badge(p.s)))+\'">'),
   'order card must carry ocTitle title beside aria-label');
 assert(page.includes('tc-order-card__label" title="' +
-  "+esc(oclTitle('Owner order'))+'\">Owner order</span>'),
+  "+esc(oclTitle('Owner order'))+'\">Owner order</span>'"),
   'visible order label must stay intact');
 assert(!page.includes('.tc-order-card-title'),
   'new visible order-card-title styling added');
