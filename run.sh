@@ -613,6 +613,9 @@ python3 tests/arch33_workflow_checkout_source_boundary_guard.py
 # Workflow concurrency boundary guard (arch-34): latest run per ref only
 python3 tests/arch34_workflow_concurrency_boundary_guard.py
 
+# Workflow trigger-coverage boundary guard (arch-35): push-main + PR only
+python3 tests/arch35_workflow_trigger_coverage_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
