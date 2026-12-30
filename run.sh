@@ -779,6 +779,9 @@ python3 tests/arch47_workflow_tag_boundary_guard.py
 # Workflow document boundary guard (arch-48): one implicit document
 python3 tests/arch48_workflow_document_boundary_guard.py
 
+# Workflow encoding boundary guard (arch-49): printable ASCII + LF only
+python3 tests/arch49_workflow_encoding_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

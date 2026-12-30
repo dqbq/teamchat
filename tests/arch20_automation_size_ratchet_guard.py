@@ -475,7 +475,10 @@ BYTE_CAP = 3000
 # agent-role-title test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1247, 69593)}
+# arch-49 NAMED RAISE -> 1250/69723 for encoding
+# boundary guard wiring (rebased over
+# peers): split still owed to leader.
+BUDGETS = {"run.sh": (1250, 69723)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
