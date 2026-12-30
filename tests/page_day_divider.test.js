@@ -26,12 +26,13 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
   assert(page.includes(marker), 'golden page marker lost: ' + marker);
 }
 
-// live data path: both endpoints fetched, times parsed by id,
+// live data path: both endpoints fetched for reqRoom (ui-11
+// load-settle capture), times parsed by id,
 // local-day grouping, divider only on a real day change
-assert(page.includes(`txt('/api/messages?room='+encodeURIComponent(room))`),
+assert(page.includes(`txt('/api/messages?room='+encodeURIComponent(reqRoom))`),
   'messages endpoint changed');
 assert(page.includes(
-  `txt('/api/message-times?room='+encodeURIComponent(room))`),
+  `txt('/api/message-times?room='+encodeURIComponent(reqRoom))`),
   'message-times endpoint not fetched');
 assert(page.includes(`times[parseInt(l.slice(1,sp))]=l.slice(sp+1)`),
   'message-times lines not parsed by id');
