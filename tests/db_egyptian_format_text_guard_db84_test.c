@@ -84,7 +84,7 @@ int main(void) {
   CHECK(good != NULL);
   CHECK(sqlite3_exec(good,
     "INSERT INTO agents(name,role) VALUES('db-84',"
-    "'a'||char(78895)||char(78912)||char(78896)||char(8364)||'b');"
+    "'a'||char(78895)||char(78912)||char(119155)||char(8364)||'b');"
     "INSERT INTO rooms(name,topic) VALUES('lab',"
     "'upgrade'||char(160));"
     "INSERT INTO members VALUES(1,1);"
