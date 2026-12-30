@@ -81,10 +81,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # ui-15 restore re-pinned teamserver.c to the true
 # merged size after restoring design-21 lines its
 # room-pick push had overwritten over peer pushes.
+# db-15 raised teamchat.c to 981/48284 (rebased over
+# design-21/ui-15/arch-17/security-15/api-15 and the
+# ui-15 restore) for the future_replies field on the
+# doctor orphans line, logic in src/core.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (980, 48233, 500),
+    "teamchat.c": (981, 48284, 500),
     "teamserver.c": (1655, 123671, 900),
 }
 

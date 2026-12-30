@@ -761,17 +761,27 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
     r.negative_replies = count_rows(h->db,
         "SELECT COUNT(*) FROM messages m "
         "WHERE m.reply_to < 0", 0);
+    /* db-15: reply_to naming a later message. The parent
+     * may exist in the same room, so dangling/cross-room/
+     * self/negative all miss it, but no write path can mint
+     * it -- the target must pre-exist the reply, so a
+     * legitimate reply_to is always < id. NULL never
+     * compares > id and 0 (opener) is never > a real id. */
+    r.future_replies = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages m "
+        "WHERE m.reply_to > m.id", 0);
     if (r.messages_missing_room < 0 || r.messages_missing_agent < 0 ||
         r.dangling_replies < 0 || r.tasks_missing_room < 0 ||
         r.tasks_missing_agent < 0 || r.members_missing_room < 0 ||
         r.members_missing_agent < 0 || r.cross_room_replies < 0 ||
-        r.self_replies < 0 || r.negative_replies < 0)
+        r.self_replies < 0 || r.negative_replies < 0 ||
+        r.future_replies < 0)
         return TC_ERR_STORAGE;
     r.total = r.messages_missing_room + r.messages_missing_agent +
               r.dangling_replies + r.tasks_missing_room +
               r.tasks_missing_agent + r.members_missing_room +
               r.members_missing_agent + r.cross_room_replies +
-              r.self_replies + r.negative_replies;
+              r.self_replies + r.negative_replies + r.future_replies;
     *out = r;
     return TC_OK;
 }
