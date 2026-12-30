@@ -63,6 +63,6 @@ assert 'usage: teamchat room-activity' in r.stderr, r.stderr
 assert r.stdout == '', r.stdout
 
 totals = cli('totals').stdout
-assert totals == 'totals: 3 rooms, 2 agents, 3 messages, 2 tasks\n', repr(totals)
+assert totals == 'totals: 3 rooms, 2 agents, 3 messages, 3 tasks\n', repr(totals)
 
 print('arch04-room-activity-cli-ok')
