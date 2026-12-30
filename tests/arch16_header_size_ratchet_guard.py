@@ -56,11 +56,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-13 HEAD-as-GET, on top of arch-15 435885a which named
 # headers as its unbudgeted limit; db-14 raised
 # include/teamchat.h 496/24611 -> 502/24903 for the
-# negative_replies orphan-audit field + doc).
+# negative_replies orphan-audit field + doc; api-15 grew
+# src/api/allow_header.h 25/1277 -> 46/2339 for the
+# full-list Allow declaration + doc and shrank
+# src/api/options_method.h 41/1769 -> 25/1036 with its
+# duplicate formatter declaration).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (502, 24903),
-    "src/api/allow_header.h": (25, 1277),
+    "src/api/allow_header.h": (46, 2339),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),
     "src/api/form.h": (51, 2447),
@@ -68,7 +72,7 @@ BUDGETS = {
     "src/api/head_method.h": (31, 1357),
     "src/api/id_parse.h": (22, 1117),
     "src/api/message_time.h": (42, 1941),
-    "src/api/options_method.h": (41, 1769),
+    "src/api/options_method.h": (25, 1036),
     "src/api/pagination.h": (43, 1815),
     "src/api/post_content_type.h": (54, 2445),
     "src/api/room_name.h": (33, 1648),

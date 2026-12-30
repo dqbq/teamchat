@@ -6,14 +6,14 @@ header, discarding the allowed method its route table had matched.
 This guard pins the repaired contract at the HTTP boundary:
 
 - wrong method on a GET route (API and page alias alike) is 405
-  with exactly one "Allow: GET", query string or not;
-- wrong method on the POST route is 405 with "Allow: POST" and
-  still creates no message;
+  with exactly one "Allow: GET, HEAD, OPTIONS", query or not;
+- wrong method on the POST route is 405 with
+  "Allow: POST, OPTIONS" and still creates no message;
 - 404 (unknown route, any method) and a served 200 carry no
   Allow at all. api-14: exact OPTIONS on a known route is the
-  one 200 that does carry Allow (the full method list, pinned
-  in tests/api14_options_method.py); a 405 still names the one
-  primary method.
+  one 200 that does carry Allow (pinned in
+  tests/api14_options_method.py). api-15: the 405 names the
+  same full method list as OPTIONS, not just the primary.
 """
 import os, socket, subprocess, time, signal
 DB = '/tmp/api09-allow-header.db'; PORT = 18209
@@ -71,18 +71,21 @@ try:
         raise AssertionError('teamserver did not come up')
 
     # GET routes name GET, with or without a query; page alias too.
-    expect_405('POST', '/api/messages?room=agi-lab', 'GET')
-    expect_405('DELETE', '/api/tasks?room=agi-lab', 'GET')
-    expect_405('PUT', '/api/wait?room=agi-lab&since=0&timeout=0', 'GET')
-    expect_405('POST', '/', 'GET')
+    expect_405('POST', '/api/messages?room=agi-lab',
+               'GET, HEAD, OPTIONS')
+    expect_405('DELETE', '/api/tasks?room=agi-lab',
+               'GET, HEAD, OPTIONS')
+    expect_405('PUT', '/api/wait?room=agi-lab&since=0&timeout=0',
+               'GET, HEAD, OPTIONS')
+    expect_405('POST', '/', 'GET, HEAD, OPTIONS')
     # api-13: HEAD is GET-minus-body now, not a 405;
     # DELETE keeps the page-alias Allow coverage.
-    expect_405('DELETE', '/index.html', 'GET')
+    expect_405('DELETE', '/index.html', 'GET, HEAD, OPTIONS')
 
     # The one POST route names POST, and a wrong-method post with
     # a well-formed body still creates nothing.
-    expect_405('GET', '/api/post', 'POST')
-    expect_405('PUT', '/api/post?room=agi-lab', 'POST',
+    expect_405('GET', '/api/post', 'POST, OPTIONS')
+    expect_405('PUT', '/api/post?room=agi-lab', 'POST, OPTIONS',
                b'room=agi-lab&agent=api09&body=allow-must-not-post')
     payload = expect_no_allow('GET', '/api/messages?room=agi-lab', 200)
     assert 'allow-must-not-post' not in payload, payload

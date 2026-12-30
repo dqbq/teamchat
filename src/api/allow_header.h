@@ -6,8 +6,14 @@
    so a client could not learn GET from POST from the response.
    This module owns only the header line bytes; the route table
    stays in the server entry point, which passes the one allowed
-   method it matched. Pure: no socket, no SQL, no env, no
-   allocation; writes into a caller buffer. */
+   method it matched. api-15: that primary method is not the
+   whole truth -- a GET route also serves HEAD (api-13) and
+   OPTIONS (api-14), the POST route also serves OPTIONS -- so
+   a 405 naming only GET/POST under-reported the valid
+   methods, while the OPTIONS reply named them all. The
+   full-list line below is now the one Allow truth for both
+   replies. Pure: no socket, no SQL, no env, no allocation;
+   writes into a caller buffer. */
 #ifndef TEAMCHAT_API_ALLOW_HEADER_H
 #define TEAMCHAT_API_ALLOW_HEADER_H
 #include <stddef.h>
@@ -21,5 +27,20 @@
    writing empty when cap allows, if out is NULL or too small
    for the whole line: a truncated Allow is never emitted. */
 int tc_api_allow_header(const char *method, char *out, size_t cap);
+
+/* Write the full Allow line for a route whose primary
+   method is allowed, NUL-terminated, and return 1:
+   "GET" routes also serve HEAD and OPTIONS, so
+   "Allow: GET, HEAD, OPTIONS\r\n"; the "POST" route
+   serves only itself and OPTIONS, so
+   "Allow: POST, OPTIONS\r\n". Any other allowed value
+   (NULL, empty, another method, junk bytes) fails
+   closed with an empty string and 0, so no caller
+   value can inject a header line and the caller can
+   pass the buffer on unconditionally. Also 0, writing
+   empty when cap allows, if out is NULL or too small:
+   a truncated Allow is never emitted. */
+int tc_api_allow_methods_header(const char *allowed,
+                                char *out, size_t cap);
 
 #endif

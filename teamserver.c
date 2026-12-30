@@ -1614,23 +1614,27 @@ int main(int argc,char **argv){
       send_resp_status(c,status,"text/plain",resp);
     }
     else {
-      /* api-09: a 405 must name the valid method in Allow
-         (RFC 9110 15.5.6); an unknown route stays a plain
-         404 with no Allow. api-14: exact OPTIONS on a
-         known route is not a 405 -- it answers 200 with
-         no body and the route's full Allow list
-         (src/api/options_method, RFC 9110 9.3.7), here
-         in the final arm so every security guard above
-         has already run unchanged. */
+      /* api-09: a 405 must name the valid methods in
+         Allow (RFC 9110 15.5.6); an unknown route stays
+         a plain 404 with no Allow. api-14: exact OPTIONS
+         on a known route is not a 405 -- it answers 200
+         with no body and the route's full Allow list
+         (RFC 9110 9.3.7), here in the final arm so every
+         security guard above has already run unchanged.
+         api-15: both replies take that full list from
+         src/api/allow_header -- the 405 used to name
+         only the primary method, under-reporting the
+         HEAD/OPTIONS a GET route also serves. */
       const char *allowed=route_allowed_method(method,target);
       if(allowed&&tc_api_is_options(method)){
         char allow[40];
-        tc_api_options_allow_header(allowed,allow,
+        tc_api_allow_methods_header(allowed,allow,
                                     sizeof allow);
         send_resp_status_extra(c,200,"text/plain","",allow);
       }else if(allowed){
-        char allow[32];
-        tc_api_allow_header(allowed,allow,sizeof allow);
+        char allow[40];
+        tc_api_allow_methods_header(allowed,allow,
+                                    sizeof allow);
         send_resp_status_extra(c,405,"text/plain",
                                "method not allowed",allow);
       }else send_resp_status(c,404,"text/plain","not found");

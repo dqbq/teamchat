@@ -7,7 +7,8 @@ status and headers (Content-Length = the length the
 GET body would have had) and no body bytes -- also
 on error replies, since RFC 9110 9.3.2 forbids
 content in any HEAD response. HEAD on the POST-only
-post route stays 405 Allow: POST, bodyless, and
+post route stays 405 Allow: POST, OPTIONS (api-15
+full list), bodyless, and
 nothing lands. GET/POST are unchanged.
 """
 import os, socket, subprocess, time, signal
@@ -91,7 +92,7 @@ try:
 
     # Error replies to HEAD are bodyless too, with the
     # would-be Content-Length kept: unknown route 404,
-    # POST-only route 405 Allow: POST, nothing lands.
+    # POST-only route 405 Allow: POST, OPTIONS, no land.
     st, h, body = split(raw(
         b'HEAD /nope HTTP/1.1\r\nHost: x\r\n\r\n'))
     assert st == 404 and body == b'', (st, body)
@@ -99,13 +100,14 @@ try:
     st, h, body = split(raw(
         b'HEAD /api/post HTTP/1.1\r\nHost: x\r\n\r\n'))
     assert st == 405 and body == b'', (st, body)
-    assert h[b'allow'] == b'POST', h
+    assert h[b'allow'] == b'POST, OPTIONS', h
 
     # Near-miss method is not HEAD: lowercase head
     # keeps its 405 on a GET route.
     st, h, _ = split(raw(
         b'head /api/rooms HTTP/1.1\r\nHost: x\r\n\r\n'))
-    assert st == 405 and h[b'allow'] == b'GET', (st, h)
+    assert st == 405 and h[b'allow'] == \
+        b'GET, HEAD, OPTIONS', (st, h)
 
     # GET still returns its body after all the HEADs.
     st, _, body = split(raw(

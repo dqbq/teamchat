@@ -49,6 +49,44 @@ int main(void){
     assert(tc_api_allow_header("GET", NULL, 64) == 0);
     assert(tc_api_allow_header("GET", exact, 0) == 0);
   }
+  /* api-15: full method list per primary method, the
+     one Allow truth for 405 and OPTIONS alike. GET
+     routes also serve HEAD/OPTIONS; POST serves
+     OPTIONS; anything else fails closed, empty. */
+  {
+    char buf[64];
+    assert(tc_api_allow_methods_header(
+               "GET", buf, sizeof buf) == 1);
+    assert(strcmp(buf,
+                  "Allow: GET, HEAD, OPTIONS\r\n") == 0);
+    assert(tc_api_allow_methods_header(
+               "POST", buf, sizeof buf) == 1);
+    assert(strcmp(buf, "Allow: POST, OPTIONS\r\n") == 0);
+    assert(tc_api_allow_methods_header(
+               "DELETE", buf, sizeof buf) == 0);
+    assert(buf[0] == 0);
+    assert(tc_api_allow_methods_header(
+               "GET\r\nX-Evil: 1", buf, sizeof buf) == 0);
+    assert(buf[0] == 0);
+    assert(tc_api_allow_methods_header(
+               "get", buf, sizeof buf) == 0);
+    assert(buf[0] == 0);
+    assert(tc_api_allow_methods_header(
+               "", buf, sizeof buf) == 0);
+    assert(buf[0] == 0);
+    assert(tc_api_allow_methods_header(
+               NULL, buf, sizeof buf) == 0);
+    assert(buf[0] == 0);
+    /* Exact fit (line + NUL) succeeds; one byte short
+       never emits a truncated Allow. */
+    assert(tc_api_allow_methods_header("GET", buf, 27) == 0);
+    assert(buf[0] == 0);
+    assert(tc_api_allow_methods_header("GET", buf, 28) == 1);
+    assert(tc_api_allow_methods_header("POST", buf, 22) == 0);
+    assert(tc_api_allow_methods_header("POST", buf, 23) == 1);
+    assert(tc_api_allow_methods_header("GET", NULL, 64) == 0);
+    assert(tc_api_allow_methods_header("GET", buf, 0) == 0);
+  }
   printf("api-allow-header-ok\n");
   return 0;
 }

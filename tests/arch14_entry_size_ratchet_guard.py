@@ -73,12 +73,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # teamserver.c to 1641/122715 (rebased over design-21
 # and ui-15) for its no-silent-response comment +
 # stack-buffer/500-fallback send formatter, guard
-# logic in tests/security15_silent_response.py).
+# logic in tests/security15_silent_response.py; api-15
+# raised teamserver.c to 1645/122938 (rebased over
+# design-21/ui-15/arch-17/security-15) for its
+# full-list Allow final-arm comment + call rename,
+# logic in src/api).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (980, 48233, 500),
-    "teamserver.c": (1641, 122715, 900),
+    "teamserver.c": (1645, 122938, 900),
 }
 
 # How far an entry may shrink below budget before the budget

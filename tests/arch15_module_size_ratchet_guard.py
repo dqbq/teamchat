@@ -53,10 +53,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # re-pinned to the true merged sizes; ui-13 21a292c touched
 # no src/**/*.c module; db-14 raised the facade
 # src/core/teamchat.c 867/36209 -> 875/36662 for its
-# negative-reply orphan audit, same concern).
+# negative-reply orphan audit, same concern; api-15 grew
+# src/api/allow_header.c 39/1189 -> 67/1978 for the full
+# Allow method list (one truth for 405 + OPTIONS) and
+# shrank src/api/options_method.c 24/603 -> 6/138 by
+# removing its duplicate Allow formatter).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
-    "src/api/allow_header.c": (39, 1189),
+    "src/api/allow_header.c": (67, 1978),
     "src/api/content_type.c": (76, 2376),
     "src/api/date_header.c": (64, 2570),
     "src/api/form.c": (116, 3849),
@@ -64,7 +68,7 @@ BUDGETS = {
     "src/api/head_method.c": (11, 300),
     "src/api/id_parse.c": (16, 477),
     "src/api/message_time.c": (92, 2542),
-    "src/api/options_method.c": (24, 603),
+    "src/api/options_method.c": (6, 138),
     "src/api/pagination.c": (50, 1582),
     "src/api/post_content_type.c": (129, 3984),
     "src/api/room_name.c": (18, 446),

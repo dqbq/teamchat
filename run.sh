@@ -434,8 +434,9 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_pagination_test tests/api_pagination_t
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_status_reason_test tests/api_status_reason_test.c src/api/status_reason.c
 /tmp/api_status_reason_test
 
-# API allow-header module (api-09): 405 carries Allow naming the
-# one valid method, fail-closed formatting, no Allow on 200/404
+# API allow-header module (api-09, full list api-15): 405 and
+# OPTIONS carry Allow naming every valid method, fail-closed
+# formatting, no Allow on a served 200 or a 404
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_allow_header_test tests/api_allow_header_test.c src/api/allow_header.c
 /tmp/api_allow_header_test
 python3 tests/api09_allow_header.py
@@ -469,6 +470,11 @@ python3 tests/api13_head_method.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_options_method_test tests/api_options_method_test.c src/api/options_method.c
 /tmp/api_options_method_test
 python3 tests/api14_options_method.py
+
+# Allow full-list guard (api-15): a 405 names every valid
+# method (GET routes GET/HEAD/OPTIONS, POST route
+# POST/OPTIONS), byte-equal to the OPTIONS Allow
+python3 tests/api15_allow_methods.py
 
 # DB backup module (db-02): WAL checkpoint + consistent snapshot
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/backup_test tests/backup_test.c src/db/backup.c -lsqlite3

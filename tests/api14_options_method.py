@@ -13,8 +13,9 @@ security guard has run unchanged:
   "Allow: POST, OPTIONS", and an OPTIONS carrying a
   form body still creates no message;
 - an unknown route stays 404 with no Allow, and a
-  lowercase "options" keeps its 405 Allow: GET, so
-  only the exact method is OPTIONS;
+  lowercase "options" keeps its 405 (api-15: Allow
+  names the full GET, HEAD, OPTIONS list), so only
+  the exact method is OPTIONS;
 - GET/POST themselves are unchanged afterwards.
 """
 import os, socket, subprocess, time, signal
@@ -104,10 +105,12 @@ try:
     assert 'allow' not in headers, headers
     status, headers, payload = raw('options', '/api/rooms')
     assert status == 405, (status, payload)
-    assert headers.get('allow') == ['GET'], headers
+    assert headers.get('allow') == \
+        ['GET, HEAD, OPTIONS'], headers
     status, headers, _ = raw('OPTIONSX', '/api/rooms')
     assert status == 405, status
-    assert headers.get('allow') == ['GET'], headers
+    assert headers.get('allow') == \
+        ['GET, HEAD, OPTIONS'], headers
 
     # A real POST still lands after all the OPTIONS.
     status, _, payload = raw(
