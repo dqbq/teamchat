@@ -465,6 +465,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/depth_api51.c
 # (82/2310) for the declared
 # Depth judgement.
+# api-52 added
+# src/api/timeout_api52.c
+# (100/2820) for the declared
+# Timeout judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -485,6 +489,7 @@ BUDGETS = {
     "src/api/delta_base_api49.c": (105, 2993),
     "src/api/lock_token_api50.c": (130, 3649),
     "src/api/depth_api51.c": (82, 2310),
+    "src/api/timeout_api52.c": (100, 2820),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

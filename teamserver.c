@@ -117,6 +117,7 @@
 #include "src/api/delta_base_api49.h"
 #include "src/api/lock_token_api50.h"
 #include "src/api/depth_api51.h"
+#include "src/api/timeout_api52.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -2044,6 +2045,15 @@ int main(int argc,char **argv){
     int depth_bad=
         tc_api_depth_bad_api51(
             buf,(size_t)n);
+    /* Timeout verdict (api-52,
+       src/api/timeout_api52):
+       pure header-byte judgement;
+       dispatch arm after Depth
+       scopes it to known routes,
+       400 before handler. */
+    int timeout_bad=
+        tc_api_timeout_bad_api52(
+            buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
        x_forwarded_email_security44):
@@ -3923,6 +3933,38 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported depth\n");
+    /* Declared Timeout refusal
+       (api-52, src/api/
+       timeout_api52): Timeout
+       (RFC 4918) asks a lock
+       lifetime this origin never
+       grants -- yet it was
+       silently ignored. Refuse
+       400 before the handler,
+       refused POST lands nothing;
+       absent/empty/invalid as
+       before, unknown 404. */
+    else if(timeout_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported timeout\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):

@@ -576,7 +576,11 @@ BYTE_CAP = 3000
 # reply-bar-label-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1340, 75176)}
+# api-52 NAMED RAISE -> 1345/75435 for
+# timeout_api52 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1345, 75435)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
