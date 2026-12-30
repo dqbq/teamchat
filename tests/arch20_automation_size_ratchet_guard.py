@@ -324,7 +324,10 @@ BYTE_CAP = 3000
 # design-46 NAMED RAISE -> 1094/60475 for
 # proof pair layer-incidence guard wiring
 # (rebased over peers): split still owed.
-BUDGETS = {"run.sh": (1094, 60475)}
+# arch-42 NAMED RAISE -> 1097/60589 for needs
+# boundary guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1097, 60589)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

@@ -689,6 +689,9 @@ python3 tests/arch40_workflow_strategy_boundary_guard.py
 # Workflow run-name boundary guard (arch-41): default run title
 python3 tests/arch41_workflow_run_name_boundary_guard.py
 
+# Workflow needs boundary guard (arch-42): empty job graph
+python3 tests/arch42_workflow_needs_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
