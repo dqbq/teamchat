@@ -801,6 +801,9 @@ python3 tests/arch48_workflow_document_boundary_guard.py
 # Workflow encoding boundary guard (arch-49): printable ASCII + LF only
 python3 tests/arch49_workflow_encoding_boundary_guard.py
 
+# Workflow whitespace boundary guard (arch-50): canonical line shape only
+python3 tests/arch50_workflow_whitespace_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

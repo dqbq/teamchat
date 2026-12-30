@@ -510,7 +510,11 @@ BYTE_CAP = 3000
 # delta_base_api49 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1283, 71768)}
+# arch-50 NAMED RAISE -> 1286/71902 for
+# workflow whitespace boundary guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1286, 71902)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
