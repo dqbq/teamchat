@@ -32,7 +32,7 @@ exit:
   exit 0; a NULL reply_to opener
   (db-13 legacy) keeps it
   healthy, and neighbour code
-  points U+2065, U+2070, U+00A0
+  points U+20AC, U+2070, U+00A0
   and an emoji stay healthy;
 - foreign deprecated-format rows
   flip doctor to unhealthy, exit
@@ -102,15 +102,15 @@ out = cli('doctor').stdout
 assert 'deprecated_format_text_problems=0' in out, out
 assert 'doctor: healthy' in out, out
 
-# Neighbours stay clean: U+2065
-# unassigned, U+2070 superscript
+# Neighbours stay clean: U+20AC
+# euro sign,  U+2070 superscript
 # zero, U+00A0 and an emoji
 # are ordinary text to every
 # facet, doctor included.
 con = sqlite3.connect(DB)
 con.execute(
     'INSERT INTO agents(name,role)'
-    " VALUES('neighbour','x'||char(8293)"
+    " VALUES('neighbour','x'||char(8364)"
     '||char(8304)'
     '||char(160)||char(128512))')
 con.commit()

@@ -101,6 +101,7 @@
 #include "src/db/soft_hyphen_text_guard_db74.h"
 #include "src/db/grapheme_joiner_text_guard_db75.h"
 #include "src/db/specials_unassigned_text_guard_db79.h"
+#include "src/db/unassigned_format_text_guard_db80.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -572,6 +573,14 @@ static const char *specials_unassigned_text_word(int v){
   return v==TC_DB_SPECIALS_UNASSIGNED_TEXT_CLEAN?"clean"
        : v==TC_DB_SPECIALS_UNASSIGNED_TEXT_WRONG?"wrong":"missing";
 }
+/* db-80: doctor unassigned-format-text
+   verdict word, same absence spelling
+   as specials-unassigned-text: CLEAN,
+   never PRESENT. */
+static const char *unassigned_format_text_word(int v){
+  return v==TC_DB_UNASSIGNED_FORMAT_TEXT_CLEAN?"clean"
+       : v==TC_DB_UNASSIGNED_FORMAT_TEXT_WRONG?"wrong":"missing";
+}
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
   return v==TC_DB_AUTO_VACUUM_NONE?"none"
@@ -1018,6 +1027,7 @@ int main(int argc,char **argv){
     tc_db_soft_hyphen_text_guard softtxt;
     tc_db_grapheme_joiner_text_guard graphtxt;
     tc_db_specials_unassigned_text_guard spectxt;
+    tc_db_unassigned_format_text_guard fmttxt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -1137,7 +1147,9 @@ int main(int argc,char **argv){
        ||tc_db_grapheme_joiner_text_guard_check(db,&graphtxt)
            !=TC_DB_GRAPHEME_JOINER_TEXT_GUARD_OK
        ||tc_db_specials_unassigned_text_guard_check(db,&spectxt)
-           !=TC_DB_SPECIALS_UNASSIGNED_TEXT_GUARD_OK){
+           !=TC_DB_SPECIALS_UNASSIGNED_TEXT_GUARD_OK
+       ||tc_db_unassigned_format_text_guard_check(db,&fmttxt)
+           !=TC_DB_UNASSIGNED_FORMAT_TEXT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1257,6 +1269,8 @@ int main(int argc,char **argv){
         tc_db_grapheme_joiner_text_guard_problems(&graphtxt);
     long specials_unassigned_text_problems=
         tc_db_specials_unassigned_text_guard_problems(&spectxt);
+    long unassigned_format_text_problems=
+        tc_db_unassigned_format_text_guard_problems(&fmttxt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1317,7 +1331,8 @@ int main(int argc,char **argv){
                 &&object_replacement_text_problems==0
                 &&soft_hyphen_text_problems==0
                 &&grapheme_joiner_text_problems==0
-                &&specials_unassigned_text_problems==0;
+                &&specials_unassigned_text_problems==0
+                &&unassigned_format_text_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1778,6 +1793,15 @@ int main(int argc,char **argv){
            specials_unassigned_text_word(spectxt.tasks),
            specials_unassigned_text_word(spectxt.messages),
            specials_unassigned_text_problems);
+    printf("doctor: unassigned_format_text agents=%s "
+           "rooms=%s tasks=%s "
+           "messages=%s "
+           "unassigned_format_text_problems=%ld\n",
+           unassigned_format_text_word(fmttxt.agents),
+           unassigned_format_text_word(fmttxt.rooms),
+           unassigned_format_text_word(fmttxt.tasks),
+           unassigned_format_text_word(fmttxt.messages),
+           unassigned_format_text_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

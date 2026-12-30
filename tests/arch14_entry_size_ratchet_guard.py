@@ -1105,6 +1105,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/db/
 # specials_unassigned_text_guard_db79.c
 # (fresh clone at 40f124f).
+# db-80 raised teamchat.c to
+# 2289/103762 for its
+# unassigned_format_text_guard_db80
+# include + doctor
+# unassigned_format_text line, logic
+# in src/db/
+# unassigned_format_text_guard_db80.c
+# (fresh clone at b91e0f7).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1234,7 +1242,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # panel-section-title-ui79.js
 # (rebased over peers).
 BUDGETS = {
-    "teamchat.c": (2265, 102644, 500),
+    "teamchat.c": (2289, 103762, 500),
     "teamserver.c": (6234, 314172, 900),
     "teamserver.c": (6234, 314172, 900),
     "teamserver.c": (6234, 314172, 900),
