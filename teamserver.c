@@ -1556,6 +1556,18 @@ static const char *PAGE =
    layout are unchanged
    (owner #1566). */
 "function mhTitle(a,id){return typeof a=='string'&&a.trim()?(id===undefined||id===null||id===0?'Message header: from '+a.trim():(typeof id=='number'&&isFinite(id)&&Math.floor(id)===id&&id>0?'Message header: #'+id+' from '+a.trim():'')):''}"
+/* ui-72: order-card-meta-
+   title (src/ui/components/
+   order-card-meta-title-
+   ui72.js) wired into PAGE
+   order card footer.
+   ocmTitle mirrors the pure
+   orderCardMetaTitle:
+   agent/room only, in the
+   footer title, so visible
+   text, CSS and layout are
+   unchanged (owner #1566). */
+"function ocmTitle(a,r){return typeof a=='string'&&a.trim()?(typeof r=='string'&&r.trim()?'Order origin: '+a.trim()+' in '+r.trim():'Order origin: '+a.trim()):''}"
 /* ui-62: quote-id-title
    (src/ui/components/quote-
    id-title-ui62.js) wired
@@ -1638,7 +1650,7 @@ static const char *PAGE =
 "+'<header class=\"tc-order-card__head\"><span class=\"tc-order-card__label\" title=\"'+esc(oclTitle('Owner order'))+'\">Owner order</span>'"
 "+'<span class=\"tc-badge'+(bmod(p.s)?' tc-badge--'+bmod(p.s):'')+'\" title=\"'+esc(obTitle(badge(p.s)))+'\"><span class=\"tc-badge__label\" title=\"'+esc(oblTitle(badge(p.s)))+'\">'+esc(badge(p.s))+'</span></span></header>'"
 "+'<p class=\"tc-order-card__text\" title=\"'+esc(octTitle(p.x))+'\">'+esc(p.x)+'</p>'"
-"+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\" title=\"'+esc(oaTitle(p.a))+'\">'+esc(p.a)+'</span>'"
+"+'<footer class=\"tc-order-card__meta\" title=\"'+esc(ocmTitle(p.a,tasksRoom))+'\"><span class=\"tc-order-card__agent\" title=\"'+esc(oaTitle(p.a))+'\">'+esc(p.a)+'</span>'"
 "+'<span class=\"tc-order-card__room\" title=\"'+esc(orTitle(tasksRoom))+'\">'+esc(tasksRoom)+'</span></footer></article>').join('');"
 "let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\" title=\"'+esc(tkTitle(p.a,p.s,p.x))+'\"><span class=\"tc-task-row__agent\" title=\"'+esc(taTitle(p.a))+'\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\" title=\"'+esc(tsTitle(p.s))+'\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\" title=\"'+esc(ttxTitle(p.x))+'\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\" title=\"'+esc(ttxTitle(p.x))+'\">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\" title=\"'+esc(tshTitle(title))+'\">'+title+'</h4><span title=\"'+esc(scTitle(kind,n))+'\" class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
