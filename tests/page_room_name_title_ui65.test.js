@@ -56,7 +56,7 @@ assert(page.includes(
   'PAGE rnmTitle must mirror the module');
 assert(page.includes(
   '<span class="tc-room-row__name" title="' +
-  "'+esc(rnmTitle(n))+'\"># '+esc(n)+'</span>'),
+  "'+esc(rnmTitle(n))+'\"># '+esc(n)+'</span>"),
   'name span must carry rnmTitle title beside its text');
 assert(!page.includes('.tc-room-row__name-title'),
   'new visible room-name-title styling added');
