@@ -44,7 +44,7 @@ int tc_security21_fetch_user_bad(const char *buf, size_t len) {
   while (i < end && buf[i] != '\n') i++;
   if (i < end) i++;
   while (i < end) {
-    size_t line = i, colon, vend, v;
+    size_t line = i, colon, vend;
     if (buf[i] == '\n') break; /* blank LF line: over */
     if (buf[i] == '\r' && i + 1 < end && buf[i + 1] == '\n')
       break; /* blank CRLF line: over */
@@ -59,23 +59,17 @@ int tc_security21_fetch_user_bad(const char *buf, size_t len) {
         colon - line == 14 &&
         bytes_ieq(buf, line, "sec-fetch-user", 14)) {
       fields++;
-      /* Trim surrounding SP/HTAB; what remains must be
-         exactly "?1" (2), so an empty value, "?0",
-         "1", "true", a list, parameters and any other
-         token read bad. */
-      v = colon + 1;
-      while (v < vend && (buf[v] == ' ' || buf[v] == '\t'))
-        v++;
-      while (vend > v &&
-             (buf[vend - 1] == ' ' || buf[vend - 1] == '\t'))
-        vend--;
-      if (!(vend - v == 2 &&
-            bytes_ieq(buf, v, "?1", 2)))
-        bad = 1;
+      /* Any value reads bad (security-22): "?1" is
+         navigation-only and this POST is fetch-only,
+         so even the one browser-legal value proves
+         a navigation drive-by whose Mode/Dest were
+         stripped; "?0", "1", empty, a list and any
+         other token were already forged shapes. */
+      bad = 1;
     }
     i = vend;
     while (i < end && buf[i] != '\n') i++;
     if (i < end) i++; /* next line start */
   }
-  return bad || fields > 1; /* duplicate, even if legal */
+  return bad || fields > 1; /* any field, duplicate too */
 }

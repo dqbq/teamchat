@@ -1,10 +1,11 @@
 /* Unit guard for src/security/fetch_user_security21
-   (security-21): absent, or exactly one "?1", are
-   the only legal Sec-Fetch-User shapes; "?0", "1",
-   "true", empty value, duplicate, list,
-   parameterised or unknown values are bad, the
-   token inside another field's value is inert,
-   and the body is never scanned. */
+   (security-21/22): absent is the only legal
+   Sec-Fetch-User shape on this fetch-only POST;
+   "?1" (navigation-only), "?0", "1", "true",
+   empty value, duplicate, list, parameterised
+   or unknown values are bad, the token inside
+   another field's value is inert, and the body
+   is never scanned. */
 #include <stdio.h>
 #include <string.h>
 #include "../src/security/fetch_user_security21.h"
@@ -29,19 +30,19 @@ int main(void) {
       "Content-Length: 22\r\n\r\nSec-Fetch-User: ?0";
   checks("absent", "POST /api/post HTTP/1.1\r\n"
          "Host: x\r\n\r\n", 0);
-  checks("user activated", "POST /api/post HTTP/1.1\r\n"
-         "Host: x\r\nSec-Fetch-User: ?1\r\n\r\n", 0);
+  checks("user activated navigation", "POST /api/post HTTP/1.1\r\n"
+         "Host: x\r\nSec-Fetch-User: ?1\r\n\r\n", 1);
   checks("name case-insensitive",
          "POST /api/post HTTP/1.1\r\nHost: x\r\n"
-         "SEC-FETCH-USER: ?1\r\n\r\n", 0);
+         "SEC-FETCH-USER: ?1\r\n\r\n", 1);
   checks("no space after colon",
          "POST /api/post HTTP/1.1\r\nHost: x\r\n"
-         "Sec-Fetch-User:?1\r\n\r\n", 0);
+         "Sec-Fetch-User:?1\r\n\r\n", 1);
   checks("tab and trailing ows",
          "POST /api/post HTTP/1.1\r\nHost: x\r\n"
-         "Sec-Fetch-User:\t?1 \t\r\n\r\n", 0);
+         "Sec-Fetch-User:\t?1 \t\r\n\r\n", 1);
   checks("lf endings", "POST /api/post HTTP/1.1\n"
-         "Host: x\nSec-Fetch-User: ?1\n\n", 0);
+         "Host: x\nSec-Fetch-User: ?1\n\n", 1);
   checks("token in another value is inert",
          "POST /api/post HTTP/1.1\r\nHost: x\r\n"
          "X-Note: ?0\r\n\r\n", 0);

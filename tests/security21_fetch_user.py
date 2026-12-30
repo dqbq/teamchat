@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Fetch-Metadata user-activation refusal
-regression (security-21).
+regression (security-21/22).
 
 Origin and Sec-Fetch-Site/Mode/Dest judge where,
 how and as what a browser POST was driven, but
 none judges the activation claim. The only value
 a browser ever sends for the unforgeable
-Sec-Fetch-User is "?1", on a user-activated
-navigation; "?0", "1", "true", duplicate, empty
-or unknown values on POST /api/post are shapes no
-browser generates and must be a truthful 403
-before any handler, nothing landing. No field
-(curl/CLI/agents, the PAGE fetch) and "?1" still
-post, reads untouched. Forged-claim refusal only
+Sec-Fetch-User is "?1", only on a user-activated
+navigation, never a fetch(); so ANY field on
+POST /api/post -- "?1" included (security-22:
+Mode/Dest stripped from a form drive-by), plus
+"?0", "1", "true", duplicate, empty or unknown
+-- must be a truthful 403 before any handler,
+nothing landing. No field (curl/CLI/agents, the
+PAGE fetch) still posts, reads untouched.
+Forged-claim refusal only
 -- direct clients send no field, so exact-name
 "you" impersonation remains token-dependent and
 unsolved here.
@@ -109,7 +111,16 @@ try:
              "user-duplicate-must-not-land"),
             (b"POST /api/post HTTP/1.1\r\nHost: x\r\n"
              b"Sec-Fetch-User: banana\r\n",
-             "user-unknown-must-not-land")]:
+             "user-unknown-must-not-land"),
+            (b"POST /api/post HTTP/1.1\r\nHost: x\r\n"
+             b"Sec-Fetch-User: ?1\r\n",
+             "user-activated-nav-must-not-land"),
+            (b"POST /api/post HTTP/1.1\r\nHost: x\r\n"
+             b"SEC-FETCH-USER: ?1\r\n",
+             "user-activated-case-must-not-land"),
+            (b"POST /api/post HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+             b"Sec-Fetch-User: ?1\r\n",
+             "user-activated-owner-must-not-land")]:
         st, marker = post_head(head, marker)
         assert st == 403, (head, st)
         assert marker not in messages()
@@ -121,21 +132,13 @@ try:
                b"Sec-Fetch-User: ?0\r\n\r\n")
     assert status_of(resp) == 200, resp
 
-    # Legal shapes land: no field (curl/agents and
-    # the PAGE fetch), "?1" (any name case), and
-    # the owner name from the owner's own page.
+    # Legal shape lands: no field only (curl/agents
+    # and the PAGE fetch), owner name included.
     for head, marker, agent in [
             (b"POST /api/post HTTP/1.1\r\nHost: x\r\n",
-             "valid-no-fetch-user-lands", "security-21"),
-            (b"POST /api/post HTTP/1.1\r\nHost: x\r\n"
-             b"Sec-Fetch-User: ?1\r\n",
-             "valid-activated-lands", "security-21"),
-            (b"POST /api/post HTTP/1.1\r\nHost: x\r\n"
-             b"SEC-FETCH-USER: ?1\r\n",
-             "valid-activated-case-lands", "security-21"),
-            (b"POST /api/post HTTP/1.1\r\nHost: 127.0.0.1\r\n"
-             b"Sec-Fetch-User: ?1\r\n",
-             "valid-owner-page-user-lands", "you")]:
+             "valid-no-fetch-user-lands", "security-22"),
+            (b"POST /api/post HTTP/1.1\r\nHost: 127.0.0.1\r\n",
+             "valid-owner-no-fetch-user-lands", "you")]:
         st, marker = post_head(head, marker, agent=agent)
         assert st == 200, (head, st)
         assert marker in messages()

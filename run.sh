@@ -300,9 +300,9 @@ python3 tests/security19_fetch_mode.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_fetch_dest_security20_test tests/security_fetch_dest_security20_test.c src/security/fetch_dest_security20.c
 /tmp/security_fetch_dest_security20_test
 python3 tests/security20_fetch_dest.py
-# Fetch-User refusal (security-21): ?0/1/true/dup/
-# empty/unknown Sec-Fetch-User POST 403, nothing
-# lands; absent/?1 post
+# Fetch-User refusal (security-21/22): any
+# Sec-Fetch-User (?1 too) POST 403, nothing
+# lands; absent posts
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_fetch_user_security21_test tests/security_fetch_user_security21_test.c src/security/fetch_user_security21.c
 /tmp/security_fetch_user_security21_test
 python3 tests/security21_fetch_user.py

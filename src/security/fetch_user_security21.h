@@ -12,21 +12,22 @@
    set or forge, and the only value a browser ever
    sends for it is the structured-field boolean
    "?1", attached only to a user-activated
-   navigation. A POST carrying any other value --
-   "?0", "1", "true", an empty value, a list or a
-   parameterised value -- is not a shape a browser
-   generates, so it is a forged or mangled claim
-   and is refused rather than trusted or ignored.
+   navigation -- never to a fetch(). This POST
+   endpoint is fetch-only, and a navigation POST
+   is already refused by fetch_mode/dest, so a
+   "?1" surviving here (Mode/Dest stripped by an
+   intermediary) proves a form drive-by
+   (security-22); any other value --
+   "?0", "1", "true", empty, a list -- is forged.
 
-   The only legal shapes: no Sec-Fetch-User field
+   The only legal shape: no Sec-Fetch-User field
    at all (curl, the CLI, non-browser agents and
    the PAGE fetch() send none, so owner and
-   engineer tooling is untouched), or exactly one
-   field whose value is "?1". A duplicate field,
-   even of "?1", is refused.
+   engineer tooling is untouched). Any field,
+   "?1" included, duplicate or not, is refused.
 
-   Scope is the header block only: the blank line
-   ends it and the body is never scanned, so a
+   Header block only: the blank line ends it
+   and the body is never scanned, so a
    "Sec-Fetch-User:" line inside a posted body is
    inert. Wired only on POST /api/post; reads keep
    their existing contract. Forged-claim refusal
@@ -39,12 +40,11 @@
 
 #include <stddef.h>
 
-/* 1 if the header block in buf[0..len) carries a
-   Sec-Fetch-User field this server must refuse on
-   POST: empty, duplicate, malformed or any value
-   other than "?1". Absent, or exactly one "?1",
-   is 0. len is the whole received request, need
-   not be NUL-terminated; the header block end is
+/* 1 if the header block in buf[0..len) carries
+   any Sec-Fetch-User field at all: "?1" proves a
+   navigation, every other value is forged, and
+   duplicates too. Absent is 0. len is the whole
+   received request, need not be NUL-terminated; the header block end is
    located by byte scan (CRLFCRLF or LFLF,
    whichever ends first), and with no terminator
    the whole buffer is treated as header block.

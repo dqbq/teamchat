@@ -1491,12 +1491,12 @@ int main(int argc,char **argv){
     /* Fetch-User refusal (security-21, src/security/
        fetch_user_security21): Site/Mode/Dest judge
        where/how/as-what, none judges the activation
-       claim; the only Sec-Fetch-User value a browser
-       ever sends is "?1" on a user-activated
-       navigation, so "?0"/"1"/"true" plus duplicate/
-       empty/unknown are forged shapes refused 403
-       before the handler. No field (curl/agents and
-       the PAGE fetch) and "?1" post as before; reads
+       claim; "?1" is sent only on a user-activated
+       navigation, never a fetch(), so any field --
+       "?1" (security-22: Mode/Dest stripped from a
+       form drive-by), "?0"/"1"/duplicate/empty --
+       is refused 403 before the handler. No field
+       (curl/agents, the PAGE fetch) posts; reads
        untouched. Scanned by byte count (n); body not
        scanned. Forged-claim refusal only, not
        authentication -- exact-name "you"
