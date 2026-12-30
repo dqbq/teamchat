@@ -721,6 +721,9 @@ python3 tests/arch42_workflow_needs_boundary_guard.py
 # Workflow env-level boundary guard (arch-43): step-level env only
 python3 tests/arch43_workflow_env_level_boundary_guard.py
 
+# Workflow cache boundary guard (arch-44): no stored-blob cache ingress
+python3 tests/arch44_workflow_cache_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

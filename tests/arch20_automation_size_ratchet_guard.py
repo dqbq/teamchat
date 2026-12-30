@@ -366,7 +366,10 @@ BYTE_CAP = 3000
 # for remote_user_security42 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1144, 63389)}
+# arch-44 NAMED RAISE -> 1147/63516 for cache
+# boundary guard wiring (rebased over
+# peers): split still owed to leader.
+BUDGETS = {"run.sh": (1147, 63516)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
