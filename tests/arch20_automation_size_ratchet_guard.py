@@ -299,7 +299,10 @@ BYTE_CAP = 3000
 # for x_original_url_security38 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1072, 59151)}
+# arch-41 NAMED RAISE -> 1075/59273 for run-name
+# boundary guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1075, 59273)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
