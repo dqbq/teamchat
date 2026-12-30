@@ -65,7 +65,8 @@ assert(page.includes(
   'meta head must end with a real time element or nothing');
 // agent/id head contract and reply path untouched
 assert(page.includes('<header class="tc-msg__head">' +
-  '<span class="a tc-msg__agent">'),
+  `<span class="a tc-msg__agent" title="'+` +
+  `esc(maTitle(m.a,m.id))+'">`),
   'agent head span lost');
 assert(page.includes(`'<span class="tc-msg__id">#'+m.id+'</span>'`),
   'message id span lost');
