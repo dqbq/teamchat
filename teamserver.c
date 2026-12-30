@@ -75,6 +75,7 @@
 #include "src/api/content_digest_api27.h"
 #include "src/api/prefer_api28.h"
 #include "src/api/if_modified_since_api29.h"
+#include "src/api/range_api30.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1528,6 +1529,19 @@ int main(int argc,char **argv){
         tc_api_if_modified_since_bad_api29(
             buf,(size_t)n,
             strcmp(method,"GET")==0);
+    /* Range verdict (api-30,
+       src/api/range_api30): pure
+       header-byte judgement computed
+       once here; HEAD already dispatched
+       as GET above, so the GET flag covers
+       both. The dispatch arm after
+       If-Modified-Since scopes it to known
+       routes and sends 400 before any
+       handler. */
+    int range_bad=
+        tc_api_range_bad_api30(
+            buf,(size_t)n,
+            strcmp(method,"GET")==0);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -2260,6 +2274,41 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported if-modified-since\n");
+    /* Declared Range refusal (api-30,
+       src/api/range_api30): a valid byte
+       range set on GET/HEAD was silently
+       ignored and the full 200 served,
+       though no partial content, no
+       Content-Range and no multipart
+       ranges are implemented and every
+       known route is dynamic. Refuse 400
+       before the handler; absent,
+       If-Range-shadowed, unknown-unit,
+       invalid and non-GET shapes
+       (RFC 9110 14.2) answer as before,
+       and a POST carrying it lands.
+       Unknown routes keep 404/405. */
+    else if(range_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported range\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

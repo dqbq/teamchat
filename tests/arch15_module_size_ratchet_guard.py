@@ -209,6 +209,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/if_modified_since_api29.c
 # (243/7574) for the declared
 # If-Modified-Since judgement.
+# api-30 added src/api/range_api30.c
+# (160/5098) for the declared Range
+# judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -235,6 +238,7 @@ BUDGETS = {
     "src/api/pagination.c": (50, 1582),
     "src/api/post_content_type.c": (129, 3984),
     "src/api/prefer_api28.c": (73, 2029),
+    "src/api/range_api30.c": (160, 5098),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
     "src/api/status_reason.c": (20, 641),
