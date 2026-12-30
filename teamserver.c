@@ -26,6 +26,7 @@
 #include "src/security/transfer_encoding.h"
 #include "src/security/header_bytes.h"
 #include "src/security/header_fold.h"
+#include "src/security/header_name_pad.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -846,6 +847,16 @@ int main(int argc,char **argv){
     else if(tc_security_header_fold_present(buf,(size_t)n))
       send_resp_status(c,400,"Bad Request","text/plain",
                        "folded header line not supported\n");
+    /* Padded field-name refusal (security-04, src/security/
+       header_name_pad): SP/HTAB between a header name and its
+       colon ("Content-Length : 5") is honoured by trimming
+       parsers and ignored by this server's line-start scans --
+       refuse 400 before any handler, on any route. Scanned by
+       byte count (n); pad after the colon, the request line
+       and the body are not scanned. */
+    else if(tc_security_header_name_pad_present(buf,(size_t)n))
+      send_resp_status(c,400,"Bad Request","text/plain",
+                       "padded header name not supported\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"Bad Request","text/plain",
                        "transfer-encoding not supported\n");

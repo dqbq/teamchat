@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/db/index_guard.c src/db/pragma_guard.c src/core/core.c src/security/reply_integrity.c src/api/format.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/security/header_name_pad.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -163,6 +163,12 @@ python3 tests/security02_header_bytes.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_header_fold_test tests/security_header_fold_test.c src/security/header_fold.c
 /tmp/security_header_fold_test
 python3 tests/security03_header_fold.py
+# Padded field-name refusal (security-04): SP/HTAB between a
+# header name and its colon refused 400 before any handler,
+# nothing lands; pad after the colon still posts
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_header_name_pad_test tests/security_header_name_pad_test.c src/security/header_name_pad.c
+/tmp/security_header_name_pad_test
+python3 tests/security04_header_name_pad.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py
