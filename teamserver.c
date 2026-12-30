@@ -91,6 +91,7 @@
 #include "src/api/sec_websocket_protocol_api36.h"
 #include "src/api/sec_websocket_extensions_api37.h"
 #include "src/api/sec_websocket_accept_api38.h"
+#include "src/api/early_data_api39.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1732,6 +1733,16 @@ int main(int argc,char **argv){
     int sec_websocket_accept_bad=
         tc_api_sec_websocket_accept_bad_api38(
             buf,(size_t)n);
+    /* Early-Data verdict (api-39,
+       src/api/early_data_api39):
+       pure header-byte judgement computed
+       once here; the dispatch arm after
+       Sec-WebSocket-Accept scopes it to
+       known routes and sends 400 before
+       any handler. */
+    int early_data_bad=
+        tc_api_early_data_bad_api39(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -2939,6 +2950,42 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported sec-websocket-accept\n");
+    /* Declared Early-Data refusal
+       (api-39, src/api/early_data_api39):
+       Early-Data: 1 (RFC 8470) declares
+       a request forwarded from TLS 1.3
+       0-RTT early data that may be a
+       replay, and this origin terminates
+       no TLS, accepts no early data and
+       has no replay defence -- a replayed
+       POST would land twice -- yet it
+       was silently ignored. Refuse 400
+       before the handler, so a refused
+       POST lands nothing; absent, empty
+       and not-exactly-"1" shapes answer
+       as before. Unknown routes keep
+       404/405. */
+    else if(early_data_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported early-data\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

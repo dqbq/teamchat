@@ -273,6 +273,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/schema_format_guard_db38.h
 # (80/2733) for the schema-format
 # declaration + doc (rebased over peers).
+# api-39 added src/api/early_data_api39.h
+# (93/2764) for the Early-Data
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -281,6 +284,7 @@ BUDGETS = {
     "src/api/sec_websocket_protocol_api36.h": (101, 3092),
     "src/api/sec_websocket_extensions_api37.h": (106, 3227),
     "src/api/sec_websocket_accept_api38.h": (105, 3154),
+    "src/api/early_data_api39.h": (93, 2764),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

@@ -457,12 +457,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # + doctor schema_format line, logic
 # in src/db/schema_format_guard_db38.c
 # (rebased over peers).
+# api-39 raised teamserver.c to
+# 3367/203251 for its
+# early_data_api39 include
+# + verdict + 400 arm, logic in src/api
+# (rebased over db-38).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1432, 67842, 500),
-    "teamserver.c": (3320, 201348, 900),
-    "teamserver.c": (3320, 201348, 900),
+    "teamserver.c": (3367, 203251, 900),
+    "teamserver.c": (3367, 203251, 900),
 }
 
 # How far an entry may shrink below budget before the budget

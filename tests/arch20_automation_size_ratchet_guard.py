@@ -277,7 +277,11 @@ BYTE_CAP = 3000
 # schema_format_guard_db38 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1051, 57897)}
+# api-39 NAMED RAISE -> 1056/58171 for
+# early_data_api39 link + test
+# wiring (rebased over db-38):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1056, 58171)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
