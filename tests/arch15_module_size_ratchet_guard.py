@@ -226,6 +226,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-32 added src/api/upgrade_api32.c
 # (136/3701) for the declared Upgrade
 # judgement.
+# db-32 added src/db/desc_index_guard_db32.c
+# (155/5317), its own one-concern module
+# for unexpected DESC-index refusal
+# (index_xinfo desc flag).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -278,6 +282,7 @@ BUDGETS = {
     "src/db/health.c": (92, 3395),
     "src/db/index_guard.c": (131, 5090),
     "src/db/notnull_guard.c": (119, 4417),
+    "src/db/desc_index_guard_db32.c": (155, 5317),
     "src/db/partial_index_guard_db30.c": (123, 4247),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),

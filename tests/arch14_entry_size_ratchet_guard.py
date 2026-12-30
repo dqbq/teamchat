@@ -345,10 +345,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 2828/180658 for its upgrade_api32
 # include + verdict + 400 arm, logic
 # in src/api (rebased over ui-32).
+# db-32 raised teamchat.c to 1322/63271
+# for the desc_index_guard_db32 include,
+# desc_index_word and doctor wiring,
+# logic in src/db/desc_index_guard_db32.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1295, 62145, 500),
+    "teamchat.c": (1322, 63271, 500),
     "teamserver.c": (2828, 180658, 900),
     "teamserver.c": (2828, 180658, 900),
 }

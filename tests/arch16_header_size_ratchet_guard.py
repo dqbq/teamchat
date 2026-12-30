@@ -208,6 +208,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-32 added src/api/upgrade_api32.h
 # (82/2701) for the Upgrade declaration
 # + doc.
+# db-32 added src/db/desc_index_guard_db32.h
+# (89/3424) for the DESC-index
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -260,6 +263,7 @@ BUDGETS = {
     "src/db/health.h": (43, 1780),
     "src/db/index_guard.h": (45, 1958),
     "src/db/notnull_guard.h": (56, 2525),
+    "src/db/desc_index_guard_db32.h": (89, 3424),
     "src/db/partial_index_guard_db30.h": (87, 3401),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
