@@ -20,6 +20,7 @@
      teamchat member-remove <room> <agent>
      teamchat replies <message-id>
      teamchat agent-rooms <agent>
+     teamchat room-members <room>
      teamchat backup <dest>
      teamchat totals
    Database: $TEAMCHAT_DB or teamchat.db */
@@ -87,6 +88,15 @@ static int agent_room_cb(void *ctx,const tc_room_view *r){
   if(line){ fputs(line,stdout); free(line); }
   return 0;
 }
+/* api-03: room-members printer -- borrowed view, so format inside
+   the callback through src/api/format, the same agent line bytes
+   `agents` and /api/agents emit; no second format string in CLI. */
+static int room_member_cb(void *ctx,const tc_member_view *m){
+  (void)ctx;
+  char *line=tc_api_agent_line(m->agent_name,m->role);
+  if(line){ fputs(line,stdout); free(line); }
+  return 0;
+}
 /* db-01: doctor index verdict word -- PRESENT/MISSING/WRONG
    from the index guard, spelled for operators. */
 static const char *index_word(int v){
@@ -96,7 +106,7 @@ static const char *index_word(int v){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|backup|totals ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -503,6 +513,37 @@ int main(int argc,char **argv){
     printf("totals: %ld rooms, %ld agents, %ld messages, %ld tasks\n",
            t.rooms,t.agents,t.messages,t.tasks);
   }
+  else if(!strcmp(cmd,"room-members")){
+    /* api-03: CLI wiring of tc_members_in_room (arch-04), which
+       was facade-only: room-counts says how many members a room
+       has and member-check answers for one named agent, but who
+       is assigned to an isolated room still needed raw SQL or a
+       member-check per known agent. Same tc_open pattern as
+       agent-rooms: the facade answers zero rows for an unknown
+       room id, but the CLI names a room, so an unknown name
+       fails like every other CLI command; an existing room with
+       no members is empty output with exit 0. Non-members never
+       appear (facade contract). Lines go through src/api/format
+       tc_api_agent_line, so this listing is byte-shaped like
+       `agents` / /api/agents. Argument parsing is strict:
+       exactly one room name, so a stray extra argument is a
+       usage error instead of being silently ignored while the
+       operator believes it narrowed the listing. Limit is the
+       facade default (200), as in search/replies/agent-rooms. */
+    if(argc!=3){
+      fprintf(stderr,"usage: teamchat room-members <room>\n");
+      return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    long rid=0;
+    if(tc_room_id_of(h,argv[2],&rid)!=TC_OK){
+      fprintf(stderr,"error: no room %s\n",argv[2]); tc_close(h); return 1;
+    }
+    tc_error e=tc_members_in_room(h,rid,0,room_member_cb,NULL,NULL);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: room-members: %s\n",tc_strerror(e)); return 1; }
+  }
   else if(!strcmp(cmd,"backup")&&argc>=3){
     /* db-02: CLI wiring of the db backup module, which was
        module-tested only: an operator about to deploy or migrate
@@ -529,6 +570,6 @@ int main(int argc,char **argv){
     }
     printf("backup: %s (integrity ok)\n",argv[2]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|backup|totals ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
