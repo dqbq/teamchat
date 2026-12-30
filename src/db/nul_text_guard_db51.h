@@ -12,11 +12,11 @@
    can carry a NUL byte: the form
    decoder even keeps %00 literal
    for exactly this reason
-   (src/api/form.h). But the
-   tables are not STRICT and
-   SQLite TEXT values may hold
-   U+0000: a foreign writer can
-   store 'alice'||char(0)||'x' as
+   alone. But the tables are
+   not STRICT and SQLite TEXT
+   values may hold U+0000: a
+   foreign writer can store
+   'alice'||char(0)||'x' as
    an agent name, and typeof
    still reports 'text' (db-48
    clean), it is not '' (db-49
