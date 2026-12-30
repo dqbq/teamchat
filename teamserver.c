@@ -54,6 +54,7 @@
 #include "src/api/options_method.h"
 #include "src/api/absolute_form_api17.h"
 #include "src/api/content_encoding_api18.h"
+#include "src/api/accept_api19.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1451,6 +1452,40 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,415,"text/plain",
                        "unsupported content-encoding\n");
+    /* Declared Accept refusal (api-19,
+       src/api/accept_api19): page routes offer
+       text/html and /api routes text/plain, but
+       a json-only Accept (or a specific q=0
+       exclusion) was silently handed a type the
+       client said it cannot use. Refuse 406
+       before the handler, nothing lands; absent,
+       */*, text/* and the exact offered type
+       answer as before. Unknown routes keep
+       their 404/405. */
+    else if(((route_ok(method,target,"/","GET")
+              ||route_ok(method,target,"/index","GET")
+              ||route_ok(method,target,
+                         "/index.html","GET"))
+             &&tc_api_accept_bad_api19(
+                 buf,(size_t)n,"text/html"))
+            ||((route_ok(method,target,
+                         "/api/post","POST")
+                ||route_ok(method,target,
+                           "/api/wait","GET")
+                ||route_ok(method,target,
+                           "/api/messages","GET")
+                ||route_ok(method,target,
+                           "/api/message-times","GET")
+                ||route_ok(method,target,
+                           "/api/rooms","GET")
+                ||route_ok(method,target,
+                           "/api/agents","GET")
+                ||route_ok(method,target,
+                           "/api/tasks","GET"))
+               &&tc_api_accept_bad_api19(
+                   buf,(size_t)n,"text/plain")))
+      send_resp_status(c,406,"text/plain",
+                       "not acceptable\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

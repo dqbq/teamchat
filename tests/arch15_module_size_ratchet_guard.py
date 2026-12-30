@@ -94,9 +94,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # mode POST refusal.
 # db-19 added src/db/extra_index_guard.c (238/8849), its
 # own one-concern module for unexpected-index refusal.
+# api-19 added src/api/accept_api19.c
+# (208/6377) for the declared-Accept judgement
+# and grew status_reason.c to 17/520 for 406.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
+    "src/api/accept_api19.c": (208, 6377),
     "src/api/allow_header.c": (79, 2379),
     "src/api/content_encoding_api18.c": (88, 2720),
     "src/api/content_type.c": (76, 2376),
@@ -111,7 +115,7 @@ BUDGETS = {
     "src/api/post_content_type.c": (129, 3984),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
-    "src/api/status_reason.c": (16, 481),
+    "src/api/status_reason.c": (17, 520),
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
     "src/core/teamchat.c": (891, 37482),
