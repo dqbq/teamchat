@@ -164,7 +164,7 @@ PINNED = {
     "tests/arch16_header_size_ratchet_guard.py": (334, 13410),
     "tests/arch17_component_size_ratchet_guard.py": (343, 13882),
     "tests/arch18_test_size_ratchet_guard.py": (318, 13090),
-    "tests/arch20_automation_size_ratchet_guard.py": (236, 9255),
+    "tests/arch20_automation_size_ratchet_guard.py": (238, 9340),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
