@@ -637,6 +637,9 @@ python3 tests/arch35_workflow_trigger_coverage_boundary_guard.py
 # Workflow identity boundary guard (arch-36): check is 'CI / c'
 python3 tests/arch36_workflow_identity_boundary_guard.py
 
+# Workflow execution-context boundary guard (arch-37): default shell/cwd
+python3 tests/arch37_workflow_execution_context_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

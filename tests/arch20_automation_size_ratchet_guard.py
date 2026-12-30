@@ -232,7 +232,10 @@ BYTE_CAP = 3000
 # for new-messages-pill-title test
 # wiring (rebased over peers):
 # split still owed.
-BUDGETS = {"run.sh": (1006, 55196)}
+# arch-37 NAMED RAISE -> 1009/55336 for execution-
+# context guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1009, 55336)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
