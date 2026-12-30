@@ -140,6 +140,7 @@
 #include "src/api/if_schedule_tag_match_api60.h"
 #include "src/api/schedule_tag_api61.h"
 #include "src/api/caldav_timezones_api62.h"
+#include "src/api/brief_api63.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -2305,6 +2306,16 @@ int main(int argc,char **argv){
        handler. */
     int caldav_timezones_bad=
         tc_api_caldav_timezones_bad_api62(
+            buf,(size_t)n);
+    /* Brief verdict (api-63,
+       src/api/brief_api63): pure
+       header-byte judgement;
+       dispatch arm after
+       CalDAV-Timezones scopes it
+       to known routes, 400 before
+       handler. */
+    int brief_bad=
+        tc_api_brief_bad_api63(
             buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
@@ -4695,6 +4706,38 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported caldav-timezones\n");
+    /* Declared Brief refusal
+       (api-63, src/api/
+       brief_api63): Brief (RFC
+       8144 Appendix A) asks for a
+       brief WebDAV response -- no
+       WebDAV here, yet it was
+       silently ignored. Refuse
+       400 before the handler,
+       refused POST lands nothing;
+       absent/empty/invalid as
+       before, unknown 404. */
+    else if(brief_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported brief\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):

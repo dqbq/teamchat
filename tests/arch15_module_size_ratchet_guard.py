@@ -625,6 +625,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_authentik_groups_security62.c
 # (140/3826) for the
 # X-Authentik-Groups refusal.
+# api-63 added
+# src/api/brief_api63.c
+# (83/2301) for the declared
+# Brief judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -656,6 +660,7 @@ BUDGETS = {
     "src/api/if_schedule_tag_match_api60.c": (104, 2930),
     "src/api/schedule_tag_api61.c": (104, 2885),
     "src/api/caldav_timezones_api62.c": (85, 2376),
+    "src/api/brief_api63.c": (83, 2301),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),
