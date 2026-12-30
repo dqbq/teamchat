@@ -91,8 +91,8 @@ con.close()
 
 r = cli('doctor', ok=False)
 assert r.returncode != 0, r.stdout
-assert ('messages_room=wrong '
-        'partial_index_problems=1') in r.stdout, \
+assert ('messages_room=wrong tasks_room=clean '
+        'members_agent=clean partial_index_problems=1') in r.stdout, \
     r.stdout
 assert 'index_problems=0' in r.stdout, r.stdout
 assert 'extra_index_problems=0' in r.stdout, r.stdout
