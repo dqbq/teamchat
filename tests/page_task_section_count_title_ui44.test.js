@@ -61,7 +61,7 @@ assert(page.includes(
   ":(n==1?' engineer task':' engineer tasks')):''}"),
   'PAGE scTitle must mirror the module');
 assert(page.includes(
-  "'<span title=\"'+esc(scTitle(kind,n))+'\" " +
+  "</h4><span title=\"'+esc(scTitle(kind,n))+'\" " +
   "class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span>'"),
   'section count span must carry scTitle title beside its number');
 assert(!page.includes('.tc-task-section-count-title'),
