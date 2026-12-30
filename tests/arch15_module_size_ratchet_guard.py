@@ -354,6 +354,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/remote_user_security42.c
 # (85/2358) for Remote-User
 # refusal.
+# api-43 added src/api/repr_digest_api43.c
+# (78/2205) for the declared
+# Repr-Digest judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -366,6 +369,7 @@ BUDGETS = {
     "src/api/signature_input_api40.c": (81, 2367),
     "src/api/te_api41.c": (120, 3455),
     "src/api/signature_api42.c": (81, 2315),
+    "src/api/repr_digest_api43.c": (78, 2205),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

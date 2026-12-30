@@ -375,7 +375,11 @@ BYTE_CAP = 3000
 # ui-43 NAMED RAISE -> 1149/63607 for order-
 # agent-title test wiring (rebased over
 # peers): split still owed.
-BUDGETS = {"run.sh": (1149, 63607)}
+# api-43 NAMED RAISE -> 1154/63899 for
+# repr_digest_api43 link + test wiring
+# (rebased over peers): split still
+# owed to leader.
+BUDGETS = {"run.sh": (1154, 63899)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

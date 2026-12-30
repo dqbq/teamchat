@@ -550,12 +550,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # logic in src/ui/components/
 # order-agent-title-ui43.js
 # (rebased over peers).
+# api-43 raised teamserver.c to
+# 3752/218035 for its
+# repr_digest_api43 include +
+# verdict + 400 arm, logic in
+# src/api (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1510, 71049, 500),
-    "teamserver.c": (3711, 216357, 900),
-    "teamserver.c": (3711, 216357, 900),
+    "teamserver.c": (3752, 218035, 900),
+    "teamserver.c": (3752, 218035, 900),
 }
 
 # How far an entry may shrink below budget before the budget

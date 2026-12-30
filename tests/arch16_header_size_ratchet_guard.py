@@ -318,6 +318,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/remote_user_security42.h
 # (103/2872) for the Remote-User
 # declaration + doc.
+# api-43 added src/api/repr_digest_api43.h
+# (56/1616) for the Repr-Digest
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -330,6 +333,7 @@ BUDGETS = {
     "src/api/signature_input_api40.h": (96, 2837),
     "src/api/te_api41.h": (104, 3023),
     "src/api/signature_api42.h": (99, 2842),
+    "src/api/repr_digest_api43.h": (56, 1616),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
