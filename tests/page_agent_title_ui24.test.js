@@ -56,7 +56,7 @@ assert(page.includes(
 assert(page.includes(
   `'<div class="tc-agent-row" aria-label="'+esc(n+(r?', '+r:''))+'` +
   `" title="'+esc(agTitle(n,r))+'">` +
-  `<span class="tc-agent-row__name">'+esc(n)+'</span>'`),
+  `<span class="tc-agent-row__name" title="'+esc(arnTitle(n))+'">'+esc(n)+'</span>'`),
   'agent row must carry title, aria/name unchanged');
 assert(page.includes(
   `'<span class="tc-agent-row__role" title="'+esc(arTitle(r))+'">'+esc(r)+'</span>'`),

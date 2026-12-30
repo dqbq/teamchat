@@ -1277,6 +1277,18 @@ static const char *PAGE =
    role, CSS and layout are
    unchanged (owner #1566). */
 "function arTitle(r){return typeof r=='string'&&r.trim()?'Agent role: '+r.trim():''}"
+/* ui-49: agent-row-name-
+   title (src/ui/components/
+   agent-row-name-title-
+   ui49.js) wired into PAGE
+   agent row. arnTitle mirrors
+   the pure agentRowNameTitle:
+   name label only, in the
+   name span title, so the
+   visible name, CSS and
+   layout are unchanged
+   (owner #1566). */
+"function arnTitle(n){return typeof n=='string'&&n.trim()?'Agent name: '+n.trim():''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1323,7 +1335,7 @@ static const char *PAGE =
 "let agentsSeq=0;"
 "async function loadAgents(){let agentsReqSeq=++agentsSeq;let t=await txt('/api/agents')||'';if(agentsReqSeq!=agentsSeq)return;let ls=t.split('\\n').filter(x=>x);agentshead.title=acTitle(ls.length);"
 "let nextAgentsHtml=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
-"return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\" title=\"'+esc(agTitle(n,r))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\" title=\"'+esc(arTitle(r))+'\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>';if(nextAgentsHtml!=lastAgentsHtml){lastAgentsHtml=nextAgentsHtml;agents.innerHTML=nextAgentsHtml}}"
+"return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\" title=\"'+esc(agTitle(n,r))+'\"><span class=\"tc-agent-row__name\" title=\"'+esc(arnTitle(n))+'\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\" title=\"'+esc(arTitle(r))+'\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>';if(nextAgentsHtml!=lastAgentsHtml){lastAgentsHtml=nextAgentsHtml;agents.innerHTML=nextAgentsHtml}}"
 /* ui-13: tasks-settle, reusing the ui-11
    load-settle decision (src/ui/components/
    load-settle.js) for the tasks panel.

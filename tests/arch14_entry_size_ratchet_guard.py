@@ -675,12 +675,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # text_storage_guard_db48 include +
 # doctor text_storage line, logic
 # in src/db/text_storage_guard_db48.c.
+# ui-49 raised teamserver.c to
+# 4253/237967 for its agent-
+# row-name-title arnTitle
+# mirror + name span title
+# wiring, logic in src/ui/
+# components/agent-row-name-
+# title-ui49.js (rebased).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1675, 77648, 500),
-    "teamserver.c": (4241, 237555, 900),
-    "teamserver.c": (4241, 237555, 900),
+    "teamserver.c": (4253, 237967, 900),
+    "teamserver.c": (4253, 237967, 900),
 }
 
 # How far an entry may shrink below budget before the budget

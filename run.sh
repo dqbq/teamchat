@@ -223,6 +223,7 @@ node tests/page_message_id_title_ui45.test.js
 node tests/page_task_status_title_ui46.test.js
 node tests/page_task_agent_title_ui47.test.js
 node tests/page_agent_role_title_ui48.test.js
+node tests/page_agent_row_name_title_ui49.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
