@@ -167,6 +167,7 @@ python3 tests/db03_totals_cli.py
 python3 tests/arch10_task_status_cli.py
 python3 tests/arch10_member_check_cli.py
 python3 tests/arch01_member_remove_cli.py
+python3 tests/arch02_agent_tasks_cli.py
 python3 tests/test02_wait_edge.py
 
 # Loss vector module (arch-04): every loss class separately zero
