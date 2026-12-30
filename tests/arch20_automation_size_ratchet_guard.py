@@ -348,7 +348,10 @@ BYTE_CAP = 3000
 # ui-42 NAMED RAISE -> 1123/62192 for order-
 # room-title test wiring (rebased over
 # peers): split still owed.
-BUDGETS = {"run.sh": (1123, 62192)}
+# design-47 NAMED RAISE -> 1124/62236 for
+# proof revisit value-change guard wiring
+# (rebased over peers): split still owed.
+BUDGETS = {"run.sh": (1124, 62236)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
