@@ -52,7 +52,7 @@ assert(page.includes(
   "&&x.trim()?'Order badge label: '+x.trim():''}"),
   'PAGE oblTitle must mirror the module');
 assert(page.includes(
-  "'<span class=\"tc-badge__label\" title=\"'" +
+  "<span class=\"tc-badge__label\" title=\"'" +
   "+esc(oblTitle(badge(p.s)))+'\">'+esc(badge(p.s))" +
   "+'</span></span></header>'"),
   'badge label span must carry oblTitle title beside its text');
