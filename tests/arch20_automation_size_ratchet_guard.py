@@ -291,7 +291,11 @@ BYTE_CAP = 3000
 # arch-40 NAMED RAISE -> 1064/58666 for strategy
 # boundary guard wiring (rebased over ui-39):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1064, 58666)}
+# design-44 NAMED RAISE -> 1065/58710 for
+# proof selector layer-incidence guard
+# wiring (rebased over arch-40): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1065, 58710)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
