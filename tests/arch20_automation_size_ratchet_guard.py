@@ -341,7 +341,11 @@ BYTE_CAP = 3000
 # ui-41 NAMED RAISE -> 1114/61641 for order-
 # badge-title test wiring (rebased over
 # peers): split still owed.
-BUDGETS = {"run.sh": (1114, 61641)}
+# security-41 NAMED RAISE -> 1122/62146
+# for x_forwarded_user_security41 link +
+# test wiring (rebased over peers):
+# split still owed.
+BUDGETS = {"run.sh": (1122, 62146)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

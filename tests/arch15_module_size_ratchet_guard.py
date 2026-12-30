@@ -338,6 +338,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_remote_user_security40.c
 # (85/2370) for X-Remote-User
 # refusal.
+# security-41 added
+# src/security/x_forwarded_user_security41.c
+# (85/2388) for X-Forwarded-User
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -457,6 +461,7 @@ BUDGETS = {
     "src/security/x_original_url_security38.c": (85, 2369),
     "src/security/x_rewrite_url_security39.c": (85, 2363),
     "src/security/x_remote_user_security40.c": (85, 2370),
+    "src/security/x_forwarded_user_security41.c": (85, 2388),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

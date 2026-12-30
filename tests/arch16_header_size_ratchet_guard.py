@@ -303,6 +303,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/incremental_vacuum_guard_db41.h
 # (92/2927) for the incremental-vacuum
 # declaration + doc.
+# security-41 added
+# src/security/x_forwarded_user_security41.h
+# (99/2945) for the X-Forwarded-User
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -423,6 +427,7 @@ BUDGETS = {
     "src/security/x_original_url_security38.h": (86, 2582),
     "src/security/x_rewrite_url_security39.h": (87, 2607),
     "src/security/x_remote_user_security40.h": (93, 2776),
+    "src/security/x_forwarded_user_security41.h": (99, 2945),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
