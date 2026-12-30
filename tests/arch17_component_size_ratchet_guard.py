@@ -134,9 +134,14 @@ PATTERNS = (
 # ui-33 added src/ui/components/
 # message-draft-title-ui33.js 40/1295,
 # budgeted at its landed size.
+# db-34 re-pin added src/ui/components/send-button-title-ui34.js
+# (42/1374): ui-34 component landed
+# without a size budget and blocked CI
+# for every later push.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
+    "src/ui/components/send-button-title-ui34.js": (42, 1374),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),
