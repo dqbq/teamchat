@@ -192,6 +192,8 @@ python3 tests/api01_message_cli.py
 python3 tests/api02_task_cli.py
 python3 tests/arch03_agent_messages_cli.py
 python3 tests/arch04_room_activity_cli.py
+# Version CLI (arch-05): tc_version_string, answered before DB open
+python3 tests/arch05_version_cli.py
 python3 tests/test02_wait_edge.py
 
 # Loss vector module (arch-04): every loss class separately zero

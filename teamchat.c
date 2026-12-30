@@ -29,6 +29,7 @@
      teamchat room-activity
      teamchat task <task-id>
      teamchat room-show <room>
+     teamchat version
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -169,9 +170,22 @@ static const char *index_word(int v){
        : v==TC_DB_INDEX_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
+  /* arch-05: version is answered from the public facade
+     (tc_version_string) BEFORE any database open: asking a
+     shipped binary which library it carries must not create
+     or migrate a database as a side effect, and must still
+     work when TEAMCHAT_DB points somewhere unwritable.
+     Strict no-argument parsing, totals shape. */
+  if(argc>=2&&!strcmp(argv[1],"version")){
+    if(argc!=2){
+      fprintf(stderr,"usage: teamchat version\n"); return 1;
+    }
+    printf("teamchat %s\n",tc_version_string());
+    return 0;
+  }
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task|room-show ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task|room-show|version ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -815,6 +829,6 @@ int main(int argc,char **argv){
     }
     printf("backup: %s (integrity ok)\n",argv[2]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task|room-show ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task|room-show|version ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
