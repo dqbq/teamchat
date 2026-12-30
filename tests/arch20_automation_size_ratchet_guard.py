@@ -406,7 +406,11 @@ BYTE_CAP = 3000
 # proof declaration value-form guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1181, 65562)}
+# ui-45 NAMED RAISE -> 1182/65608 for
+# message-id-title test
+# wiring (rebased over peers):
+# split still owed.
+BUDGETS = {"run.sh": (1182, 65608)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

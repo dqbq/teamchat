@@ -585,12 +585,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor pk_descs line, logic
 # in src/db/pk_desc_guard_db44.c
 # (rebased over peers).
+# ui-45 raised teamserver.c to
+# 3848/221931 for its message-
+# id-title miTitle mirror +
+# id span title wiring, logic
+# in src/ui/components/
+# message-id-title-ui45.js
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1572, 73419, 500),
-    "teamserver.c": (3837, 221512, 900),
-    "teamserver.c": (3837, 221512, 900),
+    "teamserver.c": (3848, 221931, 900),
+    "teamserver.c": (3848, 221931, 900),
 }
 
 # How far an entry may shrink below budget before the budget
