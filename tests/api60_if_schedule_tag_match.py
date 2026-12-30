@@ -91,7 +91,7 @@ try:
             ('/api/rooms',
              b'X-If-Schedule-Tag-Match: "12ab34"\r\n'),
             ('/api/rooms',
-             b'Schedule-Tag: "12ab34"\r\n')):
+             b'Schedule-Tags: "12ab34"\r\n')):
         status, _ = raw('GET', path, extra=extra)
         assert status == 200, (path, extra, status)
 

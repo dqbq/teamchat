@@ -135,6 +135,7 @@
 #include "src/api/ordering_type_api58.h"
 #include "src/api/schedule_reply_api59.h"
 #include "src/api/if_schedule_tag_match_api60.h"
+#include "src/api/schedule_tag_api61.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -2245,6 +2246,17 @@ int main(int argc,char **argv){
        handler. */
     int if_schedule_tag_match_bad=
         tc_api_if_schedule_tag_match_bad_api60(
+            buf,(size_t)n);
+    /* Schedule-Tag verdict
+       (api-61, src/api/
+       schedule_tag_api61): pure
+       header-byte judgement;
+       dispatch arm after
+       If-Schedule-Tag-Match scopes
+       it to known routes, 400
+       before handler. */
+    int schedule_tag_bad=
+        tc_api_schedule_tag_bad_api61(
             buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
@@ -4530,6 +4542,41 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported if-schedule-tag-match\n");
+    /* Declared Schedule-Tag
+       refusal (api-61, src/api/
+       schedule_tag_api61):
+       Schedule-Tag (RFC 6638 sec
+       8.2) is a response field
+       carrying one quoted
+       schedule-tag -- no CalDAV
+       scheduling here, yet a
+       request copy was silently
+       ignored. Refuse 400 before
+       the handler, refused POST
+       lands nothing; absent/
+       empty/invalid as before,
+       unknown 404. */
+    else if(schedule_tag_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported schedule-tag\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):

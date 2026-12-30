@@ -535,6 +535,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (153/4389) for the
 # X-Forwarded-Subject
 # declaration + doc.
+# api-61 added
+# src/api/schedule_tag_api61.h
+# (60/1772) for the Schedule-
+# Tag declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -564,6 +568,7 @@ BUDGETS = {
     "src/api/ordering_type_api58.h": (63, 1844),
     "src/api/schedule_reply_api59.h": (63, 1898),
     "src/api/if_schedule_tag_match_api60.h": (63, 1914),
+    "src/api/schedule_tag_api61.h": (60, 1772),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

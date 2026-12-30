@@ -590,6 +590,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_forwarded_subject_security59.c
 # (129/3522) for the
 # X-Forwarded-Subject refusal.
+# api-61 added
+# src/api/schedule_tag_api61.c
+# (104/2885) for the declared
+# Schedule-Tag judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -619,6 +623,7 @@ BUDGETS = {
     "src/api/ordering_type_api58.c": (136, 3615),
     "src/api/schedule_reply_api59.c": (87, 2454),
     "src/api/if_schedule_tag_match_api60.c": (104, 2930),
+    "src/api/schedule_tag_api61.c": (104, 2885),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),
