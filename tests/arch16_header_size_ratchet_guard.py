@@ -328,6 +328,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-43 added
 # src/security/remote_groups_security43.h
 # (104/2941) for the Remote-Groups
+# api-44 added
+# src/api/want_repr_digest_api44.h
+# (69/2190) for the Want-Repr-Digest
 # declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
@@ -342,6 +345,7 @@ BUDGETS = {
     "src/api/te_api41.h": (104, 3023),
     "src/api/signature_api42.h": (99, 2842),
     "src/api/repr_digest_api43.h": (56, 1616),
+    "src/api/want_repr_digest_api44.h": (69, 2190),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

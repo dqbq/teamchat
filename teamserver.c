@@ -102,6 +102,7 @@
 #include "src/api/te_api41.h"
 #include "src/api/signature_api42.h"
 #include "src/api/repr_digest_api43.h"
+#include "src/api/want_repr_digest_api44.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1865,6 +1866,15 @@ int main(int argc,char **argv){
     int repr_digest_bad=
         tc_api_repr_digest_bad_api43(
             buf,(size_t)n);
+    /* Want-Repr-Digest verdict (api-44,
+       src/api/want_repr_digest_api44):
+       pure header-byte judgement;
+       dispatch arm after Repr-Digest
+       scopes it to known routes,
+       400 before any handler. */
+    int want_repr_digest_bad=
+        tc_api_want_repr_digest_bad_api44(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -3415,6 +3425,37 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported repr-digest\n");
+    /* Declared Want-Repr-Digest refusal
+       (api-44, src/api/want_repr_digest_api44):
+       Want-Repr-Digest (RFC 9530), left
+       inert by api-33/api-43, asks for a
+       representation digest this origin
+       never sends -- yet it was silently
+       ignored. Refuse 400 before the
+       handler, refused POST lands
+       nothing; absent/empty/all-zero as
+       before, unknown routes 404. */
+    else if(want_repr_digest_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported want-repr-digest\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
