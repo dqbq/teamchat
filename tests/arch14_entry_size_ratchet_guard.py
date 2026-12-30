@@ -441,12 +441,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # updateCount title wiring, logic
 # in src/ui/components/composer-
 # count-title-ui38.js.
+# security-37 raised teamserver.c to
+# 3273/199373 for its
+# proxy_security37 include
+# + 403 dispatch arm, logic in
+# src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1414, 67084, 500),
-    "teamserver.c": (3248, 198422, 900),
-    "teamserver.c": (3248, 198422, 900),
+    "teamserver.c": (3273, 199373, 900),
+    "teamserver.c": (3273, 199373, 900),
 }
 
 # How far an entry may shrink below budget before the budget

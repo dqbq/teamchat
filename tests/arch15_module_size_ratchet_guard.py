@@ -290,6 +290,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for unexpected-default-cache-size
 # refusal (PRAGMA default_cache_size,
 # rebased over peers).
+# security-37 added
+# src/security/proxy_security37.c
+# (83/2299) for Proxy refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -397,6 +400,7 @@ BUDGETS = {
     "src/security/www_authenticate_security34.c": (83, 2431),
     "src/security/proxy_authenticate_security35.c": (83, 2446),
     "src/security/via_security36.c": (83, 2296),
+    "src/security/proxy_security37.c": (83, 2299),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

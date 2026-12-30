@@ -265,7 +265,11 @@ BYTE_CAP = 3000
 # ui-38 NAMED RAISE -> 1035/56867 for composer-
 # count-title test wiring (rebased over
 # design-43): split still owed.
-BUDGETS = {"run.sh": (1035, 56867)}
+# security-37 NAMED RAISE -> 1042/57239
+# for proxy_security37 link + test
+# wiring (rebased over peers):
+# split still owed.
+BUDGETS = {"run.sh": (1042, 57239)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
