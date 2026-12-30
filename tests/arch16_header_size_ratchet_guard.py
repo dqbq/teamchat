@@ -205,6 +205,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/keep_alive_security31.h
 # (62/2210) for the Keep-Alive
 # declaration + doc, pinned by api-31.
+# api-32 added src/api/upgrade_api32.h
+# (82/2701) for the Upgrade declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -237,6 +240,7 @@ BUDGETS = {
     "src/api/room_param.h": (32, 1635),
     "src/api/status_reason.h": (23, 1165),
     "src/api/trailer_api31.h": (81, 2699),
+    "src/api/upgrade_api32.h": (82, 2701),
     "src/api/wait_params.h": (36, 1582),
     "src/core/core.h": (31, 1707),
     "src/db/autoincrement_guard.h": (78, 3296),

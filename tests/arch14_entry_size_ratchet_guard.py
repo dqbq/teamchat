@@ -341,12 +341,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # otTitle/title wiring, logic in
 # src/ui/components/owner-token-
 # title-ui32.js.
+# api-32 raised teamserver.c to
+# 2828/180658 for its upgrade_api32
+# include + verdict + 400 arm, logic
+# in src/api (rebased over ui-32).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1295, 62145, 500),
-    "teamserver.c": (2783, 178863, 900),
-    "teamserver.c": (2783, 178863, 900),
+    "teamserver.c": (2828, 180658, 900),
+    "teamserver.c": (2828, 180658, 900),
 }
 
 # How far an entry may shrink below budget before the budget

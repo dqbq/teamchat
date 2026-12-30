@@ -223,6 +223,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (83/2467) for standalone Keep-Alive
 # refusal, budget pinned here by api-31
 # to close the arch15 red on main.
+# api-32 added src/api/upgrade_api32.c
+# (136/3701) for the declared Upgrade
+# judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -251,6 +254,7 @@ BUDGETS = {
     "src/api/prefer_api28.c": (73, 2029),
     "src/api/range_api30.c": (160, 5098),
     "src/api/trailer_api31.c": (112, 3082),
+    "src/api/upgrade_api32.c": (136, 3701),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
     "src/api/status_reason.c": (20, 641),
