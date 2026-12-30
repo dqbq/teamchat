@@ -1634,9 +1634,18 @@ int main(int argc,char **argv){
          api-15: both replies take that full list from
          src/api/allow_header -- the 405 used to name
          only the primary method, under-reporting the
-         HEAD/OPTIONS a GET route also serves. */
+         HEAD/OPTIONS a GET route also serves.
+         api-16: asterisk-form OPTIONS * (RFC 9110
+         9.3.7) asks server-wide, not for a route --
+         it answered 404; now 200, no body, the
+         server Allow list, still in this final arm
+         so every guard above ran unchanged. */
       const char *allowed=route_allowed_method(method,target);
-      if(allowed&&tc_api_is_options(method)){
+      if(tc_api_is_options_asterisk(method,target)){
+        char allow[40];
+        tc_api_allow_server_header(allow,sizeof allow);
+        send_resp_status_extra(c,200,"text/plain","",allow);
+      }else if(allowed&&tc_api_is_options(method)){
         char allow[40];
         tc_api_allow_methods_header(allowed,allow,
                                     sizeof allow);

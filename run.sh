@@ -481,6 +481,10 @@ python3 tests/api14_options_method.py
 # POST/OPTIONS), byte-equal to the OPTIONS Allow
 python3 tests/api15_allow_methods.py
 
+# Asterisk-form OPTIONS guard (api-16): OPTIONS * answers
+# 200, no body, server-wide Allow; near misses keep 404
+python3 tests/api16_options_asterisk.py
+
 # DB backup module (db-02): WAL checkpoint + consistent snapshot
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/backup_test tests/backup_test.c src/db/backup.c -lsqlite3
 /tmp/backup_test

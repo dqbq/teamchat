@@ -64,11 +64,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # include/teamchat.h 502/24903 -> 508/25212 for the
 # future_replies orphan-audit field + doc, then
 # 508/25212 -> 509/25257 naming the parent-exists
-# disjoint-from-dangling rule).
+# disjoint-from-dangling rule; api-16 grew
+# src/api/allow_header.h 46/2339 -> 59/2886 for the
+# server-wide Allow declaration + doc and
+# src/api/options_method.h 25/1036 -> 36/1508 for
+# the asterisk-form declaration + doc).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (509, 25257),
-    "src/api/allow_header.h": (46, 2339),
+    "src/api/allow_header.h": (59, 2886),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),
     "src/api/form.h": (51, 2447),
@@ -76,7 +80,7 @@ BUDGETS = {
     "src/api/head_method.h": (31, 1357),
     "src/api/id_parse.h": (22, 1117),
     "src/api/message_time.h": (42, 1941),
-    "src/api/options_method.h": (25, 1036),
+    "src/api/options_method.h": (36, 1508),
     "src/api/pagination.h": (43, 1815),
     "src/api/post_content_type.h": (54, 2445),
     "src/api/room_name.h": (33, 1648),

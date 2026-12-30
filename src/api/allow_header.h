@@ -43,4 +43,17 @@ int tc_api_allow_header(const char *method, char *out, size_t cap);
 int tc_api_allow_methods_header(const char *allowed,
                                 char *out, size_t cap);
 
+/* Write the server-wide Allow line for an
+   asterisk-form OPTIONS (api-16, RFC 9110 9.3.7),
+   NUL-terminated, and return 1:
+   "Allow: GET, HEAD, POST, OPTIONS\r\n" -- every
+   method this server serves on any route (GET
+   routes with HEAD/OPTIONS, the POST route with
+   OPTIONS). A constant, never built from caller
+   bytes; 0 with an empty string when out is NULL
+   or too small, so a truncated Allow is never
+   emitted and the caller can pass the buffer on
+   unconditionally. */
+int tc_api_allow_server_header(char *out, size_t cap);
+
 #endif

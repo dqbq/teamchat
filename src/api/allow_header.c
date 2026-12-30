@@ -48,20 +48,32 @@ static int method_is(const char *a, const char *b){
   return a[i]==0&&b[i]==0;
 }
 
-int tc_api_allow_methods_header(const char *allowed,
-                                char *out, size_t cap){
-  const char *line=NULL;
-  size_t need, i;
+static int write_const_line(const char *line,
+                            char *out, size_t cap){
+  size_t need=0, i;
   if(!out||cap==0) return 0;
   out[0]=0;
-  if(method_is(allowed,"GET"))
-    line="Allow: GET, HEAD, OPTIONS\r\n";
-  else if(method_is(allowed,"POST"))
-    line="Allow: POST, OPTIONS\r\n";
-  else return 0;
-  need=0;
   while(line[need]) need++;
   if(cap<need+1) return 0;
   for(i=0;i<=need;i++) out[i]=line[i];
   return 1;
+}
+
+int tc_api_allow_methods_header(const char *allowed,
+                                char *out, size_t cap){
+  if(method_is(allowed,"GET"))
+    return write_const_line(
+      "Allow: GET, HEAD, OPTIONS\r\n",out,cap);
+  if(method_is(allowed,"POST"))
+    return write_const_line(
+      "Allow: POST, OPTIONS\r\n",out,cap);
+  if(out&&cap>0) out[0]=0;
+  return 0;
+}
+
+/* Server-wide list for OPTIONS * (api-16): the union
+   of the two route lists above, in the same order. */
+int tc_api_allow_server_header(char *out, size_t cap){
+  return write_const_line(
+    "Allow: GET, HEAD, POST, OPTIONS\r\n",out,cap);
 }

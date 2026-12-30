@@ -61,10 +61,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # the facade src/core/teamchat.c 875/36662 -> 885/37184
 # for its future-reply orphan audit, same concern, then
 # 885/37184 -> 888/37337 for the parent-exists JOIN that
-# keeps future disjoint from dangling).
+# keeps future disjoint from dangling; api-16 grew
+# src/api/allow_header.c 67/1978 -> 79/2379 for the
+# server-wide Allow line + shared const-line writer and
+# src/api/options_method.c 6/138 -> 12/314 for the
+# asterisk-form judgement, same concerns).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
-    "src/api/allow_header.c": (67, 1978),
+    "src/api/allow_header.c": (79, 2379),
     "src/api/content_type.c": (76, 2376),
     "src/api/date_header.c": (64, 2570),
     "src/api/form.c": (116, 3849),
@@ -72,7 +76,7 @@ BUDGETS = {
     "src/api/head_method.c": (11, 300),
     "src/api/id_parse.c": (16, 477),
     "src/api/message_time.c": (92, 2542),
-    "src/api/options_method.c": (6, 138),
+    "src/api/options_method.c": (12, 314),
     "src/api/pagination.c": (50, 1582),
     "src/api/post_content_type.c": (129, 3984),
     "src/api/room_name.c": (18, 446),

@@ -87,6 +87,21 @@ int main(void){
     assert(tc_api_allow_methods_header("GET", NULL, 64) == 0);
     assert(tc_api_allow_methods_header("GET", buf, 0) == 0);
   }
+  /* api-16: server-wide list for OPTIONS *, the union
+     of the route lists; exact fit succeeds, one byte
+     short never emits a truncated Allow. */
+  {
+    char buf[64];
+    assert(tc_api_allow_server_header(buf,
+                                      sizeof buf) == 1);
+    assert(strcmp(buf, "Allow: GET, HEAD, POST, "
+                       "OPTIONS\r\n") == 0);
+    assert(tc_api_allow_server_header(buf, 33) == 0);
+    assert(buf[0] == 0);
+    assert(tc_api_allow_server_header(buf, 34) == 1);
+    assert(tc_api_allow_server_header(NULL, 64) == 0);
+    assert(tc_api_allow_server_header(buf, 0) == 0);
+  }
   printf("api-allow-header-ok\n");
   return 0;
 }

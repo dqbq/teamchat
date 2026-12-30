@@ -22,4 +22,15 @@
    405/404. NULL is not OPTIONS. */
 int tc_api_is_options(const char *method);
 
+/* api-16: 1 only for the asterisk-form request
+   "OPTIONS *" (RFC 9110 9.3.7), which asks for the
+   server-wide options rather than one resource's.
+   Exact on both halves: "options *", "OPTIONS **",
+   "OPTIONS *?x" and "OPTIONS /*" are not it and
+   keep their 404/405; NULL on either side is not
+   it. The server Allow bytes live in
+   src/api/allow_header. */
+int tc_api_is_options_asterisk(const char *method,
+                               const char *target);
+
 #endif

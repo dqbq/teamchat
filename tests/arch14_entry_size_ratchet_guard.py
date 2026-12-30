@@ -84,12 +84,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-15 raised teamchat.c to 981/48284 (rebased over
 # design-21/ui-15/arch-17/security-15/api-15 and the
 # ui-15 restore) for the future_replies field on the
-# doctor orphans line, logic in src/core.
+# doctor orphans line, logic in src/core; api-16
+# raised teamserver.c to 1664/124120 for its
+# asterisk-form OPTIONS final-arm comment + branch,
+# logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1655, 123671, 900),
+    "teamserver.c": (1664, 124120, 900),
 }
 
 # How far an entry may shrink below budget before the budget
