@@ -506,6 +506,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/remote_email_security53.c
 # (176/4840) for the Remote-Email
 # refusal.
+# security-54 added
+# src/security/remote_name_security54.c
+# (139/3754) for the Remote-Name
+# refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -662,6 +666,7 @@ BUDGETS = {
     "src/security/x_auth_request_id_token_security51.c": (131, 3628),
     "src/security/x_forwarded_preferred_username_security52.c": (127, 3540),
     "src/security/remote_email_security53.c": (176, 4840),
+    "src/security/remote_name_security54.c": (139, 3754),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

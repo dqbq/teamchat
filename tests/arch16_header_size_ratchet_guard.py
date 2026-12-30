@@ -454,6 +454,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/remote_email_security53.h
 # (119/3444) for the Remote-Email
 # declaration + doc.
+# security-54 added
+# src/security/remote_name_security54.h
+# (130/3531) for the Remote-Name
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -611,6 +615,7 @@ BUDGETS = {
     "src/security/x_auth_request_id_token_security51.h": (142, 4257),
     "src/security/x_forwarded_preferred_username_security52.h": (127, 3935),
     "src/security/remote_email_security53.h": (119, 3444),
+    "src/security/remote_name_security54.h": (130, 3531),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
