@@ -871,6 +871,10 @@ BYTE_CAP = 9000
 # provenance comments (rebased
 # over peers), re-pinned below;
 # its new tests sit under cap.
+# security-54 fix restored 4 synthetic
+# control lines its rebase dedupe ate
+# (own CI 52794928692 red: arch18
+# SyntaxError), re-pinned below.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -881,7 +885,7 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (831, 31314),
     "tests/arch16_header_size_ratchet_guard.py": (781, 29173),
     "tests/arch17_component_size_ratchet_guard.py": (497, 19428),
-    "tests/arch18_test_size_ratchet_guard.py": (1032, 38675),
+    "tests/arch18_test_size_ratchet_guard.py": (1040, 39030),
     "tests/arch20_automation_size_ratchet_guard.py": (887, 32648),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
@@ -983,16 +987,20 @@ def synthetic_controls():
           "tests/big.py": big}, pinned, 0, True),
         ("unpinned over byte cap (minified stuffing)",
          {"tests/small.py": b"z" * 9001 + b"\n",
+          "tests/big.py": big}, pinned, 0, True),
         ("pinned over pin",
          {"tests/small.py": small,
+          "tests/big.py": big + b"y\n"}, pinned, 0, True),
         ("pinned file missing",
          {"tests/small.py": small}, pinned, 0, True),
         ("pinned now under cap, pin stale",
          {"tests/small.py": small,
+          "tests/big.py": small}, pinned, 0, True),
         ("stale pin slack (ratchet tooth)",
          good, {"tests/big.py": (300, 20000)}, 0, True),
         ("empty test file",
          {"tests/small.py": b"",
+          "tests/big.py": big}, pinned, 0, True),
         ("test floor", good, pinned, 99, True),
     ]
     failures = []
