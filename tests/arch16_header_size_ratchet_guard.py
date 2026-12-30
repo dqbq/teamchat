@@ -151,7 +151,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/if_unmodified_since_api26.h
 # (74/2459) for the If-Unmodified-Since
 # declaration + doc.
-# db-26 added src/db/strict_guard.h (82/3271)
+# db-26 added src/db/strict_guard.h (83/3278)
 # for the STRICT declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
@@ -196,7 +196,7 @@ BUDGETS = {
     "src/db/index_guard.h": (45, 1958),
     "src/db/notnull_guard.h": (56, 2525),
     "src/db/pragma_guard.h": (55, 2354),
-    "src/db/strict_guard.h": (82, 3271),
+    "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
     "src/db/trigger_guard.h": (57, 2457),
     "src/db/txn.h": (45, 1928),

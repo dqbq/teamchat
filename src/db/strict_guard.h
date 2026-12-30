@@ -14,8 +14,9 @@
    STRICT type, so the declaration is accepted
    as-is. So a hand-added STRICT on a canonical
    table passes every facet while writes db.c
-   accepts start failing (an integer into the TEXT
-   body, text into the INTEGER reply_to), and any
+   accepts start failing (non-numeric text into
+   the INTEGER reply_to, a blob into TEXT body),
+   and any
    future ADD COLUMN is constrained to STRICT type
    names, and doctor calls the database healthy.
    CREATE TABLE IF NOT EXISTS keeps such a table

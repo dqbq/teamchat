@@ -20,8 +20,9 @@ others and folds it into its exit status:
   option flips doctor to unhealthy, exit nonzero,
   messages=wrong, strict_problems=1, while the
   autoincrement and conflict facets stay clean;
-- the option is live: an integer into the TEXT body
-  is refused, where affinity would have stored it;
+- the option is live: non-numeric text into the
+  INTEGER reply_to is refused, where affinity
+  would have stored it;
 - doctor repairs nothing: the option survives, a
   repeat doctor run agrees byte for byte.
 """
@@ -82,15 +83,17 @@ con.execute(
     'CREATE INDEX idx_messages_room ON messages(room_id,id)')
 con.commit()
 
-# The option is live: an integer body, which type
-# affinity would convert and store, is refused.
+# The option is live: non-numeric text reply_to,
+# which type affinity would store as-is in an
+# INTEGER column, is refused.
 rid, aid = con.execute(
     'SELECT room_id,agent_id FROM messages').fetchone()
 try:
     con.execute(
-        'INSERT INTO messages(room_id,agent_id,body)'
-        ' VALUES (?,?,?)', (rid, aid, 123))
-    raise AssertionError('integer body stored in STRICT')
+        'INSERT INTO messages(room_id,agent_id,body,'
+        'reply_to) VALUES (?,?,?,?)',
+        (rid, aid, 'again', 'not-a-number'))
+    raise AssertionError('text reply_to stored STRICT')
 except sqlite3.Error:
     pass
 con.rollback()
