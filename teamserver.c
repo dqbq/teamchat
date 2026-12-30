@@ -63,6 +63,7 @@
 #include "src/security/x_forwarded_email_security44.h"
 #include "src/security/x_forwarded_groups_security45.h"
 #include "src/security/x_auth_request_user_security46.h"
+#include "src/security/x_auth_request_email_security47.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1995,6 +1996,17 @@ int main(int argc,char **argv){
     int x_auth_request_user_bad=
         tc_security46_x_auth_request_user_bad(
             buf,(size_t)n);
+    /* X-Auth-Request-Email verdict
+       (security-47, src/security/
+       x_auth_request_email_security47):
+       pure header-byte judgement;
+       dispatch arm after
+       X-Auth-Request-User scopes it to
+       known routes, 400 before any
+       handler. */
+    int x_auth_request_email_bad=
+        tc_security47_x_auth_request_email_bad(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -3810,6 +3822,44 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "x-auth-request-user refused\n");
+    /* X-Auth-Request-Email refusal
+       (security-47, src/security/
+       x_auth_request_email_security47):
+       the authenticated email
+       oauth2-proxy stamps beside
+       X-Auth-Request-User, distinct
+       from X-Forwarded-Email, never
+       origin request state; a
+       readable email here claims an
+       account it did not prove.
+       Refuse 400 before the handler,
+       refused POST lands nothing;
+       absent/empty/invalid as before,
+       unknown routes 404, tunnel
+       forwarded-for/proto/host
+       untouched. Forged-claim refusal
+       only, not authentication. */
+    else if(x_auth_request_email_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "x-auth-request-email refused\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

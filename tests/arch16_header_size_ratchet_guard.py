@@ -374,6 +374,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/a_im_api48.h
 # (67/2006) for the A-IM
 # declaration + doc.
+# security-47 added src/security/x_auth_request_email_security47.h
+# (131/4009) for the X-Auth-Request-Email
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -512,6 +515,7 @@ BUDGETS = {
     "src/security/x_forwarded_email_security44.h": (117, 3465),
     "src/security/x_forwarded_groups_security45.h": (119, 3559),
     "src/security/x_auth_request_user_security46.h": (123, 3789),
+    "src/security/x_auth_request_email_security47.h": (131, 4009),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
