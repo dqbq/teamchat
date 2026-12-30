@@ -533,12 +533,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor stat_tables line, logic in
 # src/db/stat_table_guard_db42.c
 # (rebased over peers).
+# api-42 raised teamserver.c to
+# 3668/214804 for its
+# signature_api42 include +
+# verdict + 400 arm, logic in
+# src/api (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1510, 71049, 500),
-    "teamserver.c": (3622, 212932, 900),
-    "teamserver.c": (3622, 212932, 900),
+    "teamserver.c": (3668, 214804, 900),
+    "teamserver.c": (3668, 214804, 900),
 }
 
 # How far an entry may shrink below budget before the budget

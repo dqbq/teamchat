@@ -69,7 +69,8 @@ try:
         raise AssertionError('teamserver did not come up')
 
     # Proceeding shapes answer as before: absent,
-    # empty, OWS-only, lookalike, bare Signature.
+    # empty, OWS-only, lookalike. (Bare Signature
+    # moved to api-42, which refuses it.)
     for path, extra in (
             ('/api/rooms', b''),
             ('/api/rooms', b'Signature-Input:\r\n'),
@@ -77,8 +78,7 @@ try:
             ('/api/rooms',
              b'Signature-Input2: sig1=()\r\n'),
             ('/api/rooms',
-             b'X-Signature-Input: sig1=()\r\n'),
-            ('/api/rooms', b'Signature: sig1=:abc:\r\n')):
+             b'X-Signature-Input: sig1=()\r\n')):
         status, _ = raw('GET', path, extra=extra)
         assert status == 200, (path, extra, status)
 

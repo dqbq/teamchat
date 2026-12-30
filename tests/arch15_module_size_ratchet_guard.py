@@ -347,6 +347,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (36/1085), its own one-concern module
 # for unexpected-ANALYZE-statistics
 # refusal (sqlite_stat1/stat4).
+# api-42 added src/api/signature_api42.c
+# (81/2315) for the declared
+# Signature judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -358,6 +361,7 @@ BUDGETS = {
     "src/api/early_data_api39.c": (83, 2459),
     "src/api/signature_input_api40.c": (81, 2367),
     "src/api/te_api41.c": (120, 3455),
+    "src/api/signature_api42.c": (81, 2315),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

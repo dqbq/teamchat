@@ -311,6 +311,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/stat_table_guard_db42.h
 # (86/2668) for the stat-table
 # declaration + doc.
+# api-42 added src/api/signature_api42.h
+# (99/2842) for the Signature
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -322,6 +325,7 @@ BUDGETS = {
     "src/api/early_data_api39.h": (93, 2764),
     "src/api/signature_input_api40.h": (96, 2837),
     "src/api/te_api41.h": (104, 3023),
+    "src/api/signature_api42.h": (99, 2842),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
