@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/core/core.c src/security/reply_integrity.c src/api/format.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/core/core.c src/security/reply_integrity.c src/api/format.c -lsqlite3
 time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
@@ -152,6 +152,8 @@ python3 tests/arch07_room_counts_cli.py
 python3 tests/arch06_search_cli.py
 python3 tests/api01_replies_cli.py
 python3 tests/arch03_doctor_cli.py
+# Backup CLI (db-02): consistent snapshot, verified, refuse-overwrite
+python3 tests/db02_backup_cli.py
 python3 tests/arch10_task_status_cli.py
 python3 tests/arch10_member_check_cli.py
 python3 tests/test02_wait_edge.py

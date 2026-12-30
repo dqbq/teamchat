@@ -19,12 +19,14 @@
      teamchat member-check <room> <agent>
      teamchat replies <message-id>
      teamchat agent-rooms <agent>
+     teamchat backup <dest>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sqlite3.h>
 #include "src/db/db.h"
+#include "src/db/backup.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -84,7 +86,8 @@ static int agent_room_cb(void *ctx,const tc_room_view *r){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies|agent-rooms ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies|agent-rooms|backup ...
+"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -408,6 +411,32 @@ int main(int argc,char **argv){
     tc_close(h);
     if(e!=TC_OK){ fprintf(stderr,"error: agent-rooms: %s\n",tc_strerror(e)); return 1; }
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies|agent-rooms ...\n"); return 1; }
+  else if(!strcmp(cmd,"backup")&&argc>=3){
+    /* db-02: CLI wiring of the db backup module, which was
+       module-tested only: an operator about to deploy or migrate
+       still copied a live WAL database by hand, which can tear
+       while writers are active. tc_backup_snapshot goes through
+       the sqlite3_backup API on the already-open handle,
+       refuses an existing destination untouched, and publishes
+       atomically; the snapshot is then integrity-verified
+       read-only, and success is claimed only after verify
+       passes. A snapshot that fails verify is left in place for
+       inspection but reported as failure, never as a backup. */
+    int rc=tc_backup_snapshot(db,argv[2]);
+    if(rc==TC_BACKUP_EEXIST){
+      fprintf(stderr,"error: backup destination exists: %s\n",argv[2]);
+      return 1;
+    }
+    if(rc!=TC_BACKUP_OK){
+      fprintf(stderr,"error: backup failed: %s\n",argv[2]); return 1;
+    }
+    if(tc_backup_verify(argv[2])!=TC_BACKUP_OK){
+      fprintf(stderr,"error: backup written but integrity verify "
+                     "failed: %s\n",argv[2]);
+      return 1;
+    }
+    printf("backup: %s (integrity ok)\n",argv[2]);
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies|agent-rooms|backup ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
