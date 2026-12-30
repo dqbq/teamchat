@@ -84,6 +84,9 @@ PATTERNS = (
 # + comment (proof piece only, owner #1566 gate).
 # ui-17 added src/ui/components/jump-latest-key-ui17.js
 # 34/1360, budgeted at its landed size.
+# design-24 grew src/design/proof-main.css for the
+# message-card focus-within ring + comment (proof
+# piece only, owner #1566 premium verdict gate).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -112,7 +115,7 @@ BUDGETS = {
     "src/design/new-messages-pill.css": (96, 2963),
     "src/design/order-card.css": (166, 4604),
     "src/design/print.css": (108, 2448),
-    "src/design/proof-main.css": (193, 6036),
+    "src/design/proof-main.css": (206, 6583),
     "src/design/reduced-transparency.css": (37, 1585),
     "src/design/reply-context.css": (119, 3256),
     "src/design/room-header.css": (125, 3670),

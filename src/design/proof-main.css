@@ -26,7 +26,15 @@
    breathes above the body text, owner and engineer
    alike; numeric contrast guard in the design23 test
    pins text and rail tokens on the proof surfaces.
-   Still proof piece only, owner verdict gate stands. */
+   Still proof piece only, owner verdict gate stands.
+   design-24 refinement (leader 1742, opinion 1755):
+   a message card holding keyboard focus (reply or
+   quote action) gains a focus-ring outline offset
+   from the card, so the acted-on message is plain
+   without recolouring the owner/order rails -- an
+   outline, never a border swap. Forced-colors hands
+   the outline to Highlight. Proof only, owner 1566
+   premium verdict still gates acceptance. */
 
 @media screen {
   body {
@@ -118,6 +126,10 @@
     transition: border-color var(--tc-motion-badge);
   }
   .m:hover { border-color: var(--tc-accent); }
+  .m:focus-within {
+    outline: 2px solid var(--tc-focus-ring);
+    outline-offset: 2px;
+  }
   .tc-msg__agent {
     font-size: var(--tc-font-size-sm);
     font-weight: 700;
@@ -190,4 +202,5 @@
   }
   .tc-msg--owner { border-inline-start-color: Highlight; }
   .tc-msg--order { border-inline-start-color: CanvasText; }
+  .m:focus-within { outline-color: Highlight; }
 }
