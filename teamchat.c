@@ -25,6 +25,7 @@
      teamchat totals
      teamchat agent-tasks <agent>
      teamchat agent-messages <agent>
+     teamchat message <message-id>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -122,6 +123,17 @@ static int agent_message_cb(void *ctx,const tc_message_view *m){
               m->room_id,m->agent_name,m->body);
   return 0;
 }
+/* api-01: message printer -- borrowed view, so format inside
+   the callback through src/api/format, the same message line
+   bytes /api/messages emits (reply_to preserved); the room id
+   prefixes it because the caller named a message, not a room. */
+static int message_show_cb(void *ctx,const tc_message_view *m){
+  (void)ctx;
+  char *line=tc_api_message_line(m->id,m->reply_to,
+                                 m->agent_name,m->body);
+  if(line){ printf("[room#%ld] %s",m->room_id,line); free(line); }
+  return 0;
+}
 /* db-01: doctor index verdict word -- PRESENT/MISSING/WRONG
    from the index guard, spelled for operators. */
 static const char *index_word(int v){
@@ -131,7 +143,7 @@ static const char *index_word(int v){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -627,6 +639,42 @@ int main(int argc,char **argv){
     tc_close(h);
     if(e!=TC_OK){ fprintf(stderr,"error: agent-messages: %s\n",tc_strerror(e)); return 1; }
   }
+  else if(!strcmp(cmd,"message")){
+    /* api-01: CLI wiring of tc_message_get (arch-03), which was
+       facade-only as a read: replies uses it only as an existence
+       probe, so fetching one known verdict/order by id still
+       meant dumping `read` for its room and grepping -- and the
+       caller had to know the room, which the getter does not
+       need. Same tc_open pattern as replies: the facade answers
+       TC_ERR_NOT_FOUND for an absent id, so an unknown id fails
+       like task-status instead of printing nothing. The line
+       goes through src/api/format tc_api_message_line, prefixed
+       with the room id because the caller did not name a room.
+       Id parse is replies' strict shape: a leading digit and
+       nothing after the number, so "12junk" and "-3" are
+       refused, never silently read as 12. Argument parsing is
+       strict, api-03 room-members shape: exactly one message
+       id, so a stray extra argument is a usage error instead
+       of being silently ignored. Read-only: fetching a message
+       changes nothing. */
+    if(argc!=3){
+      fprintf(stderr,"usage: teamchat message <message-id>\n");
+      return 1;
+    }
+    char *end=NULL;
+    long mid=(argv[2][0]>='0'&&argv[2][0]<='9')?strtol(argv[2],&end,10):0;
+    if(mid<=0||!end||*end){
+      fprintf(stderr,"error: invalid message id %s\n",argv[2]); return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    tc_error e=tc_message_get(h,mid,message_show_cb,NULL);
+    tc_close(h);
+    if(e==TC_ERR_NOT_FOUND){
+      fprintf(stderr,"error: no message #%ld\n",mid); return 1;
+    }
+    if(e!=TC_OK){ fprintf(stderr,"error: message: %s\n",tc_strerror(e)); return 1; }
+  }
   else if(!strcmp(cmd,"backup")&&argc>=3){
     /* db-02: CLI wiring of the db backup module, which was
        module-tested only: an operator about to deploy or migrate
@@ -653,6 +701,6 @@ int main(int argc,char **argv){
     }
     printf("backup: %s (integrity ok)\n",argv[2]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
