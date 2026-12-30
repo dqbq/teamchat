@@ -138,6 +138,9 @@ python3 tests/security01_post_landing.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_content_length_test tests/security_content_length_test.c src/security/content_length.c
 /tmp/security_content_length_test
 python3 tests/security02_content_length.py
+# Padded-name impersonation (security-03): space-padded/blank agent
+# names refuse 403 and land nothing; exact names still post
+python3 tests/security03_padded_name.py
 
 # HTTP guard regression (c-eng-06)
 python3 tests/http_guard.py

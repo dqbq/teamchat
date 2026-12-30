@@ -27,7 +27,24 @@ int tc_security_is_reserved_agent(const char *name) {
 }
 
 int tc_security_public_post_allowed(const char *name) {
+  size_t i, n;
   if (!name || !name[0]) return 0;
+  /* security-03: a space-padded ordinary name (" security-02 ")
+     is a distinct agent row that renders identically to the real
+     one once HTML collapses the padding -- impersonation by
+     whitespace, and a whitespace-only name passed as a blank
+     identity. Reject any leading/trailing space and any control
+     byte anywhere (the API boundary canonicalizes controls to
+     spaces, so a forged "security-02\n" arrives padded and is
+     caught here too). Internal single spaces ("John Smith")
+     stay allowed; no existing exact name is affected. */
+  n = 0;
+  while (name[n]) n++;
+  if (name[0] == ' ' || name[n - 1] == ' ') return 0;
+  for (i = 0; i < n; i++) {
+    unsigned char c = (unsigned char)name[i];
+    if (c < 0x20 || c == 0x7f) return 0;
+  }
   /* Coordinator and owner-role names are never claimable over the
      public endpoint. "you" is the owner's PAGE identity and stays
      allowed until an owner token replaces name-only identity. */

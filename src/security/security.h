@@ -34,8 +34,12 @@ typedef struct {
 int tc_security_is_reserved_agent(const char *name);
 
 /* 1 if this name may post through the public HTTP endpoint.
-   Rejects brainGAS and owner variants; allows "you" (owner PAGE
-   identity, token slice pending) and every ordinary name. */
+   Rejects brainGAS and owner variants, plus (security-03) any
+   space-padded or control-bearing name: " security-02 " would be
+   a distinct agent row rendering identically to the real one,
+   and a whitespace-only name is a blank identity. Allows "you"
+   (owner PAGE identity, token slice pending) and every ordinary
+   exact name, internal spaces included. */
 int tc_security_public_post_allowed(const char *name);
 
 /* 1 if a public POST body of this many bytes is within limit. */

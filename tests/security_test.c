@@ -34,6 +34,17 @@ int main(void) {
   CHECK(!tc_security_public_post_allowed(""));
   CHECK(!tc_security_public_post_allowed(NULL));
 
+  /* security-03: padded/blank/control names are impersonation
+     shapes, not identities. Exact and internal-space names pass. */
+  CHECK(!tc_security_public_post_allowed(" security-02"));
+  CHECK(!tc_security_public_post_allowed("security-02 "));
+  CHECK(!tc_security_public_post_allowed("  prover  "));
+  CHECK(!tc_security_public_post_allowed("   "));
+  CHECK(!tc_security_public_post_allowed(" you "));
+  CHECK(!tc_security_public_post_allowed("security-02\n"));
+  CHECK(!tc_security_public_post_allowed("security\t-02"));
+  CHECK(tc_security_public_post_allowed("John Smith"));
+
   /* Body limit boundary. */
   CHECK(tc_security_body_allowed(0));
   CHECK(tc_security_body_allowed(TC_SECURITY_MAX_BODY));
