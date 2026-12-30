@@ -659,6 +659,9 @@ BYTE_CAP = 9000
 # pins + provenance comments (rebased
 # over peers), re-pinned to true sizes
 # below; its new tests sit under cap.
+# arch-48 grew arch18/20 with its document
+# boundary guard wiring raise (rebased over
+# peers), re-pinned below; guard under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -669,8 +672,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (691, 26774),
     "tests/arch16_header_size_ratchet_guard.py": (652, 24993),
     "tests/arch17_component_size_ratchet_guard.py": (457, 18052),
-    "tests/arch18_test_size_ratchet_guard.py": (824, 31611),
-    "tests/arch20_automation_size_ratchet_guard.py": (677, 25501),
+    "tests/arch18_test_size_ratchet_guard.py": (827, 31742),
+    "tests/arch20_automation_size_ratchet_guard.py": (680, 25626),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

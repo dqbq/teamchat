@@ -774,6 +774,9 @@ python3 tests/arch46_workflow_anchor_boundary_guard.py
 # Workflow tag boundary guard (arch-47): no YAML tags/%TAG
 python3 tests/arch47_workflow_tag_boundary_guard.py
 
+# Workflow document boundary guard (arch-48): one implicit document
+python3 tests/arch48_workflow_document_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
