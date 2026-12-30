@@ -39,7 +39,9 @@ assert(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(staged),
 // light scheme; if that lands, this guard must change
 assert(!page.includes('prefers-color-scheme'),
   'light scheme wired: color-scheme must become light dark');
-assert(!staged.includes('light dark'),
+// declaration only: the module comment names the future
+// light dark value, which a bare phrase check false-matches
+assert(!/color-scheme:\s*light/.test(staged),
   'staged css must not claim a light scheme PAGE lacks');
 
 // PAGE wires the exact rules, once each
