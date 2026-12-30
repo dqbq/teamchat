@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""arch-18: test-size ratchet guard for tests/*.{py,c,js}.
+
+arch-14 budgets the two entry TUs, arch-15 every src/**/*.c
+module, arch-16 every header and arch-17 every UI/design
+component, but none of them budgets the test suite itself.
+A test file can accrete scenario by scenario into a
+god-test -- the single-file shape the organised
+library/module split exists to prevent, rebuilt in the
+suite that is supposed to police it -- while every
+existing guard stays green. Measured on main 66e37ef:
+216 test files, median 98 lines, p90 149, yet 13 files
+sit over 200 lines, up to tests/header_test.c at 735.
+
+The contract, machine-checked over exactly that file set:
+
+* every test file stays at or under a global cap of 200
+  lines AND 9000 bytes (bytes close the long-line /
+  minified stuffing evasion), just above today's largest
+  unpinned files (security01_post_landing.py, 195 lines;
+  page_new_messages_pill.test.js, 8304 bytes);
+* the files already over the cap are grandfathered at
+  their exact landed size in PINNED below -- pinned, not
+  exempt: growing past the pin fails, and shrinking well
+  below it fails until the pin is tightened in the same
+  push, so headroom cannot quietly accumulate and then be
+  spent on accretion (the ratchet tooth);
+* a new test file over the cap fails unless it is pinned
+  here with a named reason in the same commit; splitting
+  the new scenario into its own test file is the expected
+  answer, a pin is the deliberate exception;
+* a pinned file that disappears fails, so PINNED always
+  names exactly the over-cap set; when a pinned file
+  shrinks to under the cap, remove its pin in that push.
+
+This guard itself exceeds the cap (synthetic controls +
+the pin table), so it self-pins at its landed size in
+PINNED, named like the rest -- no silent self-exemption.
+
+Scope limit, named: this pins size only. What a test
+asserts stays with the test; tests/golden/*.txt fixtures
+(largest 15 lines) are data, not code, and are excluded;
+run.sh wiring for every test stays arch-06. On a rebase
+over a peer push that grew a test file, re-pin to the
+true merged size and name whose growth it is -- never
+loosen silently to get green.
+
+Synthetic negative controls run first, so a broken
+checker cannot pass vacuously.
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+PATTERNS = ("tests/*.py", "tests/*.c", "tests/*.js")
+
+LINE_CAP = 200
+BYTE_CAP = 9000
+
+# test file -> (line pin, byte pin), exact sizes on main
+# 66e37ef when this guard landed. Raising any entry needs
+# a named reason in the same commit. Rebased over
+# api-16 76a1c62, whose budget re-pins grew arch14
+# 224/9085 -> 227/9209, arch15 261/10319 ->
+# 265/10533, arch16 267/10495 -> 271/10690;
+# re-pinned to the true merged sizes; then over
+# db-16 5581aa9, arch15 -> 267/10649 and arch16
+# -> 273/10804, re-pinned likewise.
+PINNED = {
+    "tests/arch04_internal_header_completeness.py": (285, 11749),
+    "tests/arch07_entry_sql_guard.py": (249, 10175),
+    "tests/arch11_include_graph_guard.py": (231, 8747),
+    "tests/arch12_layer_direction_guard.py": (280, 12027),
+    "tests/arch13_link_closure_guard.py": (354, 14724),
+    "tests/arch14_entry_size_ratchet_guard.py": (227, 9209),
+    "tests/arch15_module_size_ratchet_guard.py": (267, 10649),
+    "tests/arch16_header_size_ratchet_guard.py": (273, 10804),
+    "tests/arch17_component_size_ratchet_guard.py": (305, 12161),
+    "tests/arch18_test_size_ratchet_guard.py": (231, 9013),
+    "tests/db09_fk_migration.py": (217, 8363),
+    "tests/header_test.c": (735, 47630),
+    "tests/security14_response_headers.py": (211, 7781),
+    "tests/test01_facade_edge_test.c": (209, 9851),
+}
+
+# How far a pinned file may shrink below its pin before
+# the pin must be tightened in the same push (the ratchet
+# tooth), matching arch-17's component slack.
+LINE_SLACK = 8
+BYTE_SLACK = 512
+
+# Floor below today's 216 test files, so a collapsed glob
+# cannot pass vacuously even if PINNED were gutted with it.
+MIN_TESTS = 200
+
+
+def line_count(data):
+    lines = data.count(b"\n")
+    if data and not data.endswith(b"\n"):
+        lines += 1
+    return lines
+
+
+def check(tests, pinned, min_tests=0):
+    """tests: {path: bytes}; pinned as PINNED.
+
+    Returns a list of problem strings; empty means the
+    contract holds.
+    """
+    problems = []
+    if len(tests) < min_tests:
+        problems.append(
+            "only %d test files found (floor %d); glob or "
+            "tree collapsed" % (len(tests), min_tests)
+        )
+    for path in sorted(set(pinned) - set(tests)):
+        problems.append(
+            "%s: pinned test file missing -- remove its "
+            "PINNED entry in this push if the test is gone"
+            % path
+        )
+    for path in sorted(tests):
+        data = tests[path]
+        lines = line_count(data)
+        nbytes = len(data)
+        if not data:
+            problems.append("%s: empty test file" % path)
+            continue
+        if path in pinned:
+            line_pin, byte_pin = pinned[path]
+            if lines > line_pin or nbytes > byte_pin:
+                problems.append(
+                    "%s: %d lines/%d bytes over pin %d/%d -- "
+                    "split the new scenario into its own "
+                    "test file, or raise the pin in "
+                    "tests/arch18_test_size_ratchet_guard.py "
+                    "with a named reason in this commit"
+                    % (path, lines, nbytes, line_pin, byte_pin)
+                )
+            if lines <= LINE_CAP and nbytes <= BYTE_CAP:
+                problems.append(
+                    "%s: now under the %d-line/%d-byte cap "
+                    "-- remove its PINNED entry in this push"
+                    % (path, LINE_CAP, BYTE_CAP)
+                )
+            elif (line_pin - lines > LINE_SLACK
+                    or byte_pin - nbytes > BYTE_SLACK):
+                problems.append(
+                    "%s: pin %d/%d is well over actual "
+                    "%d/%d -- tighten the ratchet in this "
+                    "push" % (path, line_pin, byte_pin,
+                              lines, nbytes)
+                )
+        elif lines > LINE_CAP or nbytes > BYTE_CAP:
+            problems.append(
+                "%s: %d lines/%d bytes over cap %d/%d -- "
+                "split the new scenario into its own test "
+                "file, or pin it in "
+                "tests/arch18_test_size_ratchet_guard.py "
+                "with a named reason in this commit"
+                % (path, lines, nbytes, LINE_CAP, BYTE_CAP)
+            )
+    return problems
+
+
+def synthetic_controls():
+    """Each negative case must be caught; the positive must pass."""
+    pinned = {"tests/big.py": (250, 10000)}
+    small = b"x\n" * 10
+    big = b"y" * 39 + b"\n"
+    big = big * 250  # 250 lines, 10000 bytes
+    good = {"tests/small.py": small, "tests/big.py": big}
+    cases = [
+        ("positive", good, pinned, 0, False),
+        ("unpinned over line cap",
+         {"tests/small.py": b"x\n" * 201,
+          "tests/big.py": big}, pinned, 0, True),
+        ("unpinned over byte cap (minified stuffing)",
+         {"tests/small.py": b"z" * 9001 + b"\n",
+          "tests/big.py": big}, pinned, 0, True),
+        ("pinned over pin",
+         {"tests/small.py": small,
+          "tests/big.py": big + b"y\n"}, pinned, 0, True),
+        ("pinned file missing",
+         {"tests/small.py": small}, pinned, 0, True),
+        ("pinned now under cap, pin stale",
+         {"tests/small.py": small,
+          "tests/big.py": small}, pinned, 0, True),
+        ("stale pin slack (ratchet tooth)",
+         good, {"tests/big.py": (300, 20000)}, 0, True),
+        ("empty test file",
+         {"tests/small.py": b"",
+          "tests/big.py": big}, pinned, 0, True),
+        ("test floor", good, pinned, 99, True),
+    ]
+    failures = []
+    for name, tests, case_pinned, floor, expect in cases:
+        problems = check(tests, case_pinned, floor)
+        if expect and not problems:
+            failures.append("synthetic %r not caught" % name)
+        if not expect and problems:
+            failures.append(
+                "synthetic %r wrongly flagged: %s" % (name, problems)
+            )
+    return failures
+
+
+def main():
+    failures = synthetic_controls()
+    tests = {}
+    for pattern in PATTERNS:
+        for path in sorted(ROOT.glob(pattern)):
+            if path.is_file():
+                tests[path.relative_to(ROOT).as_posix()] = \
+                    path.read_bytes()
+    failures.extend(check(tests, PINNED, MIN_TESTS))
+    if failures:
+        for failure in failures:
+            print("arch18-test-size-ratchet FAIL: %s" % failure)
+        return 1
+    largest = max(tests, key=lambda p: line_count(tests[p]))
+    print("arch18-test-size-ratchet-ok (%d test files, "
+          "%d pinned, largest %s %d lines)"
+          % (len(tests), len(PINNED), largest,
+             line_count(tests[largest])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

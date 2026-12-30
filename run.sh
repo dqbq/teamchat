@@ -408,6 +408,12 @@ python3 tests/arch16_header_size_ratchet_guard.py
 # shrinking well below budget forces tightening
 python3 tests/arch17_component_size_ratchet_guard.py
 
+# Test-size ratchet guard (arch-18): every tests/*.{py,c,js}
+# file stays at/under the 200-line/9000-byte cap or its exact
+# grandfathered pin, so no test can accrete into a god-test;
+# shrinking well below a pin forces tightening
+python3 tests/arch18_test_size_ratchet_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
