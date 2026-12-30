@@ -344,18 +344,21 @@ BYTE_CAP = 9000
 # declaration-block guard wiring raise
 # (rebased over arch-36), re-pinned below;
 # guard under cap.
+# security-34 grew arch14/15/16/18/20
+# likewise, re-pinned to true sizes
+# below; its new tests sit under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (519, 20845),
-    "tests/arch15_module_size_ratchet_guard.py": (504, 20168),
-    "tests/arch16_header_size_ratchet_guard.py": (486, 18996),
+    "tests/arch14_entry_size_ratchet_guard.py": (524, 20989),
+    "tests/arch15_module_size_ratchet_guard.py": (509, 20339),
+    "tests/arch16_header_size_ratchet_guard.py": (491, 19181),
     "tests/arch17_component_size_ratchet_guard.py": (392, 15875),
-    "tests/arch18_test_size_ratchet_guard.py": (509, 20408),
-    "tests/arch20_automation_size_ratchet_guard.py": (421, 16244),
+    "tests/arch18_test_size_ratchet_guard.py": (512, 20520),
+    "tests/arch20_automation_size_ratchet_guard.py": (424, 16357),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

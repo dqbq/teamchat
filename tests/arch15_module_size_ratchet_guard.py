@@ -253,6 +253,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (107/3227): api-34 module landed
 # without a size budget and blocked CI
 # for every later push.
+# security-34 added
+# src/security/www_authenticate_security34.c
+# (83/2431) for WWW-Authenticate
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -351,6 +355,7 @@ BUDGETS = {
     "src/security/sec_purpose_security24.c": (84, 2592),
     "src/security/security.c": (117, 4864),
     "src/security/set_cookie_security33.c": (81, 2381),
+    "src/security/www_authenticate_security34.c": (83, 2431),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

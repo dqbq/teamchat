@@ -379,12 +379,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # encoding_guard_db34 include +
 # doctor encoding line, logic in
 # src/db/encoding_guard_db34.c.
+# security-34 raised teamserver.c to
+# 3017/188812 for its
+# www_authenticate_security34 include
+# + 403 dispatch arm, logic in
+# src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1361, 64861, 500),
-    "teamserver.c": (2993, 187829, 900),
-    "teamserver.c": (2993, 187829, 900),
+    "teamserver.c": (3017, 188812, 900),
+    "teamserver.c": (3017, 188812, 900),
 }
 
 # How far an entry may shrink below budget before the budget

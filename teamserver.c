@@ -50,6 +50,7 @@
 #include "src/security/keep_alive_security31.h"
 #include "src/security/proxy_authorization_security32.h"
 #include "src/security/set_cookie_security33.h"
+#include "src/security/www_authenticate_security34.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2052,6 +2053,29 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "set-cookie refused\n");
+    /* WWW-Authenticate refusal (security-34,
+       src/security/
+       www_authenticate_security34):
+       WWW-Authenticate is a response-only
+       challenge a server issues with 401,
+       never request credential state; one
+       here probes forged-challenge or
+       response/request confusion. No legal
+       client sends it, so any field --
+       Basic/Bearer, empty, duplicate,
+       junk -- is refused 403 before the
+       handler; absent posts, reads
+       untouched. Scanned by byte count
+       (n); body not scanned. Forged-claim
+       refusal only, not authentication --
+       exact-name "you" impersonation
+       remains token-dependent, not solved
+       here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security34_www_authenticate_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "www-authenticate refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

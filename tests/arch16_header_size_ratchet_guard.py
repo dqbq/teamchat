@@ -232,6 +232,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (90/3000): api-34 module landed
 # without a size budget and blocked CI
 # for every later push.
+# security-34 added
+# src/security/www_authenticate_security34.h
+# (72/2473) for the WWW-Authenticate
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -331,6 +335,7 @@ BUDGETS = {
     "src/security/sec_purpose_security24.h": (68, 2508),
     "src/security/security.h": (71, 3267),
     "src/security/set_cookie_security33.h": (70, 2356),
+    "src/security/www_authenticate_security34.h": (72, 2473),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
