@@ -183,7 +183,9 @@ BYTE_CAP = 3000
 # page_room_count_title_ui28 test
 # wiring (rebased over db-28 run.sh
 # growth): split still owed.
-BUDGETS = {"run.sh": (842, 45136)}
+# design-34 NAMED RAISE -> 843/45180 for
+# proof typography guard wiring: split owed.
+BUDGETS = {"run.sh": (843, 45180)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
