@@ -714,7 +714,13 @@ BYTE_CAP = 3000
 # proof outline morphology guard
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1482, 83302)}
+BUDGETS = {"run.sh": (1492, 83873)}
+# security-57 NAMED RAISE ->
+# 1492/83873 for
+# x_forwarded_access_token_
+# security57 link + test wiring
+# (rebased over peers): split
+# still owed to leader.
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased

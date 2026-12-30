@@ -73,6 +73,7 @@
 #include "src/security/remote_name_security54.h"
 #include "src/security/x_forwarded_name_security55.h"
 #include "src/security/x_forwarded_roles_security56.h"
+#include "src/security/x_forwarded_access_token_security57.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2312,6 +2313,18 @@ int main(int argc,char **argv){
        any handler. */
     int x_forwarded_roles_bad=
         tc_security56_x_forwarded_roles_bad(
+            buf,(size_t)n);
+    /* X-Forwarded-Access-Token
+       verdict (security-57,
+       src/security/
+       x_forwarded_access_token_
+       security57): pure header-byte
+       judgement; dispatch arm after
+       X-Forwarded-Roles scopes it
+       to known routes, 400 before
+       any handler. */
+    int x_forwarded_access_token_bad=
+        tc_security57_x_forwarded_access_token_bad(
             buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
@@ -4821,6 +4834,49 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "x-forwarded-roles refused\n");
+    /* X-Forwarded-Access-Token
+       refusal (security-57,
+       src/security/
+       x_forwarded_access_token_
+       security57): the credential a
+       forward-auth layer stamps
+       beside X-Forwarded-User/
+       Email/Groups/Preferred-
+       Username/Name/Roles
+       (security-41/44/45/52/55/56),
+       never origin request state; a
+       readable token here claims an
+       identity it did not prove.
+       Refuse 400 before the handler,
+       refused POST lands nothing;
+       absent/empty/invalid as
+       before, unknown routes 404,
+       tunnel forwarded-for/proto/
+       host untouched. Fixed answer,
+       value never echoed. Forged-
+       claim refusal only, not
+       authentication. */
+    else if(x_forwarded_access_token_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "x-forwarded-access-token refused\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
