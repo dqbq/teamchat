@@ -73,7 +73,7 @@ int tc_security_rate_allow(tc_security_rate *r, long now,
 
 const char *tc_security_headers(void) {
   /* security-11: Content-Security-Policy joins the block.
-     The PAGE is one inline <script>/<style> with inline
+     The PAGE is one inline script/style element with inline
      handlers and no external resource, so script/style keep
      'unsafe-inline' (removing it needs a nonce/hash slice,
      not a header tweak) while everything else is pinned:
