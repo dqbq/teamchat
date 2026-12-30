@@ -196,6 +196,8 @@ node tests/page_proof_main_design64.test.js
 node tests/page_proof_main_design65.test.js
 node tests/page_proof_main_design66.test.js
 node tests/page_proof_main_design67.test.js
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/page_proof_main_design68_test tests/page_proof_main_design68_test.c
+/tmp/page_proof_main_design68_test
 node tests/page_send_guard.test.js
 node tests/page_enter_send.test.js
 node tests/page_send_settle.test.js
