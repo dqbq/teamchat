@@ -369,7 +369,10 @@ BYTE_CAP = 3000
 # arch-44 NAMED RAISE -> 1147/63516 for cache
 # boundary guard wiring (rebased over
 # peers): split still owed to leader.
-BUDGETS = {"run.sh": (1147, 63516)}
+# design-48 NAMED RAISE -> 1148/63560 for
+# proof selector-list grouping guard wiring
+# (rebased over peers): split still owed.
+BUDGETS = {"run.sh": (1148, 63560)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
