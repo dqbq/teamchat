@@ -349,12 +349,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the desc_index_guard_db32 include,
 # desc_index_word and doctor wiring,
 # logic in src/db/desc_index_guard_db32.c.
+# ui-33 raised teamserver.c to 2841/181247
+# for its message-draft-title comment +
+# mdTitle/title wiring, logic in
+# src/ui/components/message-draft-
+# title-ui33.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1322, 63271, 500),
-    "teamserver.c": (2828, 180658, 900),
-    "teamserver.c": (2828, 180658, 900),
+    "teamserver.c": (2841, 181247, 900),
+    "teamserver.c": (2841, 181247, 900),
 }
 
 # How far an entry may shrink below budget before the budget

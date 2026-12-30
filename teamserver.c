@@ -1059,6 +1059,18 @@ static const char *PAGE =
    layout are unchanged (owner
    #1566). */
 "function otTitle(v){return v?'Owner token set':'No owner token set'}"
+/* ui-33: message-draft-title (src/ui/
+   components/message-draft-title-
+   ui33.js) wired into PAGE message
+   input. mdTitle mirrors the pure
+   messageDraftTitle: draft-length
+   label only, the draft text is
+   never echoed into the title. It
+   lands solely in the input title,
+   so the visible field, CSS and
+   layout are unchanged (owner
+   #1566). */
+"function mdTitle(v){return v?'Message draft: '+v.length+(v.length==1?' character':' characters'):'No message draft'}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1193,6 +1205,7 @@ static const char *PAGE =
 "body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();updateTitle();setInterval(updateTitle,1000);"
 "agent.title=anTitle(agent.value);agent.addEventListener('input',function(){agent.title=anTitle(agent.value)});"
 "ownertoken.title=otTitle(ownertoken.value);ownertoken.addEventListener('input',function(){ownertoken.title=otTitle(ownertoken.value)});"
+"body.title=mdTitle(body.value);body.addEventListener('input',function(){body.title=mdTitle(body.value)});"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
 /* Room-name shape + boundary canonicalisation (api-06,
