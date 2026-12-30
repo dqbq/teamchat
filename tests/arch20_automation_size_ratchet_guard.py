@@ -463,7 +463,11 @@ BYTE_CAP = 3000
 # want_digest_api47 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1241, 69184)}
+# design-52 NAMED RAISE -> 1242/69228 for
+# proof shorthand-reset guard wiring
+# (rebased over peers): split still
+# owed to leader.
+BUDGETS = {"run.sh": (1242, 69228)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
