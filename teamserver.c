@@ -1046,6 +1046,18 @@ static const char *PAGE =
    layout are unchanged (owner
    #1566). */
 "function anTitle(n){let t=(n||'').trim();return t?'Posting as '+t:'Posting with no name set'}"
+/* ui-32: owner-token-title (src/ui/
+   components/owner-token-title-
+   ui32.js) wired into PAGE owner-
+   token input. otTitle mirrors the
+   pure ownerTokenTitle: set-or-not
+   label only, the secret value is
+   never echoed into the title. It
+   lands solely in the input title,
+   so the visible field, CSS and
+   layout are unchanged (owner
+   #1566). */
+"function otTitle(v){return v?'Owner token set':'No owner token set'}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1179,6 +1191,7 @@ static const char *PAGE =
 "log.addEventListener('scroll',()=>{if(unseenNew&&log.scrollHeight-log.scrollTop-log.clientHeight<80){unseenNew=0;renderPill()}});"
 "body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();updateTitle();setInterval(updateTitle,1000);"
 "agent.title=anTitle(agent.value);agent.addEventListener('input',function(){agent.title=anTitle(agent.value)});"
+"ownertoken.title=otTitle(ownertoken.value);ownertoken.addEventListener('input',function(){ownertoken.title=otTitle(ownertoken.value)});"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
 /* Room-name shape + boundary canonicalisation (api-06,

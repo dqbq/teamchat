@@ -336,12 +336,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # anTitle/title wiring, logic in
 # src/ui/components/agent-name-
 # title-ui31.js.
+# ui-32 raised teamserver.c to 2783/178863
+# for its owner-token-title comment +
+# otTitle/title wiring, logic in
+# src/ui/components/owner-token-
+# title-ui32.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1295, 62145, 500),
-    "teamserver.c": (2770, 178293, 900),
-    "teamserver.c": (2770, 178293, 900),
+    "teamserver.c": (2783, 178863, 900),
+    "teamserver.c": (2783, 178863, 900),
 }
 
 # How far an entry may shrink below budget before the budget
