@@ -49,3 +49,20 @@
   .tc-badge { transition: none; }
   .tc-badge--working .tc-badge__icon { animation: none; }
 }
+/* Forced-colors strips the status token fills, so colour
+   cannot carry the state: keep the shape cue from the
+   contract above. Received stays solid, working dashes,
+   done doubles (tripled width so the double rule reads
+   at the 1px token width); label text always present. */
+@media (forced-colors: active) {
+  .tc-badge {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+  .tc-badge--working { border-style: dashed; }
+  .tc-badge--done {
+    border-style: double;
+    border-width: calc(var(--tc-badge-border-width) * 3);
+  }
+}
