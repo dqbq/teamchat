@@ -926,7 +926,7 @@ static const char *PAGE =
    layer, and Send is enabled only when ready.
    Whitespace stays ready (ui-08); aria-busy only
    while sending; the over verdict is unchanged. */
-"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.classList.toggle('is-over',over);let btn=document.querySelector('.tc-composer-send');let state=sending?'sending':over?'over':body.value?'ready':'empty';document.querySelector('.tc-composer').dataset.state=state;btn.disabled=state!='ready';if(sending)btn.setAttribute('aria-busy','true');else btn.removeAttribute('aria-busy');return !over}"
+"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.title=ccTitle(n);composercount.classList.toggle('is-over',over);let btn=document.querySelector('.tc-composer-send');let state=sending?'sending':over?'over':body.value?'ready':'empty';document.querySelector('.tc-composer').dataset.state=state;btn.disabled=state!='ready';if(sending)btn.setAttribute('aria-busy','true');else btn.removeAttribute('aria-busy');return !over}"
 "function dayKeyOf(iso){let d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}"
 "function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
 /* ui-19: mention-highlight (src/ui/components/
@@ -1125,6 +1125,18 @@ static const char *PAGE =
    button, CSS and layout are
    unchanged (owner #1566). */
 "function rlTitle(s){return s=='error'?'Retry loading messages':''}"
+/* ui-38: composer-count-title
+   (src/ui/components/composer-
+   count-title-ui38.js) wired
+   into PAGE count. ccTitle
+   mirrors the pure
+   composerCountTitle: room-left
+   label only, in the count span
+   title, so the visible count,
+   aria-describedby, CSS and
+   layout are unchanged (owner
+   #1566). */
+"function ccTitle(n){return n>8192?(n-8192)+((n-8192)==1?' character':' characters')+' over the 8192 limit':(8192-n)+((8192-n)==1?' character':' characters')+' remaining'}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the

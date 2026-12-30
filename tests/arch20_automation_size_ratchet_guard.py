@@ -262,7 +262,10 @@ BYTE_CAP = 3000
 # design-43 NAMED RAISE -> 1034/56817 for
 # proof token layer-spend guard wiring (rebased
 # over arch-39): split still owed to leader.
-BUDGETS = {"run.sh": (1034, 56817)}
+# ui-38 NAMED RAISE -> 1035/56867 for composer-
+# count-title test wiring (rebased over
+# design-43): split still owed.
+BUDGETS = {"run.sh": (1035, 56867)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

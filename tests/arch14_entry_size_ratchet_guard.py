@@ -435,12 +435,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # + doctor default_cache_size line, logic
 # in src/db/default_cache_size_guard_db37.c
 # (rebased over peers).
+# ui-38 raised teamserver.c to
+# 3248/198422 for its composer-
+# count-title ccTitle mirror +
+# updateCount title wiring, logic
+# in src/ui/components/composer-
+# count-title-ui38.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1414, 67084, 500),
-    "teamserver.c": (3236, 197905, 900),
-    "teamserver.c": (3236, 197905, 900),
+    "teamserver.c": (3248, 198422, 900),
+    "teamserver.c": (3248, 198422, 900),
 }
 
 # How far an entry may shrink below budget before the budget
