@@ -396,6 +396,10 @@ BYTE_CAP = 9000
 # likewise (rebased over peers),
 # re-pinned to true sizes below; its
 # new tests sit under cap.
+# design-42 grew arch20 with its proof
+# token-family guard wiring raise (rebased
+# over security-36), re-pinned below; guard
+# under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -406,8 +410,9 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (539, 21456),
     "tests/arch16_header_size_ratchet_guard.py": (517, 20176),
     "tests/arch17_component_size_ratchet_guard.py": (407, 16385),
-    "tests/arch18_test_size_ratchet_guard.py": (561, 22172),
-    "tests/arch20_automation_size_ratchet_guard.py": (463, 17715),
+    "tests/arch18_test_size_ratchet_guard.py": (566, 22312),
+    "tests/arch20_automation_size_ratchet_guard.py": (466, 17849),
+
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

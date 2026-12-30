@@ -242,7 +242,10 @@ BYTE_CAP = 3000
 # via_security36 link + test wiring
 # (rebased over peers): split
 # still owed.
-BUDGETS = {"run.sh": (1017, 55744)}
+# design-42 NAMED RAISE -> 1018/55788 for proof
+# token-family guard wiring (rebased over
+# security-36): split still owed to leader.
+BUDGETS = {"run.sh": (1018, 55788)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
