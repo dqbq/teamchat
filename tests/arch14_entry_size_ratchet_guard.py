@@ -55,12 +55,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # negative_replies field on the same doctor line, logic
 # in src/core; design-20 raised teamserver.c to
 # 1586/119994 for its composer-focus PAGE wiring
-# comment + rule, logic in src/design).
+# comment + rule, logic in src/design; ui-14 raised
+# teamserver.c to 1604/120881 (rebased over
+# design-20) for the panel-settle comment,
+# roomsSeq/agentsSeq counters and loadRooms/loadAgents
+# capture/discard wiring, decision reused from
+# src/ui/components/load-settle.js).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (980, 48233, 500),
-    "teamserver.c": (1586, 119994, 900),
+    "teamserver.c": (1604, 120881, 900),
 }
 
 # How far an entry may shrink below budget before the budget

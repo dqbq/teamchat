@@ -22,7 +22,13 @@
    loadTasks() captures tasksRoom/tasksReqSeq
    against its own tasksSeq counter, so a
    stale tasks fetch cannot paint the old
-   room's tasks under the new room. */
+   room's tasks under the new room. ui-14
+   reuses it for the rooms panel
+   (roomsRoom/roomsReqSeq against roomsSeq);
+   the global agents panel takes only the
+   superseded half (agentsReqSeq against
+   agentsSeq), since pick() does not reload
+   it and a room discard would strand it. */
 (function (root) {
   'use strict';
 

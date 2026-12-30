@@ -746,7 +746,24 @@ static const char *PAGE =
    initial loading markup is always replaced.
    Polling, markup, escaping and aria untouched. */
 "let lastRoomsHtml=null,lastAgentsHtml=null,lastTasksHtml=null;"
-"async function loadRooms(){let t=await txt('/api/rooms')||'';let ls=t.split('\\n').filter(x=>x);"
+/* ui-14: panel-settle, reusing the ui-11
+   load-settle decision (src/ui/components/
+   load-settle.js) for the rooms/agents
+   panels. Both captured nothing, so polls
+   resolving out of order let the older one
+   overwrite the fresher panel (and the room
+   count); loadRooms also rendered its active
+   marker from whatever room was live after
+   the await. loadRooms now captures
+   roomsRoom/roomsReqSeq and only the latest
+   load for the room still on screen renders.
+   loadAgents is a global panel pick() does
+   not reload, so it takes the sequence half
+   only: a room discard would strand it stale
+   until the next 15s poll. Discards are bare
+   returns touching no panel state. */
+"let roomsSeq=0;"
+"async function loadRooms(){let roomsRoom=room,roomsReqSeq=++roomsSeq;let t=await txt('/api/rooms')||'';if(roomsRoom!=room||roomsReqSeq!=roomsSeq)return;let ls=t.split('\\n').filter(x=>x);"
 "roomcount.textContent=ls.length;let nextRoomsHtml=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
 "return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(l.slice(n.length+1).trim())+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>';if(nextRoomsHtml!=lastRoomsHtml){lastRoomsHtml=nextRoomsHtml;rooms.innerHTML=nextRoomsHtml}}"
 /* ui-07: composer-draft (src/ui/components/
@@ -830,7 +847,8 @@ static const char *PAGE =
 "let nextLogHtml=(()=>{let prev='';return ms.map(m=>{let iso=m.id?times[m.id]:'';let k=iso?dayKeyOf(iso):'';let div='';if(k&&k!=prev){prev=k;let lab=dayLabel(iso);div='<div class=\"tc-day-divider\" role=\"separator\" aria-label=\"'+esc(lab)+'\"><span class=\"tc-day-divider__label\">'+esc(lab)+'</span></div>'}let q=m.rid&&msgMap[m.rid]?'<span class=\"q tc-msg__quote\"><span class=\"tc-msg__quote-agent\">'+esc(msgMap[m.rid].a)+':</span><span class=\"tc-msg__quote-body\">'+esc(msgMap[m.rid].b.slice(0,80))+'</span></span>':(m.rid?'<span class=\"q tc-msg__quote\"><span class=\"tc-msg__quote-id\">reply to #'+m.rid+'</span></span>':'');"
 "return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+'</header>'+q+'<p class=\"tc-msg__body\">'+esc(m.b)+'</p>'+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<div class=\"tc-empty-state tc-empty-state--empty\" data-state=\"empty\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M3 10h6l1.5 2h3L15 10h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><p class=\"tc-empty-state__title\">No messages yet</p><p class=\"tc-empty-state__body\">When something arrives, it will show up here.</p></div>';if(nextLogHtml!=lastLogHtml||log.querySelector('[data-state=loading]')||log.querySelector('[data-state=error]')){lastLogHtml=nextLogHtml;log.innerHTML=nextLogHtml}"
 "renderPill();if(near&&(!document.hidden||ownSend||!sameRoom))log.scrollTop=log.scrollHeight}"
-"async function loadAgents(){let t=await txt('/api/agents')||'';let ls=t.split('\\n').filter(x=>x);"
+"let agentsSeq=0;"
+"async function loadAgents(){let agentsReqSeq=++agentsSeq;let t=await txt('/api/agents')||'';if(agentsReqSeq!=agentsSeq)return;let ls=t.split('\\n').filter(x=>x);"
 "let nextAgentsHtml=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
 "return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>';if(nextAgentsHtml!=lastAgentsHtml){lastAgentsHtml=nextAgentsHtml;agents.innerHTML=nextAgentsHtml}}"
 /* ui-13: tasks-settle, reusing the ui-11

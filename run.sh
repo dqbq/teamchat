@@ -155,6 +155,7 @@ node tests/page_send_settle.test.js
 node tests/page_load_settle.test.js
 node tests/page_unseen_visibility.test.js
 node tests/page_tasks_settle.test.js
+node tests/page_panel_settle.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
