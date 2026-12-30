@@ -29,7 +29,7 @@ int main(void) {
   assert(bad("GET / HTTP/1.1\r\nX-X-Forwarded-Access-Token: abcdefghij\r\n\r\n") == 0);
   assert(bad("GET / HTTP/1.1\r\nX-Forwarded-For: 1.2.3.4\r\n\r\n") == 0);
   assert(bad("GET / HTTP/1.1\r\nX-Forwarded-Access-Token: abcdefghij\r\n\r\n") == 1);
-  assert(bad("GET /api/rooms HTTP/1.1\r\nx-auth-request-access-token:\t ya29.AHES6ZRnExample_123-abc \r\n\r\n") == 1);
+  assert(bad("GET /api/rooms HTTP/1.1\r\nx-forwarded-access-token:\t ya29.AHES6ZRnExample_123-abc \r\n\r\n") == 1);
   assert(bad("GET / HTTP/1.1\r\nX-Forwarded-Access-Token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig-_part\r\n\r\n") == 1);
   assert(bad("GET / HTTP/1.1\r\nX-Forwarded-Access-Token: abcdEFGH1234+/xyz==\r\n\r\n") == 1);
   assert(bad("GET / HTTP/1.1\r\nX-Forwarded-Access-Token: junk junk\r\nX-Forwarded-Access-Token: abcdefghij\r\n\r\n") == 1);
