@@ -506,6 +506,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # module for private-use-text
 # refusal (stored private-use
 # code point in TEXT).
+# db-66 added
+# src/db/zero_width_text_guard_db66.c
+# (229/6888), its own one-concern
+# module for zero-width-text
+# refusal (stored zero-width
+# format character in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -774,6 +780,7 @@ BUDGETS = {
     "src/db/tag_text_guard_db63.c": (225, 6559),
     "src/db/noncharacter_text_guard_db64.c": (253, 7886),
     "src/db/private_use_text_guard_db65.c": (265, 8279),
+    "src/db/zero_width_text_guard_db66.c": (229, 6888),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
