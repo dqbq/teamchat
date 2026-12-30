@@ -55,7 +55,8 @@ folded into exit:
 - doctor repairs nothing; repeat
   doctor agrees byte for byte.
 Held db-68/db-70 not duplicated.
-"""import os
+"""
+import os
 import sqlite3
 import subprocess
 
