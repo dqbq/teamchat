@@ -397,6 +397,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/content_md5_api46.c
 # (102/2945) for the declared
 # Content-MD5 judgement.
+# security-45 added src/security/x_forwarded_groups_security45.c
+# (138/3788) for X-Forwarded-Groups
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -530,6 +533,7 @@ BUDGETS = {
     "src/security/remote_user_security42.c": (85, 2358),
     "src/security/remote_groups_security43.c": (86, 2386),
     "src/security/x_forwarded_email_security44.c": (176, 4865),
+    "src/security/x_forwarded_groups_security45.c": (138, 3788),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

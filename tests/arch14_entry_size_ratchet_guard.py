@@ -625,12 +625,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # content_md5_api46 include +
 # verdict + 400 arm, logic in
 # src/api (rebased over peers).
+# security-45 raised teamserver.c to
+# 4037/229547 for its
+# x_forwarded_groups_security45 include +
+# verdict + 400 arm, logic in
+# src/security (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1631, 75811, 500),
-    "teamserver.c": (3988, 227611, 900),
-    "teamserver.c": (3988, 227611, 900),
+    "teamserver.c": (4037, 229547, 900),
+    "teamserver.c": (4037, 229547, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -444,7 +444,11 @@ BYTE_CAP = 3000
 # content_md5_api46 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1216, 67663)}
+# security-45 NAMED RAISE -> 1224/68187
+# for x_forwarded_groups_security45 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1224, 68187)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

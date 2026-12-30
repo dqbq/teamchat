@@ -61,6 +61,7 @@
 #include "src/security/remote_user_security42.h"
 #include "src/security/remote_groups_security43.h"
 #include "src/security/x_forwarded_email_security44.h"
+#include "src/security/x_forwarded_groups_security45.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1929,6 +1930,17 @@ int main(int argc,char **argv){
     int x_forwarded_email_bad=
         tc_security44_x_forwarded_email_bad(
             buf,(size_t)n);
+    /* X-Forwarded-Groups verdict
+       (security-45, src/security/
+       x_forwarded_groups_security45):
+       pure header-byte judgement;
+       dispatch arm after
+       X-Forwarded-Email scopes it to
+       known routes, 400 before any
+       handler. */
+    int x_forwarded_groups_bad=
+        tc_security45_x_forwarded_groups_bad(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -3607,6 +3619,43 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "x-forwarded-email refused\n");
+    /* X-Forwarded-Groups refusal
+       (security-45, src/security/
+       x_forwarded_groups_security45):
+       the group list a forward-auth
+       layer stamps beside
+       X-Forwarded-User/-Email, never
+       origin request state; a
+       readable list here claims
+       membership it did not prove.
+       Refuse 400 before the handler,
+       refused POST lands nothing;
+       absent/empty/invalid as before,
+       unknown routes 404, tunnel
+       forwarded-for/proto/host
+       untouched. Forged-claim refusal
+       only, not authentication. */
+    else if(x_forwarded_groups_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "x-forwarded-groups refused\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

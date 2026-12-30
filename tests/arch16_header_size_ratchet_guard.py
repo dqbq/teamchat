@@ -355,6 +355,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/content_md5_api46.h
 # (65/2005) for the Content-MD5
 # declaration + doc.
+# security-45 added src/security/x_forwarded_groups_security45.h
+# (119/3559) for the X-Forwarded-Groups
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -489,6 +492,7 @@ BUDGETS = {
     "src/security/remote_user_security42.h": (103, 2872),
     "src/security/remote_groups_security43.h": (104, 2941),
     "src/security/x_forwarded_email_security44.h": (117, 3465),
+    "src/security/x_forwarded_groups_security45.h": (119, 3559),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
