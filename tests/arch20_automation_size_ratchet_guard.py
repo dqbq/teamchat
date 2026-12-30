@@ -400,9 +400,9 @@ BYTE_CAP = 3000
 # peers): split still owed to leader.
 # api-44 NAMED RAISE -> 1176/65248 for
 # want_repr_digest_api44 link + test
-# db-44 NAMED RAISE -> 1180/65560 for
-# index_include_guard_db44 link + test
-BUDGETS = {"run.sh": (1180, 65560)}
+# db-44 NAMED RAISE -> 1180/65518 for
+# pk_desc_guard_db44 link + test
+BUDGETS = {"run.sh": (1180, 65518)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

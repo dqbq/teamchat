@@ -371,10 +371,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (146/4234) for the declared
 # Want-Repr-Digest judgement.
 # db-44 added
-# src/db/index_include_guard_db44.c
-# (177/5754), its own one-concern
-# module for unexpected-index-INCLUDE
-# refusal (index_xinfo non-key rows).
+# src/db/pk_desc_guard_db44.c
+# (148/4661), its own one-concern
+# module for unexpected-pk-DESC
+# refusal (pk autoindex desc flag).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -452,7 +452,7 @@ BUDGETS = {
     "src/db/incremental_vacuum_guard_db41.c": (37, 1268),
     "src/db/stat_table_guard_db42.c": (36, 1085),
     "src/db/index_collate_guard_db43.c": (171, 5649),
-    "src/db/index_include_guard_db44.c": (177, 5754),
+    "src/db/pk_desc_guard_db44.c": (148, 4661),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

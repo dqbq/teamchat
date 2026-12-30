@@ -580,15 +580,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # verdict + 400 arm, logic in
 # src/api (rebased over peers).
 # db-44 raised teamchat.c to
-# 1576/73679 for its
-# index_include_guard_db44 include +
-# doctor index_includes line, logic
-# in src/db/index_include_guard_db44.c
+# 1572/73419 for its
+# pk_desc_guard_db44 include +
+# doctor pk_descs line, logic
+# in src/db/pk_desc_guard_db44.c
 # (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1576, 73679, 500),
+    "teamchat.c": (1572, 73419, 500),
     "teamserver.c": (3837, 221512, 900),
     "teamserver.c": (3837, 221512, 900),
 }

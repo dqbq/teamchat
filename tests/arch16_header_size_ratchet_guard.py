@@ -332,8 +332,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/want_repr_digest_api44.h
 # (69/2190) for the Want-Repr-Digest
 # db-44 added
-# src/db/index_include_guard_db44.h
-# (128/4011) for the index-include
+# src/db/pk_desc_guard_db44.h
+# (124/3838) for the pk-desc
 # declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
@@ -412,7 +412,7 @@ BUDGETS = {
     "src/db/incremental_vacuum_guard_db41.h": (92, 2927),
     "src/db/stat_table_guard_db42.h": (86, 2668),
     "src/db/index_collate_guard_db43.h": (127, 4038),
-    "src/db/index_include_guard_db44.h": (128, 4011),
+    "src/db/pk_desc_guard_db44.h": (124, 3838),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
