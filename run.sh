@@ -212,6 +212,7 @@ node tests/page_order_card_title_ui39.test.js
 node tests/page_day_divider_title_ui40.test.js
 node tests/page_order_badge_title_ui41.test.js
 node tests/page_order_room_title_ui42.test.js
+node tests/page_order_agent_title_ui43.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

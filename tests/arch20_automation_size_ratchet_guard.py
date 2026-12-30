@@ -372,7 +372,10 @@ BYTE_CAP = 3000
 # design-48 NAMED RAISE -> 1148/63560 for
 # proof selector-list grouping guard wiring
 # (rebased over peers): split still owed.
-BUDGETS = {"run.sh": (1148, 63560)}
+# ui-43 NAMED RAISE -> 1149/63607 for order-
+# agent-title test wiring (rebased over
+# peers): split still owed.
+BUDGETS = {"run.sh": (1149, 63607)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

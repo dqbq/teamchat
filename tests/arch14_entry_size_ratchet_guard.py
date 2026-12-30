@@ -543,12 +543,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # remote_user_security42 include +
 # verdict + 403 arm, logic in
 # src/security (rebased over peers).
+# ui-43 raised teamserver.c to
+# 3711/216357 for its order-
+# agent-title oaTitle mirror +
+# agent span title wiring,
+# logic in src/ui/components/
+# order-agent-title-ui43.js
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1510, 71049, 500),
-    "teamserver.c": (3699, 215964, 900),
-    "teamserver.c": (3699, 215964, 900),
+    "teamserver.c": (3711, 216357, 900),
+    "teamserver.c": (3711, 216357, 900),
 }
 
 # How far an entry may shrink below budget before the budget
