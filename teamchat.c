@@ -18,6 +18,7 @@
      teamchat search <room> <needle...>
      teamchat member-check <room> <agent>
      teamchat replies <message-id>
+     teamchat agent-rooms <agent>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +28,7 @@
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
+#include "src/api/format.h" /* api-02: room line single truth */
 
 static sqlite3 *db;
 static void die(const char *m){ fprintf(stderr,"error: %s: %s\n",m,sqlite3_errmsg(db)); exit(1); }
@@ -70,10 +72,19 @@ static int search_cb(void *ctx,const tc_message_view *m){
 static int exists_cb(void *ctx,const tc_message_view *m){
   (void)ctx; (void)m; return 0;
 }
+/* api-02: agent-rooms printer -- borrowed view, so format inside
+   the callback through src/api/format, the same room line bytes
+   `rooms` and /api/rooms emit; no second format string in CLI. */
+static int agent_room_cb(void *ctx,const tc_room_view *r){
+  (void)ctx;
+  char *line=tc_api_room_line(r->name,r->topic,r->message_count);
+  if(line){ fputs(line,stdout); free(line); }
+  return 0;
+}
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies|agent-rooms ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -374,6 +385,29 @@ int main(int argc,char **argv){
     tc_close(h);
     if(e!=TC_OK){ fprintf(stderr,"error: replies: %s\n",tc_strerror(e)); return 1; }
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies ...\n"); return 1; }
+  else if(!strcmp(cmd,"agent-rooms")&&argc>=3){
+    /* api-02: CLI wiring of tc_rooms_for_agent (arch-09), which
+       was facade-only: agent-counts says how many rooms an agent
+       is in, but which ones still needed raw SQL or a rooms walk
+       with member-check per room. Same tc_open pattern as
+       agent-counts: the facade answers zero rows for an unknown
+       agent id, but the CLI names an agent, so an unknown name
+       fails like every other CLI command; a known agent in no
+       rooms is empty output with exit 0. Rooms the agent is not
+       a member of never appear (facade contract). Lines go
+       through src/api/format tc_api_room_line, so this listing
+       is byte-shaped like `rooms` / /api/rooms. Limit is the
+       facade default (200), as in search/replies. */
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    long aid=0;
+    if(tc_agent_id_of(h,argv[2],&aid)!=TC_OK){
+      fprintf(stderr,"error: no agent %s\n",argv[2]); tc_close(h); return 1;
+    }
+    tc_error e=tc_rooms_for_agent(h,aid,0,agent_room_cb,NULL,NULL);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: agent-rooms: %s\n",tc_strerror(e)); return 1; }
+  }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies|agent-rooms ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
