@@ -315,6 +315,12 @@ python3 tests/arch07_entry_sql_guard.py
 # include graph acyclic, no duplicate include in a TU
 python3 tests/arch11_include_graph_guard.py
 
+# Layer-direction guard (arch-12): quoted includes only cross
+# layers core -> db and core -> security/reply_integrity.h;
+# public teamchat.h only facade + CLI entry; entries name
+# src/<layer>/<name>.h; every quoted include resolves
+python3 tests/arch12_layer_direction_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

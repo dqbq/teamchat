@@ -77,6 +77,19 @@ include/      public header: version, errors, opaque handle; no sqlite/socket le
     acyclic, so modules stay separately buildable; and no TU
     includes the same header twice. Machine-checked by
     `tests/arch11_include_graph_guard.py` (arch-11).
+13. Include direction is pinned, not just graph shape: a src
+    module names a sibling header bare (`"form.h"`, same layer
+    only); the only cross-layer arrows are `core -> db` and
+    the single named exception
+    `core -> security/reply_integrity.h`; the public
+    `"teamchat.h"` is included only by the facade
+    `src/core/teamchat.c` and the CLI entry `teamchat.c`;
+    entries name internal headers as `src/<layer>/<name>.h`
+    for a known C layer, never ui/design or a bare name; and
+    every quoted include resolves to an existing file. A new
+    legitimate arrow joins the guard's allowlist and this rule
+    in the same push that creates it. Machine-checked by
+    `tests/arch12_layer_direction_guard.py` (arch-12).
 
 ## Migration order
 
