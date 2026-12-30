@@ -63,6 +63,7 @@
 #include "src/api/if_none_match_api21.h"
 #include "src/api/accept_encoding_api22.h"
 #include "src/api/accept_language_api23.h"
+#include "src/api/accept_charset_api24.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1388,6 +1389,17 @@ int main(int argc,char **argv){
     int accept_language_bad=
         tc_api_accept_language_bad_api23(
             buf,(size_t)n);
+    /* Accept-Charset verdict (api-24,
+       src/api/accept_charset_api24): pure
+       header-byte judgement computed once
+       here; the dispatch arm after
+       Accept-Language scopes it to known
+       routes and sends 406 before any
+       handler, ahead of the precondition
+       arms (RFC 9110 13.2.2). */
+    int accept_charset_bad=
+        tc_api_accept_charset_bad_api24(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -1704,6 +1716,38 @@ int main(int argc,char **argv){
        English-accepting lists answer as
        before. Unknown routes keep 404/405. */
     else if(accept_language_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,406,"text/plain",
+                       "not acceptable\n");
+    /* Declared Accept-Charset refusal
+       (api-24, src/api/accept_charset_api24):
+       the representation is UTF-8, so a
+       client explicitly excluding UTF-8
+       (utf-8;q=0, or *;q=0 with no utf-8
+       entry) was silently handed the
+       charset it excluded. Refuse 406
+       before the handler, nothing lands;
+       absent, empty, other-charsets and
+       UTF-8-accepting lists answer as
+       before. Unknown routes keep 404/405. */
+    else if(accept_charset_bad
             &&(route_ok(method,target,"/","GET")
                ||route_ok(method,target,"/index","GET")
                ||route_ok(method,target,

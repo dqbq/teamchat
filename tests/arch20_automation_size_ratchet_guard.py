@@ -117,7 +117,11 @@ BYTE_CAP = 3000
 # page_agent_title_ui24 test wiring
 # (rebased over security-24/design-30
 # run.sh growth): split owed to leader.
-BUDGETS = {"run.sh": (766, 40573)}
+# api-24 NAMED RAISE -> 771/40870 for
+# accept_charset_api24 link + test wiring
+# (rebased over security-24/design-30/ui-24):
+# split still owed to leader.
+BUDGETS = {"run.sh": (771, 40870)}
 # over design-29/ui-23/api-23): split owed.
 
 # How far a budgeted file may shrink below its ceiling

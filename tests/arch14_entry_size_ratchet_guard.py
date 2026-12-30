@@ -213,11 +213,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # raised teamserver.c to 2173/153132 for its
 # agent-title comment + agTitle/title wiring,
 # logic in src/ui/components/agent-title-ui24.js.
+# api-24 (rebased over security-24/design-30/
+# ui-24) raised teamserver.c to 2217/154978
+# for its
+# accept_charset_api24 include + verdict +
+# 406 arm, logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1105, 54072, 500),
-    "teamserver.c": (2173, 153132, 900),
+    "teamserver.c": (2217, 154978, 900),
 }
 
 # How far an entry may shrink below budget before the budget

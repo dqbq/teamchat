@@ -132,11 +132,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-23 added src/db/generated_guard.c (142/4995),
 # its own one-concern module for unexpected-
 # generated-column refusal (table_xinfo hidden flag).
+# api-24 added src/api/accept_charset_api24.c
+# (187/5652) for the declared-Accept-Charset
+# UTF-8-exclusion judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
+    "src/api/accept_charset_api24.c": (187, 5652),
     "src/api/accept_language_api23.c": (198, 6044),
     "src/api/allow_header.c": (79, 2379),
     "src/api/content_encoding_api18.c": (88, 2720),

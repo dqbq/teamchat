@@ -124,12 +124,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # refusal declaration + doc.
 # db-23 added src/db/generated_guard.h (74/3186)
 # for the generated-column declaration + doc.
+# api-24 added src/api/accept_charset_api24.h
+# (77/2733) for the Accept-Charset declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
+    "src/api/accept_charset_api24.h": (77, 2733),
     "src/api/accept_language_api23.h": (79, 2872),
     "src/api/allow_header.h": (59, 2886),
     "src/api/content_encoding_api18.h": (60, 2510),
