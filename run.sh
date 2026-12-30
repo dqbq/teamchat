@@ -286,3 +286,6 @@ python3 tests/test02_message_times_edge.py
 # read-only audit (WAL/busy_timeout/synchronous/foreign_keys)
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_pragma_guard_test tests/db_pragma_guard_test.c src/db/pragma_guard.c -lsqlite3
 /tmp/db_pragma_guard_test
+# DB table guard module (db-01): required tables exact (columns/types/pk), read-only
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_table_guard_test tests/db_table_guard_test.c src/db/table_guard.c -lsqlite3
+/tmp/db_table_guard_test
