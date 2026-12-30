@@ -57,7 +57,7 @@ assert(page.includes(
   "'Message #'+id+' from '+a:'Message from '+a):''}"),
   'PAGE maTitle must mirror the module');
 assert(page.includes(
-  `<header class="tc-msg__head">` +
+  `<header class="tc-msg__head" title="'+esc(mhTitle(m.a,m.id))+'">` +
   `<span class="a tc-msg__agent" title="'+` +
   `esc(maTitle(m.a,m.id))+'">'+esc(m.a)+'</span>'`),
   'agent span must carry title, visible agent unchanged');

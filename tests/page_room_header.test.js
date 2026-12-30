@@ -95,7 +95,7 @@ assert(page.includes(`txt('/api/messages?room='`),
   'load endpoint changed');
 assert(page.includes('<div class="tc-msg__actions">'),
   'message-actions wiring lost');
-assert(page.includes('<header class="tc-msg__head">'),
+assert(page.includes('<header class="tc-msg__head" title="'+esc(mhTitle(m.a,m.id))+'">'),
   'message-meta wiring lost');
 assert(page.includes('class="room tc-room-row'),
   'room-row wiring lost');

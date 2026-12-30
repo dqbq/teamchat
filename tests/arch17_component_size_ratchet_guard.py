@@ -278,6 +278,10 @@ PATTERNS = (
 # room-row-main-title-ui69.js
 # 39/1155, budgeted at
 # its landed size.
+# ui-70 added src/ui/components/
+# message-head-title-ui70.js
+# 45/1378, budgeted at
+# its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -317,6 +321,7 @@ BUDGETS = {
     "src/ui/components/new-messages-pill-label-title-ui67.js": (39, 1278),
     "src/ui/components/message-body-title-ui68.js": (37, 1063),
     "src/ui/components/room-row-main-title-ui69.js": (39, 1155),
+    "src/ui/components/message-head-title-ui70.js": (45, 1378),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

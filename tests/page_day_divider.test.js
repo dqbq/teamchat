@@ -93,7 +93,7 @@ for (const m of page.matchAll(/var\((--tc-[a-z0-9-]+)\)/g)) {
 }
 
 // prior wiring intact, log not a live region
-assert(page.includes('<header class="tc-msg__head">'),
+assert(page.includes('<header class="tc-msg__head" title="'+esc(mhTitle(m.a,m.id))+'">'),
   'message-meta wiring lost');
 assert(page.includes('class="rep tc-msg__action tc-msg__action--reply"'),
   'message-actions wiring lost');
