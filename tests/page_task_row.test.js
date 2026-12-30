@@ -36,7 +36,7 @@ assert(page.includes(`'<div class="tc-task-row" aria-label="'+` +
   'task row missing tc-task-row/aria-label wiring');
 assert(page.includes(`"><span class="tc-task-row__agent">'+esc(p.a)+'</span>`),
   'task agent not in __agent span');
-assert(page.includes(`'<span class="tc-task-row__status">'+esc(p.s)+'</span>'`),
+assert(page.includes(`'<span class="tc-task-row__status" title="'+esc(tsTitle(p.s))+'">'+esc(p.s)+'</span>'`),
   'task status not in __status span');
 assert(page.includes(`+'<span class="tc-task-row__task">'+esc(p.x)+'</span></div>`),
   'task text not in __task span');

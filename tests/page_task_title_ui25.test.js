@@ -60,7 +60,7 @@ assert(page.includes(
   `<span class="tc-task-row__agent">'+esc(p.a)+'</span>'`),
   'task row must carry title, aria/agent unchanged');
 assert(page.includes(
-  `'<span class="tc-task-row__status">'+esc(p.s)+'</span>'`),
+  `'<span class="tc-task-row__status" title="'+esc(tsTitle(p.s))+'">'+esc(p.s)+'</span>'`),
   'visible status span must render the same status');
 assert(page.includes(
   `+'<span class="tc-task-row__task">'+esc(p.x)+'</span></div>`),

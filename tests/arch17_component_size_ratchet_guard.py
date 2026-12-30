@@ -182,6 +182,10 @@ PATTERNS = (
 # message-id-title-ui45.js
 # 35/1031, budgeted at its
 # landed size.
+# ui-46 added src/ui/components/
+# task-status-title-ui46.js
+# 33/989, budgeted at its
+# landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -197,6 +201,7 @@ BUDGETS = {
     "src/ui/components/order-agent-title-ui43.js": (37, 1079),
     "src/ui/components/task-section-count-title-ui44.js": (42, 1360),
     "src/ui/components/message-id-title-ui45.js": (35, 1031),
+    "src/ui/components/task-status-title-ui46.js": (33, 989),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

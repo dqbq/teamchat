@@ -608,12 +608,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor extra_notnulls line, logic
 # in src/db/extra_notnull_guard_db45.c
 # (rebased over peers).
+# ui-46 raised teamserver.c to
+# 3948/225964 for its task-
+# status-title tsTitle mirror +
+# status span title wiring,
+# logic in src/ui/components/
+# task-status-title-ui46.js
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1607, 74818, 500),
-    "teamserver.c": (3937, 225560, 900),
-    "teamserver.c": (3937, 225560, 900),
+    "teamserver.c": (3948, 225964, 900),
+    "teamserver.c": (3948, 225964, 900),
 }
 
 # How far an entry may shrink below budget before the budget
