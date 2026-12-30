@@ -306,7 +306,11 @@ BYTE_CAP = 3000
 # for x_rewrite_url_security39 link +
 # test wiring (rebased over arch-41):
 # split still owed.
-BUDGETS = {"run.sh": (1082, 59707)}
+# design-45 NAMED RAISE -> 1083/59751 for
+# proof property layer-incidence guard
+# wiring (rebased over security-39): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1083, 59751)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
