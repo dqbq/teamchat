@@ -46,8 +46,10 @@ assert(staged.indexOf('@media screen') <
 // PAGE opts into cover exactly once, in the viewport meta
 const vp = "content='width=device-width,initial-scale=1,viewport-fit=cover'";
 assert(page.includes(vp), 'viewport-fit=cover missing from PAGE meta');
-assert(page.split('viewport-fit=cover').length === 2,
-  'viewport-fit=cover duplicated');
+// the PAGE wiring comment also names viewport-fit=cover in
+// prose; pin the meta value itself, exactly once
+assert(page.split(vp).length === 2,
+  'viewport-fit=cover meta duplicated');
 
 // PAGE wires the exact rules, once each
 for (const sel of [
