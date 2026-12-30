@@ -46,7 +46,8 @@ assert(page.includes('<span title="' +
   'section count missing, untitled or not aria-hidden');
 assert(page.includes('<div class="tc-task-panel__list">'),
   'section list missing');
-assert(page.includes(`'<span class="tc-task-panel__empty">no tasks</span>'`),
+assert(page.includes(`'<span class="tc-task-panel__empty" title="'` +
+  `+esc(tpeTitle('no tasks'))+'">no tasks</span>'`),
   'empty state lost');
 
 // PAGE style wires the staged selectors, incl. orders edge/media

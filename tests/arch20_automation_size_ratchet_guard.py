@@ -666,7 +666,11 @@ BYTE_CAP = 3000
 # future_created_guard_db55 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1430, 80336)}
+# ui-56 NAMED RAISE -> 1431/80388 for
+# task-panel-empty-title test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1431, 80388)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

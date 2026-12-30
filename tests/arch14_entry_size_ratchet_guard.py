@@ -833,12 +833,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # line, logic in
 # src/db/future_created_guard_db55.c
 # (rebased over peers).
+# ui-56 raised teamserver.c to
+# 4993/266892 for its task-panel-
+# empty-title helper + empty
+# span title wiring, logic in
+# src/ui/components/task-panel-
+# empty-title-ui56.js (rebased
+# over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1825, 83704, 500),
-    "teamserver.c": (4981, 266457, 900),
-    "teamserver.c": (4981, 266457, 900),
+    "teamserver.c": (4993, 266892, 900),
+    "teamserver.c": (4993, 266892, 900),
 }
 
 # How far an entry may shrink below budget before the budget

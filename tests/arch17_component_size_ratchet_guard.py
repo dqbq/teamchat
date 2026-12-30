@@ -222,6 +222,10 @@ PATTERNS = (
 # task-section-heading-title-ui55.js
 # 34/1088, budgeted at its
 # landed size.
+# ui-56 added src/ui/components/
+# task-panel-empty-title-ui56.js
+# 33/1031, budgeted at its
+# landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -247,6 +251,7 @@ BUDGETS = {
     "src/ui/components/order-card-text-title-ui53.js": (34, 1043),
     "src/ui/components/task-text-title-ui54.js": (33, 986),
     "src/ui/components/task-section-heading-title-ui55.js": (34, 1088),
+    "src/ui/components/task-panel-empty-title-ui56.js": (33, 1031),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),
