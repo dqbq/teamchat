@@ -814,6 +814,9 @@ python3 tests/arch49_workflow_encoding_boundary_guard.py
 # Workflow whitespace boundary guard (arch-50): canonical line shape only
 python3 tests/arch50_workflow_whitespace_boundary_guard.py
 
+# Workflow duplicate-key boundary guard (arch-51): one key per mapping
+python3 tests/arch51_workflow_duplicate_key_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

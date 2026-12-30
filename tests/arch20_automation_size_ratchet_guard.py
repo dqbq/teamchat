@@ -531,7 +531,11 @@ BYTE_CAP = 3000
 # lock_token_api50 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1305, 73178)}
+# arch-51 NAMED RAISE -> 1308/73312 for
+# workflow duplicate-key boundary guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1308, 73312)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
