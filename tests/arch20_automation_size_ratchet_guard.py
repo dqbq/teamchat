@@ -916,54 +916,58 @@ BYTE_CAP = 3000
 # proof gap/gutter guard
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+# design-73 NAMED RAISE -> 1705/95982 for
+# proof letter-spacing/tracking guard
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1705, 95982)}
 # security-59 NAMED RAISE ->
 # 1548/87084 for
 # x_forwarded_subject_
 # security59 link + test wiring
 # (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # api-59 NAMED RAISE -> 1522/85589 for
 # schedule_reply_api59 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # arch-61 NAMED RAISE -> 1530/86083 for
 # action-ref-exact guard test wiring
 # (after arch60): split still owed
 # to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # arch-62 NAMED RAISE -> 1560/87842 for
 # top-level-key-exact guard test wiring
 # (after arch61, rebased over api-61):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # arch-63 NAMED RAISE -> 1582/88983 for
 # job-level-key-exact guard test wiring
 # (after arch62, rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # arch-64 NAMED RAISE -> 1605/90268 for
 # step-level-key-exact guard test wiring
 # (after arch63, rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # arch-65 NAMED RAISE -> 1634/91844 for
 # github-inventory-exact guard test wiring
 # (after arch64, rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # arch-66 NAMED RAISE -> 1660/93296 for
 # root-inventory-exact guard test wiring
 # (after arch65, rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # arch-67 NAMED RAISE -> 1679/94332 for
 # deploy-inventory-exact guard test wiring
 # (after arch66, rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1703, 95841)}
+BUDGETS = {"run.sh": (1705, 95982)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased

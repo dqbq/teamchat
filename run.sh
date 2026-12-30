@@ -206,6 +206,8 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/page_proof_main_design71_test tests/page_p
 /tmp/page_proof_main_design71_test
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/page_proof_main_design72_test tests/page_proof_main_design72_test.c
 /tmp/page_proof_main_design72_test
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/page_proof_main_design73_test tests/page_proof_main_design73_test.c
+/tmp/page_proof_main_design73_test
 node tests/page_send_guard.test.js
 node tests/page_enter_send.test.js
 node tests/page_send_settle.test.js
