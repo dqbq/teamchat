@@ -1105,30 +1105,38 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security65 include + verdict +
 # 400 arm, logic in src/security
 # (rebased over peers).
+# ui-67 raised teamserver.c to
+# 6142/309856 for its new-
+# messages-pill-label-title
+# helper + label span title
+# wiring, logic in src/ui/
+# components/new-messages-
+# pill-label-title-ui67.js
+# (rebased over peers).
 BUDGETS = {
     "teamchat.c": (2075, 94038, 500),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
-    "teamserver.c": (6130, 309381, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
+    "teamserver.c": (6142, 309856, 900),
 }
 
 # How far an entry may shrink below budget before the budget
