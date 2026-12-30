@@ -171,6 +171,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_purpose_security27.c
 # (85/2597), its own one-concern module for
 # legacy X-Purpose POST refusal.
+# api-27 added
+# src/api/content_digest_api27.c
+# (73/2071) for the declared
+# Content-Digest judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -180,6 +184,7 @@ BUDGETS = {
     "src/api/accept_language_api23.c": (198, 6044),
     "src/api/allow_header.c": (79, 2379),
     "src/api/cache_control_api25.c": (126, 3701),
+    "src/api/content_digest_api27.c": (73, 2071),
     "src/api/content_encoding_api18.c": (88, 2720),
     "src/api/content_type.c": (76, 2376),
     "src/api/date_header.c": (64, 2570),

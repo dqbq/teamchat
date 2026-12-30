@@ -157,6 +157,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_purpose_security27.h (70/2585)
 # for the legacy X-Purpose refusal declaration
 # + doc.
+# api-27 added
+# src/api/content_digest_api27.h
+# (67/2140) for the Content-Digest
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -167,6 +171,7 @@ BUDGETS = {
     "src/api/accept_language_api23.h": (79, 2872),
     "src/api/allow_header.h": (59, 2886),
     "src/api/cache_control_api25.h": (78, 2628),
+    "src/api/content_digest_api27.h": (67, 2140),
     "src/api/content_encoding_api18.h": (60, 2510),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),

@@ -69,6 +69,7 @@
 #include "src/api/accept_charset_api24.h"
 #include "src/api/cache_control_api25.h"
 #include "src/api/if_unmodified_since_api26.h"
+#include "src/api/content_digest_api27.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1458,6 +1459,16 @@ int main(int argc,char **argv){
     int if_unmodified_since_bad=
         tc_api_if_unmodified_since_bad_api26(
             buf,(size_t)n);
+    /* Content-Digest verdict (api-27,
+       src/api/content_digest_api27): pure
+       header-byte judgement computed once
+       here; the dispatch arm after
+       Cache-Control scopes it to known
+       routes and sends 400 before any
+       handler. */
+    int content_digest_bad=
+        tc_api_content_digest_bad_api27(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -1920,6 +1931,38 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,504,"text/plain",
                        "no stored response\n");
+    /* Declared Content-Digest refusal
+       (api-27, src/api/content_digest_api27):
+       a declared request-content digest
+       (RFC 9530) was silently ignored and
+       a POST landed unverified, though
+       this server computes no digest it
+       could check against. Refuse 400
+       before the handler, nothing lands;
+       absent and empty fields answer as
+       before. Unknown routes keep
+       404/405. */
+    else if(content_digest_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported content digest\n");
     /* Declared If-Match refusal (api-20,
        src/api/if_match_api20): a specific
        entity-tag precondition was silently
