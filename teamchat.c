@@ -72,6 +72,7 @@
 #include "src/db/index_collate_guard_db43.h"
 #include "src/db/pk_desc_guard_db44.h"
 #include "src/db/extra_notnull_guard_db45.h"
+#include "src/db/extra_default_guard_db46.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -333,6 +334,13 @@ static const char *pk_desc_word(int v){
 static const char *extra_notnull_word(int v){
   return v==TC_DB_EXTRA_NOTNULL_CLEAN?"clean"
        : v==TC_DB_EXTRA_NOTNULL_WRONG?"wrong":"missing";
+}
+/* db-46: doctor extra-default verdict word, same
+   absence spelling as extra-notnull: CLEAN, never
+   PRESENT. */
+static const char *extra_default_word(int v){
+  return v==TC_DB_EXTRA_DEFAULT_CLEAN?"clean"
+       : v==TC_DB_EXTRA_DEFAULT_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -751,6 +759,7 @@ int main(int argc,char **argv){
     tc_db_index_collate_guard icoll;
     tc_db_pk_desc_guard pkd;
     tc_db_extra_notnull_guard xnn;
+    tc_db_extra_default_guard xdflt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -812,7 +821,9 @@ int main(int argc,char **argv){
        ||tc_db_pk_desc_guard_check(db,&pkd)
            !=TC_DB_PK_DESC_GUARD_OK
        ||tc_db_extra_notnull_guard_check(db,&xnn)
-           !=TC_DB_EXTRA_NOTNULL_GUARD_OK){
+           !=TC_DB_EXTRA_NOTNULL_GUARD_OK
+       ||tc_db_extra_default_guard_check(db,&xdflt)
+           !=TC_DB_EXTRA_DEFAULT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -874,6 +885,8 @@ int main(int argc,char **argv){
         tc_db_pk_desc_guard_problems(&pkd);
     long extra_notnull_problems=
         tc_db_extra_notnull_guard_problems(&xnn);
+    long extra_default_problems=
+        tc_db_extra_default_guard_problems(&xdflt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -905,7 +918,8 @@ int main(int argc,char **argv){
                 &&stat_table_problems==0
                 &&index_collate_problems==0
                 &&pk_desc_problems==0
-                &&extra_notnull_problems==0;
+                &&extra_notnull_problems==0
+                &&extra_default_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1120,6 +1134,16 @@ int main(int argc,char **argv){
            extra_notnull_word(xnn.tasks),
            extra_notnull_word(xnn.messages),
            extra_notnull_problems);
+    printf("doctor: extra_defaults agents=%s "
+           "rooms=%s members=%s tasks=%s "
+           "messages=%s "
+           "extra_default_problems=%ld\n",
+           extra_default_word(xdflt.agents),
+           extra_default_word(xdflt.rooms),
+           extra_default_word(xdflt.members),
+           extra_default_word(xdflt.tasks),
+           extra_default_word(xdflt.messages),
+           extra_default_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

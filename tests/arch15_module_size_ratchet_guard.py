@@ -388,6 +388,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (285/8607), its own one-concern
 # module for unexpected-NOT-NULL
 # refusal (table_info notnull flag).
+# db-46 added
+# src/db/extra_default_guard_db46.c
+# (208/6415), its own one-concern
+# module for unexpected-DEFAULT
+# refusal (table_info dflt_value).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -468,6 +473,7 @@ BUDGETS = {
     "src/db/index_collate_guard_db43.c": (171, 5649),
     "src/db/pk_desc_guard_db44.c": (148, 4661),
     "src/db/extra_notnull_guard_db45.c": (285, 8607),
+    "src/db/extra_default_guard_db46.c": (208, 6415),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

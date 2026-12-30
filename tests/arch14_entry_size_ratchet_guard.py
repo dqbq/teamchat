@@ -614,11 +614,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # status span title wiring,
 # logic in src/ui/components/
 # task-status-title-ui46.js
+# db-46 raised teamchat.c to
+# 1631/75811 for its
+# extra_default_guard_db46 include +
+# doctor extra_defaults line, logic
+# in src/db/extra_default_guard_db46.c
 # (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1607, 74818, 500),
+    "teamchat.c": (1631, 75811, 500),
     "teamserver.c": (3948, 225964, 900),
     "teamserver.c": (3948, 225964, 900),
 }

@@ -347,6 +347,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/extra_notnull_guard_db45.h
 # (123/3872) for the extra-notnull
 # declaration + doc.
+# db-46 added
+# src/db/extra_default_guard_db46.h
+# (121/3823) for the extra-default
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -427,6 +431,7 @@ BUDGETS = {
     "src/db/index_collate_guard_db43.h": (127, 4038),
     "src/db/pk_desc_guard_db44.h": (124, 3838),
     "src/db/extra_notnull_guard_db45.h": (123, 3872),
+    "src/db/extra_default_guard_db46.h": (121, 3823),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

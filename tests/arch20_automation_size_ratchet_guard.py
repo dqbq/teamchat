@@ -436,7 +436,11 @@ BYTE_CAP = 3000
 # proof inherited-property guard wiring
 # (rebased over peers): split still
 # owed to leader.
-BUDGETS = {"run.sh": (1207, 67072)}
+# db-46 NAMED RAISE -> 1211/67384 for
+# extra_default_guard_db46 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1211, 67384)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
