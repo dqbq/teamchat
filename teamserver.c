@@ -580,6 +580,14 @@ static const char *PAGE =
 "if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';body.focus();return}"
 "body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
+/* ui-02: keyboard-shortcuts (src/ui/components/
+   keyboard-shortcuts.js) wired into PAGE. Escape
+   cancels an active reply via the existing
+   clearReply() path; '/' focuses the composer from
+   non-fields only. Modifier chords, IME composition,
+   repeat and typing in a field are never hijacked;
+   Escape with no reply does nothing. */
+"document.addEventListener('keydown',e=>{if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;let t=e.target,tag=t&&t.tagName,ed=tag=='INPUT'||tag=='TEXTAREA'||tag=='SELECT'||(t&&t.isContentEditable);if(e.key=='Escape'&&replyTo&&(!ed||t==body)){e.preventDefault();clearReply();body.focus()}else if(e.key=='/'&&!ed&&!e.repeat){e.preventDefault();body.focus()}});"
 "log.addEventListener('scroll',()=>{if(unseenNew&&log.scrollHeight-log.scrollTop-log.clientHeight<80){unseenNew=0;renderPill()}});"
 "body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();updateTitle();setInterval(updateTitle,1000);"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"

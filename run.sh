@@ -130,6 +130,7 @@ node tests/page_send_failure.test.js
 node tests/page_skeleton.test.js
 node tests/page_app_header.test.js
 node tests/page_title_badge.test.js
+node tests/page_keyboard_shortcuts.test.js
 node tests/page_scrollbar.test.js
 
 
