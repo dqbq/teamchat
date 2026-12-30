@@ -61,7 +61,10 @@ BYTE_CAP = 3000
 # api-20 NAMED RAISE 704/36800 -> 707/36914 for
 # if_match_api20 link + test wiring (rebased over
 # security-20): split owed to leader.
-BUDGETS = {"run.sh": (707, 36914)}
+# ui-21 NAMED RAISE 707/36914 -> 708/36955 for
+# page_quote_label_ui21 test wiring: split
+# still owed to leader.
+BUDGETS = {"run.sh": (708, 36955)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

@@ -163,11 +163,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # raised teamserver.c to 1935/142241 for its
 # if_match_api20 include + verdict + 412/400 arm,
 # logic in src/api.
+# ui-21 raised teamserver.c to 1944/142936 for its
+# quote-label comment + qLabel/title/aria wiring,
+# logic in src/ui/components/quote-label-ui21.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1042, 51234, 500),
-    "teamserver.c": (1935, 142241, 900),
+    "teamserver.c": (1944, 142936, 900),
 }
 
 # How far an entry may shrink below budget before the budget

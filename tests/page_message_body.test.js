@@ -42,13 +42,15 @@ assert(page.includes(`+'</header>'+q+'<p class="tc-msg__body">` +
   `'<div class="tc-msg__actions">`),
   'message body not in tc-msg__body paragraph before actions');
 assert(page.includes(
-  `'<span class="q tc-msg__quote">` +
+  `'<span class="q tc-msg__quote"'` +
+  `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>'` +
   `<span class="tc-msg__quote-agent">'+esc(msgMap[m.rid].a)+':</span>` +
   `<span class="tc-msg__quote-body">` +
   `'+esc(msgMap[m.rid].b.slice(0,80))+'</span></span>'`),
   'quote missing tc-msg__quote/__quote-agent/__quote-body wiring');
 assert(page.includes(
-  `'<span class="q tc-msg__quote">` +
+  `'<span class="q tc-msg__quote"'` +
+  `+(ql?' title="'+esc(ql)+'" aria-label="'+esc(ql)+'"':'')+'>'` +
   `<span class="tc-msg__quote-id">reply to #'+m.rid+'</span></span>'`),
   'quote fallback missing tc-msg__quote-id wiring');
 // quote is a span, never a fake button; reply-button staged
