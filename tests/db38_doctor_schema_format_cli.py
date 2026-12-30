@@ -24,10 +24,13 @@ status:
   schema_format=4, schema_format_problems=0,
   healthy, exit 0;
 - the same schema and rows in a file
-  created legacy (format 1; db.c's own
-  ALTER TABLE ADD COLUMN migration may
-  partially upgrade it, never to 4) flips
-  doctor to unhealthy, exit nonzero,
+  carrying legacy format 1 in its header
+  (the header a legacy-created file
+  carries; PRAGMA legacy_file_format is
+  a no-op in current SQLite, so the test
+  writes the header field directly)
+  flips doctor to unhealthy, exit
+  nonzero, schema_format=1,
   schema_format_problems=1, while the
   pragma, page-size and default-cache-size
   facets stay clean;
@@ -38,8 +41,6 @@ status:
   byte for byte.
 """
 import os
-import re
-import sqlite3
 import subprocess
 
 DB = '/tmp/db38-doctor-schema-format.db'
@@ -84,25 +85,23 @@ assert ('doctor: schema_format=4 '
 assert 'doctor: healthy' in out, out
 
 # Same canonical schema and rows, but the
-# file was created in legacy format before
-# db.c ever opened it: every other facet
-# stays exact and pre-db-38 doctor read
-# this database healthy.
-con = sqlite3.connect(DBX, isolation_level=None)
-con.execute('PRAGMA legacy_file_format=ON')
-con.execute('CREATE TABLE tc_db38_seed(x)')
-con.execute('DROP TABLE tc_db38_seed')
-con.close()
-assert header_format(DBX) == 1, header_format(DBX)
+# header carries legacy schema format 1,
+# as a file created by a legacy-format
+# tool would: every other facet stays
+# exact and pre-db-38 doctor read this
+# database healthy.
 seed(DBX)
+assert header_format(DBX) == 4, header_format(DBX)
+with open(DBX, 'r+b') as f:
+    f.seek(44)
+    f.write((1).to_bytes(4, 'big'))
 fmt = header_format(DBX)
-assert fmt != 4, fmt
+assert fmt == 1, fmt
 
 r = cli(DBX, 'doctor', ok=False)
 assert r.returncode != 0, r.stdout
-assert re.search(r'doctor: schema_format=[123] '
-                 r'schema_format_problems=1',
-                 r.stdout), r.stdout
+assert ('doctor: schema_format=1 '
+        'schema_format_problems=1') in r.stdout, r.stdout
 assert 'pragma_problems=0' in r.stdout, r.stdout
 assert 'page_size_problems=0' in r.stdout, r.stdout
 assert ('default_cache_size_problems=0'

@@ -12,8 +12,10 @@
    databases, because the format is a
    persistent header field; the legacy
    database is created with
-   PRAGMA legacy_file_format=ON before
-   its first table, the only way a
+   SQLITE_DBCONFIG_LEGACY_FILE_FORMAT
+   before its first table (the old
+   PRAGMA legacy_file_format is a no-op
+   in current SQLite), the only way a
    format-1 file comes to exist. */
 #include <stdio.h>
 #include <string.h>
@@ -71,10 +73,16 @@ int main(void) {
      format survives close/reopen -- it
      lives in the file header, not the
      connection. */
-  sqlite3 *legacy = open_file(
+  unlink("/tmp/db38-schema-format-legacy.db");
+  sqlite3 *legacy = NULL;
+  CHECK(sqlite3_open(
     "/tmp/db38-schema-format-legacy.db",
-    "PRAGMA legacy_file_format=ON;"
-    "CREATE TABLE t(x);");
+    &legacy) == SQLITE_OK);
+  CHECK(sqlite3_db_config(legacy,
+    SQLITE_DBCONFIG_LEGACY_FILE_FORMAT, 1, NULL)
+    == SQLITE_OK);
+  CHECK(sqlite3_exec(legacy, "CREATE TABLE t(x);",
+    NULL, NULL, NULL) == SQLITE_OK);
   CHECK(legacy != NULL);
   CHECK(tc_db_schema_format_guard_check(legacy, &g)
         == TC_DB_SCHEMA_FORMAT_GUARD_OK);

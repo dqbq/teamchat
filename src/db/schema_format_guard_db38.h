@@ -1,7 +1,8 @@
 /* db schema-format guard module
    (db-38): read-only unexpected-schema-
-   format audit. db.c never sets
-   PRAGMA legacy_file_format, so a database
+   format audit. db.c never enables
+   SQLITE_DBCONFIG_LEGACY_FILE_FORMAT,
+   so a database
    it creates carries schema format 4 in
    the file header at offset 44 (the format
    that respects DESC index keys). No other
@@ -29,10 +30,9 @@
    database db.c creates. The open path
    never rewrites the format to 4, so the
    drift is permanent until an operator is
-   told. PRAGMA legacy_file_format cannot
-   report it: the pragma tells what format
-   newly created databases will use, not
-   the format of the current file, so this
+   told. No pragma reports it:
+   PRAGMA legacy_file_format is a no-op
+   in current SQLite, so this
    module reads the 4-byte big-endian
    header field at offset 44 of the main
    database file directly. It only
