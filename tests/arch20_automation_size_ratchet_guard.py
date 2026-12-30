@@ -410,7 +410,10 @@ BYTE_CAP = 3000
 # message-id-title test
 # wiring (rebased over peers):
 # split still owed.
-BUDGETS = {"run.sh": (1182, 65608)}
+# arch-46 NAMED RAISE -> 1185/65735 for anchor
+# boundary guard wiring (rebased over
+# peers): split still owed to leader.
+BUDGETS = {"run.sh": (1185, 65735)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
