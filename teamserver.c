@@ -633,6 +633,20 @@ static const char *PAGE =
    No markup beyond the viewport meta value, no behaviour
    or polling change, no animation to disable. */
 "@media screen{header{padding-top:max(14px,env(safe-area-inset-top));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(14px,env(safe-area-inset-bottom))}}"
+/* design-14: touch.css wired into PAGE (opinion 1301).
+   Mobile browsers still owned three defaults: the grey
+   tap flash clashed with the dark token palette, controls
+   waited on double-tap-zoom before a tap landed, and iOS
+   inflated text in landscape so the dense log reflowed
+   on rotate. Tap feedback is now a translucent wash of
+   the accent token (kept, never removed), controls opt
+   out of double-tap zoom while pinch zoom stays, and
+   text size stays as authored; forced-colors hands the
+   tap wash to Highlight. No markup, behaviour or polling
+   change, no animation to disable. */
+"html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:color-mix(in srgb,var(--tc-accent) 28%,transparent)}"
+"button,a,input{touch-action:manipulation}"
+"@media(forced-colors:active){html{-webkit-tap-highlight-color:Highlight}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

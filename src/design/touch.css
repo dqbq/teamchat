@@ -1,0 +1,30 @@
+/* teamchat touch layer - design-14 (opinion 1301).
+   Mobile browsers still owned three defaults on PAGE:
+   the grey tap flash clashed with the dark token palette,
+   controls waited on double-tap-zoom before a tap landed,
+   and iOS inflated text in landscape so the dense log
+   reflowed on rotate. One reusable contract, token-only:
+   tap feedback is a translucent wash of the accent token
+   (feedback kept, never removed), controls opt out of
+   double-tap zoom while pinch zoom stays available, and
+   text size is left exactly as authored. Forced-colors
+   hands the tap wash back to Highlight. No animation, so
+   reduced-motion needs no override; no markup, behaviour
+   or polling change. PAGE wiring is in teamserver.c,
+   after the safe-area layer. */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color:
+    color-mix(in srgb, var(--tc-accent) 28%, transparent);
+}
+button, a, input {
+  touch-action: manipulation;
+}
+
+@media (forced-colors: active) {
+  html {
+    -webkit-tap-highlight-color: Highlight;
+  }
+}
