@@ -49,7 +49,8 @@ assert(page.includes(`return 'Today'`) &&
 assert(page.includes(`div='<div class="tc-day-divider" ` +
   `role="separator" aria-label="'+esc(lab)+'" ` +
   `title="'+esc(ddTitle(lab))+'">` +
-  `<span class="tc-day-divider__label">'+esc(lab)+'</span></div>'`),
+  `<span class="tc-day-divider__label" ` +
+  `title="'+esc(ddlTitle(lab))+'">'+esc(lab)+'</span></div>'`),
   'day divider markup missing tc-day-divider/__label wiring');
 assert(page.includes(`return div+'<div class="m tc-msg`),
   'divider not rendered before its message row');

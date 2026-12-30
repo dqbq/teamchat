@@ -924,30 +924,37 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # line, logic in
 # src/db/null_default_guard_db59.c
 # (rebased over peers).
+# ui-59 raised teamserver.c to
+# 5434/283597 for its day-divider-
+# label-title helper + label
+# span title wiring, logic in
+# src/ui/components/day-
+# divider-label-title-ui59.js
+# (rebased over peers).
 BUDGETS = {
     "teamchat.c": (1913, 87430, 500),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
-    "teamserver.c": (5422, 283164, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
+    "teamserver.c": (5434, 283597, 900),
 }
 
 # How far an entry may shrink below budget before the budget

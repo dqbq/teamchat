@@ -244,6 +244,7 @@ node tests/page_task_section_heading_title_ui55.test.js
 node tests/page_task_panel_empty_title_ui56.test.js
 node tests/page_order_card_label_title_ui57.test.js
 node tests/page_order_badge_label_title_ui58.test.js
+node tests/page_day_divider_label_title_ui59.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
