@@ -358,6 +358,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-45 added src/security/x_forwarded_groups_security45.h
 # (119/3559) for the X-Forwarded-Groups
 # declaration + doc.
+# security-46 added src/security/x_auth_request_user_security46.h
+# (123/3789) for the X-Auth-Request-User
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -493,6 +496,7 @@ BUDGETS = {
     "src/security/remote_groups_security43.h": (104, 2941),
     "src/security/x_forwarded_email_security44.h": (117, 3465),
     "src/security/x_forwarded_groups_security45.h": (119, 3559),
+    "src/security/x_auth_request_user_security46.h": (123, 3789),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

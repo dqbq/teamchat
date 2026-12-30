@@ -400,6 +400,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-45 added src/security/x_forwarded_groups_security45.c
 # (138/3788) for X-Forwarded-Groups
 # refusal.
+# security-46 added src/security/x_auth_request_user_security46.c
+# (127/3448) for X-Auth-Request-User
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -534,6 +537,7 @@ BUDGETS = {
     "src/security/remote_groups_security43.c": (86, 2386),
     "src/security/x_forwarded_email_security44.c": (176, 4865),
     "src/security/x_forwarded_groups_security45.c": (138, 3788),
+    "src/security/x_auth_request_user_security46.c": (127, 3448),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }
