@@ -24,6 +24,7 @@
 #include "src/security/reply_integrity.h"
 #include "src/security/content_length.h"
 #include "src/security/transfer_encoding.h"
+#include "src/security/header_bytes.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -763,7 +764,17 @@ int main(int argc,char **argv){
     { char *e=strstr(buf,"\r\n\r\n");
       if(e) hlen=(size_t)(e-buf)+4;
       else { e=strstr(buf,"\n\n"); if(e) hlen=(size_t)(e-buf)+2; } }
-    if(tc_security_transfer_encoding_present(buf,hlen))
+    /* Header control-byte refusal (security-02, src/security/
+       header_bytes): a NUL/VT/FF/DEL/bare-CR in a header line
+       makes this C-string dispatch and any proxy disagree
+       about the same request -- refuse 400 before any handler,
+       on any route. Scanned by byte count (n), never by string
+       search, so an embedded NUL cannot hide the terminator;
+       request line and body are not scanned. */
+    if(tc_security_header_bytes_bad(buf,(size_t)n))
+      send_resp_status(c,400,"Bad Request","text/plain",
+                       "invalid header bytes\n");
+    else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"Bad Request","text/plain",
                        "transfer-encoding not supported\n");
     else if(content_length==-2)
