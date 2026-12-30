@@ -230,6 +230,10 @@ PATTERNS = (
 # order-card-label-title-ui57.js
 # 33/1037, budgeted at its
 # landed size.
+# ui-58 added src/ui/components/
+# order-badge-label-title-ui58.js
+# 34/1061, budgeted at its
+# landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -257,6 +261,7 @@ BUDGETS = {
     "src/ui/components/task-section-heading-title-ui55.js": (34, 1088),
     "src/ui/components/task-panel-empty-title-ui56.js": (33, 1031),
     "src/ui/components/order-card-label-title-ui57.js": (33, 1037),
+    "src/ui/components/order-badge-label-title-ui58.js": (34, 1061),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

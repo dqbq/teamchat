@@ -890,6 +890,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # line, logic in
 # src/db/null_created_guard_db58.c
 # (rebased over peers).
+# ui-58 raised teamserver.c to
+# 5261/277089 for its order-badge-
+# label-title helper + badge label
+# span title wiring, logic in
+# src/ui/components/order-badge-
+# label-title-ui58.js (rebased
+# over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 # api-58 raised teamserver.c to
@@ -900,10 +907,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # peers).
 BUDGETS = {
     "teamchat.c": (1893, 86587, 500),
-    "teamserver.c": (5249, 276649, 900),
-    "teamserver.c": (5249, 276649, 900),
-    "teamserver.c": (5249, 276649, 900),
-    "teamserver.c": (5249, 276649, 900),
+    "teamserver.c": (5261, 277089, 900),
+    "teamserver.c": (5261, 277089, 900),
+    "teamserver.c": (5261, 277089, 900),
+    "teamserver.c": (5261, 277089, 900),
 }
 
 # How far an entry may shrink below budget before the budget
