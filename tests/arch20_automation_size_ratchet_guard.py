@@ -626,7 +626,11 @@ BYTE_CAP = 3000
 # for remote_email_security53 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1397, 78489)}
+# design-59 NAMED RAISE -> 1398/78533 for
+# proof token-name morphology guard
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1398, 78533)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
