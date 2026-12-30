@@ -234,6 +234,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/proxy_authorization_security32.c
 # (82/2440) for Proxy-Authorization
 # refusal.
+# db-33 added src/db/include_index_guard_db33.c
+# (162/5656), its own one-concern module
+# for unexpected INCLUDE-index refusal
+# (index_xinfo non-key cid).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -287,6 +291,7 @@ BUDGETS = {
     "src/db/index_guard.c": (131, 5090),
     "src/db/notnull_guard.c": (119, 4417),
     "src/db/desc_index_guard_db32.c": (155, 5317),
+    "src/db/include_index_guard_db33.c": (162, 5656),
     "src/db/partial_index_guard_db30.c": (123, 4247),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
