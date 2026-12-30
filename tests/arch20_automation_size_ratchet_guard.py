@@ -502,7 +502,11 @@ BYTE_CAP = 3000
 # for x_auth_request_groups_security48 link +
 # test wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1277, 71450)}
+# design-54 NAMED RAISE -> 1278/71494 for
+# proof literal unit/dimension guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1278, 71494)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
