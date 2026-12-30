@@ -365,9 +365,10 @@ static const char *PAGE =
    Adaptations, named: the staged .tc-composer shell (sticky,
    surface, border-top) stays unwired because PAGE .row inside
    the card already is the shell and the reply strip wraps
-   inside it; .is-order and the aria-busy sending state stay
-   staged -- PAGE has no order mode or sending state, so none
-   is faked. (Meta/count wired by design-11 below.) */
+   inside it; .is-order stays staged -- PAGE has no order
+   mode, so none is faked. (Meta/count wired by design-11
+   below; the aria-busy sending state is wired for real by
+   ui-08 in the script, never in this static markup.) */
 ".tc-composer-input{flex:1 1 auto;min-width:0;min-height:var(--tc-tap-min);padding:var(--tc-space-2) var(--tc-space-3);color:var(--tc-text);background:var(--tc-surface-raised);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.45}"
 ".tc-composer-input::placeholder{color:var(--tc-text-muted)}"
 ".tc-composer-input:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:1px;border-color:var(--tc-accent)}"
@@ -713,7 +714,7 @@ static const char *PAGE =
 "function renderPill(){if(pillShown==unseenNew)return;pillShown=unseenNew;let c=unseenNew>99?'99+':unseenNew;newpill.innerHTML=unseenNew?'<button type=\"button\" class=\"tc-new-messages-pill\" data-action=\"scroll-to-latest\" aria-label=\"'+c+(unseenNew==1?' new message':' new messages')+', jump to latest\" onclick=jumpLatest()><span class=\"tc-new-messages-pill__count\">'+c+'</span><span class=\"tc-new-messages-pill__label\">'+(unseenNew==1?'new message':'new messages')+'</span></button>':''}"
 "function jumpLatest(){unseenNew=0;renderPill();log.scrollTop=log.scrollHeight;body.focus()}"
 "function payloadText(){return new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo,owner_token:ownertoken.value}).toString()}"
-"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.classList.toggle('is-over',over);document.querySelector('.tc-composer-send').disabled=over;return !over}"
+"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.classList.toggle('is-over',over);let btn=document.querySelector('.tc-composer-send');btn.disabled=over||!!sending;if(sending)btn.setAttribute('aria-busy','true');else btn.removeAttribute('aria-busy');return !over}"
 "function dayKeyOf(iso){let d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}"
 "function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
@@ -750,10 +751,24 @@ static const char *PAGE =
 "let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\"><span class=\"tc-task-row__agent\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\">'+esc(p.x)+'</span></div>').join('');"
 "let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\"><div class=\"tc-task-panel__head\"><h4 class=\"tc-task-panel__title\">'+title+'</h4><span class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
 "let nextTasksHtml=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\">no tasks</span>';if(nextTasksHtml!=lastTasksHtml){lastTasksHtml=nextTasksHtml;tasks.innerHTML=nextTasksHtml}}"
-"async function send(){if(!body.value||!updateCount())return;senderror.textContent='';let r;try{r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
-"body:payloadText()})}catch(e){senderror.textContent='Not sent - connection failed. Your text is kept; try again.';body.focus();return}"
-"if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';body.focus();return}"
-"delete drafts[room];body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
+/* ui-08: send-guard (src/ui/components/send-guard.js)
+   wired into PAGE send(). send() had no in-flight
+   state, so Enter plus a click (or a double Enter)
+   while the POST was still travelling sent the same
+   text twice. The first send now claims the
+   composer: a second start returns at once, and
+   updateCount() disables Send with aria-busy while
+   sending, so typing mid-send cannot re-enable it.
+   Success, HTTP failure and network failure each
+   release the claim before returning, so the text
+   ui-03 keeps on failure stays retryable. Static
+   markup carries no aria-busy; it exists only
+   while a real send is in flight. */
+"let sending=0;"
+"async function send(){if(sending)return;if(!body.value||!updateCount())return;sending=1;updateCount();senderror.textContent='';let r;try{r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
+"body:payloadText()})}catch(e){senderror.textContent='Not sent - connection failed. Your text is kept; try again.';sending=0;updateCount();body.focus();return}"
+"if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';sending=0;updateCount();body.focus();return}"
+"sending=0;delete drafts[room];body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 /* ui-02: keyboard-shortcuts (src/ui/components/
    keyboard-shortcuts.js) wired into PAGE. Escape

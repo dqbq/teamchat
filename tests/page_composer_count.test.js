@@ -114,8 +114,9 @@ assert(page.includes(
   "composercount.classList.toggle('is-over',over)"),
   'is-over class not toggled from the over state');
 assert(page.includes(
-  "document.querySelector('.tc-composer-send').disabled=over"),
-  'Send not disabled while over the cap');
+  "let btn=document.querySelector('.tc-composer-send');" +
+  'btn.disabled=over||!!sending;'),
+  'Send not disabled while over the cap or sending (ui-08)');
 assert(page.includes('if(!body.value||!updateCount())return;'),
   'send() must refuse while over, before clearing the input');
 assert(page.includes('return !over}'),

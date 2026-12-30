@@ -92,17 +92,21 @@ assert(page.includes(
 // failures return before anything is cleared, words via
 // textContent only (escaping intact, no innerHTML)
 assert(page.includes(
-  "async function send(){if(!body.value||!updateCount())return;" +
-  "senderror.textContent='';let r;try{r=await fetch('/api/post',"),
+  'async function send(){if(sending)return;' +
+  'if(!body.value||!updateCount())return;sending=1;' +
+  "updateCount();senderror.textContent='';let r;try{" +
+  "r=await fetch('/api/post',"),
   'send() must clear the old error and guard the fetch');
 assert(page.includes(
   "body:payloadText()})}catch(e){" +
   "senderror.textContent='Not sent - connection failed. " +
-  "Your text is kept; try again.';body.focus();return}"),
+  "Your text is kept; try again.';sending=0;updateCount();" +
+  'body.focus();return}'),
   'network failure must keep text and say so');
 assert(page.includes(
   "if(!r.ok){senderror.textContent='Not sent ('+r.status+'). " +
-  "Your text is kept; try again.';body.focus();return}"),
+  "Your text is kept; try again.';sending=0;updateCount();" +
+  'body.focus();return}'),
   'HTTP failure must keep text and say so with the status');
 assert(!page.includes('senderror.innerHTML'),
   'error words must go through textContent, never innerHTML');
