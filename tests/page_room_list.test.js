@@ -29,7 +29,8 @@ assert(page.includes("<div class=tc-room-list__head title='Room list header: Roo
   '<span class=tc-room-list__count id=roomcount ' +
   "aria-label='Room count' title='0 rooms'>0</span></div>"),
   'room-list head/title/count markup missing');
-assert(page.includes('<div id=rooms class=tc-room-list__items>'),
+assert(page.includes("<div id=rooms class=tc-room-list__items " +
+  "title='Room list items: Rooms'>"),
   'rooms mount missing tc-room-list__items');
 
 // PAGE style wires the staged selectors incl. focus/media
