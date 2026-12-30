@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""arch-16: header-size ratchet guard for src/**/*.h and
+include/teamchat.h.
+
+arch-15 pins every src/**/*.c module's size and named its
+limit plainly: headers were not budgeted. A header is a
+module's public surface; it can accrete declarations, macros
+and inline logic line by line -- coupling every includer to
+a growing interface, the god-module shape rebuilt in the
+interface instead of the implementation -- while arch-14/15
+stay green. Today include/teamchat.h (496 lines, the public
+facade) is the one large header; every src/ header sits at
+71 lines or under precisely because each declares one
+concern.
+
+The contract, machine-checked over every src/**/*.h header
+plus include/**/*.h (today exactly include/teamchat.h, so a
+new public header is caught too, not just a grown one):
+
+* each header stays at or under a pinned line budget AND a
+  pinned byte budget (bytes close the long-line stuffing
+  evasion: declarations hidden in one giant line count);
+* budgets are a ratchet, not a target: when a header shrinks
+  well below its budget the guard fails until the budget is
+  tightened in the same push, so headroom cannot quietly
+  accumulate and then be spent on accretion;
+* a new header with no budget entry fails, and a budgeted
+  header that disappears fails, so the budget table always
+  names exactly the header set (arch-06 already forces
+  run.sh wiring; this forces the size decision);
+* raising a budget is allowed only as a deliberate, named
+  act: edit BUDGETS here and say why in the commit, in the
+  same push that grows that header. Growing a header for
+  its own concern (a new declaration for its module) is the
+  expected reason; a second concern belongs in a new
+  module's header, not in a raised budget. On a rebase over
+  a peer push that grew a header, re-pin to the true merged
+  size and name whose growth it is -- never loosen silently
+  to get green.
+
+Scope limit, named: this pins size only. What a header may
+declare or include stays arch-02/04 (completeness),
+arch-11 (include graph) and arch-12 (layer direction);
+implementation size stays arch-14/15.
+
+Synthetic negative controls run first, so a broken checker
+cannot pass vacuously.
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+# header -> (line budget, byte budget). Budgets are pinned
+# at the sizes on main when this guard landed (34c38e9,
+# api-13 HEAD-as-GET, on top of arch-15 435885a which named
+# headers as its unbudgeted limit).
+# Raising any entry needs a named reason in the same commit.
+BUDGETS = {
+    "include/teamchat.h": (496, 24611),
+    "src/api/allow_header.h": (25, 1277),
+    "src/api/content_type.h": (38, 1833),
+    "src/api/date_header.h": (27, 1278),
+    "src/api/form.h": (51, 2447),
+    "src/api/format.h": (28, 1504),
+    "src/api/head_method.h": (31, 1357),
+    "src/api/id_parse.h": (22, 1117),
+    "src/api/message_time.h": (42, 1941),
+    "src/api/pagination.h": (43, 1815),
+    "src/api/post_content_type.h": (54, 2445),
+    "src/api/room_name.h": (33, 1648),
+    "src/api/room_param.h": (32, 1635),
+    "src/api/status_reason.h": (23, 1165),
+    "src/api/wait_params.h": (36, 1582),
+    "src/core/core.h": (31, 1707),
+    "src/db/backup.h": (36, 1714),
+    "src/db/db.h": (21, 1047),
+    "src/db/default_guard.h": (53, 2379),
+    "src/db/fk_guard.h": (53, 2324),
+    "src/db/health.h": (43, 1780),
+    "src/db/index_guard.h": (45, 1958),
+    "src/db/notnull_guard.h": (56, 2525),
+    "src/db/pragma_guard.h": (55, 2354),
+    "src/db/table_guard.h": (48, 2115),
+    "src/db/txn.h": (45, 1928),
+    "src/db/unique_guard.h": (54, 2535),
+    "src/loss/loss.h": (21, 1083),
+    "src/security/consttime.h": (27, 1354),
+    "src/security/content_length.h": (39, 1840),
+    "src/security/escape.h": (32, 1428),
+    "src/security/escape_js.h": (23, 1175),
+    "src/security/expect_header.h": (66, 3089),
+    "src/security/header_bytes.h": (45, 2194),
+    "src/security/header_field_line.h": (47, 2337),
+    "src/security/header_fold.h": (40, 1939),
+    "src/security/header_name_pad.h": (46, 2269),
+    "src/security/header_name_token.h": (51, 2568),
+    "src/security/host_header.h": (59, 2922),
+    "src/security/origin_guard.h": (58, 2656),
+    "src/security/owner_token.h": (57, 2743),
+    "src/security/reply_integrity.h": (38, 1956),
+    "src/security/request_line.h": (62, 2970),
+    "src/security/route_guard.h": (39, 1912),
+    "src/security/security.h": (71, 3267),
+    "src/security/transfer_encoding.h": (37, 1800),
+}
+
+# How far a header may shrink below budget before the budget
+# must be tightened in the same push (the ratchet tooth).
+# Tighter than arch-15's module slack: headers are smaller,
+# so a smaller shrink is already real headroom.
+LINE_SLACK = 6
+BYTE_SLACK = 384
+
+# Floor below today's 46 headers, so a collapsed glob cannot
+# pass vacuously even if the budget table were gutted with it.
+MIN_HEADERS = 42
+
+
+def line_count(data):
+    lines = data.count(b"\n")
+    if data and not data.endswith(b"\n"):
+        lines += 1
+    return lines
+
+
+def check(headers, budgets, min_headers=0):
+    """headers: {path: bytes}; budgets as BUDGETS.
+
+    Returns a list of problem strings; empty means the
+    contract holds.
+    """
+    problems = []
+    if len(headers) < min_headers:
+        problems.append(
+            "only %d headers found (floor %d); glob or "
+            "tree collapsed" % (len(headers), min_headers)
+        )
+    for path in sorted(set(headers) - set(budgets)):
+        problems.append(
+            "%s: new header with no size budget -- add a "
+            "BUDGETS entry in "
+            "tests/arch16_header_size_ratchet_guard.py in this "
+            "push, sized to its one concern" % path
+        )
+    for path in sorted(set(budgets) - set(headers)):
+        problems.append(
+            "%s: budgeted header missing -- remove its BUDGETS "
+            "entry in this push if the header is gone" % path
+        )
+    for path in sorted(set(headers) & set(budgets)):
+        line_budget, byte_budget = budgets[path]
+        data = headers[path]
+        lines = line_count(data)
+        nbytes = len(data)
+        if not data:
+            problems.append("%s: empty header" % path)
+            continue
+        if lines > line_budget:
+            problems.append(
+                "%s: %d lines over budget %d -- split the new "
+                "concern into its own module header, or raise "
+                "the budget in "
+                "tests/arch16_header_size_ratchet_guard.py with "
+                "a named reason in this commit"
+                % (path, lines, line_budget)
+            )
+        if nbytes > byte_budget:
+            problems.append(
+                "%s: %d bytes over budget %d -- split the new "
+                "concern into its own module header, or raise "
+                "the budget in "
+                "tests/arch16_header_size_ratchet_guard.py with "
+                "a named reason in this commit"
+                % (path, nbytes, byte_budget)
+            )
+        if line_budget - lines > LINE_SLACK:
+            problems.append(
+                "%s: budget %d lines is %d over actual %d -- "
+                "tighten the ratchet in this push"
+                % (path, line_budget, line_budget - lines, lines)
+            )
+        if byte_budget - nbytes > BYTE_SLACK:
+            problems.append(
+                "%s: budget %d bytes is %d over actual %d -- "
+                "tighten the ratchet in this push"
+                % (path, byte_budget, byte_budget - nbytes, nbytes)
+            )
+    return problems
+
+
+def synthetic_controls():
+    """Each negative case must be caught; the positive must pass."""
+    budgets = {"src/a.h": (10, 100), "include/teamchat.h": (10, 100)}
+    good_a = b"x\n" * 10
+    good = {"src/a.h": good_a, "include/teamchat.h": good_a}
+    cases = [
+        ("positive", good, budgets, 0, False),
+        ("over line budget",
+         {"src/a.h": good_a + b"y\n", "include/teamchat.h": good_a},
+         budgets, 0, True),
+        ("over byte budget (long-line stuffing)",
+         {"src/a.h": b"z" * 200 + b"\n" + b"x\n" * 9,
+          "include/teamchat.h": good_a},
+         budgets, 0, True),
+        ("new header without budget",
+         {"src/a.h": good_a, "include/teamchat.h": good_a,
+          "src/b.h": good_a},
+         budgets, 0, True),
+        ("budgeted header missing",
+         {"src/a.h": good_a},
+         budgets, 0, True),
+        ("empty header",
+         {"src/a.h": b"", "include/teamchat.h": good_a},
+         budgets, 0, True),
+        ("stale budget slack (ratchet tooth)",
+         good,
+         {"src/a.h": (100, 10000), "include/teamchat.h": (10, 100)},
+         0, True),
+        ("header floor",
+         good, budgets, 99, True),
+    ]
+    failures = []
+    for name, headers, case_budgets, floor, expect in cases:
+        problems = check(headers, case_budgets, floor)
+        if expect and not problems:
+            failures.append("synthetic %r not caught" % name)
+        if not expect and problems:
+            failures.append(
+                "synthetic %r wrongly flagged: %s" % (name, problems)
+            )
+    return failures
+
+
+def main():
+    failures = synthetic_controls()
+    headers = {}
+    for pattern in ("src/**/*.h", "include/**/*.h"):
+        for path in sorted(ROOT.glob(pattern)):
+            headers[path.relative_to(ROOT).as_posix()] = \
+                path.read_bytes()
+    failures.extend(check(headers, BUDGETS, MIN_HEADERS))
+    if failures:
+        for failure in failures:
+            print("arch16-header-size-ratchet FAIL: %s" % failure)
+        return 1
+    largest = max(headers, key=lambda p: line_count(headers[p]))
+    print("arch16-header-size-ratchet-ok (%d headers, largest "
+          "%s %d/%d lines)"
+          % (len(headers), largest, line_count(headers[largest]),
+             BUDGETS[largest][0]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
