@@ -178,6 +178,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # declaration + doc.
 # (81/3208) for the COLLATE declaration + doc
 # (re-pinned by arch-30 on rebase).
+# db-29 added src/db/without_rowid_guard_db29.h
+# (85/3471) for the WITHOUT ROWID
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -213,6 +216,7 @@ BUDGETS = {
     "src/db/backup.h": (36, 1714),
     "src/db/check_guard.h": (65, 2900),
     "src/db/collate_guard_db28.h": (81, 3208),
+    "src/db/without_rowid_guard_db29.h": (85, 3471),
     "src/db/conflict_guard.h": (82, 3380),
     "src/db/db.h": (21, 1047),
     "src/db/extra_index_guard.h": (63, 2760),

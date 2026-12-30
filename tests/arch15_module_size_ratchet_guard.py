@@ -193,6 +193,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for unexpected COLLATE refusal (stored-text
 # scan).
 # scan; re-pinned by arch-30 on rebase).
+# db-29 added src/db/without_rowid_guard_db29.c
+# (192/6549), its own one-concern module
+# for unexpected WITHOUT ROWID refusal
+# (stored-text scan).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -228,6 +232,7 @@ BUDGETS = {
     "src/db/backup.c": (111, 3681),
     "src/db/check_guard.c": (167, 5923),
     "src/db/collate_guard_db28.c": (178, 5906),
+    "src/db/without_rowid_guard_db29.c": (192, 6549),
     "src/db/conflict_guard.c": (192, 6581),
     "src/db/db.c": (380, 16545),
     "src/db/extra_index_guard.c": (264, 9650),

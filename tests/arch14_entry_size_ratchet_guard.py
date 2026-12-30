@@ -295,6 +295,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # logic in src/db/collate_guard_db28.c.
 # logic in src/db/collate_guard_db28.c
 # (re-pinned by arch-30 on rebase).
+<<<<<<< HEAD
 # ui-29 raised teamserver.c to 2533/168327
 # for its agent-count-title comment +
 # acTitle/title wiring, logic in
@@ -303,9 +304,21 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1240, 59743, 500),
+    "teamchat.c": (1268, 60970, 500),
     "teamserver.c": (2533, 168327, 900),
     "teamserver.c": (2533, 168327, 900),
+=======
+# db-29 raised teamchat.c to 1268/60970
+# for the without_rowid_guard_db29 include,
+# without_rowid_word and doctor wiring,
+# logic in src/db/without_rowid_guard_db29.c.
+# Floors sit well below today's counts so ordinary
+# extraction passes, but a collapsed read cannot.
+BUDGETS = {
+    "teamchat.c": (1268, 60970, 500),
+    "teamserver.c": (2523, 167894, 900),
+    "teamserver.c": (2523, 167894, 900),
+>>>>>>> fb6bff2 (db-29: WITHOUT ROWID guard + doctor wiring (leader permission #2165, opinion #2178))
 }
 
 # How far an entry may shrink below budget before the budget
