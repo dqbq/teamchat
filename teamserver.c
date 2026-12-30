@@ -966,7 +966,7 @@ static const char *PAGE =
    across polls and stays untouched, and unseen only
    changes on the 3s load poll. Title set only on change. */
 "function updateTitle(){let t=(unseenNew?'('+(unseenNew>99?'99+':unseenNew)+') ':'')+room+' - teamchat';if(document.title!=t)document.title=t}"
-"function renderPill(){if(pillShown==unseenNew)return;pillShown=unseenNew;let c=unseenNew>99?'99+':unseenNew;newpill.innerHTML=unseenNew?'<button type=\"button\" class=\"tc-new-messages-pill\" data-action=\"scroll-to-latest\" aria-label=\"'+c+(unseenNew==1?' new message':' new messages')+', jump to latest\" title=\"'+esc(npTitle(unseenNew))+'\" onclick=jumpLatest()><span class=\"tc-new-messages-pill__count\">'+c+'</span><span class=\"tc-new-messages-pill__label\">'+(unseenNew==1?'new message':'new messages')+'</span></button>':''}"
+"function renderPill(){if(pillShown==unseenNew)return;pillShown=unseenNew;let c=unseenNew>99?'99+':unseenNew;newpill.innerHTML=unseenNew?'<button type=\"button\" class=\"tc-new-messages-pill\" data-action=\"scroll-to-latest\" aria-label=\"'+c+(unseenNew==1?' new message':' new messages')+', jump to latest\" title=\"'+esc(npTitle(unseenNew))+'\" onclick=jumpLatest()><span class=\"tc-new-messages-pill__count\" title=\"'+esc(npcTitle(unseenNew))+'\">'+c+'</span><span class=\"tc-new-messages-pill__label\">'+(unseenNew==1?'new message':'new messages')+'</span></button>':''}"
 "function jumpLatest(){unseenNew=0;renderPill();log.scrollTop=log.scrollHeight;body.focus()}"
 "function payloadText(){return new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo,owner_token:ownertoken.value}).toString()}"
 /* ui-16: composer-presence (src/ui/components/
@@ -1203,6 +1203,18 @@ static const char *PAGE =
    layout are unchanged (owner
    #1566). */
 "function npTitle(n){return n>0?(n>99?'99+':n)+(n==1?' new message':' new messages')+', jump to latest':''}"
+/* ui-66: new-messages-pill-
+   count-title (src/ui/
+   components/new-messages-
+   pill-count-title-ui66.js)
+   wired into PAGE count span.
+   npcTitle mirrors the pure
+   newMessagesPillCountTitle:
+   exact unseen label only, in
+   the span title, so visible
+   text, CSS and layout are
+   unchanged (owner #1566). */
+"function npcTitle(n){return Number.isInteger(n)&&n>0?'Unseen messages: '+n:''}"
 /* ui-37: retry-load-title (src/ui/
    components/retry-load-title-
    ui37.js) wired into PAGE error
