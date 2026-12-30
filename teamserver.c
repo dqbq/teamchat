@@ -39,6 +39,7 @@
 #include "src/security/fetch_mode_security19.h"
 #include "src/security/fetch_dest_security20.h"
 #include "src/security/fetch_user_security21.h"
+#include "src/security/upgrade_insecure_requests_security23.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1551,6 +1552,28 @@ int main(int argc,char **argv){
             &&tc_security21_fetch_user_bad(buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "fetch user refused\n");
+    /* Upgrade-Insecure-Requests refusal
+       (security-23, src/security/
+       upgrade_insecure_requests_security23):
+       Site/Mode/Dest/User judge where/how/as-
+       what/activation, none judges the upgrade
+       claim; "1" is sent only on a navigation,
+       never a fetch(), so any field -- "1"
+       (Fetch Metadata stripped from a form
+       drive-by), "0"/"?1"/duplicate/empty --
+       is refused 403 before the handler. No
+       field (curl/agents, the PAGE fetch)
+       posts; reads untouched. Scanned by byte
+       count (n); body not scanned. Forged-
+       claim refusal only, not authentication
+       -- exact-name "you" impersonation
+       remains token-dependent, not solved
+       here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security23_upgrade_insecure_requests_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "upgrade-insecure-requests refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

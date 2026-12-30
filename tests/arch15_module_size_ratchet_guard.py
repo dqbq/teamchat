@@ -125,6 +125,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-23 added src/api/accept_language_api23.c
 # (198/6044) for the declared-Accept-Language
 # English-exclusion judgement.
+# security-23 added
+# src/security/upgrade_insecure_requests_security23.c
+# (85/2616), its own one-concern module for
+# Upgrade-Insecure-Requests POST refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -191,6 +195,7 @@ BUDGETS = {
     "src/security/route_guard.c": (34, 1159),
     "src/security/security.c": (117, 4864),
     "src/security/transfer_encoding.c": (45, 1586),
+    "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }
 
 # How far a module may shrink below budget before the budget

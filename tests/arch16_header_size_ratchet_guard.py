@@ -118,6 +118,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-23 added src/api/accept_language_api23.h
 # (79/2872) for the Accept-Language declaration
 # + doc.
+# security-23 added
+# src/security/upgrade_insecure_requests_security23.h
+# (64/2438) for the Upgrade-Insecure-Requests
+# refusal declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -185,6 +189,7 @@ BUDGETS = {
     "src/security/route_guard.h": (39, 1912),
     "src/security/security.h": (71, 3267),
     "src/security/transfer_encoding.h": (37, 1800),
+    "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
 
 # How far a header may shrink below budget before the budget

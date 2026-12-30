@@ -198,11 +198,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # teamserver.c 2076/148821 -> 2120/150693 for
 # its accept_language_api23 include + verdict +
 # 406 arm, logic in src/api.
+# security-23 (rebased over design-29/ui-23/
+# api-23) raised teamserver.c to 2143/151732 for
+# the upgrade_insecure_requests_security23
+# include + 403 dispatch arm, logic in
+# src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1079, 52952, 500),
-    "teamserver.c": (2120, 150693, 900),
+    "teamserver.c": (2143, 151732, 900),
 }
 
 # How far an entry may shrink below budget before the budget

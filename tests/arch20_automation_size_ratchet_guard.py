@@ -103,7 +103,11 @@ BYTE_CAP = 3000
 # for accept_language_api23 link + test wiring
 # (rebased over design-29/ui-23): split still
 # owed to leader.
-BUDGETS = {"run.sh": (746, 39191)}
+# security-23 NAMED RAISE -> 752/39699 for
+# upgrade_insecure_requests_security23 link +
+# test wiring (rebased over design-29/ui-23/
+# api-23): split still owed to leader.
+BUDGETS = {"run.sh": (752, 39699)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
