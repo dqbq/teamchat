@@ -238,11 +238,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-35 added
 # src/db/application_id_guard_db35.h
 # (68/2361) for the application-id
+# api-35 added src/api/sec_websocket_version_api35.h
+# (97/2998) for the Sec-WebSocket-Version
 # declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
+    "src/api/sec_websocket_version_api35.h": (97, 2998),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

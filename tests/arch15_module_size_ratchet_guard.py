@@ -262,10 +262,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (35/1092), its own one-concern module
 # for foreign-application-id refusal
 # (PRAGMA application_id value).
+# api-35 added src/api/sec_websocket_version_api35.c
+# (90/2688) for the declared
+# Sec-WebSocket-Version judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
+    "src/api/sec_websocket_version_api35.c": (90, 2688),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

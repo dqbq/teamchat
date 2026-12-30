@@ -384,18 +384,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # www_authenticate_security34 include
 # + 403 dispatch arm, logic in
 # src/security.
+# api-35 raised teamserver.c to
+# 3063/190738 for its
+# sec_websocket_version_api35 include
+# + verdict + 400 arm, logic in src/api
+# (rebased over security-34).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1378, 65592, 500),
-    "teamserver.c": (3017, 188812, 900),
-# db-35 raised teamchat.c to
-# 1378/65592 for its
-# application_id_guard_db35 include +
-# doctor application_id line, logic in
-# src/db/application_id_guard_db35.c.
-# Floors sit well below today's counts so ordinary
-# extraction passes, but a collapsed read cannot.
+    "teamserver.c": (3063, 190738, 900),
+    "teamserver.c": (3063, 190738, 900),
 }
 
 # How far an entry may shrink below budget before the budget

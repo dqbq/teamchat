@@ -58,10 +58,10 @@ int main(void) {
              "dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n")
          == 0);
   /* Lookalike fields are inert, including
-     Sec-WebSocket-Version and the Hixie-era
+     Sec-WebSocket-Version2 and the Hixie-era
      Sec-WebSocket-Key2. */
   assert(bad("GET / HTTP/1.1\r\n"
-             "Sec-WebSocket-Version: 13\r\n\r\n")
+             "Sec-WebSocket-Version2: 13\r\n\r\n")
          == 0);
   assert(bad("GET / HTTP/1.1\r\n"
              "Sec-WebSocket-Key2: "

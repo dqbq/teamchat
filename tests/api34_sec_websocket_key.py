@@ -81,7 +81,7 @@ try:
              b'Sec-WebSocket-Key: '
              b'dGhlIHNhbXBsZSBub25jZR==\r\n'),
             ('/api/rooms',
-             b'Sec-WebSocket-Version: 13\r\n'),
+             b'Sec-WebSocket-Version2: 13\r\n'),
             ('/api/rooms',
              b'Sec-WebSocket-Key2: ' + KEY + b'\r\n')):
         status, _ = raw('GET', path, extra=extra)
