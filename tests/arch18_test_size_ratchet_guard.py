@@ -131,6 +131,8 @@ BYTE_CAP = 9000
 # below; its new tests sit under the cap.
 # api-20 grew arch14/15/16/20 likewise, re-pinned
 # below; its new tests sit under the cap.
+# api-20 also pins arch20 below: its named-raise
+# provenance took it to 203 lines, over the cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -141,7 +143,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (316, 12849),
     "tests/arch16_header_size_ratchet_guard.py": (316, 12664),
     "tests/arch17_component_size_ratchet_guard.py": (335, 13578),
-    "tests/arch18_test_size_ratchet_guard.py": (295, 12028),
+    "tests/arch18_test_size_ratchet_guard.py": (298, 12192),
+    "tests/arch20_automation_size_ratchet_guard.py": (203, 7857),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
