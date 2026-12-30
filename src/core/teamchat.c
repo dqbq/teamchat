@@ -767,12 +767,15 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
      * it -- the target must pre-exist the reply, so a
      * legitimate reply_to is always < id. The JOIN keeps
      * categories disjoint: a missing later parent is
-     * dangling only, never also future. NULL never
-     * compares > id and 0 (opener) is never > a real id. */
+     * dangling only, never also future. db-16: the same-
+     * room IS keeps a later cross-room parent cross-room
+     * only, never also future. NULL never compares > id
+     * and 0 (opener) is never > a real id. */
     r.future_replies = count_rows(h->db,
         "SELECT COUNT(*) FROM messages m "
         "JOIN messages p ON p.id=m.reply_to "
-        "WHERE m.reply_to > m.id", 0);
+        "WHERE m.reply_to > m.id "
+        "AND p.room_id IS m.room_id", 0);
     if (r.messages_missing_room < 0 || r.messages_missing_agent < 0 ||
         r.dangling_replies < 0 || r.tasks_missing_room < 0 ||
         r.tasks_missing_agent < 0 || r.members_missing_room < 0 ||

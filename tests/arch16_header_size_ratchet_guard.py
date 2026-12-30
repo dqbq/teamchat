@@ -68,10 +68,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/allow_header.h 46/2339 -> 59/2886 for the
 # server-wide Allow declaration + doc and
 # src/api/options_method.h 25/1036 -> 36/1508 for
-# the asterisk-form declaration + doc).
+# the asterisk-form declaration + doc; db-16 raised
+# include/teamchat.h 509/25257 -> 510/25310 naming
+# the later cross-room parent as cross-room only).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
-    "include/teamchat.h": (509, 25257),
+    "include/teamchat.h": (510, 25310),
     "src/api/allow_header.h": (59, 2886),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),

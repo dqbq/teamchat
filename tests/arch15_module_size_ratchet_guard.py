@@ -65,7 +65,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/allow_header.c 67/1978 -> 79/2379 for the
 # server-wide Allow line + shared const-line writer and
 # src/api/options_method.c 6/138 -> 12/314 for the
-# asterisk-form judgement, same concerns).
+# asterisk-form judgement, same concerns; db-16 raised
+# the facade 888/37337 -> 891/37482 for the same-room
+# IS that keeps future disjoint from cross-room).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/allow_header.c": (79, 2379),
@@ -84,7 +86,7 @@ BUDGETS = {
     "src/api/status_reason.c": (16, 481),
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
-    "src/core/teamchat.c": (888, 37337),
+    "src/core/teamchat.c": (891, 37482),
     "src/db/backup.c": (111, 3681),
     "src/db/db.c": (380, 16545),
     "src/db/default_guard.c": (127, 4993),

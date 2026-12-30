@@ -317,6 +317,10 @@ python3 tests/db14_doctor_negative_reply_cli.py
 # naming a later message flips doctor unhealthy, dangling/
 # cross-room/self/negative stay 0, repairs nothing, repeat agrees
 python3 tests/db15_doctor_future_reply_cli.py
+# Doctor future/cross-room disjointness (db-16): later
+# other-room parent counts cross-room only (orphans=1 not 2),
+# later same-room parent future only, repairs nothing
+python3 tests/db16_doctor_future_cross_room_cli.py
 # Backup CLI (db-02): consistent snapshot, verified, refuse-overwrite
 python3 tests/db02_backup_cli.py
 # Totals CLI (db-03): whole-database census via tc_count_totals
