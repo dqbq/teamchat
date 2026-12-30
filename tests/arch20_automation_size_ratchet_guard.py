@@ -220,7 +220,11 @@ BYTE_CAP = 3000
 # design-41 NAMED RAISE -> 993/54294 for proof
 # value-shape guard wiring (rebased over
 # db-36): split still owed to leader.
-BUDGETS = {"run.sh": (993, 54294)}
+# api-36 NAMED RAISE -> 998/54658 for
+# sec_websocket_protocol_api36 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (998, 54658)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

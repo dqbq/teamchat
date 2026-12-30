@@ -245,11 +245,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/page_size_guard_db36.h
 # (67/2294) for the page-size
 # declaration + doc.
+# api-36 added src/api/sec_websocket_protocol_api36.h
+# (101/3092) for the Sec-WebSocket-Protocol
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
     "src/api/sec_websocket_version_api35.h": (97, 2998),
+    "src/api/sec_websocket_protocol_api36.h": (101, 3092),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

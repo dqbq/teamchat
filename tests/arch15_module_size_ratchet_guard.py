@@ -270,11 +270,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (35/1020), its own one-concern module
 # for unexpected-page-size refusal
 # (PRAGMA page_size value).
+# api-36 added src/api/sec_websocket_protocol_api36.c
+# (113/3159) for the declared
+# Sec-WebSocket-Protocol judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
     "src/api/sec_websocket_version_api35.c": (90, 2688),
+    "src/api/sec_websocket_protocol_api36.c": (113, 3159),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

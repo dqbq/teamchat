@@ -398,12 +398,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # page_size_guard_db36 include +
 # doctor page_size line, logic in
 # src/db/page_size_guard_db36.c.
+# api-36 raised teamserver.c to
+# 3120/193140 for its
+# sec_websocket_protocol_api36 include
+# + verdict + 400 arm, logic in src/api
+# (rebased over db-36/design-41).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1396, 66282, 500),
-    "teamserver.c": (3073, 191158, 900),
-    "teamserver.c": (3073, 191158, 900),
+    "teamserver.c": (3120, 193140, 900),
+    "teamserver.c": (3120, 193140, 900),
 }
 
 # How far an entry may shrink below budget before the budget
