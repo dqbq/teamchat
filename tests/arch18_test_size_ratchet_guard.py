@@ -427,6 +427,10 @@ BYTE_CAP = 9000
 # security-37 grew arch14/15/16/18/20
 # likewise (rebased over peers),
 # re-pinned to true sizes below; its
+# api-38 grew arch14/15/16/18/20 with
+# its Sec-WebSocket-Accept budget
+# pins + provenance comments (rebased
+# over peers), re-pinned below; its
 # new tests sit under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
@@ -434,12 +438,12 @@ PINNED = {
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (586, 22866),
-    "tests/arch15_module_size_ratchet_guard.py": (554, 22027),
-    "tests/arch16_header_size_ratchet_guard.py": (531, 20706),
+    "tests/arch14_entry_size_ratchet_guard.py": (591, 23027),
+    "tests/arch15_module_size_ratchet_guard.py": (558, 22200),
+    "tests/arch16_header_size_ratchet_guard.py": (534, 20857),
     "tests/arch17_component_size_ratchet_guard.py": (412, 16557),
-    "tests/arch18_test_size_ratchet_guard.py": (593, 23379),
-    "tests/arch20_automation_size_ratchet_guard.py": (490, 18772),
+    "tests/arch18_test_size_ratchet_guard.py": (597, 23525),
+    "tests/arch20_automation_size_ratchet_guard.py": (494, 18919),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

@@ -293,6 +293,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-37 added
 # src/security/proxy_security37.c
 # (83/2299) for Proxy refusal.
+# api-38 added src/api/sec_websocket_accept_api38.c
+# (107/3236) for the declared
+# Sec-WebSocket-Accept judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -300,6 +303,7 @@ BUDGETS = {
     "src/api/sec_websocket_version_api35.c": (90, 2688),
     "src/api/sec_websocket_protocol_api36.c": (113, 3159),
     "src/api/sec_websocket_extensions_api37.c": (167, 4833),
+    "src/api/sec_websocket_accept_api38.c": (107, 3236),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

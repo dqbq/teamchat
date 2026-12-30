@@ -269,7 +269,11 @@ BYTE_CAP = 3000
 # for proxy_security37 link + test
 # wiring (rebased over peers):
 # split still owed.
-BUDGETS = {"run.sh": (1042, 57239)}
+# api-38 NAMED RAISE -> 1047/57585 for
+# sec_websocket_accept_api38 link + test
+# wiring (rebased over security-37):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1047, 57585)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
