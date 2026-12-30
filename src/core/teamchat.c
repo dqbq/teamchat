@@ -753,17 +753,25 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
     r.self_replies = count_rows(h->db,
         "SELECT COUNT(*) FROM messages m "
         "WHERE m.id > 0 AND m.reply_to = m.id", 0);
+    /* db-14: negative reply_to. Dangling requires > 0 (and
+     * cross-room/self likewise), so a negative link read
+     * healthy, yet no write path can mint it -- the facade
+     * refuses reply_to < 0. NULL is not < 0 and 0 is the
+     * opener convention, so neither counts. */
+    r.negative_replies = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages m "
+        "WHERE m.reply_to < 0", 0);
     if (r.messages_missing_room < 0 || r.messages_missing_agent < 0 ||
         r.dangling_replies < 0 || r.tasks_missing_room < 0 ||
         r.tasks_missing_agent < 0 || r.members_missing_room < 0 ||
         r.members_missing_agent < 0 || r.cross_room_replies < 0 ||
-        r.self_replies < 0)
+        r.self_replies < 0 || r.negative_replies < 0)
         return TC_ERR_STORAGE;
     r.total = r.messages_missing_room + r.messages_missing_agent +
               r.dangling_replies + r.tasks_missing_room +
               r.tasks_missing_agent + r.members_missing_room +
               r.members_missing_agent + r.cross_room_replies +
-              r.self_replies;
+              r.self_replies + r.negative_replies;
     *out = r;
     return TC_OK;
 }

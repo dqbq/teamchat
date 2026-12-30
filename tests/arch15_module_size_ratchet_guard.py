@@ -51,7 +51,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # and db-13 6f1e55e, whose self-reply orphan audit grew the
 # facade src/core/teamchat.c 856/35696 -> 867/36209, both
 # re-pinned to the true merged sizes; ui-13 21a292c touched
-# no src/**/*.c module).
+# no src/**/*.c module; db-14 raised the facade
+# src/core/teamchat.c 867/36209 -> 875/36662 for its
+# negative-reply orphan audit, same concern).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/allow_header.c": (39, 1189),
@@ -69,7 +71,7 @@ BUDGETS = {
     "src/api/status_reason.c": (16, 481),
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
-    "src/core/teamchat.c": (867, 36209),
+    "src/core/teamchat.c": (875, 36662),
     "src/db/backup.c": (111, 3681),
     "src/db/db.c": (380, 16545),
     "src/db/default_guard.c": (127, 4993),

@@ -396,9 +396,14 @@ tc_error tc_db_integrity_check(tc_handle *h, tc_db_integrity *out);
  * (db-13) counts messages whose reply_to is their own id --
  * the parent exists and is in the same room, so neither count
  * above sees it, yet no write path can create it (the reply
- * target must pre-exist the row). tc_message_post already
- * neutralises dangling/cross-room replies to 0, so a nonzero
- * count in any of the three means legacy or hand-edited rows.
+ * target must pre-exist the row). negative_replies (db-14)
+ * counts messages whose reply_to is negative -- dangling
+ * requires reply_to > 0 and cross-room/self likewise never
+ * see it, yet no write path can create it (tc_message_post
+ * refuses reply_to < 0 and reply_integrity neutralises it).
+ * tc_message_post already neutralises dangling/cross-room
+ * replies to 0, so a nonzero count in any of the four means
+ * legacy or hand-edited rows.
  * total is the sum of every field above it. */
 typedef struct tc_db_orphans {
     long messages_missing_room;
@@ -410,7 +415,8 @@ typedef struct tc_db_orphans {
     long members_missing_agent;
     long cross_room_replies;
     long self_replies;
-    long total; /* sum of the nine counts above */
+    long negative_replies;
+    long total; /* sum of the ten counts above */
 } tc_db_orphans;
 
 /* Fill *out with the audit above. Same contract as

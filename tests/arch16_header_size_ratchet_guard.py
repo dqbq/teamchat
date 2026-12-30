@@ -54,10 +54,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # header -> (line budget, byte budget). Budgets are pinned
 # at the sizes on main when this guard landed (34c38e9,
 # api-13 HEAD-as-GET, on top of arch-15 435885a which named
-# headers as its unbudgeted limit).
+# headers as its unbudgeted limit; db-14 raised
+# include/teamchat.h 496/24611 -> 502/24903 for the
+# negative_replies orphan-audit field + doc).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
-    "include/teamchat.h": (496, 24611),
+    "include/teamchat.h": (502, 24903),
     "src/api/allow_header.h": (25, 1277),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),
