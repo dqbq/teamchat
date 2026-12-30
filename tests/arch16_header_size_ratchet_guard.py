@@ -228,9 +228,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-34 added src/db/encoding_guard_db34.h
 # (69/2481) for the encoding
 # declaration + doc.
+# db-34 re-pin added src/api/sec_websocket_key_api34.h
+# (90/3000): api-34 module landed
+# without a size budget and blocked CI
+# for every later push.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
+    "src/api/sec_websocket_key_api34.h": (90, 3000),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
