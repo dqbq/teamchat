@@ -59,7 +59,7 @@ assert(page.includes(
   `<span class="tc-agent-row__name">'+esc(n)+'</span>'`),
   'agent row must carry title, aria/name unchanged');
 assert(page.includes(
-  `'<span class="tc-agent-row__role">'+esc(r)+'</span>'`),
+  `'<span class="tc-agent-row__role" title="'+esc(arTitle(r))+'">'+esc(r)+'</span>'`),
   'visible role span must render the same role');
 // visible look untouched: no new CSS rule, no live region
 assert(!page.includes('.tc-agent-row__title'),

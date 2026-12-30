@@ -471,7 +471,11 @@ BYTE_CAP = 3000
 # nonpositive_id_guard_db47 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1246, 69547)}
+# ui-48 NAMED RAISE -> 1247/69593 for
+# agent-role-title test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1247, 69593)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

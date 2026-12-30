@@ -653,12 +653,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor nonpositive_ids line, logic
 # in src/db/nonpositive_id_guard_db47.c
 # (rebased over peers).
+# ui-48 raised teamserver.c to
+# 4149/233958 for its agent-
+# role-title arTitle mirror +
+# role span title wiring,
+# logic in src/ui/components/
+# agent-role-title-ui48.js
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1653, 76744, 500),
-    "teamserver.c": (4138, 233565, 900),
-    "teamserver.c": (4138, 233565, 900),
+    "teamserver.c": (4149, 233958, 900),
+    "teamserver.c": (4149, 233958, 900),
 }
 
 # How far an entry may shrink below budget before the budget

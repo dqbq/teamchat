@@ -29,7 +29,7 @@ assert(page.includes(`'<div class="tc-agent-row" aria-label="'+esc(n+(r?', '+r:'
   `" title="'+esc(agTitle(n,r))+'">` +
   `<span class="tc-agent-row__name">'+esc(n)+'</span>'`),
   'agent row missing tc-agent-row/__name wiring');
-assert(page.includes(`'<span class="tc-agent-row__role">'+esc(r)+'</span>'`),
+assert(page.includes(`'<span class="tc-agent-row__role" title="'+esc(arTitle(r))+'">'+esc(r)+'</span>'`),
   'agent role not in __role span');
 assert(page.includes(`let i=l.lastIndexOf(' (');`),
   'name (role) line parsing lost');
