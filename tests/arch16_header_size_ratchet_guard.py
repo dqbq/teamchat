@@ -221,6 +221,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/want_content_digest_api33.h
 # (88/2869) for the Want-Content-Digest
 # declaration + doc.
+# security-33 added
+# src/security/set_cookie_security33.h
+# (70/2356) for the Set-Cookie
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -317,6 +321,7 @@ BUDGETS = {
     "src/security/route_guard.h": (39, 1912),
     "src/security/sec_purpose_security24.h": (68, 2508),
     "src/security/security.h": (71, 3267),
+    "src/security/set_cookie_security33.h": (70, 2356),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
