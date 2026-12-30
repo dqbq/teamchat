@@ -85,7 +85,7 @@ try:
             ('/api/rooms',
              b'Want-Content-Digest: SHA-256=10\r\n'),
             ('/api/rooms',
-             b'Want-Repr-Digest: sha-256=10\r\n')):
+             b'X-Want-Content-Digest: sha-256=10\r\n')):
         status, _ = raw('GET', path, extra=extra)
         assert status == 200, (path, extra, status)
 
