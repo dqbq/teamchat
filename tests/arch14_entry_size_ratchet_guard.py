@@ -647,10 +647,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # want_digest_api47 include +
 # verdict + 400 arm, logic in
 # src/api (rebased over peers).
+# db-47 raised teamchat.c to
+# 1653/76744 for its
+# nonpositive_id_guard_db47 include +
+# doctor nonpositive_ids line, logic
+# in src/db/nonpositive_id_guard_db47.c
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1631, 75811, 500),
+    "teamchat.c": (1653, 76744, 500),
     "teamserver.c": (4138, 233565, 900),
     "teamserver.c": (4138, 233565, 900),
 }

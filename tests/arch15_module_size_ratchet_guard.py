@@ -403,6 +403,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-46 added src/security/x_auth_request_user_security46.c
 # (127/3448) for X-Auth-Request-User
 # refusal.
+# db-47 added
+# src/db/nonpositive_id_guard_db47.c
+# (162/5035), its own one-concern
+# module for non-positive-id
+# refusal (COUNT id IS NULL OR id<=0).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -490,6 +495,7 @@ BUDGETS = {
     "src/db/pk_desc_guard_db44.c": (148, 4661),
     "src/db/extra_notnull_guard_db45.c": (285, 8607),
     "src/db/extra_default_guard_db46.c": (208, 6415),
+    "src/db/nonpositive_id_guard_db47.c": (162, 5035),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

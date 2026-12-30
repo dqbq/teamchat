@@ -467,7 +467,11 @@ BYTE_CAP = 3000
 # proof shorthand-reset guard wiring
 # (rebased over peers): split still
 # owed to leader.
-BUDGETS = {"run.sh": (1242, 69228)}
+# db-47 NAMED RAISE -> 1246/69547 for
+# nonpositive_id_guard_db47 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1246, 69547)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
