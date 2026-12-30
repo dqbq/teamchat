@@ -601,7 +601,12 @@ BYTE_CAP = 3000
 # order-card-text-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1361, 76438)}
+# security-52 NAMED RAISE -> 1370/77056
+# for x_forwarded_preferred_username_
+# security52 link + test wiring
+# (rebased over peers): split still
+# owed to leader.
+BUDGETS = {"run.sh": (1370, 77056)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

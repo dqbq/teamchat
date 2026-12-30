@@ -429,6 +429,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (142/4257) for the
 # X-Auth-Request-Id-Token
 # declaration + doc.
+# security-52 added
+# src/security/x_forwarded_preferred_username_security52.h
+# (127/3935) for the
+# X-Forwarded-Preferred-Username
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -580,6 +585,7 @@ BUDGETS = {
     "src/security/x_auth_request_preferred_username_security49.h": (130, 3969),
     "src/security/x_auth_request_access_token_security50.h": (134, 4136),
     "src/security/x_auth_request_id_token_security51.h": (142, 4257),
+    "src/security/x_forwarded_preferred_username_security52.h": (127, 3935),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
