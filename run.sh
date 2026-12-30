@@ -388,6 +388,13 @@ python3 tests/arch15_module_size_ratchet_guard.py
 # tightening
 python3 tests/arch16_header_size_ratchet_guard.py
 
+# Component-size ratchet guard (arch-17): every src/ui JS
+# component and src/design CSS/JS component stays at/under
+# its pinned line+byte budget, so no component can accrete
+# into a god-component; new component needs a budget,
+# shrinking well below budget forces tightening
+python3 tests/arch17_component_size_ratchet_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
