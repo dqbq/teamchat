@@ -758,6 +758,11 @@ BUDGETS = {"run.sh": (1527, 85947)}
 # wiring (rebased over peers):
 # split still owed to leader.
 BUDGETS = {"run.sh": (1527, 85947)}
+# arch-61 NAMED RAISE -> 1530/86083 for
+# action-ref-exact guard test wiring
+# (after arch60): split still owed
+# to leader.
+BUDGETS = {"run.sh": (1530, 86083)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased
