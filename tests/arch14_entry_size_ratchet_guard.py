@@ -1006,35 +1006,35 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 400 arm, logic in src/security
 # (rebased over peers).
 # api-62 raised teamserver.c to
-# 5719/294338 for its
+# 5774/296382 for its
 # caldav_timezones_api62 include
 # + verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
 BUDGETS = {
     "teamchat.c": (1983, 90179, 500),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
-    "teamserver.c": (5719, 294338, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
+    "teamserver.c": (5774, 296382, 900),
 }
 
 # How far an entry may shrink below budget before the budget
