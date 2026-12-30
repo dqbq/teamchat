@@ -329,6 +329,11 @@ python3 tests/db15_doctor_future_reply_cli.py
 # other-room parent counts cross-room only (orphans=1 not 2),
 # later same-room parent future only, repairs nothing
 python3 tests/db16_doctor_future_cross_room_cli.py
+# Constraint enforcement (db-17): UNIQUE/NOT NULL/composite-PK/
+# REFERENCES declarations actually reject violating writes on a
+# CLI-created DB (foreign_keys=ON asserted), nothing lands,
+# integrity_check ok, foreign_key_check empty, doctor healthy
+python3 tests/db17_constraint_enforcement_cli.py
 # Backup CLI (db-02): consistent snapshot, verified, refuse-overwrite
 python3 tests/db02_backup_cli.py
 # Totals CLI (db-03): whole-database census via tc_count_totals
