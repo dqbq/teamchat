@@ -54,7 +54,7 @@ assert(page.includes(
   'let re=/(^|[^A-Za-z0-9_@])(@[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?)/g;' +
   'while((m=re.exec(s))){let at=m.index+m[1].length;' +
   'out+=esc(s.slice(last,at))+' +
-  '\'<span class="tc-msg__mention">\'+esc(m[2])+\'</span>\';' +
+  '\'<span class="tc-msg__mention" title="\'+esc(mmTitle(m[2]))+\'">\'+esc(m[2])+\'</span>\';' +
   'last=at+m[2].length}return out+esc(s.slice(last))}'),
   'PAGE mentionHtml must mirror segments() with esc() on every part');
 assert(page.includes(

@@ -987,7 +987,18 @@ static const char *PAGE =
    through esc() before the mention span wraps
    it, so highlighting is never markup injection
    and the body text itself is unchanged. */
-"function mentionHtml(s){let out='',last=0,m;let re=/(^|[^A-Za-z0-9_@])(@[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?)/g;while((m=re.exec(s))){let at=m.index+m[1].length;out+=esc(s.slice(last,at))+'<span class=\"tc-msg__mention\">'+esc(m[2])+'</span>';last=at+m[2].length}return out+esc(s.slice(last))}"
+"function mentionHtml(s){let out='',last=0,m;let re=/(^|[^A-Za-z0-9_@])(@[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?)/g;while((m=re.exec(s))){let at=m.index+m[1].length;out+=esc(s.slice(last,at))+'<span class=\"tc-msg__mention\" title=\"'+esc(mmTitle(m[2]))+'\">'+esc(m[2])+'</span>';last=at+m[2].length}return out+esc(s.slice(last))}"
+/* ui-63: mention-title
+   (src/ui/components/mention-
+   title-ui63.js) wired
+   into PAGE mention span.
+   mmTitle mirrors the pure
+   mentionTitle: mention
+   label only, in the span
+   title, so visible text,
+   CSS and layout are
+   unchanged (owner #1566). */
+"function mmTitle(x){return typeof x=='string'&&/^@[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$/.test(x)?'Mention: '+x:''}"
 /* ui-20: relative-time (src/ui/components/
    relative-time-ui20.js) wired into PAGE meta
    head. relLabel mirrors the pure relativeLabel
