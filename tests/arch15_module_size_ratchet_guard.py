@@ -99,6 +99,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # and grew status_reason.c to 17/520 for 406.
 # db-20 added src/db/view_guard.c (40/1343), its own
 # one-concern module for unexpected-view refusal.
+# security-20 added src/security/fetch_dest_security20.c
+# (81/2643), its own one-concern module for Fetch-Metadata
+# destination POST refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -141,6 +144,7 @@ BUDGETS = {
     "src/security/content_length.c": (54, 1665),
     "src/security/escape.c": (38, 1241),
     "src/security/expect_header.c": (97, 3128),
+    "src/security/fetch_dest_security20.c": (81, 2643),
     "src/security/fetch_mode_security19.c": (84, 2755),
     "src/security/fetch_site_security18.c": (82, 2724),
     "src/security/header_bytes.c": (40, 1266),

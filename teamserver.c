@@ -37,6 +37,7 @@
 #include "src/security/reserved_confusable_security17.h"
 #include "src/security/fetch_site_security18.h"
 #include "src/security/fetch_mode_security19.h"
+#include "src/security/fetch_dest_security20.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1438,6 +1439,24 @@ int main(int argc,char **argv){
             &&tc_security19_fetch_mode_bad(buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "fetch mode refused\n");
+    /* Fetch-Dest refusal (security-20, src/security/
+       fetch_dest_security20): Origin/Site/Mode can
+       be stripped while the browser still attaches
+       the unforgeable Sec-Fetch-Dest; a form
+       drive-by is document, an embed iframe, a
+       subresource image/script -- those plus
+       duplicate/empty/unknown are refused 403
+       before the handler. No field (curl/agents)
+       and empty (the PAGE fetch) post as before;
+       reads untouched. Scanned by byte count (n);
+       body not scanned. Cross-site-drive refusal
+       only, not authentication -- exact-name "you"
+       impersonation remains token-dependent, not
+       solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security20_fetch_dest_bad(buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "fetch dest refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

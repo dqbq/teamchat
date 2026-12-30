@@ -97,6 +97,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the Accept declaration + doc.
 # db-20 added src/db/view_guard.h (50/2272) for the
 # view-guard declaration + doc.
+# security-20 added
+# src/security/fetch_dest_security20.h (59/2428)
+# for the Fetch-Dest refusal declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -140,6 +143,7 @@ BUDGETS = {
     "src/security/escape.h": (32, 1428),
     "src/security/escape_js.h": (23, 1175),
     "src/security/expect_header.h": (66, 3089),
+    "src/security/fetch_dest_security20.h": (59, 2428),
     "src/security/fetch_mode_security19.h": (58, 2440),
     "src/security/fetch_site_security18.h": (57, 2463),
     "src/security/header_bytes.h": (45, 2194),

@@ -155,11 +155,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 1876/139554 for its relative-time comment +
 # relLabel/title/aria-label wiring, logic in
 # src/ui/components/relative-time-ui20.js.
+# security-20 (rebased over db-20/ui-20) raised
+# teamserver.c 1876/139554 -> 1895/140478 for the
+# fetch_dest_security20 include + 403 dispatch arm,
+# logic in src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1042, 51234, 500),
-    "teamserver.c": (1876, 139554, 900),
+    "teamserver.c": (1895, 140478, 900),
 }
 
 # How far an entry may shrink below budget before the budget
