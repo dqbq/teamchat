@@ -163,6 +163,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (237/7348) for the declared
 # If-Unmodified-Since judgement (three
 # HTTP-date formats).
+# db-26 added src/db/strict_guard.c
+# (178/5864), its own one-concern module for
+# unexpected STRICT refusal (stored-text
+# scan).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -206,6 +210,7 @@ BUDGETS = {
     "src/db/index_guard.c": (131, 5090),
     "src/db/notnull_guard.c": (119, 4417),
     "src/db/pragma_guard.c": (72, 2717),
+    "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
     "src/db/trigger_guard.c": (113, 4203),
     "src/db/txn.c": (101, 3054),

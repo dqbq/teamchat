@@ -252,10 +252,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # to 2370/161571 for its
 # if_unmodified_since_api26 include +
 # verdict + 412 arm, logic in src/api.
+# db-26 raised teamchat.c 1160/56457 -> 1186/57514
+# for the strict_guard include, strict_word and
+# doctor strict wiring, logic in
+# src/db/strict_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1160, 56457, 500),
+    "teamchat.c": (1186, 57514, 500),
     "teamserver.c": (2370, 161571, 900),
 }
 
