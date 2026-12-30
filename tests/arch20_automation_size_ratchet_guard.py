@@ -249,7 +249,10 @@ BYTE_CAP = 3000
 # sec_websocket_extensions_api37 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1023, 56164)}
+# arch-38 NAMED RAISE -> 1026/56296 for container
+# boundary guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1026, 56296)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
