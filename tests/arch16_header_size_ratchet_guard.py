@@ -82,6 +82,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # declaration + doc.
 # db-18 added src/db/trigger_guard.h (57/2457) for the
 # trigger-guard declaration + doc.
+# security-18 added
+# src/security/fetch_site_security18.h (57/2463) for
+# the Fetch-Metadata refusal declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -121,6 +124,7 @@ BUDGETS = {
     "src/security/escape.h": (32, 1428),
     "src/security/escape_js.h": (23, 1175),
     "src/security/expect_header.h": (66, 3089),
+    "src/security/fetch_site_security18.h": (57, 2463),
     "src/security/header_bytes.h": (45, 2194),
     "src/security/header_field_line.h": (47, 2337),
     "src/security/header_fold.h": (40, 1939),

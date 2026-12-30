@@ -81,6 +81,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # reserved/role-name refusal.
 # db-18 added src/db/trigger_guard.c (113/4203), its own
 # one-concern module for unexpected-trigger refusal in doctor.
+# security-18 added
+# src/security/fetch_site_security18.c (82/2724), its
+# own one-concern module for Fetch-Metadata
+# cross-site POST refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -119,6 +123,7 @@ BUDGETS = {
     "src/security/content_length.c": (54, 1665),
     "src/security/escape.c": (38, 1241),
     "src/security/expect_header.c": (97, 3128),
+    "src/security/fetch_site_security18.c": (82, 2724),
     "src/security/header_bytes.c": (40, 1266),
     "src/security/header_field_line.c": (47, 1663),
     "src/security/header_fold.c": (40, 1426),

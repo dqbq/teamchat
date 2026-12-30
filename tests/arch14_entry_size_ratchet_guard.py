@@ -127,11 +127,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-18 (rebased over design-24/ui-18) raised teamchat.c
 # to 1003/49400 for the trigger_guard include, trigger_word
 # and doctor triggers wiring, logic in src/db/trigger_guard.c.
+# security-18 (rebased over ui-18/db-18) raised
+# teamserver.c 1766/133536 -> 1783/134453 for the
+# fetch_site_security18 include + 403 dispatch arm,
+# logic in src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1003, 49400, 500),
-    "teamserver.c": (1766, 133536, 900),
+    "teamserver.c": (1783, 134453, 900),
 }
 
 # How far an entry may shrink below budget before the budget

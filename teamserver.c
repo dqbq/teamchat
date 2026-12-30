@@ -35,6 +35,7 @@
 #include "src/security/origin_guard.h"
 #include "src/security/body_framing.h"
 #include "src/security/reserved_confusable_security17.h"
+#include "src/security/fetch_site_security18.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1375,6 +1376,22 @@ int main(int argc,char **argv){
             &&tc_security_origin_bad(buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "cross-site origin refused\n");
+    /* Fetch-Metadata refusal (security-18, src/security/
+       fetch_site_security18): a browser-driven POST can
+       arrive with no Origin for origin_guard to judge
+       while the browser still attaches the unforgeable
+       Sec-Fetch-Site; cross-site/same-site/duplicate/
+       empty/unknown is refused 403 before the handler.
+       No field (curl/agents) and same-origin/none (the
+       PAGE fetch) post as before; reads are untouched.
+       Scanned by byte count (n); the body is not
+       scanned. Cross-site-drive refusal only, not
+       authentication -- exact-name "you" impersonation
+       remains token-dependent, not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security18_fetch_site_bad(buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "cross-site fetch refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form
