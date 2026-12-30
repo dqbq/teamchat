@@ -178,11 +178,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # teamserver.c 1993/145067 -> 2012/146007 for
 # the fetch_user_security21 include + 403
 # dispatch arm, logic in src/security.
+# ui-22 (rebased over design-28/security-22)
+# raised teamserver.c to 2021/146414 for its
+# reply-title comment + rTitle/title wiring,
+# logic in src/ui/components/reply-title-ui22.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1057, 51923, 500),
-    "teamserver.c": (2012, 146007, 900),
+    "teamserver.c": (2021, 146414, 900),
 }
 
 # How far an entry may shrink below budget before the budget

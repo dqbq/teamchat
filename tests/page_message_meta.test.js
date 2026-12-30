@@ -88,7 +88,7 @@ assert(page.includes(`txt('/api/messages?room='`),
   'load endpoint changed');
 assert(page.includes(`class="rep tc-msg__action tc-msg__action--reply" ` +
   `aria-label="Reply to message '+m.id+` +
-  `' from '+esc(m.a)+'" onclick=setReply('+m.id+')>reply</button>`),
+  `' from '+esc(m.a)+'" title="'+esc(rTitle(m.a,m.b))+'" onclick=setReply('+m.id+')>reply</button>`),
   'reply button aria/handler lost');
 assert(page.includes('<label>Name <input id=agent'),
   'agent input lost its visible label');

@@ -140,18 +140,21 @@ BYTE_CAP = 9000
 # re-pinned below; its new guard sits under cap.
 # security-21 grew arch14/15/16/20 likewise,
 # re-pinned below; its new tests sit under cap.
+# ui-22 grew arch14/17/20 with its reply-title
+# budget pins + provenance comments, re-pinned
+# below; its new test sits under the cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (317, 13396),
+    "tests/arch14_entry_size_ratchet_guard.py": (321, 13581),
     "tests/arch15_module_size_ratchet_guard.py": (330, 13411),
     "tests/arch16_header_size_ratchet_guard.py": (327, 13124),
-    "tests/arch17_component_size_ratchet_guard.py": (339, 13730),
-    "tests/arch18_test_size_ratchet_guard.py": (305, 12523),
-    "tests/arch20_automation_size_ratchet_guard.py": (223, 8681),
+    "tests/arch17_component_size_ratchet_guard.py": (343, 13882),
+    "tests/arch18_test_size_ratchet_guard.py": (308, 12659),
+    "tests/arch20_automation_size_ratchet_guard.py": (226, 8806),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

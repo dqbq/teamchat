@@ -33,7 +33,7 @@ assert(page.includes(`+'</header>'+q+'<p class="tc-msg__body">` +
   `'<div class="tc-msg__actions">` +
   `<button type="button" class="rep tc-msg__action ` +
   `tc-msg__action--reply" aria-label="Reply to message '+m.id+` +
-  `' from '+esc(m.a)+'" onclick=setReply('+m.id+')>reply</button>` +
+  `' from '+esc(m.a)+'" title="'+esc(rTitle(m.a,m.b))+'" onclick=setReply('+m.id+')>reply</button>` +
   `</div>':'')+'</div>'`),
   'reply action row missing tc-msg__actions/__action wiring');
 // reply-button class stays staged, not half-wired here
