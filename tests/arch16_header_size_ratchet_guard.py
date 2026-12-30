@@ -214,8 +214,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-32 added
 # src/security/proxy_authorization_security32.h
 # (66/2267) for the Proxy-Authorization
-# db-33 added src/db/include_index_guard_db33.h
-# (95/3710) for the INCLUDE-index
+# db-33 fix added src/db/auto_vacuum_guard_db33.h
+# (72/2610) for the auto-vacuum
+# declaration + doc.
 # api-33 added
 # src/api/want_content_digest_api33.h
 # (88/2869) for the Want-Content-Digest
@@ -274,7 +275,7 @@ BUDGETS = {
     "src/db/index_guard.h": (45, 1958),
     "src/db/notnull_guard.h": (56, 2525),
     "src/db/desc_index_guard_db32.h": (89, 3424),
-    "src/db/include_index_guard_db33.h": (95, 3710),
+    "src/db/auto_vacuum_guard_db33.h": (72, 2610),
     "src/db/partial_index_guard_db30.h": (87, 3401),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),

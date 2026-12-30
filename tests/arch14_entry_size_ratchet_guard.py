@@ -359,10 +359,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # proxy_authorization_security32 include
 # + 403 dispatch arm, logic in
 # src/security.
-# db-33 raised teamchat.c to 1349/64442
-# for the include_index_guard_db33 include,
-# include_index_word and doctor wiring,
-# logic in src/db/include_index_guard_db33.c.
+# db-33 fix raised teamchat.c to 1346/64239
+# for the auto_vacuum_guard_db33 include,
+# auto_vacuum_word and doctor wiring,
+# logic in src/db/auto_vacuum_guard_db33.c.
 # api-33 raised teamserver.c to
 # 2912/184190 for its
 # want_content_digest_api33 include +
@@ -371,7 +371,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1349, 64442, 500),
+    "teamchat.c": (1346, 64239, 500),
     "teamserver.c": (2912, 184190, 900),
     "teamserver.c": (2912, 184190, 900),
 }
