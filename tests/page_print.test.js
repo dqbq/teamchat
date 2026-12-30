@@ -58,7 +58,7 @@ for (const sel of [
   '.m{max-width:100%;align-self:stretch;border:1px solid CanvasText;break-inside:avoid}',
   '.m.ord{border-inline-start:6px solid CanvasText}',
   '.tc-day-divider{break-after:avoid;color:CanvasText}',
-  'a{color:LinkText}}'
+  '.tc-day-divider__label{border-color:CanvasText}'
 ]) {
   assert(page.includes(sel), 'PAGE CSS missing ' + sel);
   assert(page.split(sel).length === 2, 'PAGE CSS duplicated ' + sel);
