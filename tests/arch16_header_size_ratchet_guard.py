@@ -314,6 +314,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-42 added src/api/signature_api42.h
 # (99/2842) for the Signature
 # declaration + doc.
+# security-42 added
+# src/security/remote_user_security42.h
+# (103/2872) for the Remote-User
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -437,6 +441,7 @@ BUDGETS = {
     "src/security/x_rewrite_url_security39.h": (87, 2607),
     "src/security/x_remote_user_security40.h": (93, 2776),
     "src/security/x_forwarded_user_security41.h": (99, 2945),
+    "src/security/remote_user_security42.h": (103, 2872),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

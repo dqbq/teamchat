@@ -58,6 +58,7 @@
 #include "src/security/x_rewrite_url_security39.h"
 #include "src/security/x_remote_user_security40.h"
 #include "src/security/x_forwarded_user_security41.h"
+#include "src/security/remote_user_security42.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2439,6 +2440,36 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "x-forwarded-user refused\n");
+    /* Remote-User refusal
+       (security-42, src/security/
+       remote_user_security42):
+       Remote-User is the bare
+       identity field a forward-auth
+       layer (Authelia and friends)
+       stamps with the authenticated
+       username, never origin request
+       state; one here claims an
+       authenticated identity it did
+       not prove, or probes
+       auth/origin confusion. No legal
+       client sends it -- the ngrok
+       tunnels stamp only forwarded-
+       for/proto/host, never a user --
+       so any field -- username, email,
+       empty, duplicate, junk -- is
+       refused 403 before the handler;
+       absent posts, reads untouched.
+       Scanned by byte count (n); body
+       not scanned. Forged-claim
+       refusal only, not authentication
+       -- exact-name "you" impersonation
+       remains token-dependent, not
+       solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security42_remote_user_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "remote-user refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

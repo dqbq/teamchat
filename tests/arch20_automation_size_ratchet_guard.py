@@ -362,7 +362,11 @@ BYTE_CAP = 3000
 # signature_api42 link + test wiring
 # (rebased over peers): split still
 # owed to leader.
-BUDGETS = {"run.sh": (1136, 62919)}
+# security-42 NAMED RAISE -> 1144/63389
+# for remote_user_security42 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1144, 63389)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
