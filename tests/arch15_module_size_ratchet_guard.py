@@ -179,6 +179,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (178/5992), its own one-concern module
 # for unexpected DEFERRABLE refusal (stored-text
 # scan).
+# api-28 added
+# src/api/prefer_api28.c
+# (73/2029) for the declared
+# Prefer judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -203,6 +207,7 @@ BUDGETS = {
     "src/api/options_method.c": (12, 314),
     "src/api/pagination.c": (50, 1582),
     "src/api/post_content_type.c": (129, 3984),
+    "src/api/prefer_api28.c": (73, 2029),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
     "src/api/status_reason.c": (20, 641),
