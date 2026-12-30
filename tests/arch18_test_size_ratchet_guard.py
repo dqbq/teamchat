@@ -684,18 +684,23 @@ BYTE_CAP = 9000
 # arch-49 grew arch18/20 with its encoding
 # boundary guard wiring raise (rebased over
 # peers), re-pinned below; guard under cap.
+# api-48 grew arch14/15/16/18/20 with
+# its A-IM budget pins +
+# provenance comments (rebased over
+# peers), re-pinned below; its new
+# tests sit under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (800, 29230),
-    "tests/arch15_module_size_ratchet_guard.py": (702, 27130),
-    "tests/arch16_header_size_ratchet_guard.py": (662, 25301),
+    "tests/arch14_entry_size_ratchet_guard.py": (805, 29369),
+    "tests/arch15_module_size_ratchet_guard.py": (707, 27257),
+    "tests/arch16_header_size_ratchet_guard.py": (667, 25425),
     "tests/arch17_component_size_ratchet_guard.py": (462, 18216),
-    "tests/arch18_test_size_ratchet_guard.py": (849, 32531),
-    "tests/arch20_automation_size_ratchet_guard.py": (699, 26278),
+    "tests/arch18_test_size_ratchet_guard.py": (854, 32688),
+    "tests/arch20_automation_size_ratchet_guard.py": (703, 26403),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

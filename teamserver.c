@@ -109,6 +109,7 @@
 #include "src/api/http2_settings_api45.h"
 #include "src/api/content_md5_api46.h"
 #include "src/api/want_digest_api47.h"
+#include "src/api/a_im_api48.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1952,6 +1953,15 @@ int main(int argc,char **argv){
     int want_digest_bad=
         tc_api_want_digest_bad_api47(
             buf,(size_t)n);
+    /* A-IM verdict (api-48,
+       src/api/a_im_api48): pure
+       header-byte judgement;
+       dispatch arm after Want-
+       Digest scopes it to known
+       routes, 400 before handler. */
+    int a_im_bad=
+        tc_api_a_im_bad_api48(
+            buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
        x_forwarded_email_security44):
@@ -3657,6 +3667,38 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported want-digest\n");
+    /* Declared A-IM refusal
+       (api-48, src/api/a_im_api48):
+       A-IM (RFC 3229) asks for a
+       delta against a base instance
+       this origin never holds or
+       sends -- yet it was silently
+       ignored. Refuse 400 before
+       the handler, refused POST
+       lands nothing; absent/empty/
+       all-q=0/invalid as before,
+       unknown routes 404. */
+    else if(a_im_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported a-im\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):

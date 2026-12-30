@@ -478,7 +478,11 @@ BYTE_CAP = 3000
 # arch-49 NAMED RAISE -> 1250/69723 for encoding
 # boundary guard wiring (rebased over
 # peers): split still owed to leader.
-BUDGETS = {"run.sh": (1250, 69723)}
+# api-48 NAMED RAISE -> 1255/69964 for
+# a_im_api48 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1255, 69964)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
