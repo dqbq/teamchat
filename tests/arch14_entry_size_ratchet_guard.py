@@ -284,11 +284,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 2499/166860 for its
 # prefer_api28 include +
 # verdict + 400 arm, logic in src/api.
+# security-28 raised teamserver.c 2499/166860 ->
+# 2523/167894 for the
+# method_override_security28 include +
+# 403 dispatch arm, logic in
+# src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1213, 58645, 500),
-    "teamserver.c": (2499, 166860, 900),
+    "teamserver.c": (2523, 167894, 900),
 }
 
 # How far an entry may shrink below budget before the budget
