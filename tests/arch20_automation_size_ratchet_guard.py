@@ -539,7 +539,11 @@ BYTE_CAP = 3000
 # utf8_text_guard_db50 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1312, 73596)}
+# ui-50 NAMED RAISE -> 1313/73647 for
+# reply-bar-agent-title test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1313, 73647)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

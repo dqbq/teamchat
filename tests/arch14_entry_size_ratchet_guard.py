@@ -713,12 +713,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # utf8_text_guard_db50 include +
 # doctor utf8_text line, logic
 # in src/db/utf8_text_guard_db50.c.
+# ui-50 raised teamserver.c to
+# 4449/245780 for its reply-bar-
+# agent-title helper + span
+# title wiring, logic in
+# src/ui/components/reply-bar-
+# agent-title-ui50.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1719, 79404, 500),
-    "teamserver.c": (4437, 245361, 900),
-    "teamserver.c": (4437, 245361, 900),
+    "teamserver.c": (4449, 245780, 900),
+    "teamserver.c": (4449, 245780, 900),
 }
 
 # How far an entry may shrink below budget before the budget
