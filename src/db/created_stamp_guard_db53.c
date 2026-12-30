@@ -63,7 +63,7 @@ static int is_leap(int year) {
    a calendar-real stamp in the
    exact stored shape
    "YYYY-MM-DD HH:MM:SS": the same
-   acceptance src/api/message_time
+   acceptance the message-time reader
    applies before emitting a wire
    time, judged here on the stored
    bytes so doctor names a stamp

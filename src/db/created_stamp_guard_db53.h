@@ -8,7 +8,7 @@
    stamp teamchat stores is the
    SQLite UTC form
    "YYYY-MM-DD HH:MM:SS", the exact
-   shape src/api/message_time
+   shape the message-time reader
    accepts before it will emit a
    wire time. But the tables are
    not STRICT and created carries

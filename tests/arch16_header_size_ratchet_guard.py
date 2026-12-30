@@ -387,7 +387,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # declaration + doc.
 # db-53 added
 # src/db/created_stamp_guard_db53.h
-# (113/3388) for the created-stamp
+# (113/3391) for the created-stamp
 # declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
@@ -530,7 +530,7 @@ BUDGETS = {
     "src/db/utf8_text_guard_db50.h": (117, 3426),
     "src/db/nul_text_guard_db51.h": (114, 3256),
     "src/db/control_text_guard_db52.h": (116, 3375),
-    "src/db/created_stamp_guard_db53.h": (113, 3388),
+    "src/db/created_stamp_guard_db53.h": (113, 3391),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

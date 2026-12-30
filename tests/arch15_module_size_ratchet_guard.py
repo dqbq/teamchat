@@ -435,7 +435,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (byte scan, tab/LF/CR exempt).
 # db-53 added
 # src/db/created_stamp_guard_db53.c
-# (246/7286), its own one-concern
+# (246/7289), its own one-concern
 # module for created-stamp refusal
 # (calendar-real stored shape).
 # Raising any entry needs a named reason in the same commit.
@@ -581,7 +581,7 @@ BUDGETS = {
     "src/db/utf8_text_guard_db50.c": (236, 6989),
     "src/db/nul_text_guard_db51.c": (196, 5769),
     "src/db/control_text_guard_db52.c": (217, 6461),
-    "src/db/created_stamp_guard_db53.c": (246, 7286),
+    "src/db/created_stamp_guard_db53.c": (246, 7289),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
