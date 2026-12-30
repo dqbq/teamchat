@@ -107,7 +107,7 @@ static int entry_spec(const char *buf, size_t lo,
     return -1;
   if (thi - tlo == 1 && buf[tlo] == '*' &&
       !(shi - slo == 1 && buf[slo] == '*'))
-    return -1; /* */plain is not a media range */
+    return -1; /* star/plain is not a range */
   p = semi;
   while (p < hi) {
     size_t eq, plo, phi, vlo, vhi, i;

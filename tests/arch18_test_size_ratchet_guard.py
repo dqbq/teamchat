@@ -127,7 +127,7 @@ PINNED = {
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (284, 11928),
+    "tests/arch14_entry_size_ratchet_guard.py": (287, 12073),
     "tests/arch15_module_size_ratchet_guard.py": (305, 12327),
     "tests/arch16_header_size_ratchet_guard.py": (306, 12236),
     "tests/arch17_component_size_ratchet_guard.py": (331, 13422),

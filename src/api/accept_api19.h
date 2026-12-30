@@ -13,11 +13,11 @@
 
    Allowed shapes, deliberately narrow:
    - no Accept field at all (curl/agents/PAGE
-     fetch send absent or */*);
+     fetch send absent or any);
    - a media-range list (duplicate fields combine
      as one list, RFC 9110 5.3) whose most
      specific range matching the offered type --
-     exact, then type/*, then */* -- carries
+     exact, then type-star, then any --
      q>0. A more specific q=0 excludes even when
      a wildcard allows, and an exact q>0 allows
      even when text/* excludes.

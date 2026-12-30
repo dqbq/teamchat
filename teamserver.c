@@ -1459,7 +1459,7 @@ int main(int argc,char **argv){
        exclusion) was silently handed a type the
        client said it cannot use. Refuse 406
        before the handler, nothing lands; absent,
-       */*, text/* and the exact offered type
+       wildcard and the exact offered type
        answer as before. Unknown routes keep
        their 404/405. */
     else if(((route_ok(method,target,"/","GET")

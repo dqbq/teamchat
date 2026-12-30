@@ -48,7 +48,7 @@ int main(void) {
              "Accept: image/png, image/jpeg\r\n\r\n",
              plain));
   /* Specificity: exact q=0 beats wildcard allow;
-     exact allow beats type/* q=0. */
+     exact allow beats type-star q=0. */
   assert(bad("GET / HTTP/1.1\r\nAccept: "
              "text/plain;q=0, */*;q=0.5\r\n\r\n",
              plain));

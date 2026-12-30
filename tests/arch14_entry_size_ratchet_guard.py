@@ -145,11 +145,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 1003/49400 -> 1030/50639 for the extra_index_guard
 # include, extra_index_word and doctor extra_indexes
 # wiring, logic in src/db/extra_index_guard.c.
+# api-19 (rebased over security-19/ui-19/db-19)
+# raised teamserver.c to 1867/138697 for its
+# accept_api19 include + 406 arm, logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1030, 50639, 500),
-    "teamserver.c": (1867, 138700, 900),
+    "teamserver.c": (1867, 138697, 900),
 }
 
 # How far an entry may shrink below budget before the budget
