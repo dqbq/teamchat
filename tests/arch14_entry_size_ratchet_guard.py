@@ -392,6 +392,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
+    "teamchat.c": (1378, 65592, 500),
     "teamserver.c": (3063, 190738, 900),
     "teamserver.c": (3063, 190738, 900),
 }
