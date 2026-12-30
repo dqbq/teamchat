@@ -75,6 +75,18 @@ int main(void) {
                   "img-src 'self' data:; connect-src 'self'; "
                   "object-src 'none'; frame-ancestors 'none'; "
                   "base-uri 'none'; form-action 'self'\r\n") != NULL);
+  /* security-12: Permissions-Policy denies unused APIs. */
+  CHECK(strstr(h, "Permissions-Policy: accelerometer=(), "
+                  "autoplay=(), camera=(), "
+                  "display-capture=(), "
+                  "encrypted-media=(), fullscreen=(), "
+                  "geolocation=(), gyroscope=(), "
+                  "magnetometer=(), microphone=(), "
+                  "midi=(), payment=(), "
+                  "picture-in-picture=(), "
+                  "publickey-credentials-get=(), "
+                  "screen-wake-lock=(), usb=(), "
+                  "xr-spatial-tracking=()\r\n") != NULL);
 
   if (fails) { printf("security-module FAIL %d\n", fails); return 1; }
   printf("security-module-ok\n");

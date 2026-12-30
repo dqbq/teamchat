@@ -231,6 +231,10 @@ python3 tests/security10_origin_guard.py
 # CSP on page/API/404/403 replies, same-origin fetch/form,
 # no objects/framing/base-hijack, inline page still served
 python3 tests/security11_csp_header.py
+# Permissions-Policy header (security-12): exactly one
+# deny-all powerful-feature policy on page/API/404/403,
+# older guards intact, inline page still served
+python3 tests/security12_permissions_policy.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py

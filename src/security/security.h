@@ -58,7 +58,11 @@ int tc_security_rate_allow(tc_security_rate *r, long now,
    Content-Security-Policy (security-11) pins the inline-only
    PAGE to same-origin fetches/forms, no objects, no framing,
    no <base> hijack; script/style stay 'unsafe-inline' until
-   a nonce/hash slice replaces the inline page. */
+   a nonce/hash slice replaces the inline page.
+   Permissions-Policy (security-12) denies every
+   powerful-feature API the PAGE never uses, empty
+   allowlist, so embedded/injected content cannot
+   even prompt for camera/mic/location/payment. */
 const char *tc_security_headers(void);
 
 #endif

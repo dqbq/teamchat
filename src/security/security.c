@@ -91,5 +91,20 @@ const char *tc_security_headers(void) {
          "style-src 'unsafe-inline'; "
          "img-src 'self' data:; connect-src 'self'; "
          "object-src 'none'; frame-ancestors 'none'; "
-         "base-uri 'none'; form-action 'self'\r\n";
+         "base-uri 'none'; form-action 'self'\r\n"
+         /* security-12: Permissions-Policy denies every
+            powerful-feature API the PAGE never uses
+            (camera, microphone, geolocation, payment,
+            usb, fullscreen, ...), empty allowlist, so
+            injected or embedded content cannot even
+            prompt for them. Header only, not auth. */
+         "Permissions-Policy: accelerometer=(), "
+         "autoplay=(), camera=(), display-capture=(), "
+         "encrypted-media=(), fullscreen=(), "
+         "geolocation=(), gyroscope=(), magnetometer=(), "
+         "microphone=(), midi=(), payment=(), "
+         "picture-in-picture=(), "
+         "publickey-credentials-get=(), "
+         "screen-wake-lock=(), usb=(), "
+         "xr-spatial-tracking=()\r\n";
 }
