@@ -46,6 +46,7 @@
 #include "src/security/x_purpose_security27.h"
 #include "src/security/method_override_security28.h"
 #include "src/security/connection_security29.h"
+#include "src/security/proxy_connection_security30.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1850,6 +1851,27 @@ int main(int argc,char **argv){
             &&tc_security29_connection_bad(buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "connection refused\n");
+    /* Proxy-Connection refusal (security-30,
+       src/security/proxy_connection_security30):
+       security-29 judges Connection but leaves
+       its legacy proxy-addressed twin unjudged,
+       and a layer in front may honour it and
+       strip what this handler judges by, while
+       this server ignores it. No legal origin
+       client sends it, so any field --
+       keep-alive/close, empty, duplicate, a
+       sensitive strip list -- is refused 403
+       before the handler; absent posts, reads
+       untouched. Scanned by byte count (n);
+       body not scanned. Forged-claim refusal
+       only, not authentication -- exact-name
+       "you" impersonation remains token-
+       dependent, not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security30_proxy_connection_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "proxy-connection refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

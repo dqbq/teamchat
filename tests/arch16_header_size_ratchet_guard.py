@@ -185,6 +185,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/connection_security29.h
 # (75/2592) for the Connection token
 # refusal declaration + doc.
+# security-30 added
+# src/security/proxy_connection_security30.h
+# (65/2338) for the Proxy-Connection
+# refusal declaration + doc.
 # api-29 added
 # src/api/if_modified_since_api29.h
 # (86/2881) for the If-Modified-Since
@@ -268,6 +272,7 @@ BUDGETS = {
     "src/security/x_purpose_security27.h": (70, 2585),
     "src/security/method_override_security28.h": (69, 2352),
     "src/security/connection_security29.h": (75, 2592),
+    "src/security/proxy_connection_security30.h": (65, 2338),
     "src/security/owner_token.h": (57, 2743),
     "src/security/reply_integrity.h": (38, 1956),
     "src/security/request_line.h": (62, 2970),

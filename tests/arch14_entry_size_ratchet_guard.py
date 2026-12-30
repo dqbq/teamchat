@@ -318,12 +318,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # tcTitle/title wiring, logic in
 # src/ui/components/task-count-
 # title-ui30.js.
+# security-30 raised teamserver.c 2619/172026 ->
+# 2641/173043 for the
+# proxy_connection_security30 include +
+# 403 dispatch arm, logic in src/security
+# (rebased over ui-30).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1268, 60970, 500),
-    "teamserver.c": (2619, 172026, 900),
-    "teamserver.c": (2619, 172026, 900),
+    "teamserver.c": (2641, 173043, 900),
+    "teamserver.c": (2641, 173043, 900),
 }
 
 # How far an entry may shrink below budget before the budget

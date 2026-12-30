@@ -201,6 +201,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/connection_security29.c
 # (125/3699), its own one-concern module for
 # Connection hop-by-hop token POST refusal.
+# security-30 added
+# src/security/proxy_connection_security30.c
+# (86/2544), its own one-concern module for
+# Proxy-Connection POST refusal.
 # api-29 added
 # src/api/if_modified_since_api29.c
 # (243/7574) for the declared
@@ -283,6 +287,7 @@ BUDGETS = {
     "src/security/x_purpose_security27.c": (85, 2597),
     "src/security/method_override_security28.c": (87, 2598),
     "src/security/connection_security29.c": (125, 3699),
+    "src/security/proxy_connection_security30.c": (86, 2544),
     "src/security/owner_token.c": (47, 1769),
     "src/security/reply_integrity.c": (40, 1275),
     "src/security/request_line.c": (38, 1541),
