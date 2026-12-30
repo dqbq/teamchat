@@ -88,6 +88,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-18 added src/api/content_encoding_api18.h
 # (60/2510) for the content-coding declaration
 # + doc.
+# security-19 added
+# src/security/fetch_mode_security19.h (58/2440)
+# for the Fetch-Mode refusal declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -128,6 +131,7 @@ BUDGETS = {
     "src/security/escape.h": (32, 1428),
     "src/security/escape_js.h": (23, 1175),
     "src/security/expect_header.h": (66, 3089),
+    "src/security/fetch_mode_security19.h": (58, 2440),
     "src/security/fetch_site_security18.h": (57, 2463),
     "src/security/header_bytes.h": (45, 2194),
     "src/security/header_field_line.h": (47, 2337),

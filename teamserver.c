@@ -36,6 +36,7 @@
 #include "src/security/body_framing.h"
 #include "src/security/reserved_confusable_security17.h"
 #include "src/security/fetch_site_security18.h"
+#include "src/security/fetch_mode_security19.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1393,6 +1394,23 @@ int main(int argc,char **argv){
             &&tc_security18_fetch_site_bad(buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "cross-site fetch refused\n");
+    /* Fetch-Mode refusal (security-19, src/security/
+       fetch_mode_security19): Origin/Sec-Fetch-Site
+       can be stripped while the browser still attaches
+       the unforgeable Sec-Fetch-Mode; a form drive-by
+       is navigate, fire-and-forget fetch no-cors, an
+       upgrade websocket -- those plus duplicate/empty/
+       unknown are refused 403 before the handler. No
+       field (curl/agents) and cors/same-origin (the
+       PAGE fetch) post as before; reads untouched.
+       Scanned by byte count (n); body not scanned.
+       Cross-site-drive refusal only, not
+       authentication -- exact-name "you" impersonation
+       remains token-dependent, not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security19_fetch_mode_bad(buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "fetch mode refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

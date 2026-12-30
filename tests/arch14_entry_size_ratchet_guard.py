@@ -134,11 +134,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-18 (rebased over security-18) raised it to
 # 1797/135089 for its content_encoding_api18
 # include + 415 dispatch arm, logic in src/api.
+# security-19 raised teamserver.c 1797/135089 ->
+# 1815/136031 for the fetch_mode_security19
+# include + 403 dispatch arm, logic in src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1003, 49400, 500),
-    "teamserver.c": (1797, 135089, 900),
+    "teamserver.c": (1815, 136031, 900),
 }
 
 # How far an entry may shrink below budget before the budget
