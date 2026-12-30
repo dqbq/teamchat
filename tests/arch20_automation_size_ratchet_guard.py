@@ -285,7 +285,10 @@ BYTE_CAP = 3000
 # reserved_header_guard_db39 link +
 # test wiring (rebased over api-39):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1060, 58497)}
+# ui-39 NAMED RAISE -> 1061/58543 for order-
+# card-title test wiring (rebased over
+# db-39): split still owed.
+BUDGETS = {"run.sh": (1061, 58543)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

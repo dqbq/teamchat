@@ -203,6 +203,7 @@ node tests/page_cancel_reply_title_ui35.test.js
 node tests/page_new_messages_pill_title_ui36.test.js
 node tests/page_retry_load_title_ui37.test.js
 node tests/page_composer_count_title_ui38.test.js
+node tests/page_order_card_title_ui39.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

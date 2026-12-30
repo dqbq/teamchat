@@ -154,6 +154,10 @@ PATTERNS = (
 # composer-count-title-ui38.js
 # 41/1287, budgeted at its
 # landed size.
+# ui-39 added src/ui/components/
+# order-card-title-ui39.js
+# 37/1097, budgeted at its
+# landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -162,6 +166,7 @@ BUDGETS = {
     "src/ui/components/new-messages-pill-title-ui36.js": (40, 1298),
     "src/ui/components/retry-load-title-ui37.js": (38, 1150),
     "src/ui/components/composer-count-title-ui38.js": (41, 1287),
+    "src/ui/components/order-card-title-ui39.js": (37, 1097),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

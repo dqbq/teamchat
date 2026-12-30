@@ -468,12 +468,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # + doctor reserved_header line, logic
 # in src/db/reserved_header_guard_db39.c
 # (rebased over api-39).
+# ui-39 raised teamserver.c to
+# 3379/203672 for its order-
+# card-title ocTitle mirror +
+# card title wiring, logic
+# in src/ui/components/order-
+# card-title-ui39.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1450, 68617, 500),
-    "teamserver.c": (3367, 203251, 900),
-    "teamserver.c": (3367, 203251, 900),
+    "teamserver.c": (3379, 203672, 900),
+    "teamserver.c": (3379, 203672, 900),
 }
 
 # How far an entry may shrink below budget before the budget
