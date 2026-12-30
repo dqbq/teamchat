@@ -277,6 +277,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/proxy_authenticate_security35.c
 # (83/2446) for Proxy-Authenticate
 # refusal (rebased over peers).
+# security-36 added
+# src/security/via_security36.c
+# (83/2296) for Via refusal
+# (rebased over peers).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -381,6 +385,7 @@ BUDGETS = {
     "src/security/set_cookie_security33.c": (81, 2381),
     "src/security/www_authenticate_security34.c": (83, 2431),
     "src/security/proxy_authenticate_security35.c": (83, 2446),
+    "src/security/via_security36.c": (83, 2296),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

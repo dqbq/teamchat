@@ -52,6 +52,7 @@
 #include "src/security/set_cookie_security33.h"
 #include "src/security/www_authenticate_security34.h"
 #include "src/security/proxy_authenticate_security35.h"
+#include "src/security/via_security36.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2154,6 +2155,28 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "proxy-authenticate refused\n");
+    /* Via refusal (security-36,
+       src/security/via_security36): Via
+       is the proxy-chain field an
+       intermediary appends, never origin
+       request state; one here forges a
+       hop claim or probes proxy/origin
+       confusion. No legal client sends
+       it, so any field -- chain, empty,
+       duplicate, junk -- is refused 403
+       before the handler; absent posts,
+       reads untouched. Scanned by byte
+       count (n); body not scanned.
+       Forged-claim refusal only, not
+       authentication -- exact-name
+       "you" impersonation remains
+       token-dependent, not solved
+       here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security36_via_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "via refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

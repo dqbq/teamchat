@@ -418,12 +418,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 3166/195027 for its rlTitle
 # PAGE mirror + Retry title/aria
 # wiring, logic in src/ui.
+# security-36 (rebased over peers)
+# raised teamserver.c to
+# 3189/195906 for its
+# via_security36 include
+# + 403 dispatch arm, logic in
+# src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1396, 66282, 500),
-    "teamserver.c": (3166, 195027, 900),
-    "teamserver.c": (3166, 195027, 900),
+    "teamserver.c": (3189, 195906, 900),
+    "teamserver.c": (3189, 195906, 900),
 }
 
 # How far an entry may shrink below budget before the budget

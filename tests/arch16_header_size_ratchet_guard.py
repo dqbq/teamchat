@@ -252,6 +252,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/proxy_authenticate_security35.h
 # (75/2626) for the Proxy-Authenticate
 # declaration + doc (rebased over peers).
+# security-36 added
+# src/security/via_security36.h
+# (73/2303) for the Via
+# declaration + doc (rebased over peers).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -357,6 +361,7 @@ BUDGETS = {
     "src/security/set_cookie_security33.h": (70, 2356),
     "src/security/www_authenticate_security34.h": (72, 2473),
     "src/security/proxy_authenticate_security35.h": (75, 2626),
+    "src/security/via_security36.h": (73, 2303),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

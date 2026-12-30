@@ -238,7 +238,11 @@ BYTE_CAP = 3000
 # ui-37 NAMED RAISE -> 1010/55382
 # for retry-load-title test
 # wiring: split still owed.
-BUDGETS = {"run.sh": (1010, 55382)}
+# security-36 NAMED RAISE -> 1017/55744 for
+# via_security36 link + test wiring
+# (rebased over peers): split
+# still owed.
+BUDGETS = {"run.sh": (1017, 55744)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
