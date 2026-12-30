@@ -886,6 +886,10 @@ BYTE_CAP = 9000
 # comments (rebased over peers),
 # re-pinned below; its new test
 # sits under cap.
+# design-61 grew arch18/20 with its proof
+# border-triple morphology guard wiring
+# raise (rebased over peers), re-pinned
+# below; test under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -896,8 +900,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (831, 31314),
     "tests/arch16_header_size_ratchet_guard.py": (781, 29173),
     "tests/arch17_component_size_ratchet_guard.py": (502, 19604),
-    "tests/arch18_test_size_ratchet_guard.py": (1051, 39361),
-    "tests/arch20_automation_size_ratchet_guard.py": (895, 32917),
+    "tests/arch18_test_size_ratchet_guard.py": (1055, 39508),
+    "tests/arch20_automation_size_ratchet_guard.py": (899, 33059),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

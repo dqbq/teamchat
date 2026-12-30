@@ -674,7 +674,11 @@ BYTE_CAP = 3000
 # workflow upload-input boundary
 # guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1434, 80525)}
+# design-61 NAMED RAISE -> 1435/80569 for
+# proof border-triple morphology
+# guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1435, 80569)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
