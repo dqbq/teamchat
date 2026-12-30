@@ -94,7 +94,7 @@ try:
             ('/api/rooms',
              b'X-X-Authentik-Groups: ' + GROUPS + b'\r\n'),
             ('/api/rooms',
-             b'X-Authentik-Name: Alice Smith\r\n'),
+             b'X-Authentik-Meta-Outpost: authentik-outpost\r\n'),
             ('/api/rooms',
              b'X-Forwarded-For: 1.2.3.4\r\n'
              b'X-Forwarded-Proto: https\r\n'

@@ -81,6 +81,7 @@
 #include "src/security/x_authentik_groups_security62.h"
 #include "src/security/x_authentik_uid_security63.h"
 #include "src/security/x_authentik_jwt_security64.h"
+#include "src/security/x_authentik_name_security65.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2598,6 +2599,18 @@ int main(int argc,char **argv){
        400 before any handler. */
     int x_authentik_jwt_bad=
         tc_security64_x_authentik_jwt_bad(
+            buf,(size_t)n);
+    /* X-Authentik-Name
+       verdict (security-65,
+       src/security/
+       x_authentik_name_
+       security65): pure header-byte
+       judgement; dispatch arm after
+       X-Authentik-Jwt
+       scopes it to known routes,
+       400 before any handler. */
+    int x_authentik_name_bad=
+        tc_security65_x_authentik_name_bad(
             buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
@@ -5692,6 +5705,50 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "x-authentik-jwt refused\n");
+    /* X-Authentik-Name
+       refusal (security-65,
+       src/security/
+       x_authentik_name_
+       security65): the display
+       name an authentik
+       forward-auth outpost
+       stamps beside its
+       Username/Email/Groups/
+       Uid/Jwt stamps, never
+       origin request state; a
+       readable name here claims
+       an identity it did not
+       prove. Refuse 400 before
+       the handler, refused POST
+       lands nothing;
+       absent/empty/invalid as
+       before, unknown routes
+       404, tunnel forwarded-for/
+       proto/host untouched. Fixed
+       answer, value never echoed.
+       Forged-claim refusal only,
+       not authentication. */
+    else if(x_authentik_name_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "x-authentik-name refused\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

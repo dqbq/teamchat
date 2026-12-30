@@ -598,6 +598,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (174/4484) for the
 # X-Authentik-Jwt
 # declaration + doc.
+# security-65 added
+# src/security/x_authentik_name_security65.h
+# (183/4590) for the
+# X-Authentik-Name
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -787,6 +792,7 @@ BUDGETS = {
     "src/security/x_authentik_groups_security62.h": (158, 4337),
     "src/security/x_authentik_uid_security63.h": (170, 4327),
     "src/security/x_authentik_jwt_security64.h": (174, 4484),
+    "src/security/x_authentik_name_security65.h": (183, 4590),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
