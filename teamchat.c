@@ -55,6 +55,7 @@
 #include "src/db/autoincrement_guard.h"
 #include "src/db/strict_guard.h"
 #include "src/db/deferrable_guard.h"
+#include "src/db/collate_guard_db28.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -268,6 +269,12 @@ static const char *strict_word(int v){
 static const char *deferrable_word(int v){
   return v==TC_DB_DEFERRABLE_CLEAN?"clean"
        : v==TC_DB_DEFERRABLE_WRONG?"wrong":"missing";
+}
+/* db-28: doctor COLLATE verdict word, same absence
+   spelling as checks: CLEAN, never PRESENT. */
+static const char *collate_word(int v){
+  return v==TC_DB_COLLATE_CLEAN?"clean"
+       : v==TC_DB_COLLATE_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -523,7 +530,12 @@ int main(int argc,char **argv){
         no DEFERRABLE clause, so a hand-added one
         passes every facet above while orphan writes
         only fail at COMMIT; doctor must name it
-        instead. */
+        instead. db-28: the collate guard joins
+        them -- db.c declares no COLLATE clause, so
+        a hand-added COLLATE NOCASE passes every
+        facet above while text equality silently
+        becomes case-insensitive; doctor must name
+        it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -535,6 +547,7 @@ int main(int argc,char **argv){
     tc_db_autoincrement_guard ainc;
     tc_db_strict_guard strct;
     tc_db_deferrable_guard dfrb;
+    tc_db_collate_guard cllt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -562,7 +575,9 @@ int main(int argc,char **argv){
        ||tc_db_strict_guard_check(db,&strct)
            !=TC_DB_STRICT_GUARD_OK
        ||tc_db_deferrable_guard_check(db,&dfrb)
-           !=TC_DB_DEFERRABLE_GUARD_OK){
+           !=TC_DB_DEFERRABLE_GUARD_OK
+       ||tc_db_collate_guard_check(db,&cllt)
+           !=TC_DB_COLLATE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -590,6 +605,8 @@ int main(int argc,char **argv){
         tc_db_strict_guard_problems(&strct);
     long deferrable_problems=
         tc_db_deferrable_guard_problems(&dfrb);
+    long collate_problems=
+        tc_db_collate_guard_problems(&cllt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -604,7 +621,8 @@ int main(int argc,char **argv){
                 &&conflict_problems==0
                 &&autoincrement_problems==0
                 &&strict_problems==0
-                &&deferrable_problems==0;
+                &&deferrable_problems==0
+                &&collate_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -726,6 +744,15 @@ int main(int argc,char **argv){
            deferrable_word(dfrb.tasks),
            deferrable_word(dfrb.messages),
            deferrable_problems);
+    printf("doctor: collate agents=%s rooms=%s "
+           "members=%s tasks=%s messages=%s "
+           "collate_problems=%ld\n",
+           collate_word(cllt.agents),
+           collate_word(cllt.rooms),
+           collate_word(cllt.members),
+           collate_word(cllt.tasks),
+           collate_word(cllt.messages),
+           collate_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
