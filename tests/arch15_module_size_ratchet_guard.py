@@ -75,6 +75,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-17 added src/api/absolute_form_api17.c
 # (57/1739), its own one-concern module for the
 # absolute-form target judgement.
+# security-17 added
+# src/security/reserved_confusable_security17.c
+# (234/8617), its own one-concern module for lookalike
+# reserved/role-name refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -122,6 +126,7 @@ BUDGETS = {
     "src/security/owner_token.c": (47, 1769),
     "src/security/reply_integrity.c": (40, 1275),
     "src/security/request_line.c": (38, 1541),
+    "src/security/reserved_confusable_security17.c": (234, 8617),
     "src/security/route_guard.c": (34, 1159),
     "src/security/security.c": (117, 4864),
     "src/security/transfer_encoding.c": (45, 1586),

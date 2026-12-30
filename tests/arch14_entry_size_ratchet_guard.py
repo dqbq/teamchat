@@ -113,11 +113,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # teamserver.c to 1743/131857 for the
 # jump-latest-key wiring comment + End handler,
 # decision in src/ui/components/jump-latest-key-ui17.js.
+# security-17 (rebased over design-23/api-17/ui-17)
+# raised teamserver.c 1743/131857 -> 1754/132500 for the reserved_confusable_security17
+# include + 403 dispatch arm, logic in src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1743, 131857, 900),
+    "teamserver.c": (1754, 132500, 900),
 }
 
 # How far an entry may shrink below budget before the budget

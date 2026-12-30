@@ -34,6 +34,7 @@
 #include "src/security/expect_header.h"
 #include "src/security/origin_guard.h"
 #include "src/security/body_framing.h"
+#include "src/security/reserved_confusable_security17.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1669,6 +1670,16 @@ int main(int argc,char **argv){
                           &&tc_security_public_post_allowed(agent);
         if(!room[0]||!agent[0]||!text[0]){
           status=400; resp="empty room/agent/body\n";
+        }else if(tc_security17_reserved_confusable_bad(agent)){
+          /* security-17: lookalike reserved/role names
+             (you+ZWSP, fullwidth/homoglyph spellings,
+             brain-GAS, leader/admin/...) are distinct rows
+             rendering as a reserved identity, and you-
+             lookalikes bypassed the owner-token gate below
+             by not classifying reserved. Refuse before any
+             row is created; exact names keep their verdicts
+             from the guards below. Logic in src/security. */
+          status=403; resp="reserved agent name\n";
         }else if(!tc_security_public_post_allowed(agent)){
           /* brainGAS/owner stay unclaimable over HTTP by design;
              the bug was answering ok. Coordinator posts via CLI. */

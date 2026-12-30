@@ -76,6 +76,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # body-framing refusal declaration + doc.
 # api-17 added src/api/absolute_form_api17.h
 # (39/1809) for the absolute-form declaration + doc.
+# security-17 added
+# src/security/reserved_confusable_security17.h
+# (52/2439) for the confusable-name refusal
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -124,6 +128,7 @@ BUDGETS = {
     "src/security/owner_token.h": (57, 2743),
     "src/security/reply_integrity.h": (38, 1956),
     "src/security/request_line.h": (62, 2970),
+    "src/security/reserved_confusable_security17.h": (52, 2439),
     "src/security/route_guard.h": (39, 1912),
     "src/security/security.h": (71, 3267),
     "src/security/transfer_encoding.h": (37, 1800),
