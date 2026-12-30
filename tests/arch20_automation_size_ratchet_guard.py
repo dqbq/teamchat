@@ -718,7 +718,11 @@ BYTE_CAP = 3000
 # ordering_type_api58 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1487, 83612)}
+# db-58 NAMED RAISE -> 1491/83917 for
+# null_created_guard_db58 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1491, 83917)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased
