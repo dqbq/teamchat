@@ -710,7 +710,11 @@ BYTE_CAP = 3000
 # workflow runner-exact boundary
 # guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1481, 83258)}
+# design-63 NAMED RAISE -> 1482/83302 for
+# proof outline morphology guard
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1482, 83302)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased
