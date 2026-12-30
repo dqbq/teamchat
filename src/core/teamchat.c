@@ -744,15 +744,26 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
         "JOIN messages p ON p.id=m.reply_to "
         "WHERE COALESCE(m.reply_to,0) > 0 "
         "AND p.room_id IS NOT m.room_id", 0);
+    /* db-13: reply_to naming the row itself. The parent
+     * exists in the same room, so dangling/cross-room both
+     * miss it, but no write path can mint it -- the target
+     * must pre-exist the reply. id > 0 keeps the reply_to=0
+     * opener convention (and NULL, which never equals id)
+     * uncounted. */
+    r.self_replies = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages m "
+        "WHERE m.id > 0 AND m.reply_to = m.id", 0);
     if (r.messages_missing_room < 0 || r.messages_missing_agent < 0 ||
         r.dangling_replies < 0 || r.tasks_missing_room < 0 ||
         r.tasks_missing_agent < 0 || r.members_missing_room < 0 ||
-        r.members_missing_agent < 0 || r.cross_room_replies < 0)
+        r.members_missing_agent < 0 || r.cross_room_replies < 0 ||
+        r.self_replies < 0)
         return TC_ERR_STORAGE;
     r.total = r.messages_missing_room + r.messages_missing_agent +
               r.dangling_replies + r.tasks_missing_room +
               r.tasks_missing_agent + r.members_missing_room +
-              r.members_missing_agent + r.cross_room_replies;
+              r.members_missing_agent + r.cross_room_replies +
+              r.self_replies;
     *out = r;
     return TC_OK;
 }

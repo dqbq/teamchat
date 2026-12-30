@@ -43,12 +43,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # the doctor orphans line, logic in src/core; ui-13 raised
 # teamserver.c to 1551/117678 for the tasks-settle comment,
 # tasksSeq counter and loadTasks capture/discard wiring,
-# decision reused from src/ui/components/load-settle.js).
-# Floors sit well
-# below today's counts so ordinary extraction passes, but a
-# collapsed read cannot.
+# decision reused from src/ui/components/load-settle.js;
+# db-13 raised teamchat.c to 979/48176 for the self_replies
+# field on the same doctor line, logic in src/core). Floors
+# sit well below today's counts so ordinary extraction
+# passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (978, 48129, 500),
+    "teamchat.c": (979, 48176, 500),
     "teamserver.c": (1551, 117678, 900),
 }
 

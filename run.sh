@@ -290,6 +290,10 @@ python3 tests/db11_doctor_default_cli.py
 # into another room flips doctor unhealthy, dangling stays 0,
 # repairs nothing, repeat agrees
 python3 tests/db12_doctor_cross_room_cli.py
+# Doctor self-reply count (db-13): hand-edited reply_to=id
+# flips doctor unhealthy, dangling/cross-room stay 0,
+# repairs nothing, repeat agrees
+python3 tests/db13_doctor_self_reply_cli.py
 # Backup CLI (db-02): consistent snapshot, verified, refuse-overwrite
 python3 tests/db02_backup_cli.py
 # Totals CLI (db-03): whole-database census via tc_count_totals

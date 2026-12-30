@@ -558,33 +558,35 @@ int main(void) {
     if (tc_db_integrity_check(h, 0) != TC_ERR_INVALID) return 296;
     /* Orphan audit (arch-05): every row here was written through
      * the facade (which refuses non-members and neutralises
-     * dangling replies), so all eight counts and the total must
+     * dangling replies), so all nine counts and the total must
      * be zero -- including dangling_replies, since msg2/msg5
      * reply to the existing opener msg. A second call agrees:
      * the audit is read-only. Orphaned rows cannot be created
      * through the public API, so the nonzero path is for legacy
      * or hand-edited databases; what this pins is the healthy
      * verdict and the invalid-argument contract. */
-    tc_db_orphans orph = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+    tc_db_orphans orph = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
     if (tc_db_orphan_check(h, &orph) != TC_OK) return 297;
     if (orph.messages_missing_room != 0) return 298;
     if (orph.messages_missing_agent != 0) return 299;
-    if (orph.dangling_replies != 0 || orph.cross_room_replies != 0) return 300;
+    if (orph.dangling_replies != 0 || orph.cross_room_replies != 0 ||
+        orph.self_replies != 0) return 300;
     if (orph.tasks_missing_room != 0) return 301;
     if (orph.tasks_missing_agent != 0) return 302;
     if (orph.members_missing_room != 0) return 303;
     if (orph.members_missing_agent != 0) return 304;
     if (orph.total != 0) return 305;
-    tc_db_orphans orph2 = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+    tc_db_orphans orph2 = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
     if (tc_db_orphan_check(h, &orph2) != TC_OK) return 306;
     if (orph2.total != orph.total) return 307;
     if (orph2.dangling_replies != orph.dangling_replies) return 308;
     /* Invalid arguments leave *out untouched (sentinel kept),
      * matching tc_db_integrity_check. */
-    tc_db_orphans osent = {1, 2, 3, 4, 5, 6, 7, 8, 36};
+    tc_db_orphans osent = {1, 2, 3, 4, 5, 6, 7, 8, 9, 45};
     if (tc_db_orphan_check(0, &osent) != TC_ERR_INVALID) return 309;
     if (osent.messages_missing_room != 1 || osent.dangling_replies != 3) return 310;
-    if (osent.members_missing_agent != 7 || osent.cross_room_replies != 8 || osent.total != 36) return 311;
+    if (osent.members_missing_agent != 7 || osent.cross_room_replies != 8 ||
+        osent.self_replies != 9 || osent.total != 45) return 311;
     if (tc_db_orphan_check(h, 0) != TC_ERR_INVALID) return 312;
     /* Replies to a message (arch-09): msg was answered directly
      * by msg2 and msg5. A nested reply to msg2 must not appear
