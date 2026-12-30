@@ -47,6 +47,7 @@
 #include "src/db/default_guard.h"
 #include "src/db/trigger_guard.h"
 #include "src/db/extra_index_guard.h"
+#include "src/db/view_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -440,12 +441,17 @@ int main(int argc,char **argv){
         db.c creates, but a hand-added UNIQUE index on
         messages(body) or an extra UNIQUE constraint's
         autoindex passes every facet above while duplicate
-        writes fail; doctor must name the table instead. */
+        writes fail; doctor must name the table instead.
+        db-20: the view guard joins them -- db.c creates
+        no views, so a hand-added persistent view over the
+        canonical tables (optionally carrying an INSTEAD OF
+        trigger the trigger guard never sees) passes every
+        facet above; doctor must count it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
     tc_db_default_guard dflt; tc_db_trigger_guard trg;
-    tc_db_extra_index_guard xidx;
+    tc_db_extra_index_guard xidx; tc_db_view_guard vw;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -457,7 +463,9 @@ int main(int argc,char **argv){
        ||tc_db_trigger_guard_check(db,&trg)
            !=TC_DB_TRIGGER_GUARD_OK
        ||tc_db_extra_index_guard_check(db,&xidx)
-           !=TC_DB_EXTRA_INDEX_GUARD_OK){
+           !=TC_DB_EXTRA_INDEX_GUARD_OK
+       ||tc_db_view_guard_check(db,&vw)
+           !=TC_DB_VIEW_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -471,13 +479,15 @@ int main(int argc,char **argv){
     long trigger_problems=tc_db_trigger_guard_problems(&trg);
     long extra_index_problems=
         tc_db_extra_index_guard_problems(&xidx);
+    long view_problems=tc_db_view_guard_problems(&vw);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
                 &&unique_problems==0&&fk_problems==0
                 &&table_problems==0&&default_problems==0
                 &&trigger_problems==0
-                &&extra_index_problems==0;
+                &&extra_index_problems==0
+                &&view_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -543,6 +553,8 @@ int main(int argc,char **argv){
            extra_index_word(xidx.tasks),
            extra_index_word(xidx.messages),
            extra_index_problems);
+    printf("doctor: views count=%ld view_problems=%ld\n",
+           vw.views,view_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

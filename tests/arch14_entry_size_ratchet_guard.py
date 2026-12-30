@@ -148,10 +148,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-19 (rebased over security-19/ui-19/db-19)
 # raised teamserver.c to 1867/138697 for its
 # accept_api19 include + 406 arm, logic in src/api.
+# db-20 raised teamchat.c 1030/50639 -> 1042/51234
+# for the view_guard include and doctor views wiring,
+# logic in src/db/view_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1030, 50639, 500),
+    "teamchat.c": (1042, 51234, 500),
     "teamserver.c": (1867, 138697, 900),
 }
 

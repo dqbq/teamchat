@@ -95,6 +95,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # the extra-index declaration + doc.
 # api-19 added src/api/accept_api19.h (59/2329)
 # for the Accept declaration + doc.
+# db-20 added src/db/view_guard.h (50/2272) for the
+# view-guard declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -130,6 +132,7 @@ BUDGETS = {
     "src/db/trigger_guard.h": (57, 2457),
     "src/db/txn.h": (45, 1928),
     "src/db/unique_guard.h": (54, 2535),
+    "src/db/view_guard.h": (50, 2272),
     "src/loss/loss.h": (21, 1083),
     "src/security/body_framing.h": (49, 2274),
     "src/security/consttime.h": (27, 1354),

@@ -97,6 +97,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-19 added src/api/accept_api19.c
 # (208/6374) for the declared-Accept judgement
 # and grew status_reason.c to 17/520 for 406.
+# db-20 added src/db/view_guard.c (40/1343), its own
+# one-concern module for unexpected-view refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -132,6 +134,7 @@ BUDGETS = {
     "src/db/trigger_guard.c": (113, 4203),
     "src/db/txn.c": (101, 3054),
     "src/db/unique_guard.c": (198, 7488),
+    "src/db/view_guard.c": (40, 1343),
     "src/loss/loss.c": (19, 687),
     "src/security/body_framing.c": (33, 1182),
     "src/security/consttime.c": (31, 1083),
