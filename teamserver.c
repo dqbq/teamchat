@@ -38,6 +38,7 @@
 #include "src/api/message_time.h"
 #include "src/api/room_param.h"
 #include "src/api/room_name.h"
+#include "src/api/status_reason.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
@@ -784,8 +785,12 @@ static int write_all(int c,const char *buf,size_t len){
       continue; }
     return -1; }
   return 0; }
-static void send_resp_status(int c,int status,const char *reason,
+/* api-08: reason phrase derives from status via
+   src/api/status_reason, never spelled at a call site, so a
+   status and its phrase cannot drift apart. */
+static void send_resp_status(int c,int status,
                              const char *type,const char *body){
+  const char *reason=tc_api_status_reason(status);
   size_t blen=strlen(body);
   int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",status,reason,type,blen,tc_security_headers());
   if(hn<0) return;
@@ -794,7 +799,7 @@ static void send_resp_status(int c,int status,const char *reason,
   if(write_all(c,h,(size_t)hn)==0) write_all(c,body,blen);
   free(h); }
 static void send_resp(int c,const char *type,const char *body){
-  send_resp_status(c,200,"OK",type,body); }
+  send_resp_status(c,200,type,body); }
 /* Read one whole request (security-01, post-not-landing bug):
    the old single read() answered "ok" to whatever first packet
    arrived. curl sends Expect: 100-continue for bodies over ~1KB
@@ -951,7 +956,7 @@ int main(int argc,char **argv){
        route_guard's 404/405, headers and body keep their
        own guards. */
     if(tc_security_request_line_bad(buf,(size_t)n))
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "invalid request line\n");
     /* Header control-byte refusal (security-02, src/security/
        header_bytes): a NUL/VT/FF/DEL/bare-CR in a header line
@@ -961,7 +966,7 @@ int main(int argc,char **argv){
        search, so an embedded NUL cannot hide the terminator;
        request line and body are not scanned. */
     else if(tc_security_header_bytes_bad(buf,(size_t)n))
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "invalid header bytes\n");
     /* Obs-fold refusal (security-03, src/security/header_fold):
        a header line starting with SP/HTAB is a continuation
@@ -971,7 +976,7 @@ int main(int argc,char **argv){
        SP/HTAB inside a value, the request line and the body
        are not scanned. */
     else if(tc_security_header_fold_present(buf,(size_t)n))
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "folded header line not supported\n");
     /* Padded field-name refusal (security-04, src/security/
        header_name_pad): SP/HTAB between a header name and its
@@ -981,7 +986,7 @@ int main(int argc,char **argv){
        byte count (n); pad after the colon, the request line
        and the body are not scanned. */
     else if(tc_security_header_name_pad_present(buf,(size_t)n))
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "padded header name not supported\n");
     /* Invalid field-line refusal (security-05, src/security/
        header_field_line): a non-empty header line with no
@@ -991,7 +996,7 @@ int main(int argc,char **argv){
        by byte count (n); the request line and body are not
        scanned. */
     else if(tc_security_header_field_line_bad(buf,(size_t)n))
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "invalid header field line\n");
     /* Non-token field-name refusal (security-06, src/security/
        header_name_token): a field name carrying non-tchar
@@ -1001,15 +1006,15 @@ int main(int argc,char **argv){
        count (n); value bytes, the request line and body are
        not scanned. */
     else if(tc_security_header_name_token_bad(buf,(size_t)n))
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "invalid header field name\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
     else if(content_length==-2)
       /* Ambiguous/malformed declared length: refuse before any
          handler reads a body whose extent is a guess. */
-      send_resp_status(c,400,"Bad Request","text/plain",
+      send_resp_status(c,400,"text/plain",
                        "invalid content-length\n");
     else if(route_ok(method,target,"/","GET")
        ||route_ok(method,target,"/index","GET")
@@ -1033,7 +1038,7 @@ int main(int argc,char **argv){
       int room_present=tc_api_room_param(target,room,sizeof room);
       if(room_present>0) tc_api_canonicalize_text(room);
       if(room_present<0){
-        send_resp_status(c,400,"Bad Request",
+        send_resp_status(c,400,
                          "text/plain; charset=utf-8",
                          "invalid room param\n");
         close(c); if(pid==0) _exit(0); continue;
@@ -1056,7 +1061,7 @@ int main(int argc,char **argv){
       if(since_present<0||timeout_present<0
          ||!tc_api_parse_wait_params(since_present>0?sincebuf:NULL,
                                     timeout_present>0?timeoutbuf:NULL,&wp)){
-        send_resp_status(c,400,"Bad Request",
+        send_resp_status(c,400,
                          "text/plain; charset=utf-8",
                          "invalid wait params\n");
         close(c); if(pid==0) _exit(0); continue;
@@ -1086,7 +1091,7 @@ int main(int argc,char **argv){
       int room_present=tc_api_room_param(target,room,sizeof room);
       if(room_present>0) tc_api_canonicalize_text(room);
       if(room_present<0){
-        send_resp_status(c,400,"Bad Request",
+        send_resp_status(c,400,
                          "text/plain; charset=utf-8",
                          "invalid room param\n");
         close(c); if(pid==0) _exit(0); continue;
@@ -1109,7 +1114,7 @@ int main(int argc,char **argv){
           since_present>0?sincebuf:NULL,
           limit_present>0?limitbuf:NULL,&page);
       if(!page_ok||since_present<0||limit_present<0){
-        send_resp_status(c,400,"Bad Request",
+        send_resp_status(c,400,
                          "text/plain; charset=utf-8",
                          "invalid pagination\n");
       }else{
@@ -1154,7 +1159,7 @@ int main(int argc,char **argv){
       int room_present=tc_api_room_param(target,room,sizeof room);
       if(room_present>0) tc_api_canonicalize_text(room);
       if(room_present<0){
-        send_resp_status(c,400,"Bad Request",
+        send_resp_status(c,400,
                          "text/plain; charset=utf-8",
                          "invalid room param\n");
         close(c); if(pid==0) _exit(0); continue;
@@ -1168,7 +1173,7 @@ int main(int argc,char **argv){
           since_present>0?sincebuf:NULL,
           limit_present>0?limitbuf:NULL,&page);
       if(!page_ok||since_present<0||limit_present<0){
-        send_resp_status(c,400,"Bad Request",
+        send_resp_status(c,400,
                          "text/plain; charset=utf-8",
                          "invalid pagination\n");
       }else{
@@ -1218,7 +1223,7 @@ int main(int argc,char **argv){
       int room_present=tc_api_room_param(target,room,sizeof room);
       if(room_present>0) tc_api_canonicalize_text(room);
       if(room_present<0){
-        send_resp_status(c,400,"Bad Request",
+        send_resp_status(c,400,
                          "text/plain; charset=utf-8",
                          "invalid room param\n");
         close(c); if(pid==0) _exit(0); continue;
@@ -1315,17 +1320,12 @@ int main(int argc,char **argv){
         }
         }
       }
-      send_resp_status(c,status,
-                       status==200?"OK":status==400?"Bad Request":
-                       status==403?"Forbidden":
-                       status==413?"Payload Too Large":
-                       "Internal Server Error",
-                       "text/plain",resp);
+      send_resp_status(c,status,"text/plain",resp);
     }
     else if(route_wrong_method(method,target))
-      send_resp_status(c,405,"Method Not Allowed","text/plain",
+      send_resp_status(c,405,"text/plain",
                        "method not allowed");
-    else send_resp_status(c,404,"Not Found","text/plain","not found");
+    else send_resp_status(c,404,"text/plain","not found");
     close(c);
     if(pid==0) _exit(0);
   }

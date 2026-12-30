@@ -1,0 +1,14 @@
+#include "status_reason.h"
+
+const char *tc_api_status_reason(int status){
+  switch(status){
+    case 200: return "OK";
+    case 400: return "Bad Request";
+    case 403: return "Forbidden";
+    case 404: return "Not Found";
+    case 405: return "Method Not Allowed";
+    case 413: return "Payload Too Large";
+    case 500: return "Internal Server Error";
+    default: return "Unknown";
+  }
+}
