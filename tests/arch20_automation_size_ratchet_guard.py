@@ -107,7 +107,10 @@ BYTE_CAP = 3000
 # upgrade_insecure_requests_security23 link +
 # test wiring (rebased over design-29/ui-23/
 # api-23): split still owed to leader.
-BUDGETS = {"run.sh": (752, 39699)}
+# arch-25 NAMED RAISE 752/39699 -> 754/39826 for
+# trust-boundary guard wiring (rebased over
+# design-29/ui-23/api-23/security-23): split owed.
+BUDGETS = {"run.sh": (754, 39826)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
