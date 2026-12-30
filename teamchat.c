@@ -450,11 +450,12 @@ int main(int argc,char **argv){
     printf("doctor: orphans messages_missing_room=%ld "
            "messages_missing_agent=%ld dangling_replies=%ld "
            "tasks_missing_room=%ld tasks_missing_agent=%ld "
-           "members_missing_room=%ld members_missing_agent=%ld\n",
+           "members_missing_room=%ld members_missing_agent=%ld "
+           "cross_room_replies=%ld\n",
            orph.messages_missing_room,orph.messages_missing_agent,
            orph.dangling_replies,orph.tasks_missing_room,
            orph.tasks_missing_agent,orph.members_missing_room,
-           orph.members_missing_agent);
+           orph.members_missing_agent,orph.cross_room_replies);
     printf("doctor: indexes messages_room=%s tasks_room=%s "
            "members_agent=%s index_problems=%ld\n",
            index_word(idx.messages_room),index_word(idx.tasks_room),

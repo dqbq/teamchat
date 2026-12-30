@@ -38,11 +38,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # over ui-12 ca4d0b0: teamchat.c 977 lines / 48068 bytes,
 # teamserver.c 1525 lines / 116389 bytes; api-12 raised
 # teamserver.c to 1536/116956 for its post_content_type
-# include + 415 dispatch arm, logic in src/api). Floors sit well
+# include + 415 dispatch arm, logic in src/api; db-12 raised
+# teamchat.c to 978/48129 for the cross_room_replies field on
+# the doctor orphans line, logic in src/core). Floors sit well
 # below today's counts so ordinary extraction passes, but a
 # collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (977, 48068, 500),
+    "teamchat.c": (978, 48129, 500),
     "teamserver.c": (1536, 116956, 900),
 }
 

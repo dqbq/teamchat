@@ -732,15 +732,27 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
     r.members_missing_agent = count_rows(h->db,
         "SELECT COUNT(*) FROM members m "
         "LEFT JOIN agents a ON a.id=m.agent_id WHERE a.id IS NULL", 0);
+    /* db-12: parent exists but in another room. The dangling
+     * count above cannot see it (the join hits), yet the stored
+     * link crosses the isolation boundary reply_integrity
+     * enforces on every write, so only legacy/hand-edited rows
+     * count here. NULL parent room differs from any child room
+     * under IS NOT, so a parent orphaned from its room still
+     * counts rather than comparing equal by NULL. */
+    r.cross_room_replies = count_rows(h->db,
+        "SELECT COUNT(*) FROM messages m "
+        "JOIN messages p ON p.id=m.reply_to "
+        "WHERE COALESCE(m.reply_to,0) > 0 "
+        "AND p.room_id IS NOT m.room_id", 0);
     if (r.messages_missing_room < 0 || r.messages_missing_agent < 0 ||
         r.dangling_replies < 0 || r.tasks_missing_room < 0 ||
         r.tasks_missing_agent < 0 || r.members_missing_room < 0 ||
-        r.members_missing_agent < 0)
+        r.members_missing_agent < 0 || r.cross_room_replies < 0)
         return TC_ERR_STORAGE;
     r.total = r.messages_missing_room + r.messages_missing_agent +
               r.dangling_replies + r.tasks_missing_room +
               r.tasks_missing_agent + r.members_missing_room +
-              r.members_missing_agent;
+              r.members_missing_agent + r.cross_room_replies;
     *out = r;
     return TC_OK;
 }

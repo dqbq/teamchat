@@ -389,9 +389,13 @@ tc_error tc_db_integrity_check(tc_handle *h, tc_db_integrity *out);
  * it, but no listing can ever show such a row. dangling_replies
  * counts messages whose reply_to names a message that does not
  * exist (reply_to == 0 is a normal opener, never counted);
- * tc_message_post already neutralises dangling/cross-room
- * replies to 0, so a nonzero count means legacy or hand-edited
- * rows. total is the sum of every field above it. */
+ * cross_room_replies (db-12) counts messages whose reply_to
+ * names an existing message in a different room -- the parent
+ * exists, so it is not dangling, but the link crosses the room
+ * isolation boundary the write path enforces. tc_message_post
+ * already neutralises dangling/cross-room replies to 0, so a
+ * nonzero count in either means legacy or hand-edited rows.
+ * total is the sum of every field above it. */
 typedef struct tc_db_orphans {
     long messages_missing_room;
     long messages_missing_agent;
@@ -400,7 +404,8 @@ typedef struct tc_db_orphans {
     long tasks_missing_agent;
     long members_missing_room;
     long members_missing_agent;
-    long total; /* sum of the seven counts above */
+    long cross_room_replies;
+    long total; /* sum of the eight counts above */
 } tc_db_orphans;
 
 /* Fill *out with the audit above. Same contract as
