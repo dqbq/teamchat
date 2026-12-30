@@ -27,7 +27,7 @@ int main(void) {
   assert(bad("GET / HTTP/1.1\r\nPosition: before a?b\r\n\r\n") == 0);
   assert(bad("GET / HTTP/1.1\r\nPosition2: first\r\n\r\n") == 0);
   assert(bad("GET / HTTP/1.1\r\nX-Position: first\r\n\r\n") == 0);
-  assert(bad("GET / HTTP/1.1\r\nOrdering-Type: DAV:custom\r\n\r\n") == 0);
+  assert(bad("GET / HTTP/1.1\r\nOrdering-Types: DAV:custom\r\n\r\n") == 0);
   assert(bad("GET / HTTP/1.1\r\nPosition: first\r\n\r\n") == 1);
   assert(bad("GET /api/rooms HTTP/1.1\r\nposition:\t LAST \r\n\r\n") == 1);
   assert(bad("GET / HTTP/1.1\r\nPosition: after requirements.html\r\n\r\n") == 1);

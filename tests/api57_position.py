@@ -84,7 +84,7 @@ try:
             ('/api/rooms', b'Position2: first\r\n'),
             ('/api/rooms', b'X-Position: first\r\n'),
             ('/api/rooms',
-             b'Ordering-Type: DAV:custom\r\n')):
+             b'Ordering-Types: DAV:custom\r\n')):
         status, _ = raw('GET', path, extra=extra)
         assert status == 200, (path, extra, status)
 
