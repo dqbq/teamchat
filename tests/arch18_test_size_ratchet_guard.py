@@ -922,6 +922,11 @@ BYTE_CAP = 9000
 # (rebased over peers), re-pinned
 # below; its new tests sit under
 # cap.
+# arch-58 grew arch18/20 with its
+# permissions-exact budget pins +
+# provenance comments (rebased
+# over peers), re-pinned below;
+# its new guard sits under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -932,9 +937,9 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (852, 32042),
     "tests/arch16_header_size_ratchet_guard.py": (803, 29890),
     "tests/arch17_component_size_ratchet_guard.py": (507, 19780),
-    "tests/arch18_test_size_ratchet_guard.py": (1088, 40583),
-    "tests/arch18_test_size_ratchet_guard.py": (1088, 40583),
-    "tests/arch20_automation_size_ratchet_guard.py": (927, 33916),
+    "tests/arch18_test_size_ratchet_guard.py": (1093, 40746),
+    "tests/arch18_test_size_ratchet_guard.py": (1093, 40746),
+    "tests/arch20_automation_size_ratchet_guard.py": (931, 34061),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
