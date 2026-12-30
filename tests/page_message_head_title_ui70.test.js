@@ -61,8 +61,8 @@ assert(page.includes(
   "?'Message header: #'+id+' from '+a.trim():'')):''}"),
   'PAGE mhTitle must mirror the module');
 assert(page.includes(
-  '\'<header class="tc-msg__head" title="\'+esc(mhTitle(m.a,m.id))+\'">' +
-  '<span class="a tc-msg__agent" title="\''),
+  '<header class="tc-msg__head" title="' +
+  `'+esc(mhTitle(m.a,m.id))+'"><span class="a tc-msg__agent" title="'`),
   'header must carry mhTitle title beside its pieces');
 assert(!page.includes('.tc-message-head-title'),
   'new visible message-head-title styling added');
