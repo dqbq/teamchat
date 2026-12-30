@@ -1051,6 +1051,9 @@ python3 tests/arch65_github_inventory_exact_boundary_guard.py
 # Root inventory-exact boundary guard (arch-66): exact repo root only
 python3 tests/arch66_root_inventory_exact_boundary_guard.py
 
+# Deploy inventory-exact boundary guard (arch-67): exact deploy tree only
+python3 tests/arch67_deploy_inventory_exact_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
