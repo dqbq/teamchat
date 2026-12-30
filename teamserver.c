@@ -515,6 +515,16 @@ static const char *PAGE =
 "#log::-webkit-scrollbar-thumb,.tc-room-list::-webkit-scrollbar-thumb{background:var(--tc-border);border:2px solid var(--tc-surface);border-radius:var(--tc-radius-pill)}"
 "#log::-webkit-scrollbar-thumb:hover,.tc-room-list::-webkit-scrollbar-thumb:hover{background:var(--tc-text-muted)}"
 "@media(forced-colors:active){#log,.tc-room-list{scrollbar-color:currentColor Canvas}#log::-webkit-scrollbar-track,.tc-room-list::-webkit-scrollbar-track{background:Canvas}#log::-webkit-scrollbar-thumb,.tc-room-list::-webkit-scrollbar-thumb{background:currentColor;border-color:Canvas}}"
+/* ui-03: selection.css wired into PAGE. Copying a verdict
+   or commit hash out of the log is core work, but selection
+   and the input caret were default OS colours on the dark
+   token palette. Selected text is page-background on
+   accent, inputs get an accent caret, forced-colors hands
+   both to Highlight/HighlightText. No markup, behaviour
+   or polling change, no animation to disable. */
+"::selection{background:var(--tc-accent);color:var(--tc-bg)}"
+"input{caret-color:var(--tc-accent)}"
+"@media(forced-colors:active){::selection{background:Highlight;color:HighlightText}input{caret-color:Highlight}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

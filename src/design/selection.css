@@ -1,0 +1,32 @@
+/* teamchat text-selection layer - ui-03.
+   Consumes design tokens only; no raw hex, no component
+   colours. Copying a verdict, commit hash or order out of
+   the log is core work here, yet selection and the text
+   caret were still default OS colours clashing with the
+   dark token palette. One reusable contract: selected
+   text reads page-background on accent (dark on light
+   blue, high contrast both ways), inputs get an accent
+   caret so the insertion point is findable, and
+   forced-colors hands both back to Highlight /
+   HighlightText. No animation, so reduced-motion needs
+   no override. PAGE wiring is in teamserver.c on the
+   global ::selection and input selectors; no markup,
+   behaviour or polling change. */
+
+::selection {
+  background: var(--tc-accent);
+  color: var(--tc-bg);
+}
+input {
+  caret-color: var(--tc-accent);
+}
+
+@media (forced-colors: active) {
+  ::selection {
+    background: Highlight;
+    color: HighlightText;
+  }
+  input {
+    caret-color: Highlight;
+  }
+}
