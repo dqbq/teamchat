@@ -318,6 +318,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_rewrite_url_security39.c
 # (85/2363) for X-Rewrite-URL
 # refusal.
+# db-40 added
+# src/db/payload_fraction_guard_db40.c
+# (45/1404), its own one-concern module
+# for unexpected-payload-fraction
+# refusal (header offsets 21..23).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -386,6 +391,7 @@ BUDGETS = {
     "src/db/default_cache_size_guard_db37.c": (36, 1158),
     "src/db/schema_format_guard_db38.c": (35, 1180),
     "src/db/reserved_header_guard_db39.c": (37, 1214),
+    "src/db/payload_fraction_guard_db40.c": (45, 1404),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

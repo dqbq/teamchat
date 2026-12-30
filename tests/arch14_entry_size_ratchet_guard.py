@@ -484,10 +484,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # x_rewrite_url_security39 include
 # + 403 dispatch arm, logic in
 # src/security.
+# db-40 raised teamchat.c to
+# 1469/69450 for its
+# payload_fraction_guard_db40 include
+# + doctor payload_fraction line, logic
+# in src/db/payload_fraction_guard_db40.c
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1450, 68617, 500),
+    "teamchat.c": (1469, 69450, 500),
     "teamserver.c": (3433, 205731, 900),
     "teamserver.c": (3433, 205731, 900),
 }
