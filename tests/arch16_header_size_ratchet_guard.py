@@ -429,6 +429,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/bidi_text_guard_db62.h
 # (121/3692) for the bidi-text
 # declaration + doc.
+# db-63 added
+# src/db/tag_text_guard_db63.h
+# (124/3648) for the tag-text
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -678,6 +682,7 @@ BUDGETS = {
     "src/db/null_reference_guard_db60.h": (110, 3197),
     "src/db/c1_text_guard_db61.h": (119, 3562),
     "src/db/bidi_text_guard_db62.h": (121, 3692),
+    "src/db/tag_text_guard_db63.h": (124, 3648),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
