@@ -63,12 +63,12 @@ assert(page.includes(
   `'<span class="tc-task-row__status" title="'+esc(tsTitle(p.s))+'">'+esc(p.s)+'</span>'`),
   'visible status span must render the same status');
 assert(page.includes(
-  `+'<span class="tc-task-row__task">'+esc(p.x)+'</span></div>`),
+  `+'<span class="tc-task-row__task" title="'+esc(ttxTitle(p.x))+'">'+esc(p.x)+'</span></div>`),
   'visible task span must render the same task');
-// agentless fallback keeps no title, task only
+// agentless fallback keeps task span title (ui-54), task only
 assert(page.includes(
   `:'<div class="tc-task-row">` +
-  `<span class="tc-task-row__task">'+esc(p.x)+'</span></div>'`),
+  `<span class="tc-task-row__task" title="'+esc(ttxTitle(p.x))+'">'+esc(p.x)+'</span></div>'`),
   'agentless task line lost __task fallback');
 // visible look untouched: no new CSS rule, no live region
 assert(!page.includes('.tc-task-row__title'),
