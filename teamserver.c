@@ -112,6 +112,7 @@
 #include "src/api/content_md5_api46.h"
 #include "src/api/want_digest_api47.h"
 #include "src/api/a_im_api48.h"
+#include "src/api/delta_base_api49.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1976,6 +1977,15 @@ int main(int argc,char **argv){
     int a_im_bad=
         tc_api_a_im_bad_api48(
             buf,(size_t)n);
+    /* Delta-Base verdict (api-49,
+       src/api/delta_base_api49):
+       pure header-byte judgement;
+       dispatch arm after A-IM
+       scopes it to known routes,
+       400 before handler. */
+    int delta_base_bad=
+        tc_api_delta_base_bad_api49(
+            buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
        x_forwarded_email_security44):
@@ -3735,6 +3745,39 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported a-im\n");
+    /* Declared Delta-Base refusal
+       (api-49, src/api/
+       delta_base_api49): Delta-Base
+       (RFC 3229) names a base
+       instance for a delta this
+       origin never holds or sends
+       -- yet it was silently
+       ignored. Refuse 400 before
+       the handler, refused POST
+       lands nothing; absent/empty/
+       invalid as before, unknown
+       routes 404. */
+    else if(delta_base_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported delta-base\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):

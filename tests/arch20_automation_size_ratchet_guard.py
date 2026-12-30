@@ -506,7 +506,11 @@ BYTE_CAP = 3000
 # proof literal unit/dimension guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1278, 71494)}
+# api-49 NAMED RAISE -> 1283/71768 for
+# delta_base_api49 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1283, 71768)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

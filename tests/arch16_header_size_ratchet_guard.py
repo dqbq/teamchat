@@ -383,6 +383,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # declaration + doc.
 # security-48 added src/security/x_auth_request_groups_security48.h
 # (127/4078) for the X-Auth-Request-Groups
+# api-49 added
+# src/api/delta_base_api49.h
+# (66/1903) for the Delta-Base
 # declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -401,6 +404,7 @@ BUDGETS = {
     "src/api/content_md5_api46.h": (65, 2005),
     "src/api/want_digest_api47.h": (71, 2115),
     "src/api/a_im_api48.h": (67, 2006),
+    "src/api/delta_base_api49.h": (66, 1903),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
@@ -445,7 +449,6 @@ BUDGETS = {
     "src/db/extra_index_guard.h": (63, 2760),
     "src/db/extra_table_guard.h": (59, 2661),
     "src/db/deferrable_guard.h": (82, 3295),
-    "src/db/collate_guard_db28.h": (81, 3208),
     "src/db/default_guard.h": (53, 2379),
     "src/db/fk_guard.h": (53, 2324),
     "src/db/generated_guard.h": (74, 3186),

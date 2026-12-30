@@ -428,6 +428,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-48 added src/security/x_auth_request_groups_security48.c
 # (138/3803) for X-Auth-Request-Groups
 # refusal.
+# api-49 added
+# src/api/delta_base_api49.c
+# (105/2993) for the declared
+# Delta-Base judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -445,6 +449,7 @@ BUDGETS = {
     "src/api/content_md5_api46.c": (102, 2945),
     "src/api/want_digest_api47.c": (162, 4557),
     "src/api/a_im_api48.c": (162, 4518),
+    "src/api/delta_base_api49.c": (105, 2993),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),
@@ -489,7 +494,6 @@ BUDGETS = {
     "src/db/extra_index_guard.c": (264, 9650),
     "src/db/extra_table_guard.c": (51, 1844),
     "src/db/deferrable_guard.c": (178, 5992),
-    "src/db/collate_guard_db28.c": (178, 5906),
     "src/db/default_guard.c": (127, 4993),
     "src/db/fk_guard.c": (136, 5083),
     "src/db/generated_guard.c": (142, 4995),
