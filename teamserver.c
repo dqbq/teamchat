@@ -565,6 +565,16 @@ static const char *PAGE =
    polling change, no animation to disable. */
 ":root{color-scheme:dark;accent-color:var(--tc-accent)}"
 "@media(forced-colors:active){:root{accent-color:Highlight}}"
+/* ui-04: scroll-chaining layer wired into PAGE. The
+   message log is the main scroll region but was the one
+   region without overscroll containment (the room list
+   already contains its own), so hitting either end of
+   the log chained the gesture to the whole page and
+   touch overscroll could pull-to-refresh mid-read.
+   Keyword only, scoped to the log; page scrolling and
+   refresh stay untouched. No markup, behaviour or
+   polling change, no animation to disable. */
+"#log{overscroll-behavior:contain}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

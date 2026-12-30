@@ -1,0 +1,21 @@
+/* teamchat scroll-chaining layer - ui-04.
+   The message log is the main scroll region, yet it was
+   the one scroll region without overscroll containment:
+   the room list already contains its overscroll, the log
+   did not. Reading history and hitting either end of
+   the log chained the gesture to the whole page, and on
+   touch devices an upward overscroll at the top could
+   trigger pull-to-refresh mid-read. Containment keeps
+   the gesture inside the log; the page itself still
+   scrolls normally when the pointer is outside it, and
+   no refresh behaviour is removed from the page at
+   large. Keyword only, so no raw hex and no token to
+   consume; forced-colors does not paint this behaviour
+   and needs no override. No animation, so reduced-motion
+   needs no override. PAGE wiring is in teamserver.c on
+   the existing log selector; no markup, behaviour or
+   polling change. */
+
+.tc-scroll-region--log {
+  overscroll-behavior: contain;
+}
