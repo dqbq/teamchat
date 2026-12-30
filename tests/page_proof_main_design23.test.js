@@ -37,7 +37,8 @@ assert(page.includes(pageRule), 'PAGE spacing rule missing');
 assert(page.split(pageRule).length === 2, 'PAGE spacing rule duplicated');
 assert(page.indexOf(pageRule) > page.indexOf('.tc-msg__id{'),
   'spacing rule must follow the meta line rule');
-assert(page.indexOf(pageRule) < page.indexOf('.tc-msg--owner{'),
+assert(page.indexOf(pageRule) <
+       page.indexOf('.tc-msg--owner{align-self:stretch'),
   'spacing rule must stay inside the proof layer order');
 assert(page.indexOf(pageRule) < page.indexOf('</style>'),
   'spacing rule must stay inside the style block');
