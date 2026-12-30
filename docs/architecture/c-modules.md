@@ -54,6 +54,18 @@ include/      public header: version, errors, opaque handle; no sqlite/socket le
     (`../core/`, `../api/`, `../security/`, `../ui/`, `../design/`,
     `../loss/`). Machine-checked by `tests/module_boundaries.py`
     (arch-08).
+11. Module shape is pinned, not just layer content: `src/` holds
+    only the known layers (`api`, `core`, `db`, `design`, `loss`,
+    `security`, `ui`) with no stray files directly under `src/`;
+    the only root C files are the `teamchat.c`/`teamserver.c`
+    entries and there are no root headers; no file `#include`s a
+    `.c` file (unity-build leak — include the module header); and
+    every C module is a paired `.c`/`.h` in its layer. Named
+    exceptions: `src/core/teamchat.c` implements the public
+    `include/teamchat.h` facade, and `src/security/escape_js.h`
+    is header-only. A new layer must join this contract (and the
+    guard's allowlist) in the same push that creates it.
+    Machine-checked by `tests/module_boundaries.py` (arch-10).
 
 ## Migration order
 

@@ -93,6 +93,54 @@ for _layer in ("api", "core", "db", "loss", "security"):
         _name = _m[0] or _m[1]
         fails.append(f"src/{_layer} must not use {_name} "
                      "(entry points own stdio/process)")
+# arch-10: shape guard. The layer checks above name known layers,
+# so a brand-new src/<layer>/, a stray file directly under src/,
+# a third root .c, an unpaired module, or a unity-build
+# #include "*.c" would all pass CI silently while breaking the
+# organized library/module contract. Pin the shape: known layers
+# only, modules paired .c/.h in their layer, entries are the only
+# root C files, and implementation files are never included.
+# Named exceptions: src/core/teamchat.c implements the public
+# include/teamchat.h facade, and src/security/escape_js.h is a
+# header-only module. Comments are stripped before the include
+# scan so prose naming a .c file is not a false positive.
+_known_layers = {"api", "core", "db", "design", "loss",
+                 "security", "ui"}
+for _entry in sorted((root / "src").iterdir()):
+    if _entry.is_file():
+        fails.append(f"src/{_entry.name} is a stray file; "
+                     "modules live in src/<layer>/")
+    elif _entry.name not in _known_layers:
+        fails.append(f"src/{_entry.name}/ is an unknown layer; "
+                     "add it to the boundary contract first")
+for _entry in sorted(root.glob("*.c")):
+    if _entry.name not in ("teamchat.c", "teamserver.c"):
+        fails.append(f"{_entry.name} is a root C file; only the "
+                     "teamchat.c/teamserver.c entries live at root")
+for _entry in sorted(root.glob("*.h")):
+    fails.append(f"{_entry.name} is a root header; public headers "
+                 "live in include/, private ones in src/<layer>/")
+_c_include = re.compile(r'#[ \t]*include[ \t]*["<][^">]*\.c[">]')
+_scan = (sorted(root.glob("src/**/*.c"))
+         + sorted(root.glob("src/**/*.h"))
+         + sorted(root.glob("include/*.h"))
+         + [root / "teamchat.c", root / "teamserver.c"])
+for _p in _scan:
+    if _c_include.search(
+            _strip_c_comments(_p.read_text(errors="ignore"))):
+        fails.append(f"{_p.relative_to(root).as_posix()} includes "
+                     "a .c file; include the module header instead")
+_impl_only = {"src/core/teamchat.c"}
+_header_only = {"src/security/escape_js.h"}
+for _layer in ("api", "core", "db", "loss", "security"):
+    for _p in sorted((root / "src" / _layer).glob("*.c")):
+        _rel = _p.relative_to(root).as_posix()
+        if _rel not in _impl_only and not _p.with_suffix(".h").exists():
+            fails.append(f"{_rel} has no paired .h in src/{_layer}/")
+    for _p in sorted((root / "src" / _layer).glob("*.h")):
+        _rel = _p.relative_to(root).as_posix()
+        if _rel not in _header_only and not _p.with_suffix(".c").exists():
+            fails.append(f"{_rel} has no paired .c in src/{_layer}/")
 if fails:
     print("module-boundaries FAIL")
     for f in fails: print(" -", f)
