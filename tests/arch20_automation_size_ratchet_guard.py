@@ -54,11 +54,11 @@ LINE_CAP = 80
 BYTE_CAP = 3000
 
 # file -> (line ceiling, byte ceiling) for automation over
-# the global cap. run.sh landed at 634 lines / 32778 bytes
-# on main f50e0e9; api-19 NAMED RAISE 690/35600 ->
-# 692/36000 (rebased over db-19/ui-19/security-19
-# wiring, run.sh 688/35834): split owed to leader.
-BUDGETS = {"run.sh": (692, 36000)}
+# the global cap. run.sh landed 634/32778 on f50e0e9;
+# api-19 NAMED RAISE -> 692/36000 (run.sh 688/35834);
+# db-20 NAMED RAISE -> 698/36500 (view-guard wiring,
+# run.sh 696/36250 after ui-20): split owed to leader.
+BUDGETS = {"run.sh": (698, 36500)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
