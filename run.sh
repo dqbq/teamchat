@@ -229,6 +229,11 @@ python3 tests/arch04_internal_header_completeness.py
 # export only main, every helper static, PAGE literal blanked
 python3 tests/arch05_entrypoint_symbol_guard.py
 
+# Run-wiring guard (arch-06): every tests/*.{py,js,c} and
+# src/**/*.c named on a non-comment run.sh line, no stale paths;
+# an unwired test/module would go green in CI without ever running
+python3 tests/arch06_run_wiring_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
