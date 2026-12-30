@@ -228,7 +228,11 @@ BYTE_CAP = 3000
 # proxy_authenticate_security35 link +
 # test wiring (rebased over peers):
 # split still owed.
-BUDGETS = {"run.sh": (1005, 55143)}
+# ui-36 NAMED RAISE -> 1006/55196
+# for new-messages-pill-title test
+# wiring (rebased over peers):
+# split still owed.
+BUDGETS = {"run.sh": (1006, 55196)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

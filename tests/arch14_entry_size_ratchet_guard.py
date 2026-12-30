@@ -409,12 +409,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # proxy_authenticate_security35 include
 # + 403 dispatch arm, logic in
 # src/security.
+# ui-36 raised teamserver.c to
+# 3156/194589 for its
+# npTitle PAGE mirror + pill
+# title wiring, logic in src/ui
+# (rebased over db-36/design-41/api-36).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1396, 66282, 500),
-    "teamserver.c": (3144, 194132, 900),
-    "teamserver.c": (3144, 194132, 900),
+    "teamserver.c": (3156, 194589, 900),
+    "teamserver.c": (3156, 194589, 900),
 }
 
 # How far an entry may shrink below budget before the budget
