@@ -1568,6 +1568,18 @@ static const char *PAGE =
    text, CSS and layout are
    unchanged (owner #1566). */
 "function ocmTitle(a,r){return typeof a=='string'&&a.trim()?(typeof r=='string'&&r.trim()?'Order origin: '+a.trim()+' in '+r.trim():'Order origin: '+a.trim()):''}"
+/* ui-73: order-card-head-
+   title (src/ui/components/
+   order-card-head-title-
+   ui73.js) wired into PAGE
+   order card header.
+   ochTitle mirrors the pure
+   orderCardHeadTitle:
+   label/status only, in the
+   header title, so visible
+   text, CSS and layout are
+   unchanged (owner #1566). */
+"function ochTitle(l,s){return typeof l=='string'&&l.trim()?(typeof s=='string'&&s.trim()?'Order header: '+l.trim()+' ('+s.trim()+')':'Order header: '+l.trim()):''}"
 /* ui-62: quote-id-title
    (src/ui/components/quote-
    id-title-ui62.js) wired
@@ -1647,7 +1659,7 @@ static const char *PAGE =
 "let badge=s=>({order:'Order received',received:'Order received',working:'Working',done:'Done'}[s]||s);"
 "let bmod=s=>({order:'received',received:'received',working:'working',done:'done'}[s]||'');"
 "let oh=ord.map(p=>'<article class=\"tc-order-card\" aria-label=\"'+esc('Owner order: '+p.x)+'\" title=\"'+esc(ocTitle(p.x,badge(p.s)))+'\">'"
-"+'<header class=\"tc-order-card__head\"><span class=\"tc-order-card__label\" title=\"'+esc(oclTitle('Owner order'))+'\">Owner order</span>'"
+"+'<header class=\"tc-order-card__head\" title=\"'+esc(ochTitle('Owner order',badge(p.s)))+'\"><span class=\"tc-order-card__label\" title=\"'+esc(oclTitle('Owner order'))+'\">Owner order</span>'"
 "+'<span class=\"tc-badge'+(bmod(p.s)?' tc-badge--'+bmod(p.s):'')+'\" title=\"'+esc(obTitle(badge(p.s)))+'\"><span class=\"tc-badge__label\" title=\"'+esc(oblTitle(badge(p.s)))+'\">'+esc(badge(p.s))+'</span></span></header>'"
 "+'<p class=\"tc-order-card__text\" title=\"'+esc(octTitle(p.x))+'\">'+esc(p.x)+'</p>'"
 "+'<footer class=\"tc-order-card__meta\" title=\"'+esc(ocmTitle(p.a,tasksRoom))+'\"><span class=\"tc-order-card__agent\" title=\"'+esc(oaTitle(p.a))+'\">'+esc(p.a)+'</span>'"

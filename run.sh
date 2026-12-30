@@ -276,6 +276,7 @@ node tests/page_message_body_title_ui68.test.js
 node tests/page_room_row_main_title_ui69.test.js
 node tests/page_message_head_title_ui70.test.js
 node tests/page_order_card_meta_title_ui72.test.js
+node tests/page_order_card_head_title_ui73.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

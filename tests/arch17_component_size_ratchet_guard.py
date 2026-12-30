@@ -286,6 +286,10 @@ PATTERNS = (
 # order-card-meta-title-ui72.js
 # 44/1309, budgeted at
 # its landed size.
+# ui-73 added src/ui/components/
+# order-card-head-title-ui73.js
+# 43/1311, budgeted at
+# its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -327,6 +331,7 @@ BUDGETS = {
     "src/ui/components/room-row-main-title-ui69.js": (39, 1155),
     "src/ui/components/message-head-title-ui70.js": (45, 1378),
     "src/ui/components/order-card-meta-title-ui72.js": (44, 1309),
+    "src/ui/components/order-card-head-title-ui73.js": (43, 1311),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

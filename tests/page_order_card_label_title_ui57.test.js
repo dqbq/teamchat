@@ -51,7 +51,8 @@ assert(page.includes(
   "&&x.trim()?'Order card label: '+x.trim():''}"),
   'PAGE oclTitle must mirror the module');
 assert(page.includes(
-  "'<header class=\"tc-order-card__head\">" +
+  "'<header class=\"tc-order-card__head\" title=\"'" +
+  `+esc(ochTitle('Owner order',badge(p.s)))+'">` +
   "<span class=\"tc-order-card__label\" title=\"'" +
   "+esc(oclTitle('Owner order'))+'\">Owner order</span>'"),
   'label span must carry oclTitle title beside its text');
