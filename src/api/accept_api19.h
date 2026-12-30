@@ -1,7 +1,8 @@
 /* api module: judge the declared Accept field
    against the one media type a route offers
-   (api-19). The page routes offer text/html and
-   every /api route offers text/plain, but nothing
+   (api-19). The page routes offer the html
+   type and every API route the plain type, but
+   nothing
    judged Accept: a client declaring only
    "Accept: application/json" was silently handed
    text/plain it said it cannot use, and a client
@@ -41,7 +42,7 @@
 
 /* 1 if the header block in buf[0..len) declares
    an Accept that does not affirmatively allow
-   offered ("text/plain" or "text/html", no
+   offered (the plain or html type, no
    parameters) and must be refused 406. Absent
    Accept, or a winning matching range with
    q>0, is 0. len need not be NUL-terminated;
