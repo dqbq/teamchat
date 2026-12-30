@@ -166,10 +166,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # ui-21 raised teamserver.c to 1944/142936 for its
 # quote-label comment + qLabel/title/aria wiring,
 # logic in src/ui/components/quote-label-ui21.js.
+# db-21 (rebased over ui-21) raised teamchat.c
+# 1042/51234 -> 1057/51923 for the extra_table_guard
+# include and doctor extra_tables wiring, logic in
+# src/db/extra_table_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1042, 51234, 500),
+    "teamchat.c": (1057, 51923, 500),
     "teamserver.c": (1944, 142936, 900),
 }
 

@@ -102,6 +102,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the Fetch-Dest refusal declaration + doc.
 # api-20 added src/api/if_match_api20.h (57/2142)
 # for the If-Match declaration + doc.
+# db-21 added src/db/extra_table_guard.h (59/2661)
+# for the extra-table declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -128,6 +130,7 @@ BUDGETS = {
     "src/db/backup.h": (36, 1714),
     "src/db/db.h": (21, 1047),
     "src/db/extra_index_guard.h": (63, 2760),
+    "src/db/extra_table_guard.h": (59, 2661),
     "src/db/default_guard.h": (53, 2379),
     "src/db/fk_guard.h": (53, 2324),
     "src/db/health.h": (43, 1780),

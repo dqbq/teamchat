@@ -64,7 +64,10 @@ BYTE_CAP = 3000
 # ui-21 NAMED RAISE 707/36914 -> 708/36955 for
 # page_quote_label_ui21 test wiring: split
 # still owed to leader.
-BUDGETS = {"run.sh": (708, 36955)}
+# db-21 NAMED RAISE 708/36955 -> 712/37228 for
+# extra_table_guard link + test wiring (rebased
+# over ui-21): split still owed to leader.
+BUDGETS = {"run.sh": (712, 37228)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

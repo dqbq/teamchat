@@ -105,6 +105,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-20 added src/api/if_match_api20.c
 # (136/3975) for the declared-If-Match judgement
 # and grew status_reason.c to 18/564 for 412.
+# db-21 added src/db/extra_table_guard.c (51/1844),
+# its own one-concern module for unexpected-table
+# refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -131,6 +134,7 @@ BUDGETS = {
     "src/db/backup.c": (111, 3681),
     "src/db/db.c": (380, 16545),
     "src/db/extra_index_guard.c": (264, 9650),
+    "src/db/extra_table_guard.c": (51, 1844),
     "src/db/default_guard.c": (127, 4993),
     "src/db/fk_guard.c": (136, 5083),
     "src/db/health.c": (92, 3395),
