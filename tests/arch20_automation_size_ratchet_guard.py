@@ -217,7 +217,10 @@ BYTE_CAP = 3000
 # db-36 NAMED RAISE -> 992/54250 for
 # page_size_guard_db36 link + test
 # wiring: split still owed to leader.
-BUDGETS = {"run.sh": (992, 54250)}
+# design-41 NAMED RAISE -> 993/54294 for proof
+# value-shape guard wiring (rebased over
+# db-36): split still owed to leader.
+BUDGETS = {"run.sh": (993, 54294)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
