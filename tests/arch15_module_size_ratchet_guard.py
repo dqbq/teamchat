@@ -146,6 +146,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/purpose_security25.c (84/2557),
 # its own one-concern module for legacy Purpose
 # POST refusal.
+# db-25 added src/db/autoincrement_guard.c
+# (178/6091), its own one-concern module for
+# unexpected AUTOINCREMENT refusal (stored-text
+# scan).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -173,6 +177,7 @@ BUDGETS = {
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
     "src/core/teamchat.c": (891, 37482),
+    "src/db/autoincrement_guard.c": (178, 6091),
     "src/db/backup.c": (111, 3681),
     "src/db/check_guard.c": (167, 5923),
     "src/db/conflict_guard.c": (192, 6581),

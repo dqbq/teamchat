@@ -137,6 +137,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/purpose_security25.h (67/2449)
 # for the legacy Purpose refusal declaration
 # + doc.
+# db-25 added src/db/autoincrement_guard.h
+# (78/3296) for the AUTOINCREMENT declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -164,6 +167,7 @@ BUDGETS = {
     "src/api/status_reason.h": (23, 1165),
     "src/api/wait_params.h": (36, 1582),
     "src/core/core.h": (31, 1707),
+    "src/db/autoincrement_guard.h": (78, 3296),
     "src/db/backup.h": (36, 1714),
     "src/db/check_guard.h": (65, 2900),
     "src/db/conflict_guard.h": (82, 3380),
