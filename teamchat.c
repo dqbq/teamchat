@@ -41,6 +41,7 @@
 #include "src/db/index_guard.h"
 #include "src/db/pragma_guard.h"
 #include "src/db/notnull_guard.h"
+#include "src/db/unique_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -185,6 +186,11 @@ static const char *index_word(int v){
 static const char *notnull_word(int v){
   return v==TC_DB_NOTNULL_PRESENT?"present"
        : v==TC_DB_NOTNULL_WRONG?"wrong":"missing";
+}
+/* db-07: doctor unique verdict word, same spelling. */
+static const char *unique_word(int v){
+  return v==TC_DB_UNIQUE_PRESENT?"present"
+       : v==TC_DB_UNIQUE_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -362,21 +368,29 @@ int main(int argc,char **argv){
        joins them -- a pre-existing table declaring a payload
        column nullable is kept forever by CREATE TABLE IF NOT
        EXISTS, so doctor must not call it healthy while a NULL
-       role/topic/task/body can land unnamed. */
+       role/topic/task/body can land unnamed. db-07: the
+        unique guard (db-03) joins them -- a pre-existing
+        agents/rooms table without the name UNIQUE NOT NULL
+        identity is likewise kept forever, so doctor must not
+        call it healthy while duplicate names can land and
+        name lookups pick an arbitrary row. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
-    tc_db_notnull_guard nn;
+    tc_db_notnull_guard nn; tc_db_unique_guard uq;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
-       ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK){
+       ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
+       ||tc_db_unique_guard_check(db,&uq)!=TC_DB_UNIQUE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
     long index_problems=tc_db_index_guard_problems(&idx);
     long pragma_problems=tc_db_pragma_guard_problems(&prag);
     long notnull_problems=tc_db_notnull_guard_problems(&nn);
+    long unique_problems=tc_db_unique_guard_problems(&uq);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
-                &&pragma_problems==0&&notnull_problems==0;
+                &&pragma_problems==0&&notnull_problems==0
+                &&unique_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -402,6 +416,10 @@ int main(int argc,char **argv){
            notnull_word(nn.agents_role),notnull_word(nn.rooms_topic),
            notnull_word(nn.tasks_task),notnull_word(nn.messages_body),
            notnull_problems);
+    printf("doctor: unique agents_name=%s rooms_name=%s "
+           "unique_problems=%ld\n",
+           unique_word(uq.agents_name),unique_word(uq.rooms_name),
+           unique_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
