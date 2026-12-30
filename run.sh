@@ -985,6 +985,9 @@ python3 tests/arch61_workflow_action_ref_exact_boundary_guard.py
 # Workflow top-level-key-exact boundary guard (arch-62): exact keys only
 python3 tests/arch62_workflow_top_level_key_exact_boundary_guard.py
 
+# Workflow job-level-key-exact boundary guard (arch-63): exact job keys only
+python3 tests/arch63_workflow_job_level_key_exact_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
