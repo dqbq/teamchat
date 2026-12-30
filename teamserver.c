@@ -77,7 +77,6 @@
 #include "src/security/x_forwarded_id_token_security58.h"
 #include "src/security/x_forwarded_subject_security59.h"
 #include "src/security/x_authentik_username_security60.h"
-#include "src/security/x_authentik_email_security61.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -138,6 +137,7 @@
 #include "src/api/schedule_reply_api59.h"
 #include "src/api/if_schedule_tag_match_api60.h"
 #include "src/api/schedule_tag_api61.h"
+#include "src/api/caldav_timezones_api62.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -2282,6 +2282,17 @@ int main(int argc,char **argv){
     int schedule_tag_bad=
         tc_api_schedule_tag_bad_api61(
             buf,(size_t)n);
+    /* CalDAV-Timezones verdict
+       (api-62, src/api/
+       caldav_timezones_api62):
+       pure header-byte judgement;
+       dispatch arm after
+       Schedule-Tag scopes it to
+       known routes, 400 before
+       handler. */
+    int caldav_timezones_bad=
+        tc_api_caldav_timezones_bad_api62(
+            buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
        x_forwarded_email_security44):
@@ -2469,18 +2480,6 @@ int main(int argc,char **argv){
        400 before any handler. */
     int x_authentik_username_bad=
         tc_security60_x_authentik_username_bad(
-            buf,(size_t)n);
-    /* X-Authentik-Email
-       verdict (security-61,
-       src/security/
-       x_authentik_email_
-       security61): pure header-byte
-       judgement; dispatch arm after
-       X-Authentik-Username
-       scopes it to known routes,
-       400 before any handler. */
-    int x_authentik_email_bad=
-        tc_security61_x_authentik_email_bad(
             buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
@@ -4625,6 +4624,40 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported schedule-tag\n");
+    /* Declared CalDAV-Timezones
+       refusal (api-62, src/api/
+       caldav_timezones_api62):
+       CalDAV-Timezones (RFC 7809
+       sec 7.1) chooses whether
+       VTIMEZONE data returns with
+       iCalendar data -- no CalDAV
+       here, yet it was silently
+       ignored. Refuse 400 before
+       the handler, refused POST
+       lands nothing; absent/
+       empty/invalid as before,
+       unknown 404. */
+    else if(caldav_timezones_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported caldav-timezones\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):
@@ -5305,48 +5338,6 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "x-authentik-username refused\n");
-    /* X-Authentik-Email
-       refusal (security-61,
-       src/security/
-       x_authentik_email_
-       security61): the account
-       email an authentik forward-
-       auth outpost stamps beside
-       its Username/Groups/Name/
-       Uid/Jwt stamps, never origin
-       request state; a readable
-       email here claims an
-       account it did not prove.
-       Refuse 400 before the
-       handler, refused POST lands
-       nothing; absent/empty/invalid
-       as before, unknown routes
-       404, tunnel forwarded-for/
-       proto/host untouched. Fixed
-       answer, value never echoed.
-       Forged-claim refusal only,
-       not authentication. */
-    else if(x_authentik_email_bad
-            &&(route_ok(method,target,"/","GET")
-               ||route_ok(method,target,"/index","GET")
-               ||route_ok(method,target,
-                          "/index.html","GET")
-               ||route_ok(method,target,
-                          "/api/post","POST")
-               ||route_ok(method,target,
-                          "/api/wait","GET")
-               ||route_ok(method,target,
-                          "/api/messages","GET")
-               ||route_ok(method,target,
-                          "/api/message-times","GET")
-               ||route_ok(method,target,
-                          "/api/rooms","GET")
-               ||route_ok(method,target,
-                          "/api/agents","GET")
-               ||route_ok(method,target,
-                          "/api/tasks","GET")))
-      send_resp_status(c,400,"text/plain",
-                       "x-authentik-email refused\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

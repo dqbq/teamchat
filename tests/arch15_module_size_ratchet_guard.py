@@ -612,6 +612,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_authentik_email_security61.c
 # (176/4865) for the
 # X-Authentik-Email refusal.
+# api-62 added
+# src/api/caldav_timezones_api62.c
+# (85/2376) for the declared
+# CalDAV-Timezones judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -642,6 +646,7 @@ BUDGETS = {
     "src/api/schedule_reply_api59.c": (87, 2454),
     "src/api/if_schedule_tag_match_api60.c": (104, 2930),
     "src/api/schedule_tag_api61.c": (104, 2885),
+    "src/api/caldav_timezones_api62.c": (85, 2376),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),
