@@ -69,6 +69,7 @@
 #include "src/security/x_auth_request_access_token_security50.h"
 #include "src/security/x_auth_request_id_token_security51.h"
 #include "src/security/x_forwarded_preferred_username_security52.h"
+#include "src/security/remote_email_security53.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2186,6 +2187,16 @@ int main(int argc,char **argv){
        handler. */
     int x_forwarded_preferred_username_bad=
         tc_security52_x_forwarded_preferred_username_bad(
+            buf,(size_t)n);
+    /* Remote-Email verdict
+       (security-53, src/security/
+       remote_email_security53): pure
+       header-byte judgement; dispatch
+       arm after X-Forwarded-Preferred-
+       Username scopes it to known
+       routes, 400 before any handler. */
+    int remote_email_bad=
+        tc_security53_remote_email_bad(
             buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
@@ -4429,6 +4440,46 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "x-forwarded-preferred-username refused\n");
+    /* Remote-Email refusal
+       (security-53, src/security/
+       remote_email_security53): the
+       email Authelia's forward-auth
+       stamps beside Remote-User/
+       Remote-Groups, distinct from the
+       forwarded/auth-request email
+       stamps (security-44/47), never
+       origin request state; a readable
+       address here claims an
+       authenticated identity it did not
+       prove. Refuse 400 before the
+       handler, refused POST lands
+       nothing; absent/empty/invalid as
+       before, unknown routes 404,
+       tunnel forwarded-for/proto/host
+       untouched. Fixed answer, value
+       never echoed. Forged-claim
+       refusal only, not authentication. */
+    else if(remote_email_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "remote-email refused\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

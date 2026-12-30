@@ -497,6 +497,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/overwrite_api54.c
 # (83/2339) for the declared
 # Overwrite judgement.
+# security-53 added
+# src/security/remote_email_security53.c
+# (176/4840) for the Remote-Email
+# refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -651,6 +655,7 @@ BUDGETS = {
     "src/security/x_auth_request_access_token_security50.c": (127, 3587),
     "src/security/x_auth_request_id_token_security51.c": (131, 3628),
     "src/security/x_forwarded_preferred_username_security52.c": (127, 3540),
+    "src/security/remote_email_security53.c": (176, 4840),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

@@ -622,7 +622,11 @@ BYTE_CAP = 3000
 # overwrite_api54 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1387, 78012)}
+# security-53 NAMED RAISE -> 1397/78489
+# for remote_email_security53 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1397, 78489)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

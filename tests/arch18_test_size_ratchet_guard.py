@@ -817,18 +817,23 @@ BYTE_CAP = 9000
 # provenance comments (rebased
 # over peers), re-pinned below;
 # its new tests sit under cap.
+# security-53 grew arch14/15/16/20 with
+# its Remote-Email budget pins +
+# provenance comments (rebased over
+# peers), re-pinned below; its new
+# tests sit under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (931, 33136),
-    "tests/arch15_module_size_ratchet_guard.py": (804, 30443),
-    "tests/arch16_header_size_ratchet_guard.py": (756, 28364),
+    "tests/arch14_entry_size_ratchet_guard.py": (936, 33298),
+    "tests/arch15_module_size_ratchet_guard.py": (809, 30608),
+    "tests/arch16_header_size_ratchet_guard.py": (761, 28539),
     "tests/arch17_component_size_ratchet_guard.py": (487, 19084),
-    "tests/arch18_test_size_ratchet_guard.py": (982, 37111),
-    "tests/arch20_automation_size_ratchet_guard.py": (843, 31131),
+    "tests/arch18_test_size_ratchet_guard.py": (987, 37278),
+    "tests/arch20_automation_size_ratchet_guard.py": (847, 31274),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
