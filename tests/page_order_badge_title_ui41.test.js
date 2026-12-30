@@ -50,7 +50,7 @@ assert(page.includes(
   'PAGE obTitle must mirror the module');
 assert(page.includes(
   '\'" title="\'+esc(obTitle(badge(p.s)))+\'">' +
-  '<span class="tc-badge__label">\''),
+  '<span class="tc-badge__label" title="\'+esc(oblTitle(badge(p.s)))+'">\''),
   'order badge must carry obTitle title beside its label');
 assert(!page.includes('.tc-order-badge-title'),
   'new visible order-badge-title styling added');
