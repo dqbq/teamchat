@@ -1421,10 +1421,8 @@ int main(int argc,char **argv){
            null_created_word(ncreated.messages),
            null_created_problems);
     printf("doctor: null_default tasks_status=%s "
-           "messages_reply_to=%s "
            "null_default_problems=%ld\n",
            null_default_word(ndefault.tasks_status),
-           null_default_word(ndefault.messages_reply_to),
            null_default_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }

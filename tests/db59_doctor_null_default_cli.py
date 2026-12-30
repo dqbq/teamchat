@@ -2,37 +2,34 @@
 """db-59: doctor wiring of the
 null-default guard.
 
-tasks.status and
-messages.reply_to are stamped
-only by their defaults
-('assigned' / 0) and no write
-edge sets either NULL, so a
-stored NULL is foreign even
-though an explicit NULL beats
-a DEFAULT. The default guard
-reads only the declared
+tasks.status is stamped only
+by its DEFAULT 'assigned' and
+no write edge sets it NULL,
+so a stored NULL is foreign
+even though an explicit NULL
+beats a DEFAULT. The default
+guard reads only the declared
 dflt_value, the notnull guard
 scopes role/topic/task/body,
 task status db-54 skips a
-NULL, the reply facets
-COALESCE or bound-compare
-past it and text storage db-48
+NULL and text storage db-48
 allows typeof null, while
 integrity, FK, orphans, table,
 notnull, unique and
 null_created facets all pass;
 readers then COALESCE the
-status to 'assigned' and
-reply_to to 0. Doctor now
-reports the null-default
+status to 'assigned'. Doctor
+now reports the null-default
 guard beside the others and
 folds it into its exit status:
 
 - a CLI-created database
-  reports null_default clean
-  on both columns,
+  reports null_default clean,
   null_default_problems=0,
-  healthy, exit 0;
+  healthy, exit 0; a NULL
+  reply_to opener (the legacy
+  spelling db-13 pins healthy)
+  keeps it healthy;
 - a foreign NULL-status task
   flips doctor to unhealthy,
   exit nonzero, tasks_status
@@ -42,12 +39,8 @@ folds it into its exit status:
   unique, default, text_storage,
   task_status and null_created
   facets stay clean;
-- a foreign NULL reply_to
-  beside it flips
-  messages_reply_to too,
-  null_default_problems=2;
 - doctor repairs nothing: the
-  NULL rows survive, a repeat
+  NULL row survives, a repeat
   doctor run agrees byte for
   byte.
 """
@@ -82,8 +75,20 @@ cli('post', 'lab', 'db-59', 'hello default')
 
 out = cli('doctor').stdout
 assert ('doctor: null_default tasks_status=clean '
-        'messages_reply_to=clean '
         'null_default_problems=0') in out, out
+assert 'doctor: healthy' in out, out
+
+# NULL reply_to is the legacy
+# opener spelling (db-13):
+# doctor stays healthy.
+con = sqlite3.connect(DB)
+con.execute(
+    'UPDATE messages SET reply_to=NULL'
+    ' WHERE id=1')
+con.commit()
+con.close()
+out = cli('doctor').stdout
+assert 'null_default_problems=0' in out, out
 assert 'doctor: healthy' in out, out
 
 # A foreign NULL-status task:
@@ -105,7 +110,6 @@ con.close()
 r = cli('doctor', ok=False)
 assert r.returncode != 0, r.stdout
 assert ('doctor: null_default tasks_status=wrong '
-        'messages_reply_to=clean '
         'null_default_problems=1') in r.stdout, \
     r.stdout
 assert 'integrity_errors=0' in r.stdout, r.stdout
@@ -123,35 +127,15 @@ assert 'null_created_problems=0' in r.stdout, \
     r.stdout
 assert 'doctor: unhealthy' in r.stdout, r.stdout
 
-# A foreign NULL reply_to beside
-# it flips the second column too.
-con = sqlite3.connect(DB)
-con.execute(
-    'UPDATE messages SET reply_to=NULL'
-    ' WHERE id=1')
-con.commit()
-con.close()
-
-r = cli('doctor', ok=False)
-assert r.returncode != 0, r.stdout
-assert ('doctor: null_default tasks_status=wrong '
-        'messages_reply_to=wrong '
-        'null_default_problems=2') in r.stdout, \
-    r.stdout
-assert 'orphans=0' in r.stdout, r.stdout
-assert 'doctor: unhealthy' in r.stdout, r.stdout
-
 # Doctor repairs nothing: NULL
-# rows survive, repeat agrees
+# row survives, repeat agrees
 # byte for byte.
 con = sqlite3.connect(DB)
 n = con.execute(
-    'SELECT (SELECT COUNT(*) FROM tasks'
-    ' WHERE status IS NULL)'
-    ' + (SELECT COUNT(*) FROM messages'
-    ' WHERE reply_to IS NULL)'
+    'SELECT COUNT(*) FROM tasks'
+    ' WHERE status IS NULL'
 ).fetchone()[0]
-assert n == 2, n
+assert n == 1, n
 con.close()
 r2 = cli('doctor', ok=False)
 assert r2.returncode != 0, r2.stdout

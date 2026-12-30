@@ -413,6 +413,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/null_default_guard_db59.h
 # (119/3413) for the
 # null-default declaration + doc.
+# db-59 fix shrank
+# src/db/null_default_guard_db59.h
+# to (112/3152) rescoping to
+# tasks.status only.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -623,7 +627,7 @@ BUDGETS = {
     "src/db/created_order_guard_db56.h": (119, 3577),
     "src/db/created_parent_guard_db57.h": (131, 4016),
     "src/db/null_created_guard_db58.h": (110, 3182),
-    "src/db/null_default_guard_db59.h": (119, 3413),
+    "src/db/null_default_guard_db59.h": (112, 3152),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

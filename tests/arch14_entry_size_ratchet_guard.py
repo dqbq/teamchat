@@ -931,8 +931,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/ui/components/day-
 # divider-label-title-ui59.js
 # (rebased over peers).
+# db-59 fix re-pinned teamchat.c
+# to 1911/87337 (null_default line
+# drops messages_reply_to;
+# NULL reply_to is db-13 legacy).
 BUDGETS = {
-    "teamchat.c": (1913, 87430, 500),
+    "teamchat.c": (1911, 87337, 500),
     "teamserver.c": (5434, 283597, 900),
     "teamserver.c": (5434, 283597, 900),
     "teamserver.c": (5434, 283597, 900),
