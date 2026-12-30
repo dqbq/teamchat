@@ -166,7 +166,8 @@ assert(page.includes(
   'function pick(n){if(n!=room){' +
   'if(body.value)drafts[room]=body.value;else delete drafts[room];' +
   "room=n;body.value=drafts[room]||'';clearReply();unseenNew=0}" +
-  'title.textContent=n;renderPill();load();'),
+  'title.textContent=n;title.title=rhTitle(n);' +
+  'renderPill();load();'),
   'room switch must clear the old room pill immediately');
 assert(page.includes(
   "log.addEventListener('scroll',()=>{if(unseenNew&&" +
