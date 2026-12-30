@@ -47,6 +47,7 @@
 #include "src/security/method_override_security28.h"
 #include "src/security/connection_security29.h"
 #include "src/security/proxy_connection_security30.h"
+#include "src/security/keep_alive_security31.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1886,6 +1887,29 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "proxy-connection refused\n");
+    /* Keep-Alive refusal (security-31,
+       src/security/keep_alive_security31):
+       security-29 bounds the Connection
+       keep-alive token but leaves the
+       standalone legacy Keep-Alive parameter
+       field (timeout/max) unjudged, and a
+       layer in front may honour it and reuse
+       the connection on terms this handler
+       never agreed. No legal client sends
+       it, so any field -- parameters, empty,
+       duplicate, junk -- is refused 403
+       before the handler; absent posts,
+       reads untouched. Scanned by byte
+       count (n); body not scanned.
+       Forged-claim refusal only, not
+       authentication -- exact-name "you"
+       impersonation remains token-dependent,
+       not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security31_keep_alive_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "keep-alive refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form
