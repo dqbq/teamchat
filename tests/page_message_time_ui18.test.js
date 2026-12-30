@@ -59,8 +59,9 @@ assert(page.includes(
   "String(tm.getMinutes()).padStart(2,'0'):'';"),
   'PAGE clock must mirror clockLabel over times[m.id]');
 assert(page.includes(
-  `(clock?'<time class="tc-msg__time" datetime="'+esc(iso)+'">` +
-  `'+clock+'</time>':'')`),
+  `(clock?'<time class="tc-msg__time" datetime="'+esc(iso)+'"'` +
+  `+(rel?' title="'+esc(rel)+'" aria-label="Sent '+clock+', '` +
+  `+esc(rel)+'"':'')+'>'+clock+'</time>':'')`),
   'meta head must end with a real time element or nothing');
 // agent/id head contract and reply path untouched
 assert(page.includes('<header class="tc-msg__head">' +

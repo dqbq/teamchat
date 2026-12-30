@@ -151,11 +151,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-20 raised teamchat.c 1030/50639 -> 1042/51234
 # for the view_guard include and doctor views wiring,
 # logic in src/db/view_guard.c.
+# ui-20 (rebased over db-20) raised teamserver.c to
+# 1876/139554 for its relative-time comment +
+# relLabel/title/aria-label wiring, logic in
+# src/ui/components/relative-time-ui20.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1042, 51234, 500),
-    "teamserver.c": (1867, 138697, 900),
+    "teamserver.c": (1876, 139554, 900),
 }
 
 # How far an entry may shrink below budget before the budget
