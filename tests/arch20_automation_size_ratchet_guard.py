@@ -568,7 +568,11 @@ BYTE_CAP = 3000
 # depth_api51 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1336, 74993)}
+# arch-53 NAMED RAISE -> 1339/75125 for
+# workflow trigger/event boundary guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1339, 75125)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

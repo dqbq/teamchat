@@ -832,6 +832,9 @@ python3 tests/arch51_workflow_duplicate_key_boundary_guard.py
 # Workflow key-spelling boundary guard (arch-52): canonical keys only
 python3 tests/arch52_workflow_key_spelling_boundary_guard.py
 
+# Workflow trigger/event boundary guard (arch-53): known events only
+python3 tests/arch53_workflow_trigger_event_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
