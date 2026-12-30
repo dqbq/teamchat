@@ -1,0 +1,110 @@
+/* teamchat app header identity bar -- design-01.
+   The PAGE header (brand title, subtitle, Name + owner-token
+   identity inputs) was the last header surface still on an
+   inline style (margin-left:auto) and the generic input rule:
+   on a narrow screen the identity inputs squeezed against the
+   subtitle with no wrap contract, and neither input had a
+   focus-visible ring of its own. This module is the class
+   contract; PAGE wires the same selectors against its :root
+   --tc-* tokens. Semantic/component tokens only: no raw hex,
+   no emoji, no new tokens. Load after tokens.css.
+   Class contract:
+     header (PAGE element, pinned by earlier guards)
+       > .tc-app-header__title + .tc-app-header__sub
+       + .tc-app-header__identity
+           > label > input.tc-app-header__input#agent
+           + input.tc-app-header__input#ownertoken
+   Identity is pushed to the inline end by margin, wraps under
+   the brand on narrow screens instead of overflowing, and
+   each input keeps a 44px tap target with a visible ring.
+   The owner token stays a password field; styling never
+   reveals or widens it beyond its size attribute contract. */
+
+.tc-app-header__title {
+  margin: 0;
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .01em;
+}
+
+.tc-app-header__sub {
+  min-width: 0;
+  color: var(--tc-text-muted);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tc-app-header__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tc-space-2);
+  margin-inline-start: auto;
+  min-width: 0;
+  color: var(--tc-text-muted);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-sm);
+  line-height: 1.4;
+}
+
+.tc-app-header__input {
+  min-height: var(--tc-tap-min);
+  min-width: 0;
+  padding: var(--tc-space-2) var(--tc-space-3);
+  background: var(--tc-bg);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-sm);
+  color: var(--tc-text);
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: 1.4;
+  transition: border-color var(--tc-motion-badge);
+}
+
+.tc-app-header__input::placeholder {
+  color: var(--tc-text-muted);
+  opacity: 1;
+}
+
+.tc-app-header__input:focus-visible {
+  outline: 2px solid var(--tc-focus-ring);
+  outline-offset: 2px;
+  border-color: var(--tc-accent);
+}
+
+@media (max-width: 560px) {
+  .tc-app-header__identity {
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+  }
+  .tc-app-header__input {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-app-header__input {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tc-app-header__title,
+  .tc-app-header__sub,
+  .tc-app-header__identity {
+    color: CanvasText;
+  }
+  .tc-app-header__input {
+    background: Canvas;
+    border-color: ButtonText;
+    color: CanvasText;
+  }
+  .tc-app-header__input:focus-visible {
+    outline-color: Highlight;
+  }
+}

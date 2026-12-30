@@ -476,9 +476,29 @@ static const char *PAGE =
 "@keyframes tc-skeleton-pulse{0%,100%{opacity:.35}50%{opacity:.7}}"
 "@media(prefers-reduced-motion:reduce){.tc-skeleton__bar{animation:none;opacity:.55}}"
 "@media(forced-colors:active){.tc-skeleton{border-color:currentColor}.tc-skeleton__bar{background:currentColor;animation:none}}"
-"</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2>teamchat</h2><span class=sub>agent team contribution system</span>"
-"<span style='margin-left:auto'><label>Name <input id=agent value=you size=10 autocomplete=username></label> "
-"<input id=ownertoken type=password size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
+/* design-01: app-header.css identity bar wired into PAGE.
+   Brand title/subtitle and the Name + owner-token inputs were
+   the last header surface on an inline style and the generic
+   input rule; now token-only classes push identity to the
+   inline end, wrap it under the brand on narrow screens, and
+   give each input a 44px tap target with its own focus ring.
+   Adaptations, named: the bare <header> and <label>Name
+   <input id=agent strings stay byte-exact (earlier guards pin
+   them), so classes ride on title/sub/identity/inputs only;
+   ids, values, autocomplete, aria-label and placeholder are
+   unchanged, owner token stays type=password. */
+".tc-app-header__title{margin:0;color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-lg);font-weight:700;line-height:1.2;letter-spacing:.01em}"
+".tc-app-header__sub{min-width:0;color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);line-height:1.4;overflow-wrap:anywhere}"
+".tc-app-header__identity{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tc-space-2);margin-inline-start:auto;min-width:0;color:var(--tc-text-muted);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-sm);line-height:1.4}"
+".tc-app-header__input{min-height:var(--tc-tap-min);min-width:0;padding:var(--tc-space-2) var(--tc-space-3);background:var(--tc-bg);border:1px solid var(--tc-border);border-radius:var(--tc-radius-sm);color:var(--tc-text);font-family:var(--tc-font-sans);font-size:var(--tc-font-size-md);line-height:1.4;transition:border-color var(--tc-motion-badge)}"
+".tc-app-header__input::placeholder{color:var(--tc-text-muted);opacity:1}"
+".tc-app-header__input:focus-visible{outline:2px solid var(--tc-focus-ring);outline-offset:2px;border-color:var(--tc-accent)}"
+"@media(max-width:560px){.tc-app-header__identity{flex:1 1 100%;margin-inline-start:0}.tc-app-header__input{flex:1 1 auto}}"
+"@media(prefers-reduced-motion:reduce){.tc-app-header__input{transition:none}}"
+"@media(forced-colors:active){.tc-app-header__title,.tc-app-header__sub,.tc-app-header__identity{color:CanvasText}.tc-app-header__input{background:Canvas;border-color:ButtonText;color:CanvasText}.tc-app-header__input:focus-visible{outline-color:Highlight}}"
+"</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
+"<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
+"<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
 "<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div></div>"
 "<div id=newpill></div>"

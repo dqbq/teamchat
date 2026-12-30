@@ -128,6 +128,7 @@ node tests/page_message_body.test.js
 node tests/page_new_messages_pill.test.js
 node tests/page_send_failure.test.js
 node tests/page_skeleton.test.js
+node tests/page_app_header.test.js
 node tests/page_title_badge.test.js
 
 
