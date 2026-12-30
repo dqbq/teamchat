@@ -225,10 +225,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-25 raised teamserver.c 2217/154978 ->
 # 2238/155934 for the purpose_security25 include
 # + 403 dispatch arm, logic in src/security.
+# db-25 raised teamchat.c 1132/55189 -> 1160/56457
+# for the autoincrement_guard include,
+# autoincrement_word and doctor autoincrement
+# wiring, logic in src/db/autoincrement_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1132, 55189, 500),
+    "teamchat.c": (1160, 56457, 500),
     "teamserver.c": (2238, 155934, 900),
 }
 
