@@ -812,7 +812,7 @@ static const char *PAGE =
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' aria-describedby=composercount class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class='send tc-composer-send' onclick=send()>Send</button></div>"
 "<div class=tc-composer-meta><span id=composercount class=tc-composer-count>0 / 8192</span></div><div id=senderror class=tc-send-error role=alert></div></section>"
-"<section class=card><h3>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
+"<section class=card><h3 id=agentshead title='0 agents'>Agents</h3><div id=agents><span class=empty>loading…</span></div>"
 "<h3 style='margin-top:16px'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
 "<script>let room='__ROOM__',replyTo=0,msgMap={},logRoom='',seenMaxId=0,unseenNew=0,pillRoom='',pillShown=-1,forceScroll=0;" TC_ESCAPE_JS
 "async function txt(u){try{let r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'}});let t=await r.text();if(t=='not found')return '';return r.ok?t:null}catch(e){return null}}"
@@ -1009,6 +1009,16 @@ static const char *PAGE =
    visible number, CSS and layout
    are unchanged (owner #1566). */
 "function rcTitle(n){return n==1?'1 room':n+' rooms'}"
+/* ui-29: agent-count-title (src/ui/
+   components/agent-count-title-
+   ui29.js) wired into PAGE Agents
+   head. acTitle mirrors the pure
+   agentCountTitle: singular/plural
+   count label. It lands solely in
+   the heading title, so the
+   visible heading, CSS and layout
+   are unchanged (owner #1566). */
+"function acTitle(n){return n==1?'1 agent':n+' agents'}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1053,7 +1063,7 @@ static const char *PAGE =
 "return div+'<div class=\"m tc-msg'+(m.a==agent.value?' me':'')+(m.a=='you'?' tc-msg--owner':'')+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')+'\"><header class=\"tc-msg__head\"><span class=\"a tc-msg__agent\" title=\"'+esc(maTitle(m.a,m.id))+'\">'+esc(m.a)+'</span>'+(m.id?'<span class=\"tc-msg__id\">#'+m.id+'</span>':'')+(clock?'<time class=\"tc-msg__time\" datetime=\"'+esc(iso)+'\"'+(rel?' title=\"'+esc(rel)+'\" aria-label=\"Sent '+clock+', '+esc(rel)+'\"':'')+'>'+clock+'</time>':'')+'</header>'+q+'<p class=\"tc-msg__body\">'+mentionHtml(m.b)+'</p>'+(m.id?'<div class=\"tc-msg__actions\"><button type=\"button\" class=\"rep tc-msg__action tc-msg__action--reply\" aria-label=\"Reply to message '+m.id+' from '+esc(m.a)+'\" title=\"'+esc(rTitle(m.a,m.b))+'\" onclick=setReply('+m.id+')>reply</button></div>':'')+'</div>'}).join('')})()||'<div class=\"tc-empty-state tc-empty-state--empty\" data-state=\"empty\"><svg class=\"tc-empty-state__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M3 10h6l1.5 2h3L15 10h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><p class=\"tc-empty-state__title\">No messages yet</p><p class=\"tc-empty-state__body\">When something arrives, it will show up here.</p></div>';if(nextLogHtml!=lastLogHtml||log.querySelector('[data-state=loading]')||log.querySelector('[data-state=error]')){lastLogHtml=nextLogHtml;log.innerHTML=nextLogHtml}"
 "renderPill();if(near&&(!document.hidden||ownSend||!sameRoom))log.scrollTop=log.scrollHeight}"
 "let agentsSeq=0;"
-"async function loadAgents(){let agentsReqSeq=++agentsSeq;let t=await txt('/api/agents')||'';if(agentsReqSeq!=agentsSeq)return;let ls=t.split('\\n').filter(x=>x);"
+"async function loadAgents(){let agentsReqSeq=++agentsSeq;let t=await txt('/api/agents')||'';if(agentsReqSeq!=agentsSeq)return;let ls=t.split('\\n').filter(x=>x);agentshead.title=acTitle(ls.length);"
 "let nextAgentsHtml=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
 "return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\" title=\"'+esc(agTitle(n,r))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>';if(nextAgentsHtml!=lastAgentsHtml){lastAgentsHtml=nextAgentsHtml;agents.innerHTML=nextAgentsHtml}}"
 /* ui-13: tasks-settle, reusing the ui-11

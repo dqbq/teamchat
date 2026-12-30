@@ -295,12 +295,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # logic in src/db/collate_guard_db28.c.
 # logic in src/db/collate_guard_db28.c
 # (re-pinned by arch-30 on rebase).
+# ui-29 raised teamserver.c to 2533/168327
+# for its agent-count-title comment +
+# acTitle/title wiring, logic in
+# src/ui/components/agent-count-
+# title-ui29.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1240, 59743, 500),
-    "teamserver.c": (2523, 167894, 900),
-    "teamserver.c": (2523, 167894, 900),
+    "teamserver.c": (2533, 168327, 900),
+    "teamserver.c": (2533, 168327, 900),
 }
 
 # How far an entry may shrink below budget before the budget
