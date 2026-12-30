@@ -40,6 +40,7 @@
 #include "src/api/room_param.h"
 #include "src/api/room_name.h"
 #include "src/api/status_reason.h"
+#include "src/api/allow_header.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
@@ -836,17 +837,25 @@ static int write_all(int c,const char *buf,size_t len){
   return 0; }
 /* api-08: reason phrase derives from status via
    src/api/status_reason, never spelled at a call site, so a
-   status and its phrase cannot drift apart. */
-static void send_resp_status(int c,int status,
-                             const char *type,const char *body){
+   status and its phrase cannot drift apart. api-09: extra is
+   one optional pre-formatted header line (the 405 Allow line
+   from src/api/allow_header), NULL for every other response,
+   so the header block keeps one formatting truth. */
+static void send_resp_status_extra(int c,int status,
+                                   const char *type,const char *body,
+                                   const char *extra){
   const char *reason=tc_api_status_reason(status);
   size_t blen=strlen(body);
-  int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",status,reason,type,blen,tc_security_headers());
+  if(!extra) extra="";
+  int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,type,blen,extra,tc_security_headers());
   if(hn<0) return;
   char *h=malloc((size_t)hn+1); if(!h) return;
-  snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",status,reason,type,blen,tc_security_headers());
+  snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,type,blen,extra,tc_security_headers());
   if(write_all(c,h,(size_t)hn)==0) write_all(c,body,blen);
   free(h); }
+static void send_resp_status(int c,int status,
+                             const char *type,const char *body){
+  send_resp_status_extra(c,status,type,body,NULL); }
 static void send_resp(int c,const char *type,const char *body){
   send_resp_status(c,200,type,body); }
 /* Read one whole request (security-01, post-not-landing bug):
@@ -929,10 +938,15 @@ static void parse_request_line(const char *buf,char *method,size_t mn,
   if(ml<mn){ memcpy(method,buf,ml); method[ml]=0; } else method[0]=0;
   if(sp1&&tl<tn){ memcpy(target,sp1+1,tl); target[tl]=0; } else target[0]=0;
 }
-/* 1 when target is a known route but method is not its allowed
-   one (405), as opposed to no route at all (404). Route table
-   must stay in step with the dispatch chain in main. */
-static int route_wrong_method(const char *method,const char *target){
+/* The allowed method when target is a known route but method
+   is not its allowed one (405), else NULL for no route at all
+   (404) or an allowed method the dispatch chain serves.
+   api-09: returning the method, not a bool, is what lets the
+   405 carry its mandatory Allow header (src/api/allow_header)
+   instead of discarding the match. Route table must stay in
+   step with the dispatch chain in main. */
+static const char *route_allowed_method(const char *method,
+                                        const char *target){
   static const struct { const char *route,*allowed; } routes[]={
     {"/","GET"},{"/index","GET"},{"/index.html","GET"},
     {"/api/wait","GET"},{"/api/messages","GET"},{"/api/message-times","GET"},
@@ -942,8 +956,8 @@ static int route_wrong_method(const char *method,const char *target){
   for(size_t i=0;i<sizeof routes/sizeof routes[0];i++)
     if(tc_security_route_check(target,routes[i].route,method,
                                routes[i].allowed)
-       ==TC_ROUTE_METHOD_NOT_ALLOWED) return 1;
-  return 0;
+       ==TC_ROUTE_METHOD_NOT_ALLOWED) return routes[i].allowed;
+  return NULL;
 }
 static int route_ok(const char *method,const char *target,
                     const char *route,const char *allowed){
@@ -1383,10 +1397,18 @@ int main(int argc,char **argv){
       }
       send_resp_status(c,status,"text/plain",resp);
     }
-    else if(route_wrong_method(method,target))
-      send_resp_status(c,405,"text/plain",
-                       "method not allowed");
-    else send_resp_status(c,404,"text/plain","not found");
+    else {
+      /* api-09: a 405 must name the valid method in Allow
+         (RFC 9110 15.5.6); an unknown route stays a plain
+         404 with no Allow, so the header means exactly 405. */
+      const char *allowed=route_allowed_method(method,target);
+      if(allowed){
+        char allow[32];
+        tc_api_allow_header(allowed,allow,sizeof allow);
+        send_resp_status_extra(c,405,"text/plain",
+                               "method not allowed",allow);
+      }else send_resp_status(c,404,"text/plain","not found");
+    }
     close(c);
     if(pid==0) _exit(0);
   }
