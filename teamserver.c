@@ -40,6 +40,7 @@
 #include "src/security/fetch_dest_security20.h"
 #include "src/security/fetch_user_security21.h"
 #include "src/security/upgrade_insecure_requests_security23.h"
+#include "src/security/sec_purpose_security24.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1574,6 +1575,26 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "upgrade-insecure-requests refused\n");
+    /* Sec-Purpose refusal (security-24,
+       src/security/sec_purpose_security24):
+       Site/Mode/Dest/User/UIR judge where/how/
+       as-what/activation/upgrade, none judges
+       the speculative claim; a browser attaches
+       Sec-Purpose only to a prefetch/prerender
+       fetch, never a fetch() or form POST, so
+       any field -- "prefetch" (Fetch Metadata
+       stripped), empty/duplicate/unknown -- is
+       refused 403 before the handler. No field
+       (curl/agents, the PAGE fetch) posts;
+       reads untouched. Scanned by byte count
+       (n); body not scanned. Forged-claim
+       refusal only, not authentication --
+       exact-name "you" impersonation remains
+       token-dependent, not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security24_sec_purpose_bad(buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "sec-purpose refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form
