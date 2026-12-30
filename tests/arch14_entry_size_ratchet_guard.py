@@ -561,12 +561,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor index_collates line, logic
 # in src/db/index_collate_guard_db43.c
 # (rebased over peers).
+# ui-44 raised teamserver.c to
+# 3766/218633 for its task-
+# section-count-title scTitle
+# mirror + count span title
+# wiring, logic in src/ui/
+# components/task-section-count-
+# title-ui44.js (rebased over
+# peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1542, 72341, 500),
-    "teamserver.c": (3752, 218035, 900),
-    "teamserver.c": (3752, 218035, 900),
+    "teamserver.c": (3766, 218633, 900),
+    "teamserver.c": (3766, 218633, 900),
 }
 
 # How far an entry may shrink below budget before the budget

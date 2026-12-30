@@ -383,7 +383,11 @@ BYTE_CAP = 3000
 # index_collate_guard_db43 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1158, 64211)}
+# ui-44 NAMED RAISE -> 1159/64265 for
+# task-section-count-title test
+# wiring (rebased over peers):
+# split still owed.
+BUDGETS = {"run.sh": (1159, 64265)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
