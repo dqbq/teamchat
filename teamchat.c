@@ -66,7 +66,7 @@
 #include "src/db/default_cache_size_guard_db37.h"
 #include "src/db/schema_format_guard_db38.h"
 #include "src/db/reserved_header_guard_db39.h"
-#include "src/db/version_valid_for_guard_db40.h"
+#include "src/db/reserved_space_guard_db40.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -636,15 +636,15 @@ int main(int argc,char **argv){
         space passes every facet above while
         carrying bytes no teamchat database
         carries; doctor must name it
-        instead. db-40: the version-
-        valid-for guard joins them --
-        header bytes 92..95 must equal
-        the change counter at 24..27, so
-        a torn or foreign header stamp
-        passes every facet above while
-        carrying a header no teamchat
-        database carries; doctor must
-        name it instead. */
+        instead. db-40: the reserved-
+        space guard joins them -- header
+        byte 20 must be zero, so a file
+        created for an extension this
+        binary does not load passes every
+        facet above while reserving page
+        bytes no teamchat database
+        reserves; doctor must name it
+        instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -667,7 +667,7 @@ int main(int argc,char **argv){
     tc_db_default_cache_size_guard dcsz;
     tc_db_schema_format_guard sfmt;
     tc_db_reserved_header_guard rhdr;
-    tc_db_version_valid_for_guard vvf;
+    tc_db_reserved_space_guard rspc;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -718,8 +718,8 @@ int main(int argc,char **argv){
            !=TC_DB_SCHEMA_FORMAT_GUARD_OK
        ||tc_db_reserved_header_guard_check(db,&rhdr)
            !=TC_DB_RESERVED_HEADER_GUARD_OK
-       ||tc_db_version_valid_for_guard_check(db,&vvf)
-           !=TC_DB_VERSION_VALID_FOR_GUARD_OK){
+       ||tc_db_reserved_space_guard_check(db,&rspc)
+           !=TC_DB_RESERVED_SPACE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -769,8 +769,8 @@ int main(int argc,char **argv){
         tc_db_schema_format_guard_problems(&sfmt);
     long reserved_header_problems=
         tc_db_reserved_header_guard_problems(&rhdr);
-    long version_valid_for_problems=
-        tc_db_version_valid_for_guard_problems(&vvf);
+    long reserved_space_problems=
+        tc_db_reserved_space_guard_problems(&rspc);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -797,7 +797,7 @@ int main(int argc,char **argv){
                 &&default_cache_size_problems==0
                 &&schema_format_problems==0
                 &&reserved_header_problems==0
-                &&version_valid_for_problems==0;
+                &&reserved_space_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -978,11 +978,10 @@ int main(int argc,char **argv){
            "reserved_header_problems=%ld\n",
            rhdr.zero_bytes,
            reserved_header_problems);
-    printf("doctor: change_counter=%ld "
-           "version_valid_for=%ld "
-           "version_valid_for_problems=%ld\n",
-           vvf.change_counter,vvf.version_valid_for,
-           version_valid_for_problems);
+    printf("doctor: reserved_space=%ld "
+           "reserved_space_problems=%ld\n",
+           rspc.reserved_space,
+           reserved_space_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

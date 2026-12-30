@@ -485,10 +485,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # + 403 dispatch arm, logic in
 # src/security.
 # db-40 raised teamchat.c to
-# 1470/69478 for its
-# version_valid_for_guard_db40 include
-# + doctor version_valid_for line, logic
-# in src/db/version_valid_for_guard_db40.c
+# 1469/69393 for its
+# reserved_space_guard_db40 include
+# + doctor reserved_space line, logic
+# in src/db/reserved_space_guard_db40.c
 # (rebased over peers).
 # api-40 raised teamserver.c to
 # 3479/207652 for its
@@ -498,7 +498,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1470, 69478, 500),
+    "teamchat.c": (1469, 69393, 500),
     "teamserver.c": (3479, 207652, 900),
     "teamserver.c": (3479, 207652, 900),
 }
