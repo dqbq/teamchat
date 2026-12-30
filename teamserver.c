@@ -49,6 +49,7 @@
 #include "src/security/proxy_connection_security30.h"
 #include "src/security/keep_alive_security31.h"
 #include "src/security/proxy_authorization_security32.h"
+#include "src/security/set_cookie_security33.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2019,6 +2020,27 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "proxy-authorization refused\n");
+    /* Set-Cookie refusal (security-33,
+       src/security/set_cookie_security33):
+       Set-Cookie is response state a server
+       plants in a client, never request
+       state; one here probes cookie
+       injection/session fixation or a layer
+       confusing response with request state.
+       No legal client sends it, so any
+       field -- attributed, empty, duplicate,
+       junk -- is refused 403 before the
+       handler; absent posts, reads
+       untouched. Scanned by byte count
+       (n); body not scanned. Forged-claim
+       refusal only, not authentication --
+       exact-name "you" impersonation remains
+       token-dependent, not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security33_set_cookie_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "set-cookie refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form
