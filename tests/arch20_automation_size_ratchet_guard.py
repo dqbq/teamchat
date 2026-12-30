@@ -195,7 +195,9 @@ BYTE_CAP = 3000
 # arch-35 NAMED RAISE -> 967/52610 for trigger-
 # coverage guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (967, 52610)}
+# arch-36 NAMED RAISE -> 970/52732 for identity-
+# boundary guard wiring: split still owed to leader.
+BUDGETS = {"run.sh": (970, 52732)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
