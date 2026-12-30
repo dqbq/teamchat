@@ -365,6 +365,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/nonpositive_id_guard_db47.h
 # (106/3294) for the nonpositive-id
 # declaration + doc.
+# db-48 added
+# src/db/text_storage_guard_db48.h
+# (112/3522) for the text-storage
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -461,6 +465,7 @@ BUDGETS = {
     "src/db/extra_notnull_guard_db45.h": (123, 3872),
     "src/db/extra_default_guard_db46.h": (121, 3823),
     "src/db/nonpositive_id_guard_db47.h": (106, 3294),
+    "src/db/text_storage_guard_db48.h": (112, 3522),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

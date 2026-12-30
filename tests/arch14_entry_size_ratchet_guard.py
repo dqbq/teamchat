@@ -670,10 +670,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # x_auth_request_email_security47 include +
 # verdict + 400 arm, logic in
 # src/security (rebased over peers).
+# db-48 raised teamchat.c to
+# 1675/77648 for its
+# text_storage_guard_db48 include +
+# doctor text_storage line, logic
+# in src/db/text_storage_guard_db48.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1653, 76744, 500),
+    "teamchat.c": (1675, 77648, 500),
     "teamserver.c": (4241, 237555, 900),
     "teamserver.c": (4241, 237555, 900),
 }

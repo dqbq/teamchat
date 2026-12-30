@@ -490,7 +490,11 @@ BYTE_CAP = 3000
 # for x_auth_request_email_security47 link +
 # test wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1264, 70550)}
+# db-48 NAMED RAISE -> 1268/70855 for
+# text_storage_guard_db48 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1268, 70855)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

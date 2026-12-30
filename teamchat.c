@@ -74,6 +74,7 @@
 #include "src/db/extra_notnull_guard_db45.h"
 #include "src/db/extra_default_guard_db46.h"
 #include "src/db/nonpositive_id_guard_db47.h"
+#include "src/db/text_storage_guard_db48.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -349,6 +350,13 @@ static const char *extra_default_word(int v){
 static const char *nonpositive_id_word(int v){
   return v==TC_DB_NONPOSITIVE_ID_CLEAN?"clean"
        : v==TC_DB_NONPOSITIVE_ID_WRONG?"wrong":"missing";
+}
+/* db-48: doctor text-storage verdict word, same
+   absence spelling as nonpositive-id: CLEAN, never
+   PRESENT. */
+static const char *text_storage_word(int v){
+  return v==TC_DB_TEXT_STORAGE_CLEAN?"clean"
+       : v==TC_DB_TEXT_STORAGE_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -769,6 +777,7 @@ int main(int argc,char **argv){
     tc_db_extra_notnull_guard xnn;
     tc_db_extra_default_guard xdflt;
     tc_db_nonpositive_id_guard npid;
+    tc_db_text_storage_guard tstor;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -834,7 +843,9 @@ int main(int argc,char **argv){
        ||tc_db_extra_default_guard_check(db,&xdflt)
            !=TC_DB_EXTRA_DEFAULT_GUARD_OK
        ||tc_db_nonpositive_id_guard_check(db,&npid)
-           !=TC_DB_NONPOSITIVE_ID_GUARD_OK){
+           !=TC_DB_NONPOSITIVE_ID_GUARD_OK
+       ||tc_db_text_storage_guard_check(db,&tstor)
+           !=TC_DB_TEXT_STORAGE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -900,6 +911,8 @@ int main(int argc,char **argv){
         tc_db_extra_default_guard_problems(&xdflt);
     long nonpositive_id_problems=
         tc_db_nonpositive_id_guard_problems(&npid);
+    long text_storage_problems=
+        tc_db_text_storage_guard_problems(&tstor);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -933,7 +946,8 @@ int main(int argc,char **argv){
                 &&pk_desc_problems==0
                 &&extra_notnull_problems==0
                 &&extra_default_problems==0
-                &&nonpositive_id_problems==0;
+                &&nonpositive_id_problems==0
+                &&text_storage_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1166,6 +1180,14 @@ int main(int argc,char **argv){
            nonpositive_id_word(npid.tasks),
            nonpositive_id_word(npid.messages),
            nonpositive_id_problems);
+    printf("doctor: text_storage agents=%s "
+           "rooms=%s tasks=%s messages=%s "
+           "text_storage_problems=%ld\n",
+           text_storage_word(tstor.agents),
+           text_storage_word(tstor.rooms),
+           text_storage_word(tstor.tasks),
+           text_storage_word(tstor.messages),
+           text_storage_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
