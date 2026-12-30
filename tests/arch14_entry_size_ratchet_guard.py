@@ -119,11 +119,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # design-24 raised teamserver.c for the proof-piece
 # focus-within PAGE mirror + comment, logic in
 # src/design/proof-main.css (owner #1566 gate).
+# ui-18 (rebased over design-24) raised it to
+# 1766/133536 for the
+# message-time wiring comment + token-only CSS +
+# meta-head clock, logic in
+# src/ui/components/message-time-ui18.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1758, 132820, 900),
+    "teamserver.c": (1766, 133536, 900),
 }
 
 # How far an entry may shrink below budget before the budget

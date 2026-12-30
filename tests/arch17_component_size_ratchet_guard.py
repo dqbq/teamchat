@@ -87,6 +87,8 @@ PATTERNS = (
 # design-24 grew src/design/proof-main.css for the
 # message-card focus-within ring + comment (proof
 # piece only, owner #1566 premium verdict gate).
+# ui-18 added src/ui/components/message-time-ui18.js
+# 36/1416, budgeted at its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -141,6 +143,7 @@ BUDGETS = {
     "src/ui/components/jump-latest-key-ui17.js": (34, 1360),
     "src/ui/components/keyboard-shortcuts.js": (46, 1887),
     "src/ui/components/load-settle.js": (71, 2865),
+    "src/ui/components/message-time-ui18.js": (36, 1416),
     "src/ui/components/log-refresh.js": (38, 1699),
     "src/ui/components/message-list.js": (128, 4258),
     "src/ui/components/new-messages-pill.js": (65, 2525),

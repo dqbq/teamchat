@@ -163,6 +163,7 @@ node tests/page_panel_settle.test.js
 node tests/page_room_pick.test.js
 node tests/page_composer_presence.test.js
 node tests/page_jump_latest_key_ui17.test.js
+node tests/page_message_time_ui18.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
