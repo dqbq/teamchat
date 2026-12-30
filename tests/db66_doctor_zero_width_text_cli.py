@@ -15,16 +15,12 @@ C0/DEL-free (db-52), C1-free
 (db-61), bidi-free (db-62),
 Tags-free (db-63),
 noncharacter-free (db-64) and
-private-use-free (db-65),
-while unique, notnull,
-declaration, integrity, FK and
-orphan facets all pass -- yet
-the stored text holds
-characters no reader can see
-or type back. Doctor now
-reports the zero-width-text
-guard beside the others and
-folds it into its exit status:
+private-use-free (db-65) --
+yet no reader can see or type
+back the stored characters.
+Doctor now reports the
+zero-width-text guard beside
+the others, folded into exit:
 
 - a CLI-created database
   reports zero_width_text all
@@ -126,13 +122,7 @@ assert 'zero_width_text_problems=0' in out, out
 assert 'doctor: healthy' in out, out
 
 # Foreign zero-width rows:
-# every value is stored as text,
-# non-empty, valid UTF-8,
-# NUL-free, C0/DEL-free, C1-free,
-# bidi-free, Tags-free,
-# noncharacter-free and
-# private-use-free, so every
-# other facet stays clean;
+# every other facet stays clean;
 # pre-db-66 doctor read healthy.
 con = sqlite3.connect(DB)
 con.execute(
