@@ -41,6 +41,7 @@
 #include "src/security/fetch_user_security21.h"
 #include "src/security/upgrade_insecure_requests_security23.h"
 #include "src/security/sec_purpose_security24.h"
+#include "src/security/purpose_security25.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1616,6 +1617,26 @@ int main(int argc,char **argv){
             &&tc_security24_sec_purpose_bad(buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "sec-purpose refused\n");
+    /* Purpose refusal (security-25,
+       src/security/purpose_security25):
+       security-24 judges the modern Sec-Purpose
+       speculative claim, none judges the legacy
+       Purpose claim older browsers attach only
+       to a prefetch/prerender fetch, never a
+       fetch() or form POST, so any field --
+       "prefetch" (modern metadata stripped),
+       empty/duplicate/unknown -- is refused
+       403 before the handler. No field
+       (curl/agents, the PAGE fetch) posts;
+       reads untouched. Scanned by byte count
+       (n); body not scanned. Forged-claim
+       refusal only, not authentication --
+       exact-name "you" impersonation remains
+       token-dependent, not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security25_purpose_bad(buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "purpose refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

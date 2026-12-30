@@ -142,6 +142,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-24 added src/db/conflict_guard.c (192/6581),
 # its own one-concern module for unexpected
 # ON CONFLICT clause refusal (stored-text scan).
+# security-25 added
+# src/security/purpose_security25.c (84/2557),
+# its own one-concern module for legacy Purpose
+# POST refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -204,6 +208,7 @@ BUDGETS = {
     "src/security/header_name_token.c": (66, 2251),
     "src/security/host_header.c": (95, 3337),
     "src/security/origin_guard.c": (170, 5634),
+    "src/security/purpose_security25.c": (84, 2557),
     "src/security/owner_token.c": (47, 1769),
     "src/security/reply_integrity.c": (40, 1275),
     "src/security/request_line.c": (38, 1541),

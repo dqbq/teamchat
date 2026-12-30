@@ -133,6 +133,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # arch-26 pins it (rebased over design-30).
 # db-24 added src/db/conflict_guard.h (82/3380)
 # for the ON CONFLICT declaration + doc.
+# security-25 added
+# src/security/purpose_security25.h (67/2449)
+# for the legacy Purpose refusal declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -196,6 +200,7 @@ BUDGETS = {
     "src/security/header_name_token.h": (51, 2568),
     "src/security/host_header.h": (59, 2922),
     "src/security/origin_guard.h": (58, 2656),
+    "src/security/purpose_security25.h": (67, 2449),
     "src/security/owner_token.h": (57, 2743),
     "src/security/reply_integrity.h": (38, 1956),
     "src/security/request_line.h": (62, 2970),

@@ -222,11 +222,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the conflict_guard include, conflict_word
 # and doctor conflict wiring, logic in
 # src/db/conflict_guard.c.
+# security-25 raised teamserver.c 2217/154978 ->
+# 2238/155934 for the purpose_security25 include
+# + 403 dispatch arm, logic in src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1132, 55189, 500),
-    "teamserver.c": (2217, 154978, 900),
+    "teamserver.c": (2238, 155934, 900),
 }
 
 # How far an entry may shrink below budget before the budget
