@@ -593,7 +593,11 @@ BYTE_CAP = 3000
 # control_text_guard_db52 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1359, 76343)}
+# design-58 NAMED RAISE -> 1360/76387 for
+# proof property-name morphology guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1360, 76387)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
