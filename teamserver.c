@@ -82,6 +82,7 @@
 #include "src/api/trailer_api31.h"
 #include "src/api/upgrade_api32.h"
 #include "src/api/want_content_digest_api33.h"
+#include "src/api/sec_websocket_key_api34.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1629,6 +1630,16 @@ int main(int argc,char **argv){
     int want_content_digest_bad=
         tc_api_want_content_digest_bad_api33(
             buf,(size_t)n);
+    /* Sec-WebSocket-Key verdict (api-34,
+       src/api/sec_websocket_key_api34):
+       pure header-byte judgement computed
+       once here; the dispatch arm after
+       Want-Content-Digest scopes it to
+       known routes and sends 400 before
+       any handler. */
+    int sec_websocket_key_bad=
+        tc_api_sec_websocket_key_bad_api34(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -2566,6 +2577,41 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported want-content-digest\n");
+    /* Declared Sec-WebSocket-Key refusal
+       (api-34, src/api/
+       sec_websocket_key_api34): a valid
+       handshake nonce asks for a 101
+       WebSocket switch (RFC 6455 4.1)
+       that this HTTP-only origin never
+       answers -- no Sec-WebSocket-Accept,
+       no WebSocket handler -- yet it was
+       silently ignored. Refuse 400
+       before the handler, so a refused
+       POST lands nothing; absent, empty
+       and not-a-valid-key shapes answer
+       as before. Unknown routes keep
+       404/405. */
+    else if(sec_websocket_key_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported sec-websocket-key\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
