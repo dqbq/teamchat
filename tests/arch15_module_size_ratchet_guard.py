@@ -175,6 +175,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/content_digest_api27.c
 # (73/2071) for the declared
 # Content-Digest judgement.
+# db-27 added src/db/deferrable_guard.c
+# (178/5992), its own one-concern module
+# for unexpected DEFERRABLE refusal (stored-text
+# scan).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -212,6 +216,7 @@ BUDGETS = {
     "src/db/db.c": (380, 16545),
     "src/db/extra_index_guard.c": (264, 9650),
     "src/db/extra_table_guard.c": (51, 1844),
+    "src/db/deferrable_guard.c": (178, 5992),
     "src/db/default_guard.c": (127, 4993),
     "src/db/fk_guard.c": (136, 5083),
     "src/db/generated_guard.c": (142, 4995),

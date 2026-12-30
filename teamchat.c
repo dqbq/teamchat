@@ -54,6 +54,7 @@
 #include "src/db/conflict_guard.h"
 #include "src/db/autoincrement_guard.h"
 #include "src/db/strict_guard.h"
+#include "src/db/deferrable_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -261,6 +262,12 @@ static const char *autoincrement_word(int v){
 static const char *strict_word(int v){
   return v==TC_DB_STRICT_CLEAN?"clean"
        : v==TC_DB_STRICT_WRONG?"wrong":"missing";
+}
+/* db-27: doctor DEFERRABLE verdict word, same absence
+   spelling as checks: CLEAN, never PRESENT. */
+static const char *deferrable_word(int v){
+  return v==TC_DB_DEFERRABLE_CLEAN?"clean"
+       : v==TC_DB_DEFERRABLE_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -511,7 +518,12 @@ int main(int argc,char **argv){
         joins them -- db.c declares no STRICT table
         option, so a hand-added STRICT passes every
         facet above while type-affinity writes start
-        failing; doctor must name it instead. */
+        failing; doctor must name it instead. db-27: the
+        deferrable guard joins them -- db.c declares
+        no DEFERRABLE clause, so a hand-added one
+        passes every facet above while orphan writes
+        only fail at COMMIT; doctor must name it
+        instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -522,6 +534,7 @@ int main(int argc,char **argv){
     tc_db_conflict_guard cnf;
     tc_db_autoincrement_guard ainc;
     tc_db_strict_guard strct;
+    tc_db_deferrable_guard dfrb;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -547,7 +560,9 @@ int main(int argc,char **argv){
        ||tc_db_autoincrement_guard_check(db,&ainc)
            !=TC_DB_AUTOINCREMENT_GUARD_OK
        ||tc_db_strict_guard_check(db,&strct)
-           !=TC_DB_STRICT_GUARD_OK){
+           !=TC_DB_STRICT_GUARD_OK
+       ||tc_db_deferrable_guard_check(db,&dfrb)
+           !=TC_DB_DEFERRABLE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -573,6 +588,8 @@ int main(int argc,char **argv){
         tc_db_autoincrement_guard_problems(&ainc);
     long strict_problems=
         tc_db_strict_guard_problems(&strct);
+    long deferrable_problems=
+        tc_db_deferrable_guard_problems(&dfrb);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -586,7 +603,8 @@ int main(int argc,char **argv){
                 &&generated_problems==0
                 &&conflict_problems==0
                 &&autoincrement_problems==0
-                &&strict_problems==0;
+                &&strict_problems==0
+                &&deferrable_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -699,6 +717,15 @@ int main(int argc,char **argv){
            strict_word(strct.tasks),
            strict_word(strct.messages),
            strict_problems);
+    printf("doctor: deferrable agents=%s rooms=%s "
+           "members=%s tasks=%s messages=%s "
+           "deferrable_problems=%ld\n",
+           deferrable_word(dfrb.agents),
+           deferrable_word(dfrb.rooms),
+           deferrable_word(dfrb.members),
+           deferrable_word(dfrb.tasks),
+           deferrable_word(dfrb.messages),
+           deferrable_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

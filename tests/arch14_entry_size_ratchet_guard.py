@@ -270,10 +270,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 2446/164767 for its
 # content_digest_api27 include +
 # verdict + 400 arm, logic in src/api.
+# db-27 raised teamchat.c to 1213/58645
+# for the deferrable_guard include,
+# deferrable_word and doctor deferrable wiring,
+# logic in src/db/deferrable_guard.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1186, 57514, 500),
+    "teamchat.c": (1213, 58645, 500),
     "teamserver.c": (2446, 164767, 900),
 }
 

@@ -161,6 +161,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/content_digest_api27.h
 # (67/2140) for the Content-Digest
 # declaration + doc.
+# db-27 added src/db/deferrable_guard.h
+# (82/3295) for the DEFERRABLE
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -198,6 +201,7 @@ BUDGETS = {
     "src/db/db.h": (21, 1047),
     "src/db/extra_index_guard.h": (63, 2760),
     "src/db/extra_table_guard.h": (59, 2661),
+    "src/db/deferrable_guard.h": (82, 3295),
     "src/db/default_guard.h": (53, 2379),
     "src/db/fk_guard.h": (53, 2324),
     "src/db/generated_guard.h": (74, 3186),

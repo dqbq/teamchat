@@ -176,7 +176,10 @@ BYTE_CAP = 3000
 # content_digest_api27 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (833, 44554)}
+# db-27 deferrable_guard link + test wiring:
+# run.sh to 837/44820, ceiling to match:
+# split still owed to leader.
+BUDGETS = {"run.sh": (837, 44820)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
