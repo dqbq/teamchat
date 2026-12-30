@@ -62,10 +62,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/options_method.h 41/1769 -> 25/1036 with its
 # duplicate formatter declaration; db-15 raised
 # include/teamchat.h 502/24903 -> 508/25212 for the
-# future_replies orphan-audit field + doc).
+# future_replies orphan-audit field + doc, then
+# 508/25212 -> 509/25257 naming the parent-exists
+# disjoint-from-dangling rule).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
-    "include/teamchat.h": (508, 25212),
+    "include/teamchat.h": (509, 25257),
     "src/api/allow_header.h": (46, 2339),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),

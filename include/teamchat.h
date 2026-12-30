@@ -402,8 +402,9 @@ tc_error tc_db_integrity_check(tc_handle *h, tc_db_integrity *out);
  * see it, yet no write path can create it (tc_message_post
  * refuses reply_to < 0 and reply_integrity neutralises it).
  * future_replies (db-15) counts messages whose reply_to
- * names a later message (reply_to > id) -- the parent may
- * exist in the same room, so dangling/cross-room/self/
+ * names a later existing message (reply_to > id, parent
+ * present; a missing later parent is dangling only) in
+ * the same room, so dangling/cross-room/self/
  * negative all miss it, yet no write path can create it
  * because the reply target must pre-exist the row.
  * tc_message_post already neutralises dangling/cross-room

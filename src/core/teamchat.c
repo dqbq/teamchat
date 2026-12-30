@@ -762,13 +762,16 @@ tc_error tc_db_orphan_check(tc_handle *h, tc_db_orphans *out) {
         "SELECT COUNT(*) FROM messages m "
         "WHERE m.reply_to < 0", 0);
     /* db-15: reply_to naming a later message. The parent
-     * may exist in the same room, so dangling/cross-room/
+     * exists in the same room, so dangling/cross-room/
      * self/negative all miss it, but no write path can mint
      * it -- the target must pre-exist the reply, so a
-     * legitimate reply_to is always < id. NULL never
+     * legitimate reply_to is always < id. The JOIN keeps
+     * categories disjoint: a missing later parent is
+     * dangling only, never also future. NULL never
      * compares > id and 0 (opener) is never > a real id. */
     r.future_replies = count_rows(h->db,
         "SELECT COUNT(*) FROM messages m "
+        "JOIN messages p ON p.id=m.reply_to "
         "WHERE m.reply_to > m.id", 0);
     if (r.messages_missing_room < 0 || r.messages_missing_agent < 0 ||
         r.dangling_replies < 0 || r.tasks_missing_room < 0 ||

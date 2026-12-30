@@ -59,7 +59,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # shrank src/api/options_method.c 24/603 -> 6/138 by
 # removing its duplicate Allow formatter; db-15 raised
 # the facade src/core/teamchat.c 875/36662 -> 885/37184
-# for its future-reply orphan audit, same concern).
+# for its future-reply orphan audit, same concern, then
+# 885/37184 -> 888/37337 for the parent-exists JOIN that
+# keeps future disjoint from dangling).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/allow_header.c": (67, 1978),
@@ -78,7 +80,7 @@ BUDGETS = {
     "src/api/status_reason.c": (16, 481),
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
-    "src/core/teamchat.c": (885, 37184),
+    "src/core/teamchat.c": (888, 37337),
     "src/db/backup.c": (111, 3681),
     "src/db/db.c": (380, 16545),
     "src/db/default_guard.c": (127, 4993),
