@@ -495,12 +495,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # signature_input_api40 include
 # + verdict + 400 arm, logic in src/api
 # (rebased over peers).
+# ui-40 raised teamserver.c to
+# 3491/208033 for its day-
+# divider-title ddTitle mirror +
+# divider title wiring, logic
+# in src/ui/components/day-
+# divider-title-ui40.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1469, 69393, 500),
-    "teamserver.c": (3479, 207652, 900),
-    "teamserver.c": (3479, 207652, 900),
+    "teamserver.c": (3491, 208033, 900),
+    "teamserver.c": (3491, 208033, 900),
 }
 
 # How far an entry may shrink below budget before the budget

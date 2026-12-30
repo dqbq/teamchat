@@ -158,6 +158,10 @@ PATTERNS = (
 # order-card-title-ui39.js
 # 37/1097, budgeted at its
 # landed size.
+# ui-40 added src/ui/components/
+# day-divider-title-ui40.js
+# 33/998, budgeted at its
+# landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -167,6 +171,7 @@ BUDGETS = {
     "src/ui/components/retry-load-title-ui37.js": (38, 1150),
     "src/ui/components/composer-count-title-ui38.js": (41, 1287),
     "src/ui/components/order-card-title-ui39.js": (37, 1097),
+    "src/ui/components/day-divider-title-ui40.js": (33, 998),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

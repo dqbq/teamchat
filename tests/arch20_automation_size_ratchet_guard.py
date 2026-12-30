@@ -318,7 +318,10 @@ BYTE_CAP = 3000
 # signature_input_api40 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1092, 60384)}
+# ui-40 NAMED RAISE -> 1093/60431 for day-
+# divider-title test wiring (rebased over
+# peers): split still owed.
+BUDGETS = {"run.sh": (1093, 60431)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
