@@ -247,6 +247,7 @@ node tests/page_order_card_label_title_ui57.test.js
 node tests/page_order_badge_label_title_ui58.test.js
 node tests/page_day_divider_label_title_ui59.test.js
 node tests/page_quote_agent_title_ui60.test.js
+node tests/page_quote_body_title_ui61.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
