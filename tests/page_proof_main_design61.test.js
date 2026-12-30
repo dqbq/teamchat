@@ -125,7 +125,7 @@ assert(eq(radii.map(([, s]) => s).sort(),
   bord.filter(([, , p]) => p === 'border')
     .map(([, s]) => s).sort()),
   'radius must pair exactly with full-border frames');
-assert(eq(Object.fromEntries(radii.map(([, s, , v]) => [s, v])), {
+assert(eq(Object.fromEntries(radii.map(([, s, , v]) => [s, v]).sort()), {
   '.card': 'var(--tc-radius-lg)', '.item, .tc-order-card':
   'var(--tc-radius-md)', '.m': 'var(--tc-radius-lg)',
   '.room': 'var(--tc-radius-md)',
