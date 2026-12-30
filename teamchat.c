@@ -28,6 +28,7 @@
      teamchat message <message-id>
      teamchat room-activity
      teamchat task <task-id>
+     teamchat room-show <room>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -170,7 +171,7 @@ static const char *index_word(int v){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task|room-show ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -756,6 +757,38 @@ int main(int argc,char **argv){
     }
     if(e!=TC_OK){ fprintf(stderr,"error: task: %s\n",tc_strerror(e)); return 1; }
   }
+  else if(!strcmp(cmd,"room-show")){
+    /* api-03: CLI wiring of tc_room_get (arch-06), which was
+       facade-only: `rooms` lists every room and room-counts /
+       room-cursor answer numbers for one room, but fetching one
+       named room's own line (topic + message count) still meant
+       dumping the full listing and grepping. Mirror of api-01
+       `message` / api-02 `task` for the room getter, with the
+       name resolved first (tc_room_id_of) because the CLI names
+       a room, not an id: an unknown name fails like every other
+       CLI command instead of printing nothing, while an existing
+       empty room prints its line with 0 messages. The line goes
+       through src/api/format tc_api_room_line via the same
+       printer agent-rooms uses, byte-shaped like `rooms` /
+       /api/rooms. Argument parsing is strict, room-members
+       shape: exactly one room name. Read-only: fetching a room
+       creates/changes nothing. */
+    if(argc!=3){
+      fprintf(stderr,"usage: teamchat room-show <room>\n"); return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    long rid=0;
+    if(tc_room_id_of(h,argv[2],&rid)!=TC_OK){
+      fprintf(stderr,"error: no room %s\n",argv[2]); tc_close(h); return 1;
+    }
+    tc_error e=tc_room_get(h,rid,agent_room_cb,NULL);
+    tc_close(h);
+    if(e==TC_ERR_NOT_FOUND){
+      fprintf(stderr,"error: no room %s\n",argv[2]); return 1;
+    }
+    if(e!=TC_OK){ fprintf(stderr,"error: room-show: %s\n",tc_strerror(e)); return 1; }
+  }
   else if(!strcmp(cmd,"backup")&&argc>=3){
     /* db-02: CLI wiring of the db backup module, which was
        module-tested only: an operator about to deploy or migrate
@@ -782,6 +815,6 @@ int main(int argc,char **argv){
     }
     printf("backup: %s (integrity ok)\n",argv[2]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task|room-show ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
