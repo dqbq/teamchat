@@ -156,6 +156,7 @@ node tests/page_proof_main_design24.test.js
 node tests/page_proof_main_design25.test.js
 node tests/page_proof_main_design26.test.js
 node tests/page_proof_main_design27.test.js
+node tests/page_proof_main_design28.test.js
 node tests/page_send_guard.test.js
 node tests/page_enter_send.test.js
 node tests/page_send_settle.test.js
