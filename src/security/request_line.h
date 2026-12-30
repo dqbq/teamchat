@@ -1,6 +1,6 @@
 /* request_line: refuse a malformed HTTP request line at the
-   boundary (security-07). Pure logic, no sockets/SQLite/
-   allocation, mirroring header_name_token, header_field_line,
+   boundary (security-07). Pure logic, no I/O, no SQLite,
+   no allocation, mirroring header_name_token, header_field_line,
    header_name_pad, header_fold and header_bytes beside it.
 
    Why: the neighbouring guards judge the header block, and
@@ -28,7 +28,8 @@
    and HTAB separators leave the line without its two SPs,
    so both are refused by the same check. HTTP/1.0 stays
    legal for simple clients; HTTP/2 and later never arrive
-   in this form on a plain socket (a proxy speaks 1.1 to
+   in this form on a plain connection (a proxy speaks
+   1.1 to
    this server), so they are refused, not guessed at.
 
    Scope is the first line only: header lines keep their own
