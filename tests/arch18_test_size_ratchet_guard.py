@@ -340,6 +340,10 @@ BYTE_CAP = 9000
 # arch-36 grew arch18/20 with its identity
 # boundary guard wiring raise, re-pinned
 # below; guard under cap.
+# design-40 grew arch20 with its proof
+# declaration-block guard wiring raise
+# (rebased over arch-36), re-pinned below;
+# guard under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -350,8 +354,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (504, 20168),
     "tests/arch16_header_size_ratchet_guard.py": (486, 18996),
     "tests/arch17_component_size_ratchet_guard.py": (392, 15875),
-    "tests/arch18_test_size_ratchet_guard.py": (505, 20268),
-    "tests/arch20_automation_size_ratchet_guard.py": (418, 16110),
+    "tests/arch18_test_size_ratchet_guard.py": (509, 20408),
+    "tests/arch20_automation_size_ratchet_guard.py": (421, 16244),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

@@ -197,7 +197,10 @@ BYTE_CAP = 3000
 # split still owed to leader.
 # arch-36 NAMED RAISE -> 970/52732 for identity-
 # boundary guard wiring: split still owed to leader.
-BUDGETS = {"run.sh": (970, 52732)}
+# design-40 NAMED RAISE -> 971/52776 for proof
+# declaration-block guard wiring (rebased over
+# arch-36): split still owed to leader.
+BUDGETS = {"run.sh": (971, 52776)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
