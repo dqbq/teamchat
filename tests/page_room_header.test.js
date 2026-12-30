@@ -41,7 +41,7 @@ assert(page.includes('<div class=tc-room-header>' +
 // per-room draft and clears reply before the title update;
 // title behaviour itself is unchanged and still pinned.
 assert(page.includes('function pick(n){if(n!=room){') &&
-       page.includes('}title.textContent=n;unseenNew=0;'),
+       page.includes('unseenNew=0}title.textContent=n;'),
   'pick() title behaviour changed');
 // meta/actions stay staged, not half-wired with fake data
 for (const cls of ['tc-room-header__meta', 'tc-room-header__actions']) {

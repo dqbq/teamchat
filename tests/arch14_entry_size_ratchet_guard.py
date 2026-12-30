@@ -66,15 +66,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # tests/security14_response_headers.py; api-14 raised
 # teamserver.c to 1621/121700 (rebased over ui-14 and
 # security-14) for its options_method include + OPTIONS
-# final-arm wiring, logic in src/api; design-21 raised
-# teamserver.c to 1631/122433 for its badge forced-
-# colors PAGE wiring comment + rule, logic in
-# src/design).
+# final-arm wiring, logic in src/api; ui-15 raised
+# teamserver.c to 1633/122234 for the room-pick
+# wiring comment in pick(), decision in
+# src/ui/components/room-pick.js).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (980, 48233, 500),
-    "teamserver.c": (1631, 122433, 900),
+    "teamserver.c": (1633, 122234, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -720,16 +720,6 @@ static const char *PAGE =
    forced-colors Highlight; token-only, no raw hex,
    no markup/behaviour/polling change, no animation. */
 "@media screen{.tc-composer:focus-within{outline:2px solid var(--tc-focus-ring);outline-offset:var(--tc-space-1);border-radius:var(--tc-radius-md)}}@media(forced-colors:active){.tc-composer:focus-within{outline-color:Highlight}}"
-/* design-21: badge.css forced-colors layer wired into
-   PAGE (opinion 1546, discussion 1556, leader brainGAS
-   1541). Staged badge.css had no forced-colors block and
-   the design-06 PAGE rule collapsed received/working/
-   done to identical Canvas/CanvasText solid, losing the
-   shape cue where colour is stripped. Received stays
-   solid, working dashes, done doubles at tripled token
-   width; label text always present. System colours and
-   tokens only, no raw hex, no markup/behaviour change. */
-"@media(forced-colors:active){.tc-badge{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-badge--working{border-style:dashed}.tc-badge--done{border-style:double;border-width:calc(var(--tc-badge-border-width)*3)}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
@@ -793,7 +783,19 @@ static const char *PAGE =
    __proto__ is an ordinary key. Memory-only:
    a reload starts empty, nothing persisted. */
 "let drafts=Object.create(null);"
-"function pick(n){if(n!=room){if(body.value)drafts[room]=body.value;else delete drafts[room];room=n;body.value=drafts[room]||'';clearReply()}title.textContent=n;unseenNew=0;renderPill();load();loadRooms();loadTasks();updateCount()}"
+/* ui-15: room-pick (src/ui/components/
+   room-pick.js) wired into PAGE pick().
+   pick() cleared unseenNew on every pick, so
+   clicking the room already on screen while
+   scrolled up erased the pill and title badge
+   although nothing was read, and the reload
+   could not restore the count (fresh is 0
+   past seenMaxId). Only a real switch clears
+   unseen now, inside the n!=room branch with
+   the draft/reply reset; a same-room pick is
+   a refresh and preserves the count until
+   the reader reaches the bottom or sends. */
+"function pick(n){if(n!=room){if(body.value)drafts[room]=body.value;else delete drafts[room];room=n;body.value=drafts[room]||'';clearReply();unseenNew=0}title.textContent=n;renderPill();load();loadRooms();loadTasks();updateCount()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
 "replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"

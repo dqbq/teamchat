@@ -160,12 +160,13 @@ assert(page.includes(
   'if(room==sentRoom)forceScroll=1;load();'),
   'own send must autoscroll in its room (ui-10)');
 // ui-07 (ee69bf7) prepended draft save/restore to pick();
-// pill clear after title intact. Pin new exact prefix.
+// ui-15 moved the pill clear inside the real-switch
+// branch (same-room pick preserves unseen). Pin exact prefix.
 assert(page.includes(
   'function pick(n){if(n!=room){' +
   'if(body.value)drafts[room]=body.value;else delete drafts[room];' +
-  "room=n;body.value=drafts[room]||'';clearReply()}" +
-  'title.textContent=n;unseenNew=0;renderPill();load();'),
+  "room=n;body.value=drafts[room]||'';clearReply();unseenNew=0}" +
+  'title.textContent=n;renderPill();load();'),
   'room switch must clear the old room pill immediately');
 assert(page.includes(
   "log.addEventListener('scroll',()=>{if(unseenNew&&" +
