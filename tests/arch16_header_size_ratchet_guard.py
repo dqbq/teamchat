@@ -140,6 +140,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-25 added src/db/autoincrement_guard.h
 # (78/3296) for the AUTOINCREMENT declaration
 # + doc.
+# api-25 added src/api/cache_control_api25.h
+# (78/2628) for the Cache-Control declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -149,6 +152,7 @@ BUDGETS = {
     "src/api/accept_charset_api24.h": (77, 2733),
     "src/api/accept_language_api23.h": (79, 2872),
     "src/api/allow_header.h": (59, 2886),
+    "src/api/cache_control_api25.h": (78, 2628),
     "src/api/content_encoding_api18.h": (60, 2510),
     "src/api/content_type.h": (38, 1833),
     "src/api/date_header.h": (27, 1278),

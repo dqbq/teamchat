@@ -25,6 +25,7 @@ int main(void){
   eq(415, "Unsupported Media Type");
   eq(417, "Expectation Failed");
   eq(500, "Internal Server Error");
+  eq(504, "Gateway Timeout");
   /* Codes the server does not send are never guessed at: a
      future status must extend the table deliberately. */
   eq(100, "Unknown");

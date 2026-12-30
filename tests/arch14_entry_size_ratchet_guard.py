@@ -234,11 +234,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 2248/156395 for its task-title comment +
 # tkTitle/title wiring, logic in
 # src/ui/components/task-title-ui25.js.
+# api-25 (rebased over security-25/db-25/
+# ui-25) raised teamserver.c to
+# 2293/158231 for its cache_control_api25
+# include + verdict + 504 arm, logic in
+# src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1160, 56457, 500),
-    "teamserver.c": (2248, 156395, 900),
+    "teamserver.c": (2293, 158231, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -65,6 +65,7 @@
 #include "src/api/accept_encoding_api22.h"
 #include "src/api/accept_language_api23.h"
 #include "src/api/accept_charset_api24.h"
+#include "src/api/cache_control_api25.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1411,6 +1412,16 @@ int main(int argc,char **argv){
     int accept_charset_bad=
         tc_api_accept_charset_bad_api24(
             buf,(size_t)n);
+    /* Cache-Control verdict (api-25,
+       src/api/cache_control_api25): pure
+       header-byte judgement computed once
+       here; the dispatch arm after
+       Accept-Charset scopes it to known
+       routes and sends 504 before any
+       handler. */
+    int cache_control_bad=
+        tc_api_cache_control_only_if_cached_api25(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -1799,6 +1810,40 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,406,"text/plain",
                        "not acceptable\n");
+    /* Declared Cache-Control refusal
+       (api-25, src/api/cache_control_api25):
+       every response is no-store, so no
+       stored response exists, yet an
+       only-if-cached client (RFC 9111
+       5.2.1.7: only a stored response,
+       else 504) was silently handed a
+       fresh origin response and a POST
+       landed. Refuse 504 before the
+       handler, nothing lands; absent,
+       empty and other directives answer
+       as before. Unknown routes keep
+       404/405. */
+    else if(cache_control_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,504,"text/plain",
+                       "no stored response\n");
     /* Declared If-Match refusal (api-20,
        src/api/if_match_api20): a specific
        entity-tag precondition was silently

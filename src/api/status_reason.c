@@ -14,6 +14,7 @@ const char *tc_api_status_reason(int status){
     case 415: return "Unsupported Media Type";
     case 417: return "Expectation Failed";
     case 500: return "Internal Server Error";
+    case 504: return "Gateway Timeout";
     default: return "Unknown";
   }
 }

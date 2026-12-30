@@ -150,6 +150,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (178/6091), its own one-concern module for
 # unexpected AUTOINCREMENT refusal (stored-text
 # scan).
+# api-25 added src/api/cache_control_api25.c
+# (126/3701) for the declared-Cache-Control
+# only-if-cached judgement and grew
+# status_reason.c to 20/641 for 504.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -158,6 +162,7 @@ BUDGETS = {
     "src/api/accept_charset_api24.c": (187, 5652),
     "src/api/accept_language_api23.c": (198, 6044),
     "src/api/allow_header.c": (79, 2379),
+    "src/api/cache_control_api25.c": (126, 3701),
     "src/api/content_encoding_api18.c": (88, 2720),
     "src/api/content_type.c": (76, 2376),
     "src/api/date_header.c": (64, 2570),
@@ -173,7 +178,7 @@ BUDGETS = {
     "src/api/post_content_type.c": (129, 3984),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
-    "src/api/status_reason.c": (19, 601),
+    "src/api/status_reason.c": (20, 641),
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
     "src/core/teamchat.c": (891, 37482),
