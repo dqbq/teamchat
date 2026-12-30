@@ -192,7 +192,7 @@ BYTE_CAP = 3000
 # security-28 NAMED RAISE 848/45426 -> 855/45879
 # for method_override_security28 link +
 # test wiring: split still owed to leader.
-BUDGETS = {"run.sh": (946, 51355)}
+BUDGETS = {"run.sh": (948, 51446)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
@@ -267,6 +267,10 @@ BUDGETS = {"run.sh": (946, 51355)}
 # (rebased over peers): split owed.
 # arch-34 NAMED RAISE -> 946/51369 for
 # concurrency boundary guard wiring
+# (rebased over peers): split still owed.
+
+# design-39 NAMED RAISE -> 948/51446 for
+# proof selector/specificity guard wiring
 # (rebased over peers): split still owed.
 
 # How far a budgeted file may shrink below its ceiling
