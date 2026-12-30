@@ -473,6 +473,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (155/4579) for the
 # object-replacement-text declaration
 # + doc.
+# db-74 added
+# src/db/soft_hyphen_text_guard_db74.h
+# (159/4494) for the
+# soft-hyphen-text declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -756,6 +761,7 @@ BUDGETS = {
     "src/db/invisible_operator_text_guard_db71.h": (155, 4522),
     "src/db/deprecated_format_text_guard_db72.h": (154, 4488),
     "src/db/object_replacement_text_guard_db73.h": (155, 4579),
+    "src/db/soft_hyphen_text_guard_db74.h": (159, 4494),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

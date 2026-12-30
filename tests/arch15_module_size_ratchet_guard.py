@@ -538,6 +538,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (229/7065), its own one-concern
 # module for object-replacement-text
 # refusal (stored U+FFFC in TEXT).
+# db-74 added
+# src/db/soft_hyphen_text_guard_db74.c
+# (229/6780), its own one-concern
+# module for soft-hyphen-text
+# refusal (stored U+00AD in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -812,6 +817,7 @@ BUDGETS = {
     "src/db/invisible_operator_text_guard_db71.c": (231, 7126),
     "src/db/deprecated_format_text_guard_db72.c": (235, 7168),
     "src/db/object_replacement_text_guard_db73.c": (229, 7065),
+    "src/db/soft_hyphen_text_guard_db74.c": (229, 6780),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

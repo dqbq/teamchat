@@ -98,6 +98,7 @@
 #include "src/db/invisible_operator_text_guard_db71.h"
 #include "src/db/deprecated_format_text_guard_db72.h"
 #include "src/db/object_replacement_text_guard_db73.h"
+#include "src/db/soft_hyphen_text_guard_db74.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -545,6 +546,14 @@ static const char *object_replacement_text_word(int v){
   return v==TC_DB_OBJECT_REPLACEMENT_TEXT_CLEAN?"clean"
        : v==TC_DB_OBJECT_REPLACEMENT_TEXT_WRONG?"wrong":"missing";
 }
+/* db-74: doctor soft-hyphen-text
+   verdict word, same absence spelling
+   as object-replacement-text: CLEAN,
+   never PRESENT. */
+static const char *soft_hyphen_text_word(int v){
+  return v==TC_DB_SOFT_HYPHEN_TEXT_CLEAN?"clean"
+       : v==TC_DB_SOFT_HYPHEN_TEXT_WRONG?"wrong":"missing";
+}
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
   return v==TC_DB_AUTO_VACUUM_NONE?"none"
@@ -988,6 +997,7 @@ int main(int argc,char **argv){
     tc_db_invisible_operator_text_guard invtxt;
     tc_db_deprecated_format_text_guard depftxt;
     tc_db_object_replacement_text_guard objtxt;
+    tc_db_soft_hyphen_text_guard softtxt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -1101,7 +1111,9 @@ int main(int argc,char **argv){
        ||tc_db_deprecated_format_text_guard_check(db,&depftxt)
            !=TC_DB_DEPRECATED_FORMAT_TEXT_GUARD_OK
        ||tc_db_object_replacement_text_guard_check(db,&objtxt)
-           !=TC_DB_OBJECT_REPLACEMENT_TEXT_GUARD_OK){
+           !=TC_DB_OBJECT_REPLACEMENT_TEXT_GUARD_OK
+       ||tc_db_soft_hyphen_text_guard_check(db,&softtxt)
+           !=TC_DB_SOFT_HYPHEN_TEXT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1215,6 +1227,8 @@ int main(int argc,char **argv){
         tc_db_deprecated_format_text_guard_problems(&depftxt);
     long object_replacement_text_problems=
         tc_db_object_replacement_text_guard_problems(&objtxt);
+    long soft_hyphen_text_problems=
+        tc_db_soft_hyphen_text_guard_problems(&softtxt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1272,7 +1286,8 @@ int main(int argc,char **argv){
                 &&replacement_text_problems==0
                 &&invisible_operator_text_problems==0
                 &&deprecated_format_text_problems==0
-                &&object_replacement_text_problems==0;
+                &&object_replacement_text_problems==0
+                &&soft_hyphen_text_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1706,6 +1721,15 @@ int main(int argc,char **argv){
            object_replacement_text_word(objtxt.tasks),
            object_replacement_text_word(objtxt.messages),
            object_replacement_text_problems);
+    printf("doctor: soft_hyphen_text agents=%s "
+           "rooms=%s tasks=%s "
+           "messages=%s "
+           "soft_hyphen_text_problems=%ld\n",
+           soft_hyphen_text_word(softtxt.agents),
+           soft_hyphen_text_word(softtxt.rooms),
+           soft_hyphen_text_word(softtxt.tasks),
+           soft_hyphen_text_word(softtxt.messages),
+           soft_hyphen_text_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
