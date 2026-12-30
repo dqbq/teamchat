@@ -576,6 +576,22 @@ static const char *PAGE =
    refresh stay untouched. No markup, behaviour or
    polling change, no animation to disable. */
 "#log{overscroll-behavior:contain}"
+/* design-05: autofill.css wired into PAGE. The header
+   Name field invites autofill but no autofill rule
+   existed, so the browser painted autofilled values
+   pale over the dark header input; the dark
+   color-scheme declaration does not stop autofill
+   paint. Autofilled text now reads in the text token,
+   caret stays accent, an inset shadow in the
+   page-background token (the header input surface)
+   covers the browser paint, and forced-colors hands
+   text to CanvasText with no shadow. Standard and
+   vendor pseudo-classes are separate rules. No markup,
+   autocomplete, behaviour or polling change, no
+   animation to disable. */
+".tc-app-header__input:-webkit-autofill{-webkit-text-fill-color:var(--tc-text);caret-color:var(--tc-accent);box-shadow:inset 0 0 0 1000px var(--tc-bg)}"
+".tc-app-header__input:autofill{background:var(--tc-bg);color:var(--tc-text)}"
+"@media(forced-colors:active){.tc-app-header__input:-webkit-autofill{-webkit-text-fill-color:CanvasText;box-shadow:none}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

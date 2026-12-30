@@ -1,0 +1,38 @@
+/* teamchat autofill layer - design-05.
+   Consumes design tokens only; no raw hex, no emoji.
+   The header Name field carries autocomplete=username,
+   yet no autofill rule existed anywhere, so the browser
+   painted an autofilled value with its own pale
+   background and dark text over the dark header input
+   -- the dark color-scheme declaration (native-controls)
+   does not stop autofill paint. One reusable contract,
+   scoped to the header inputs whose real background is
+   the page-background token: autofilled text reads in
+   the text token, the caret stays accent, and an inset
+   shadow in the page-background token covers the
+   browser paint so the field keeps its own surface.
+   The standard and vendor pseudo-classes are separate
+   rules on purpose: one unknown selector in a list
+   drops the whole rule. Forced-colors hands the text
+   to CanvasText and drops the shadow. No animation, so
+   reduced-motion needs no override. Autofill itself is
+   not disabled and no markup or autocomplete attribute
+   changes; only the paint joins the token palette.
+   PAGE wiring is in teamserver.c. */
+
+.tc-app-header__input:-webkit-autofill {
+  -webkit-text-fill-color: var(--tc-text);
+  caret-color: var(--tc-accent);
+  box-shadow: inset 0 0 0 1000px var(--tc-bg);
+}
+.tc-app-header__input:autofill {
+  background: var(--tc-bg);
+  color: var(--tc-text);
+}
+
+@media (forced-colors: active) {
+  .tc-app-header__input:-webkit-autofill {
+    -webkit-text-fill-color: CanvasText;
+    box-shadow: none;
+  }
+}
