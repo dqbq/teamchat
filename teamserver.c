@@ -650,7 +650,23 @@ static const char *PAGE =
 "async function loadRooms(){let t=await txt('/api/rooms')||'';let ls=t.split('\\n').filter(x=>x);"
 "roomcount.textContent=ls.length;let nextRoomsHtml=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();"
 "return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(l.slice(n.length+1).trim())+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>';if(nextRoomsHtml!=lastRoomsHtml){lastRoomsHtml=nextRoomsHtml;rooms.innerHTML=nextRoomsHtml}}"
-"function pick(n){room=n;title.textContent=n;unseenNew=0;renderPill();load();loadRooms();loadTasks();updateCount()}"
+/* ui-07: composer-draft (src/ui/components/
+   composer-draft.js) wired into PAGE pick().
+   pick() used to switch rooms leaving the
+   composer text and reply target untouched, so
+   a half-typed draft (and a reply id from the
+   old room) silently carried into the new room
+   and could be sent to the wrong place. Each
+   room now keeps its own in-memory draft:
+   leaving saves, entering restores or empties,
+   a real switch clears the reply target, and a
+   successful send deletes the saved entry so
+   sent text cannot resurrect on return. The
+   map is null-prototype so a room named
+   __proto__ is an ordinary key. Memory-only:
+   a reload starts empty, nothing persisted. */
+"let drafts=Object.create(null);"
+"function pick(n){if(n!=room){if(body.value)drafts[room]=body.value;else delete drafts[room];room=n;body.value=drafts[room]||'';clearReply()}title.textContent=n;unseenNew=0;renderPill();load();loadRooms();loadTasks();updateCount()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
 "replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"
@@ -709,7 +725,7 @@ static const char *PAGE =
 "async function send(){if(!body.value||!updateCount())return;senderror.textContent='';let r;try{r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
 "body:payloadText()})}catch(e){senderror.textContent='Not sent - connection failed. Your text is kept; try again.';body.focus();return}"
 "if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';body.focus();return}"
-"body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
+"delete drafts[room];body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 /* ui-02: keyboard-shortcuts (src/ui/components/
    keyboard-shortcuts.js) wired into PAGE. Escape

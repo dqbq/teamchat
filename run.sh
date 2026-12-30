@@ -140,6 +140,7 @@ node tests/page_autofill.test.js
 node tests/page_print.test.js
 node tests/page_log_refresh.test.js
 node tests/page_panel_refresh.test.js
+node tests/page_composer_draft.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
