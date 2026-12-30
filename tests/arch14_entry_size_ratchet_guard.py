@@ -60,12 +60,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # design-20) for the panel-settle comment,
 # roomsSeq/agentsSeq counters and loadRooms/loadAgents
 # capture/discard wiring, decision reused from
-# src/ui/components/load-settle.js).
+# src/ui/components/load-settle.js; security-14 raised
+# teamserver.c to 1610/121177 for its single-send-path
+# invariant comment, guard logic in
+# tests/security14_response_headers.py).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (980, 48233, 500),
-    "teamserver.c": (1604, 120881, 900),
+    "teamserver.c": (1610, 121177, 900),
 }
 
 # How far an entry may shrink below budget before the budget

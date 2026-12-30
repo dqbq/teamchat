@@ -980,7 +980,13 @@ static int write_all(int c,const char *buf,size_t len){
    inject a header line through this formatter.
    api-13: a HEAD response keeps the would-be
    Content-Length but never writes the body bytes
-   (RFC 9110 9.3.2), errors included. */
+   (RFC 9110 9.3.2), errors included. security-14:
+   this is the only final-response send path, so the
+   security header block rides every status, early
+   guard rejects included; the interim 100 Continue
+   in read_request is the sole write outside it and
+   carries no content. Guarded by
+   tests/security14_response_headers.py. */
 static void send_resp_status_extra(int c,int status,
                                    const char *type,const char *body,
                                    const char *extra){

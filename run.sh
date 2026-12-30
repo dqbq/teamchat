@@ -243,6 +243,12 @@ python3 tests/security12_permissions_policy.py
 # exactly one same-origin COOP and CORP on
 # page/API/404/403 replies, older guards intact
 python3 tests/security13_cross_origin_policy.py
+# Response-header send-path audit (security-14): the single
+# final-response formatter is the only security-header
+# append site, 100 Continue the sole interim exception;
+# exactly one full header set on success, routing errors
+# and early guard rejects (400/403/405/415/417, HEAD 404)
+python3 tests/security14_response_headers.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py
