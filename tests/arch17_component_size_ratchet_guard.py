@@ -298,6 +298,10 @@ PATTERNS = (
 # room-list-head-title-ui77.js
 # 42/1316, budgeted at
 # its landed size.
+# ui-79 added src/ui/components/
+# task-panel-section-title-ui79.js
+# 47/1531, budgeted at
+# its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -342,6 +346,7 @@ BUDGETS = {
     "src/ui/components/order-card-head-title-ui73.js": (43, 1311),
     "src/ui/components/task-panel-head-title-ui76.js": (46, 1501),
     "src/ui/components/room-list-head-title-ui77.js": (42, 1316),
+    "src/ui/components/task-panel-section-title-ui79.js": (47, 1531),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),
