@@ -23,7 +23,8 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 // live markup carries the staged contract, h3 semantics kept,
 // scroll region focusable and named as the staged file advised
 assert(page.includes("<section class='card tc-room-list' tabindex=0 " +
-  "aria-label='Rooms'>"), 'rooms section missing tc-room-list wiring');
+  "aria-label='Rooms' title='Room list section: Rooms'>"),
+  'rooms section missing tc-room-list wiring');
 assert(page.includes("<div class=tc-room-list__head title='Room list header: Rooms'>" +
   "<h3 class=tc-room-list__title title='Room list title: Rooms'>Rooms</h3>" +
   '<span class=tc-room-list__count id=roomcount ' +
