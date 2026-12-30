@@ -552,6 +552,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (147/4350) for the
 # X-Authentik-Username
 # declaration + doc.
+# security-61 added
+# src/security/x_authentik_email_security61.h
+# (150/4427) for the
+# X-Authentik-Email
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -731,6 +736,7 @@ BUDGETS = {
     "src/security/x_forwarded_id_token_security58.h": (147, 4330),
     "src/security/x_forwarded_subject_security59.h": (153, 4389),
     "src/security/x_authentik_username_security60.h": (147, 4350),
+    "src/security/x_authentik_email_security61.h": (150, 4427),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

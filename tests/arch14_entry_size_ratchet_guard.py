@@ -999,30 +999,36 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor bidi_text line, logic in
 # src/db/bidi_text_guard_db62.c
 # (rebased over peers).
+# security-61 raised teamserver.c to
+# 5728/294635 for its
+# x_authentik_email_
+# security61 include + verdict +
+# 400 arm, logic in src/security
+# (rebased over peers).
 BUDGETS = {
     "teamchat.c": (1983, 90179, 500),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
-    "teamserver.c": (5673, 292591, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
+    "teamserver.c": (5728, 294635, 900),
 }
 
 # How far an entry may shrink below budget before the budget
