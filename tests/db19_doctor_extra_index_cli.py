@@ -16,7 +16,8 @@ the others and folds it into its exit status:
   to unhealthy, exit nonzero, messages=wrong,
   extra_index_problems=1, the other tables still clean --
   and the index really does reject: the next CLI post of
-  the same body fails and lands nothing;
+  the same body lands nothing (the CLI prints id #-1 for
+  the refused insert instead of a real message id);
 - doctor repairs nothing: the index survives, a repeat
   doctor run agrees byte for byte.
 """
@@ -69,9 +70,9 @@ assert 'doctor: extra_indexes agents=clean rooms=clean ' \
 assert 'doctor: unhealthy' in r.stdout, r.stdout
 
 # The index is live, not theoretical: repeating the same
-# body is rejected and nothing lands.
+# body is refused by the UNIQUE index and nothing lands.
 dup = cli('post', 'lab', 'db-19', 'hello team', ok=False)
-assert dup.returncode != 0, (dup.stdout, dup.stderr)
+assert '#-1 db-19: hello team' in dup.stdout, dup.stdout
 con = sqlite3.connect(DB)
 count = con.execute(
     "SELECT COUNT(*) FROM messages WHERE body='hello team'"
