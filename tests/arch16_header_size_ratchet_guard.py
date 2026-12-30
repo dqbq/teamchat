@@ -307,6 +307,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_forwarded_user_security41.h
 # (99/2945) for the X-Forwarded-User
 # declaration + doc.
+# db-42 added
+# src/db/stat_table_guard_db42.h
+# (86/2668) for the stat-table
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -379,6 +383,7 @@ BUDGETS = {
     "src/db/reserved_header_guard_db39.h": (79, 2709),
     "src/db/reserved_space_guard_db40.h": (81, 2591),
     "src/db/incremental_vacuum_guard_db41.h": (92, 2927),
+    "src/db/stat_table_guard_db42.h": (86, 2668),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

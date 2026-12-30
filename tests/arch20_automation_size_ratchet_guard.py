@@ -351,7 +351,11 @@ BYTE_CAP = 3000
 # design-47 NAMED RAISE -> 1124/62236 for
 # proof revisit value-change guard wiring
 # (rebased over peers): split still owed.
-BUDGETS = {"run.sh": (1124, 62236)}
+# db-42 NAMED RAISE -> 1128/62527 for
+# stat_table_guard_db42 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1128, 62527)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

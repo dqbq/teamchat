@@ -68,6 +68,7 @@
 #include "src/db/reserved_header_guard_db39.h"
 #include "src/db/reserved_space_guard_db40.h"
 #include "src/db/incremental_vacuum_guard_db41.h"
+#include "src/db/stat_table_guard_db42.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -654,7 +655,17 @@ int main(int argc,char **argv){
         pragma derives from the largest-
         root field) while claiming a
         vacuum mode db.c never enables;
-        doctor must name it instead. */
+        doctor must name it instead.
+        db-42: the stat-table guard
+        joins them -- no sqlite_stat1 /
+        sqlite_stat4 table may exist,
+        so a file another tool ran
+        ANALYZE on passes every facet
+        above (the extra-table guard
+        excludes every sqlite_* table)
+        while stale statistics steer
+        the planner; doctor must name
+        it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -679,6 +690,7 @@ int main(int argc,char **argv){
     tc_db_reserved_header_guard rhdr;
     tc_db_reserved_space_guard rspc;
     tc_db_incremental_vacuum_guard ivac;
+    tc_db_stat_table_guard stat;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -732,7 +744,9 @@ int main(int argc,char **argv){
        ||tc_db_reserved_space_guard_check(db,&rspc)
            !=TC_DB_RESERVED_SPACE_GUARD_OK
        ||tc_db_incremental_vacuum_guard_check(db,&ivac)
-           !=TC_DB_INCREMENTAL_VACUUM_GUARD_OK){
+           !=TC_DB_INCREMENTAL_VACUUM_GUARD_OK
+       ||tc_db_stat_table_guard_check(db,&stat)
+           !=TC_DB_STAT_TABLE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -786,6 +800,8 @@ int main(int argc,char **argv){
         tc_db_reserved_space_guard_problems(&rspc);
     long incremental_vacuum_problems=
         tc_db_incremental_vacuum_guard_problems(&ivac);
+    long stat_table_problems=
+        tc_db_stat_table_guard_problems(&stat);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -813,7 +829,8 @@ int main(int argc,char **argv){
                 &&schema_format_problems==0
                 &&reserved_header_problems==0
                 &&reserved_space_problems==0
-                &&incremental_vacuum_problems==0;
+                &&incremental_vacuum_problems==0
+                &&stat_table_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1002,6 +1019,10 @@ int main(int argc,char **argv){
            "incremental_vacuum_problems=%ld\n",
            ivac.incremental_vacuum,
            incremental_vacuum_problems);
+    printf("doctor: stat_tables=%ld "
+           "stat_table_problems=%ld\n",
+           stat.stat_tables,
+           stat_table_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
