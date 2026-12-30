@@ -50,7 +50,7 @@ assert(page.includes(
   "&&a.trim()?'Task agent: '+a.trim():''}"),
   'PAGE taTitle must mirror the module');
 assert(page.includes(
-  "'"><span class=\"tc-task-row__agent\" title=\"'+esc(taTitle(p.a))" +
+  "'\"><span class=\"tc-task-row__agent\" title=\"'+esc(taTitle(p.a))" +
   "+'\">'+esc(p.a)+'</span>'"),
   'task agent span must carry taTitle title beside its name');
 assert(!page.includes('.tc-task-agent-title'),
