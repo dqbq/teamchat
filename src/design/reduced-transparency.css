@@ -1,0 +1,37 @@
+/* teamchat reduced-transparency layer - design-19
+   (opinion 1471, discussion 1479). Reduced-motion and
+   contrast requests were honoured, but a
+   prefers-reduced-transparency: reduce request changed
+   nothing: the status and unread badge backgrounds are
+   translucent rgba washes and the tap highlight mixes
+   the accent with transparent, so text sat on
+   see-through colour the user asked the OS to remove.
+   Each translucent surface is redefined as the same
+   mix over the opaque page background token instead:
+   same perceived colour, no see-through. Screen-only
+   and forced-colors:none scoped, like the design-16
+   contrast layer, so print keeps its own layer and
+   forced-colors keeps system colours (and its
+   Highlight tap wash). Token-only mixes of existing
+   tokens, no raw hex, no emoji, no animation, no
+   markup, behaviour or polling change. Browsers
+   without the media feature ignore it. PAGE wiring
+   is in teamserver.c, after the text-wrap layer. */
+
+@media screen and (prefers-reduced-transparency: reduce)
+    and (forced-colors: none) {
+  :root {
+    --tc-status-received-bg:
+      color-mix(in srgb, var(--tc-status-received-fg) 14%, var(--tc-bg));
+    --tc-status-working-bg:
+      color-mix(in srgb, var(--tc-status-working-fg) 14%, var(--tc-bg));
+    --tc-status-done-bg:
+      color-mix(in srgb, var(--tc-status-done-fg) 14%, var(--tc-bg));
+    --tc-unread-bg:
+      color-mix(in srgb, var(--tc-unread-fg) 14%, var(--tc-bg));
+  }
+  html {
+    -webkit-tap-highlight-color:
+      color-mix(in srgb, var(--tc-accent) 28%, var(--tc-bg));
+  }
+}

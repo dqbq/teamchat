@@ -697,6 +697,15 @@ static const char *PAGE =
    overflow-wrap:anywhere stay, no markup/behaviour/
    polling change, no animation. */
 ".tc-msg__body{text-wrap:pretty}"
+/* design-19: reduced-transparency.css wired into PAGE
+   (opinion 1471, discussion 1479). Status/unread badge
+   backgrounds are translucent rgba washes and the tap
+   highlight mixes accent with transparent; a reduced-
+   transparency request now gets the same mixes over
+   the opaque background token. Screen-only, forced-
+   colors:none scoped, token-only, no raw hex, no
+   markup/behaviour/polling change, no animation. */
+"@media screen and (prefers-reduced-transparency:reduce) and (forced-colors:none){:root{--tc-status-received-bg:color-mix(in srgb,var(--tc-status-received-fg) 14%,var(--tc-bg));--tc-status-working-bg:color-mix(in srgb,var(--tc-status-working-fg) 14%,var(--tc-bg));--tc-status-done-bg:color-mix(in srgb,var(--tc-status-done-fg) 14%,var(--tc-bg));--tc-unread-bg:color-mix(in srgb,var(--tc-unread-fg) 14%,var(--tc-bg))}html{-webkit-tap-highlight-color:color-mix(in srgb,var(--tc-accent) 28%,var(--tc-bg))}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

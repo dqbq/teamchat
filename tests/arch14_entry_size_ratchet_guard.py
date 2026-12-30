@@ -45,12 +45,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # tasksSeq counter and loadTasks capture/discard wiring,
 # decision reused from src/ui/components/load-settle.js;
 # db-13 raised teamchat.c to 979/48176 for the self_replies
-# field on the same doctor line, logic in src/core). Floors
-# sit well below today's counts so ordinary extraction
-# passes, but a collapsed read cannot.
+# field on the same doctor line, logic in src/core;
+# design-19 raised teamserver.c to 1560/118613 for its
+# reduced-transparency PAGE wiring comment + rule, logic
+# in src/design). Floors sit well below today's counts so
+# ordinary extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (979, 48176, 500),
-    "teamserver.c": (1551, 117678, 900),
+    "teamserver.c": (1560, 118613, 900),
 }
 
 # How far an entry may shrink below budget before the budget
