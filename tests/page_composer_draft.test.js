@@ -93,7 +93,7 @@ assert(page.includes(
   'delete drafts[sentRoom];' +
   "if(room==sentRoom&&body.value==sentBody)body.value='';" +
   'if(room==sentRoom&&replyTo==sentReply)clearReply();' +
-  'else updateCount();if(room==sentRoom)forceScroll=1;' +
+  'else updateCount();if(room==sentRoom){forceScroll=1;body.focus()}' +
   'load();loadTasks();loadRooms()}'),
   'successful send must delete the sent draft entry only (ui-10)');
 // memory-only: no persistence sneaks in with the draft

@@ -70,7 +70,9 @@ PATTERNS = (
 # cue grew src/design/badge.css 51/1925 -> 68/2494,
 # re-pinned to the true merged size; ui-15 9a482d9 added
 # src/ui/components/room-pick.js 59/2143, budgeted at its
-# landed size).
+# landed size; ui-16 added
+# src/ui/components/composer-presence.js 49/1846,
+# budgeted at its landed size).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -118,6 +120,7 @@ BUDGETS = {
     "src/ui/components/agent-row.js": (45, 2193),
     "src/ui/components/chat-message.js": (53, 2562),
     "src/ui/components/composer-draft.js": (59, 2384),
+    "src/ui/components/composer-presence.js": (49, 1846),
     "src/ui/components/composer.js": (56, 2321),
     "src/ui/components/enter-send.js": (39, 1576),
     "src/ui/components/keyboard-shortcuts.js": (46, 1887),

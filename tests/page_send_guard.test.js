@@ -77,7 +77,9 @@ assert(page.includes(
   'send() must claim the composer before the fetch');
 assert(page.includes(
   "let btn=document.querySelector('.tc-composer-send');" +
-  'btn.disabled=over||!!sending;' +
+  "let state=sending?'sending':over?'over':body.value?'ready':'empty';" +
+  "document.querySelector('.tc-composer').dataset.state=state;" +
+  "btn.disabled=state!='ready';" +
   "if(sending)btn.setAttribute('aria-busy','true');" +
   "else btn.removeAttribute('aria-busy');return !over}"),
   'updateCount must own disabled + aria-busy from sending');
@@ -98,7 +100,7 @@ assert(page.includes(
   'delete drafts[sentRoom];' +
   "if(room==sentRoom&&body.value==sentBody)body.value='';" +
   'if(room==sentRoom&&replyTo==sentReply)clearReply();' +
-  'else updateCount();if(room==sentRoom)forceScroll=1;' +
+  'else updateCount();if(room==sentRoom){forceScroll=1;body.focus()}' +
   'load();loadTasks();loadRooms()}'),
   'success must release the claim and settle sent text only (ui-10)');
 // the claim is set once and released on exactly the

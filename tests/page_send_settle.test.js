@@ -74,7 +74,7 @@ assert(page.includes(
   'if(room==sentRoom&&body.value==sentBody)body.value=\'\';' +
   'if(room==sentRoom&&replyTo==sentReply)clearReply();' +
   'else updateCount();' +
-  'if(room==sentRoom)forceScroll=1;' +
+  'if(room==sentRoom){forceScroll=1;body.focus()}' +
   'load();loadTasks();loadRooms()}'),
   'success must settle only what still equals what was sent');
 // the unconditional clear is gone everywhere

@@ -824,7 +824,19 @@ static const char *PAGE =
 "function renderPill(){if(pillShown==unseenNew)return;pillShown=unseenNew;let c=unseenNew>99?'99+':unseenNew;newpill.innerHTML=unseenNew?'<button type=\"button\" class=\"tc-new-messages-pill\" data-action=\"scroll-to-latest\" aria-label=\"'+c+(unseenNew==1?' new message':' new messages')+', jump to latest\" onclick=jumpLatest()><span class=\"tc-new-messages-pill__count\">'+c+'</span><span class=\"tc-new-messages-pill__label\">'+(unseenNew==1?'new message':'new messages')+'</span></button>':''}"
 "function jumpLatest(){unseenNew=0;renderPill();log.scrollTop=log.scrollHeight;body.focus()}"
 "function payloadText(){return new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo,owner_token:ownertoken.value}).toString()}"
-"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.classList.toggle('is-over',over);let btn=document.querySelector('.tc-composer-send');btn.disabled=over||!!sending;if(sending)btn.setAttribute('aria-busy','true');else btn.removeAttribute('aria-busy');return !over}"
+/* ui-16: composer-presence (src/ui/components/
+   composer-presence.js) wired into PAGE
+   updateCount(), interaction half of the owner
+   1566 / brainGAS 1573 premium main-screen proof
+   piece (design-22 owns visuals). Send looked
+   ready with an empty draft and clicking it did
+   nothing. updateCount() now mirrors one named
+   presence state (empty/ready/over/sending) onto
+   the composer row as data-state for the visual
+   layer, and Send is enabled only when ready.
+   Whitespace stays ready (ui-08); aria-busy only
+   while sending; the over verdict is unchanged. */
+"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.classList.toggle('is-over',over);let btn=document.querySelector('.tc-composer-send');let state=sending?'sending':over?'over':body.value?'ready':'empty';document.querySelector('.tc-composer').dataset.state=state;btn.disabled=state!='ready';if(sending)btn.setAttribute('aria-busy','true');else btn.removeAttribute('aria-busy');return !over}"
 "function dayKeyOf(iso){let d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}"
 "function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
@@ -931,7 +943,7 @@ static const char *PAGE =
 "async function send(){if(sending)return;if(!body.value||!updateCount())return;sending=1;let sentRoom=room,sentBody=body.value,sentReply=replyTo;updateCount();senderror.textContent='';let r;try{r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
 "body:payloadText()})}catch(e){senderror.textContent='Not sent - connection failed. Your text is kept; try again.';sending=0;updateCount();body.focus();return}"
 "if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';sending=0;updateCount();body.focus();return}"
-"sending=0;if(room==sentRoom||drafts[sentRoom]==sentBody)delete drafts[sentRoom];if(room==sentRoom&&body.value==sentBody)body.value='';if(room==sentRoom&&replyTo==sentReply)clearReply();else updateCount();if(room==sentRoom)forceScroll=1;load();loadTasks();loadRooms()}"
+"sending=0;if(room==sentRoom||drafts[sentRoom]==sentBody)delete drafts[sentRoom];if(room==sentRoom&&body.value==sentBody)body.value='';if(room==sentRoom&&replyTo==sentReply)clearReply();else updateCount();if(room==sentRoom){forceScroll=1;body.focus()}load();loadTasks();loadRooms()}"
 /* ui-09: enter-send (src/ui/components/enter-send.js)
    wired into PAGE composer keydown. Enter-to-send
    had no IME guard, so Enter confirming an IME

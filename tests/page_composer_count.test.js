@@ -115,8 +115,10 @@ assert(page.includes(
   'is-over class not toggled from the over state');
 assert(page.includes(
   "let btn=document.querySelector('.tc-composer-send');" +
-  'btn.disabled=over||!!sending;'),
-  'Send not disabled while over the cap or sending (ui-08)');
+  "let state=sending?'sending':over?'over':body.value?'ready':'empty';" +
+  "document.querySelector('.tc-composer').dataset.state=state;" +
+  "btn.disabled=state!='ready';"),
+  'Send must be disabled unless presence is ready (ui-08/ui-16)');
 assert(page.includes('if(!body.value||!updateCount())return;'),
   'send() must refuse while over, before clearing the input');
 assert(page.includes('return !over}'),

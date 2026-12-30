@@ -87,12 +87,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor orphans line, logic in src/core; api-16
 # raised teamserver.c to 1664/124120 for its
 # asterisk-form OPTIONS final-arm comment + branch,
-# logic in src/api.
+# logic in src/api; ui-16 raised teamserver.c to
+# 1676/124838 (rebased over api-16) for the
+# composer-presence wiring comment + data-state/Send
+# gating in updateCount() and focus return on send
+# success, decision in
+# src/ui/components/composer-presence.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1664, 124120, 900),
+    "teamserver.c": (1676, 124838, 900),
 }
 
 # How far an entry may shrink below budget before the budget

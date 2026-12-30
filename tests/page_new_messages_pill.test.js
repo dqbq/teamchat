@@ -157,7 +157,7 @@ assert(page.includes(
 assert(page.includes('renderPill();if(near&&(!document.hidden||ownSend||!sameRoom))log.scrollTop=log.scrollHeight'),
   'pill renders before the autoscroll decision applies');
 assert(page.includes(
-  'if(room==sentRoom)forceScroll=1;load();'),
+  'if(room==sentRoom){forceScroll=1;body.focus()}load();'),
   'own send must autoscroll in its room (ui-10)');
 // ui-07 (ee69bf7) prepended draft save/restore to pick();
 // ui-15 moved the pill clear inside the real-switch

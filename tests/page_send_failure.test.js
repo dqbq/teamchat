@@ -120,7 +120,7 @@ assert(failAt > 0 && clearAt > failAt,
 assert(page.includes(
   "if(room==sentRoom&&body.value==sentBody)body.value='';" +
   'if(room==sentRoom&&replyTo==sentReply)clearReply();' +
-  'else updateCount();if(room==sentRoom)forceScroll=1;' +
+  'else updateCount();if(room==sentRoom){forceScroll=1;body.focus()}' +
   'load();loadTasks();loadRooms()}'),
   'success must settle sent text only, autoscroll, reload (ui-10)');
 assert(page.includes('body:payloadText()}'),
