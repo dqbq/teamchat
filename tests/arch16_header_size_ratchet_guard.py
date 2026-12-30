@@ -362,6 +362,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (123/3789) for the X-Auth-Request-User
 # declaration + doc.
 # Raising any entry needs a named reason in the same commit.
+# api-47 added
+# src/api/want_digest_api47.h
+# (71/2115) for the Want-Digest
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -377,6 +381,7 @@ BUDGETS = {
     "src/api/want_repr_digest_api44.h": (69, 2190),
     "src/api/http2_settings_api45.h": (66, 2066),
     "src/api/content_md5_api46.h": (65, 2005),
+    "src/api/want_digest_api47.h": (71, 2115),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

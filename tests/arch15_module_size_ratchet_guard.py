@@ -404,6 +404,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (127/3448) for X-Auth-Request-User
 # refusal.
 # Raising any entry needs a named reason in the same commit.
+# api-47 added
+# src/api/want_digest_api47.c
+# (162/4557) for the declared
+# Want-Digest judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -419,6 +423,7 @@ BUDGETS = {
     "src/api/want_repr_digest_api44.c": (146, 4234),
     "src/api/http2_settings_api45.c": (107, 3200),
     "src/api/content_md5_api46.c": (102, 2945),
+    "src/api/want_digest_api47.c": (162, 4557),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),
