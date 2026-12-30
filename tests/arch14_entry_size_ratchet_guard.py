@@ -1056,30 +1056,36 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security63 include + verdict +
 # 400 arm, logic in src/security
 # (rebased over peers).
+# api-64 raised teamserver.c to
+# 5993/304483 for its
+# originator_api64 include +
+# verdict + dispatch arm, logic
+# in src/api (rebased over
+# peers).
 BUDGETS = {
     "teamchat.c": (2029, 92064, 500),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
-    "teamserver.c": (5952, 302883, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
+    "teamserver.c": (5993, 304483, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -639,6 +639,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_authentik_uid_security63.c
 # (116/3136) for the
 # X-Authentik-Uid refusal.
+# api-64 added
+# src/api/originator_api64.c
+# (126/3433) for the declared
+# Originator judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -671,6 +675,7 @@ BUDGETS = {
     "src/api/schedule_tag_api61.c": (104, 2885),
     "src/api/caldav_timezones_api62.c": (85, 2376),
     "src/api/brief_api63.c": (83, 2301),
+    "src/api/originator_api64.c": (126, 3433),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

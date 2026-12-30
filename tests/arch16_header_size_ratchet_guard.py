@@ -584,6 +584,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (170/4327) for the
 # X-Authentik-Uid
 # declaration + doc.
+# api-64 added
+# src/api/originator_api64.h
+# (62/1818) for the Originator
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -616,6 +620,7 @@ BUDGETS = {
     "src/api/schedule_tag_api61.h": (60, 1772),
     "src/api/caldav_timezones_api62.h": (60, 1829),
     "src/api/brief_api63.h": (59, 1725),
+    "src/api/originator_api64.h": (62, 1818),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
