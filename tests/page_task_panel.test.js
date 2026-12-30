@@ -38,8 +38,8 @@ assert(page.includes(`sec('tasks','Engineer tasks',tsk.length,th)`),
 assert(page.includes('class="tc-task-panel__section ' +
   'tc-task-panel__section--'),
   'section kind class missing');
-assert(page.includes('<h4 class="tc-task-panel__title">'),
-  'section title is not a heading');
+assert(page.includes('class="tc-task-panel__title" title="'),
+  'section title is not a titled heading');
 assert(page.includes('<span title="' +
   "'+esc(scTitle(kind,n))+'\" " +
   'class="tc-task-panel__count" aria-hidden="true">'),

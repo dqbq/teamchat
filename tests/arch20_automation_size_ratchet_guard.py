@@ -646,7 +646,11 @@ BYTE_CAP = 3000
 # workflow step-sequence boundary
 # guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1409, 79145)}
+# ui-55 NAMED RAISE -> 1410/79201 for
+# task-section-heading-title test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1410, 79201)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

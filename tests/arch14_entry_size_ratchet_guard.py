@@ -809,12 +809,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # doctor task_status line, logic
 # in src/db/task_status_guard_db54.c
 # (rebased over peers).
+# ui-55 raised teamserver.c to
+# 4886/262822 for its task-section-
+# heading-title helper + section
+# heading title wiring, logic in
+# src/ui/components/task-section-
+# heading-title-ui55.js (rebased
+# over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1803, 82746, 500),
-    "teamserver.c": (4872, 262359, 900),
-    "teamserver.c": (4872, 262359, 900),
+    "teamserver.c": (4886, 262822, 900),
+    "teamserver.c": (4886, 262822, 900),
 }
 
 # How far an entry may shrink below budget before the budget
