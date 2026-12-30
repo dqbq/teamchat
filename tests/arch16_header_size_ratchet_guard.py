@@ -199,6 +199,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-30 added src/db/partial_index_guard_db30.h
 # (87/3401) for the partial-index
 # declaration + doc.
+# api-31 added src/api/trailer_api31.h
+# (81/2699) for the Trailer declaration
+# + doc; security-31 added
+# src/security/keep_alive_security31.h
+# (62/2210) for the Keep-Alive
+# declaration + doc, pinned by api-31.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -230,6 +236,7 @@ BUDGETS = {
     "src/api/room_name.h": (33, 1648),
     "src/api/room_param.h": (32, 1635),
     "src/api/status_reason.h": (23, 1165),
+    "src/api/trailer_api31.h": (81, 2699),
     "src/api/wait_params.h": (36, 1582),
     "src/core/core.h": (31, 1707),
     "src/db/autoincrement_guard.h": (78, 3296),
@@ -281,6 +288,7 @@ BUDGETS = {
     "src/security/method_override_security28.h": (69, 2352),
     "src/security/connection_security29.h": (75, 2592),
     "src/security/proxy_connection_security30.h": (65, 2338),
+    "src/security/keep_alive_security31.h": (62, 2210),
     "src/security/owner_token.h": (57, 2743),
     "src/security/reply_integrity.h": (38, 1956),
     "src/security/request_line.h": (62, 2970),

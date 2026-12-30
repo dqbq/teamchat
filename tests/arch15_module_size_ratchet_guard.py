@@ -216,6 +216,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (123/4247), its own one-concern module
 # for unexpected partial-index refusal
 # (index_list partial flag).
+# api-31 added src/api/trailer_api31.c
+# (112/3082) for the declared Trailer
+# judgement; security-31 added
+# src/security/keep_alive_security31.c
+# (83/2467) for standalone Keep-Alive
+# refusal, budget pinned here by api-31
+# to close the arch15 red on main.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -243,6 +250,7 @@ BUDGETS = {
     "src/api/post_content_type.c": (129, 3984),
     "src/api/prefer_api28.c": (73, 2029),
     "src/api/range_api30.c": (160, 5098),
+    "src/api/trailer_api31.c": (112, 3082),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
     "src/api/status_reason.c": (20, 641),
@@ -297,6 +305,7 @@ BUDGETS = {
     "src/security/method_override_security28.c": (87, 2598),
     "src/security/connection_security29.c": (125, 3699),
     "src/security/proxy_connection_security30.c": (86, 2544),
+    "src/security/keep_alive_security31.c": (83, 2467),
     "src/security/owner_token.c": (47, 1769),
     "src/security/reply_integrity.c": (40, 1275),
     "src/security/request_line.c": (38, 1541),
