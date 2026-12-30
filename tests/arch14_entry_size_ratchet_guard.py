@@ -911,16 +911,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
+# security-58 raised teamserver.c to
+# 5374/281393 for its
+# x_forwarded_id_token_
+# security58 include + verdict +
+# 400 arm, logic in src/security
+# (rebased over peers).
 BUDGETS = {
     "teamchat.c": (1893, 86587, 500),
-    "teamserver.c": (5317, 279235, 900),
-    "teamserver.c": (5317, 279235, 900),
-    "teamserver.c": (5317, 279235, 900),
-    "teamserver.c": (5317, 279235, 900),
-    "teamserver.c": (5317, 279235, 900),
-    "teamserver.c": (5317, 279235, 900),
-    "teamserver.c": (5317, 279235, 900),
-    "teamserver.c": (5317, 279235, 900),
+    "teamserver.c": (5374, 281393, 900),
+    "teamserver.c": (5374, 281393, 900),
+    "teamserver.c": (5374, 281393, 900),
+    "teamserver.c": (5374, 281393, 900),
+    "teamserver.c": (5374, 281393, 900),
+    "teamserver.c": (5374, 281393, 900),
+    "teamserver.c": (5374, 281393, 900),
+    "teamserver.c": (5374, 281393, 900),
 }
 
 # How far an entry may shrink below budget before the budget

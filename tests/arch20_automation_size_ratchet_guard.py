@@ -736,7 +736,13 @@ BYTE_CAP = 3000
 # order-badge-label-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1502, 84541)}
+# security-58 NAMED RAISE ->
+# 1517/85267 for
+# x_forwarded_id_token_
+# security58 link + test wiring
+# (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1517, 85267)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased
