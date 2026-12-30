@@ -295,7 +295,11 @@ BYTE_CAP = 3000
 # proof selector layer-incidence guard
 # wiring (rebased over arch-40): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1065, 58710)}
+# security-38 NAMED RAISE -> 1072/59151
+# for x_original_url_security38 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1072, 59151)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

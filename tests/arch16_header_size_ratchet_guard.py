@@ -279,6 +279,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/reserved_header_guard_db39.h
 # (79/2709) for the reserved-header
 # declaration + doc.
+# security-38 added
+# src/security/x_original_url_security38.h
+# (86/2582) for the X-Original-URL
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -392,6 +396,7 @@ BUDGETS = {
     "src/security/proxy_authenticate_security35.h": (75, 2626),
     "src/security/via_security36.h": (73, 2303),
     "src/security/proxy_security37.h": (80, 2507),
+    "src/security/x_original_url_security38.h": (86, 2582),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
