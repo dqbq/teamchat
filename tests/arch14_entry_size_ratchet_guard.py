@@ -513,12 +513,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # incremental_vacuum line, logic in
 # src/db/incremental_vacuum_guard_db41.c
 # (rebased over peers).
+# ui-41 raised teamserver.c to
+# 3579/211342 for its order-
+# badge-title obTitle mirror +
+# badge title wiring, logic
+# in src/ui/components/order-
+# badge-title-ui41.js (rebased
+# over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1489, 70270, 500),
-    "teamserver.c": (3567, 210948, 900),
-    "teamserver.c": (3567, 210948, 900),
+    "teamserver.c": (3579, 211342, 900),
+    "teamserver.c": (3579, 211342, 900),
 }
 
 # How far an entry may shrink below budget before the budget

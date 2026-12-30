@@ -83,7 +83,8 @@ assert(page.includes("let bmod=s=>({order:'received',received:'received'," +
   "working:'working',done:'done'}[s]||'');"),
   'bmod status map missing');
 assert(page.includes(`'<span class="tc-badge'+(bmod(p.s)?' tc-badge--'` +
-  `+bmod(p.s):'')+'"><span class="tc-badge__label">'` +
+  `+bmod(p.s):'')+'" title="'+esc(obTitle(badge(p.s)))+'">` +
+  `<span class="tc-badge__label">'` +
   `+esc(badge(p.s))+'</span></span></header>'`),
   'badge markup with modifier/label missing');
 assert(page.includes("order:'Order received'"),

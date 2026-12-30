@@ -338,7 +338,10 @@ BYTE_CAP = 3000
 # for x_remote_user_security40 link +
 # test wiring (rebased over peers):
 # split still owed.
-BUDGETS = {"run.sh": (1113, 61594)}
+# ui-41 NAMED RAISE -> 1114/61641 for order-
+# badge-title test wiring (rebased over
+# peers): split still owed.
+BUDGETS = {"run.sh": (1114, 61641)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

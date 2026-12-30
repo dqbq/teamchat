@@ -1169,6 +1169,18 @@ static const char *PAGE =
    are unchanged (owner
    #1566). */
 "function ddTitle(x){return x?'Messages from '+x:''}"
+/* ui-41: order-badge-title
+   (src/ui/components/order-
+   badge-title-ui41.js) wired
+   into PAGE order badge.
+   obTitle mirrors the pure
+   orderBadgeTitle: status
+   label only, in the badge
+   title, so the visible
+   badge, card aria-label,
+   CSS and layout are
+   unchanged (owner #1566). */
+"function obTitle(x){return x?'Order status: '+x:''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1238,7 +1250,7 @@ static const char *PAGE =
 "let bmod=s=>({order:'received',received:'received',working:'working',done:'done'}[s]||'');"
 "let oh=ord.map(p=>'<article class=\"tc-order-card\" aria-label=\"'+esc('Owner order: '+p.x)+'\" title=\"'+esc(ocTitle(p.x,badge(p.s)))+'\">'"
 "+'<header class=\"tc-order-card__head\"><span class=\"tc-order-card__label\">Owner order</span>'"
-"+'<span class=\"tc-badge'+(bmod(p.s)?' tc-badge--'+bmod(p.s):'')+'\"><span class=\"tc-badge__label\">'+esc(badge(p.s))+'</span></span></header>'"
+"+'<span class=\"tc-badge'+(bmod(p.s)?' tc-badge--'+bmod(p.s):'')+'\" title=\"'+esc(obTitle(badge(p.s)))+'\"><span class=\"tc-badge__label\">'+esc(badge(p.s))+'</span></span></header>'"
 "+'<p class=\"tc-order-card__text\">'+esc(p.x)+'</p>'"
 "+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\">'+esc(p.a)+'</span>'"
 "+'<span class=\"tc-order-card__room\">'+esc(tasksRoom)+'</span></footer></article>').join('');"
