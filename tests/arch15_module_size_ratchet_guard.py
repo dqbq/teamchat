@@ -442,6 +442,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/delta_base_api49.c
 # (105/2993) for the declared
 # Delta-Base judgement.
+# api-50 added
+# src/api/lock_token_api50.c
+# (130/3649) for the declared
+# Lock-Token judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -460,6 +464,7 @@ BUDGETS = {
     "src/api/want_digest_api47.c": (162, 4557),
     "src/api/a_im_api48.c": (162, 4518),
     "src/api/delta_base_api49.c": (105, 2993),
+    "src/api/lock_token_api50.c": (130, 3649),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

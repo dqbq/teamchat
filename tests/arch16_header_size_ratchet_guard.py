@@ -396,6 +396,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/delta_base_api49.h
 # (66/1903) for the Delta-Base
 # declaration + doc.
+# api-50 added
+# src/api/lock_token_api50.h
+# (63/1846) for the Lock-Token
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -414,6 +418,7 @@ BUDGETS = {
     "src/api/want_digest_api47.h": (71, 2115),
     "src/api/a_im_api48.h": (67, 2006),
     "src/api/delta_base_api49.h": (66, 1903),
+    "src/api/lock_token_api50.h": (63, 1846),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

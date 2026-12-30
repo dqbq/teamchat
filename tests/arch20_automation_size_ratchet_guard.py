@@ -527,7 +527,11 @@ BYTE_CAP = 3000
 # proof literal precision/magnitude guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1300, 72897)}
+# api-50 NAMED RAISE -> 1305/73178 for
+# lock_token_api50 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1305, 73178)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

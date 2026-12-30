@@ -692,6 +692,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # delta_base_api49 include +
 # verdict + 400 arm, logic in
 # src/api (rebased over peers).
+# api-50 raised teamserver.c to
+# 4437/245361 for its
+# lock_token_api50 include +
+# verdict + 400 arm, logic in
+# src/api (rebased over peers).
 # db-49 raised teamchat.c to
 # 1697/78562 for its
 # empty_payload_guard_db49 include +
@@ -707,8 +712,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1697, 78562, 500),
-    "teamserver.c": (4395, 243728, 900),
-    "teamserver.c": (4395, 243728, 900),
+    "teamserver.c": (4437, 245361, 900),
+    "teamserver.c": (4437, 245361, 900),
 }
 
 # How far an entry may shrink below budget before the budget

@@ -114,6 +114,7 @@
 #include "src/api/want_digest_api47.h"
 #include "src/api/a_im_api48.h"
 #include "src/api/delta_base_api49.h"
+#include "src/api/lock_token_api50.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1987,6 +1988,15 @@ int main(int argc,char **argv){
     int delta_base_bad=
         tc_api_delta_base_bad_api49(
             buf,(size_t)n);
+    /* Lock-Token verdict (api-50,
+       src/api/lock_token_api50):
+       pure header-byte judgement;
+       dispatch arm after Delta-Base
+       scopes it to known routes,
+       400 before handler. */
+    int lock_token_bad=
+        tc_api_lock_token_bad_api50(
+            buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
        x_forwarded_email_security44):
@@ -3790,6 +3800,38 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported delta-base\n");
+    /* Declared Lock-Token refusal
+       (api-50, src/api/
+       lock_token_api50): Lock-Token
+       (RFC 4918) names a WebDAV
+       lock this origin never takes
+       or holds -- yet it was
+       silently ignored. Refuse 400
+       before the handler, refused
+       POST lands nothing; absent/
+       empty/invalid as before,
+       unknown routes 404. */
+    else if(lock_token_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported lock-token\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):
