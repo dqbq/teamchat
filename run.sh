@@ -130,6 +130,7 @@ node tests/page_send_failure.test.js
 node tests/page_skeleton.test.js
 node tests/page_app_header.test.js
 node tests/page_title_badge.test.js
+node tests/page_scrollbar.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

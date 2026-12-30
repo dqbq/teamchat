@@ -1,0 +1,45 @@
+/* teamchat scrollbar layer - design-02.
+   Consumes design-10 tokens only; no raw hex, no component
+   colours. One reusable contract for every scroll region
+   (message log, room list): thin token-coloured bar, stable
+   gutter so content never shifts when a bar appears, thumb
+   brightens on hover, forced-colors keeps a currentColor
+   thumb on Canvas. No animation, so reduced-motion needs
+   no override here. PAGE wiring is in teamserver.c, where
+   the same declarations ride the existing #log and
+   .tc-room-list selectors (markup pinned by earlier guards). */
+
+.tc-scroll-region {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tc-border) var(--tc-surface);
+  scrollbar-gutter: stable;
+}
+.tc-scroll-region::-webkit-scrollbar {
+  width: var(--tc-space-2);
+  height: var(--tc-space-2);
+}
+.tc-scroll-region::-webkit-scrollbar-track {
+  background: var(--tc-surface);
+  border-radius: var(--tc-radius-pill);
+}
+.tc-scroll-region::-webkit-scrollbar-thumb {
+  background: var(--tc-border);
+  border: 2px solid var(--tc-surface);
+  border-radius: var(--tc-radius-pill);
+}
+.tc-scroll-region::-webkit-scrollbar-thumb:hover {
+  background: var(--tc-text-muted);
+}
+
+@media (forced-colors: active) {
+  .tc-scroll-region {
+    scrollbar-color: currentColor Canvas;
+  }
+  .tc-scroll-region::-webkit-scrollbar-track {
+    background: Canvas;
+  }
+  .tc-scroll-region::-webkit-scrollbar-thumb {
+    background: currentColor;
+    border-color: Canvas;
+  }
+}

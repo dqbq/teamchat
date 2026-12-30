@@ -497,6 +497,24 @@ static const char *PAGE =
 "@media(max-width:560px){.tc-app-header__identity{flex:1 1 100%;margin-inline-start:0}.tc-app-header__input{flex:1 1 auto}}"
 "@media(prefers-reduced-motion:reduce){.tc-app-header__input{transition:none}}"
 "@media(forced-colors:active){.tc-app-header__title,.tc-app-header__sub,.tc-app-header__identity{color:CanvasText}.tc-app-header__input{background:Canvas;border-color:ButtonText;color:CanvasText}.tc-app-header__input:focus-visible{outline-color:Highlight}}"
+/* design-02: scrollbar.css wired into PAGE scroll regions.
+   The message log and room list were the last surfaces on
+   default OS scrollbars, which clash with the token palette
+   and shift layout when a bar appears. Thin token-coloured
+   bars with a stable gutter on both regions; thumb brightens
+   on hover, forced-colors keeps a currentColor thumb on
+   Canvas. Adaptations, named: the staged .tc-scroll-region
+   class is not added to markup -- #log markup is pinned by
+   earlier guards and the room list already carries
+   .tc-room-list -- so PAGE wires the same declarations on
+   those existing selectors; no markup, behaviour or polling
+   change, and no animation for reduced-motion to disable. */
+"#log,.tc-room-list{scrollbar-width:thin;scrollbar-color:var(--tc-border) var(--tc-surface);scrollbar-gutter:stable}"
+"#log::-webkit-scrollbar,.tc-room-list::-webkit-scrollbar{width:var(--tc-space-2);height:var(--tc-space-2)}"
+"#log::-webkit-scrollbar-track,.tc-room-list::-webkit-scrollbar-track{background:var(--tc-surface);border-radius:var(--tc-radius-pill)}"
+"#log::-webkit-scrollbar-thumb,.tc-room-list::-webkit-scrollbar-thumb{background:var(--tc-border);border:2px solid var(--tc-surface);border-radius:var(--tc-radius-pill)}"
+"#log::-webkit-scrollbar-thumb:hover,.tc-room-list::-webkit-scrollbar-thumb:hover{background:var(--tc-text-muted)}"
+"@media(forced-colors:active){#log,.tc-room-list{scrollbar-color:currentColor Canvas}#log::-webkit-scrollbar-track,.tc-room-list::-webkit-scrollbar-track{background:Canvas}#log::-webkit-scrollbar-thumb,.tc-room-list::-webkit-scrollbar-thumb{background:currentColor;border-color:Canvas}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
