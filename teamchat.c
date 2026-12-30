@@ -44,6 +44,7 @@
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
 #include "src/api/format.h" /* api-02: room line single truth */
+#include "src/api/id_parse.h" /* api-05: strict id parse single truth */
 
 static sqlite3 *db;
 static void die(const char *m){ fprintf(stderr,"error: %s: %s\n",m,sqlite3_errmsg(db)); exit(1); }
@@ -396,9 +397,8 @@ int main(int argc,char **argv){
        from `tasks <room>` / /api/tasks [task#id]. An owner order
        is refused: its status is a kind marker, not a state. */
     static const char *const vocab[]={"assigned","working","blocked","done"};
-    char *end=NULL;
-    long tid=(argv[2][0]>='0'&&argv[2][0]<='9')?strtol(argv[2],&end,10):0;
-    if(tid<=0||!end||*end){
+    long tid=0;
+    if(!tc_api_parse_id(argv[2],&tid)){
       fprintf(stderr,"error: invalid task id %s\n",argv[2]); return 1;
     }
     int known=0;
@@ -536,9 +536,8 @@ int main(int argc,char **argv){
        leading digit and nothing after the number, so "12junk"
        and "-3" are refused, never silently read as 12. Limit
        is the facade default (200), as in search. */
-    char *end=NULL;
-    long mid=(argv[2][0]>='0'&&argv[2][0]<='9')?strtol(argv[2],&end,10):0;
-    if(mid<=0||!end||*end){
+    long mid=0;
+    if(!tc_api_parse_id(argv[2],&mid)){
       fprintf(stderr,"error: invalid message id %s\n",argv[2]); return 1;
     }
     tc_handle *h=NULL;
@@ -713,9 +712,8 @@ int main(int argc,char **argv){
       fprintf(stderr,"usage: teamchat message <message-id>\n");
       return 1;
     }
-    char *end=NULL;
-    long mid=(argv[2][0]>='0'&&argv[2][0]<='9')?strtol(argv[2],&end,10):0;
-    if(mid<=0||!end||*end){
+    long mid=0;
+    if(!tc_api_parse_id(argv[2],&mid)){
       fprintf(stderr,"error: invalid message id %s\n",argv[2]); return 1;
     }
     tc_handle *h=NULL;
@@ -767,9 +765,8 @@ int main(int argc,char **argv){
     if(argc!=3){
       fprintf(stderr,"usage: teamchat task <task-id>\n"); return 1;
     }
-    char *end=NULL;
-    long tid=(argv[2][0]>='0'&&argv[2][0]<='9')?strtol(argv[2],&end,10):0;
-    if(tid<=0||!end||*end){
+    long tid=0;
+    if(!tc_api_parse_id(argv[2],&tid)){
       fprintf(stderr,"error: invalid task id %s\n",argv[2]); return 1;
     }
     tc_handle *h=NULL;
