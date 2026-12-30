@@ -602,10 +602,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # http2_settings_api45 include +
 # verdict + 400 arm, logic in
 # src/api (rebased over peers).
+# db-45 raised teamchat.c to
+# 1607/74818 for its
+# extra_notnull_guard_db45 include +
+# doctor extra_notnulls line, logic
+# in src/db/extra_notnull_guard_db45.c
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1572, 73419, 500),
+    "teamchat.c": (1607, 74818, 500),
     "teamserver.c": (3937, 225560, 900),
     "teamserver.c": (3937, 225560, 900),
 }

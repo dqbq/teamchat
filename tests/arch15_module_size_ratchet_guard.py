@@ -383,6 +383,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/http2_settings_api45.c
 # (107/3200) for the declared
 # HTTP2-Settings judgement.
+# db-45 added
+# src/db/extra_notnull_guard_db45.c
+# (285/8607), its own one-concern
+# module for unexpected-NOT-NULL
+# refusal (table_info notnull flag).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -462,6 +467,7 @@ BUDGETS = {
     "src/db/stat_table_guard_db42.c": (36, 1085),
     "src/db/index_collate_guard_db43.c": (171, 5649),
     "src/db/pk_desc_guard_db44.c": (148, 4661),
+    "src/db/extra_notnull_guard_db45.c": (285, 8607),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

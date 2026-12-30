@@ -421,7 +421,11 @@ BYTE_CAP = 3000
 # http2_settings_api45 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1198, 66557)}
+# db-45 NAMED RAISE -> 1202/66869 for
+# extra_notnull_guard_db45 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1202, 66869)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
