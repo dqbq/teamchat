@@ -999,7 +999,7 @@ static const char *PAGE =
    with none waiting End keeps native scrolling.
    Chords, IME composition, repeat untouched. */
 "document.addEventListener('keydown',e=>{if(e.key!='End'||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat||!unseenNew)return;let t=e.target,tag=t&&t.tagName;if(tag=='INPUT'||tag=='TEXTAREA'||tag=='SELECT'||(t&&t.isContentEditable))return;e.preventDefault();jumpLatest()});"
-"document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadTasks();updateTitle()}});
+"document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadTasks();updateTitle()}});"
 "log.addEventListener('scroll',()=>{if(unseenNew&&log.scrollHeight-log.scrollTop-log.clientHeight<80){unseenNew=0;renderPill()}});"
 "body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();updateTitle();setInterval(updateTitle,1000);"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"

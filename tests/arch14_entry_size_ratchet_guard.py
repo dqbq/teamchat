@@ -110,14 +110,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 1736/131276 for its absolute_form_api17 include +
 # target-normalise wiring, logic in src/api.
 # ui-17 (rebased over design-23) raised
-# teamserver.c to 1743/131856 for the
+# teamserver.c to 1743/131857 for the
 # jump-latest-key wiring comment + End handler,
 # decision in src/ui/components/jump-latest-key-ui17.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (981, 48284, 500),
-    "teamserver.c": (1743, 131856, 900),
+    "teamserver.c": (1743, 131857, 900),
 }
 
 # How far an entry may shrink below budget before the budget
