@@ -425,6 +425,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-47 added src/security/x_auth_request_email_security47.c
 # (176/4876) for X-Auth-Request-Email
 # refusal.
+# security-48 added src/security/x_auth_request_groups_security48.c
+# (138/3803) for X-Auth-Request-Groups
+# refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -564,6 +567,7 @@ BUDGETS = {
     "src/security/x_forwarded_groups_security45.c": (138, 3788),
     "src/security/x_auth_request_user_security46.c": (127, 3448),
     "src/security/x_auth_request_email_security47.c": (176, 4876),
+    "src/security/x_auth_request_groups_security48.c": (138, 3803),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }
