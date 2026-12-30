@@ -8,6 +8,7 @@ const char *tc_api_status_reason(int status){
     case 404: return "Not Found";
     case 405: return "Method Not Allowed";
     case 413: return "Payload Too Large";
+    case 415: return "Unsupported Media Type";
     case 417: return "Expectation Failed";
     case 500: return "Internal Server Error";
     default: return "Unknown";

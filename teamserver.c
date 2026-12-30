@@ -45,6 +45,7 @@
 #include "src/api/allow_header.h"
 #include "src/api/date_header.h"
 #include "src/api/content_type.h"
+#include "src/api/post_content_type.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
@@ -1193,6 +1194,16 @@ int main(int argc,char **argv){
             &&tc_security_origin_bad(buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "cross-site origin refused\n");
+    /* Declared media-type refusal (api-12,
+       src/api/post_content_type): a body declared as
+       JSON/plain/multipart was silently misread as form
+       fields; declared non-form (empty/duplicate too)
+       is 415 before the handler, nothing lands; absent
+       and the declared form type post as before. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_api_post_content_type_bad(buf,(size_t)n))
+      send_resp_status(c,415,"text/plain",
+                       "unsupported media type\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

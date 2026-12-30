@@ -36,12 +36,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # entry -> (line budget, byte budget, line floor). Budgets are
 # pinned at the sizes on main when this guard landed (rebased
 # over ui-12 ca4d0b0: teamchat.c 977 lines / 48068 bytes,
-# teamserver.c 1525 lines / 116389 bytes). Floors sit well
+# teamserver.c 1525 lines / 116389 bytes; api-12 raised
+# teamserver.c to 1536/116956 for its post_content_type
+# include + 415 dispatch arm, logic in src/api). Floors sit well
 # below today's counts so ordinary extraction passes, but a
 # collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (977, 48068, 500),
-    "teamserver.c": (1525, 116389, 900),
+    "teamserver.c": (1536, 116956, 900),
 }
 
 # How far an entry may shrink below budget before the budget

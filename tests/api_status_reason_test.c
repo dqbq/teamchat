@@ -19,6 +19,7 @@ int main(void){
   eq(404, "Not Found");
   eq(405, "Method Not Allowed");
   eq(413, "Payload Too Large");
+  eq(415, "Unsupported Media Type");
   eq(417, "Expectation Failed");
   eq(500, "Internal Server Error");
   /* Codes the server does not send are never guessed at: a
