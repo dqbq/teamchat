@@ -150,7 +150,10 @@ BYTE_CAP = 3000
 # split still owed to leader.
 # design-32 NAMED RAISE 802/42764 -> 803/42808
 # for proof colour-role guard wiring: split owed.
-BUDGETS = {"run.sh": (803, 42808)}
+# ui-26 NAMED RAISE -> 804/42857 for
+# page_message_agent_title_ui26 test
+# wiring: split still owed to leader.
+BUDGETS = {"run.sh": (804, 42857)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

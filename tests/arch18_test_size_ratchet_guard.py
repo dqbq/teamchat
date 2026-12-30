@@ -204,18 +204,22 @@ BYTE_CAP = 9000
 # design-32 grew arch20 with its proof colour-role
 # guard wiring raise, re-pinned below; its new
 # guard sits under cap.
+# ui-26 grew arch14/17/20 with its message-
+# agent-title budget pins + provenance
+# comments, re-pinned below; its new test
+# sits under the cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (381, 16059),
+    "tests/arch14_entry_size_ratchet_guard.py": (386, 16227),
     "tests/arch15_module_size_ratchet_guard.py": (384, 15728),
     "tests/arch16_header_size_ratchet_guard.py": (376, 15063),
-    "tests/arch17_component_size_ratchet_guard.py": (355, 14334),
-    "tests/arch18_test_size_ratchet_guard.py": (369, 15126),
-    "tests/arch20_automation_size_ratchet_guard.py": (292, 11528),
+    "tests/arch17_component_size_ratchet_guard.py": (359, 14502),
+    "tests/arch18_test_size_ratchet_guard.py": (373, 15273),
+    "tests/arch20_automation_size_ratchet_guard.py": (295, 11640),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

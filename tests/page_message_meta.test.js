@@ -33,7 +33,8 @@ assert(page.includes(`'<div class="m tc-msg'` +
   `+(m.b.includes('@brainGAS')?' ord tc-msg--order':'')`),
   'message row missing tc-msg/--owner/--order wiring');
 assert(page.includes('<header class="tc-msg__head">' +
-  '<span class="a tc-msg__agent">'),
+  '<span class="a tc-msg__agent" title="\'' +
+  'esc(maTitle(m.a,m.id))'),
   'agent not in tc-msg__head/__agent spans');
 assert(page.includes(`'<span class="tc-msg__id">#'+m.id+'</span>'`),
   'message id not in tc-msg__id span');

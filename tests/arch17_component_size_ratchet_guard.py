@@ -110,6 +110,9 @@ PATTERNS = (
 # ui-25 added src/ui/components/
 # task-title-ui25.js 42/1494, budgeted
 # at its landed size.
+# ui-26 added src/ui/components/
+# message-agent-title-ui26.js 42/1521,
+# budgeted at its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -172,6 +175,7 @@ BUDGETS = {
     "src/ui/components/room-title-ui23.js": (40, 1475),
     "src/ui/components/agent-title-ui24.js": (39, 1385),
     "src/ui/components/task-title-ui25.js": (42, 1494),
+    "src/ui/components/message-agent-title-ui26.js": (42, 1521),
     "src/ui/components/log-refresh.js": (38, 1699),
     "src/ui/components/message-list.js": (128, 4258),
     "src/ui/components/new-messages-pill.js": (65, 2525),
