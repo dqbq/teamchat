@@ -309,12 +309,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # connection_security29 include +
 # 403 dispatch arm, logic in
 # src/security (rebased over ui-29/db-29).
+# api-29 (rebased over ui-29/db-29/security-29)
+# raised teamserver.c to 2609/171534 for its
+# if_modified_since_api29 include +
+# verdict + 400 arm, logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1268, 60970, 500),
-    "teamserver.c": (2558, 169412, 900),
-    "teamserver.c": (2558, 169412, 900),
+    "teamserver.c": (2609, 171534, 900),
+    "teamserver.c": (2609, 171534, 900),
 }
 
 # How far an entry may shrink below budget before the budget

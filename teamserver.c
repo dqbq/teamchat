@@ -73,6 +73,7 @@
 #include "src/api/if_unmodified_since_api26.h"
 #include "src/api/content_digest_api27.h"
 #include "src/api/prefer_api28.h"
+#include "src/api/if_modified_since_api29.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1502,6 +1503,20 @@ int main(int argc,char **argv){
     int prefer_bad=
         tc_api_prefer_bad_api28(
             buf,(size_t)n);
+    /* If-Modified-Since verdict (api-29,
+       src/api/if_modified_since_api29):
+       pure header-byte judgement computed
+       once here; HEAD already dispatched
+       as GET above, so the GET flag covers
+       both. The dispatch arm after
+       If-None-Match scopes it to known
+       routes and sends 400 before any
+       handler (RFC 9110 13.2.2
+       precondition order). */
+    int if_modified_since_bad=
+        tc_api_if_modified_since_bad_api29(
+            buf,(size_t)n,
+            strcmp(method,"GET")==0);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -2177,6 +2192,42 @@ int main(int argc,char **argv){
                          :if_none_match_v==400
                            ?"invalid if-none-match\n"
                            :"precondition failed\n");
+    /* Declared If-Modified-Since refusal
+       (api-29, src/api/if_modified_since_api29):
+       a valid HTTP-date precondition on
+       GET/HEAD was silently ignored and
+       200 served, though no Last-Modified
+       validator is issued and every known
+       route is dynamic, so neither 304
+       nor an honest "modified" can be
+       claimed. Refuse 400 before the
+       handler; absent, If-None-Match-
+       shadowed, not-a-date and non-GET
+       shapes (RFC 9110 13.1.3/13.2.2)
+       answer as before, and a POST
+       carrying it lands. Unknown routes
+       keep 404/405. */
+    else if(if_modified_since_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported if-modified-since\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

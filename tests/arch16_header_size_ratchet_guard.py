@@ -185,6 +185,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/connection_security29.h
 # (75/2592) for the Connection token
 # refusal declaration + doc.
+# api-29 added
+# src/api/if_modified_since_api29.h
+# (86/2881) for the If-Modified-Since
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -203,6 +207,7 @@ BUDGETS = {
     "src/api/format.h": (28, 1504),
     "src/api/head_method.h": (31, 1357),
     "src/api/if_match_api20.h": (57, 2142),
+    "src/api/if_modified_since_api29.h": (86, 2881),
     "src/api/if_none_match_api21.h": (59, 2225),
     "src/api/if_unmodified_since_api26.h": (74, 2459),
     "src/api/id_parse.h": (22, 1117),

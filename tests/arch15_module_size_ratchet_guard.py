@@ -201,6 +201,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/connection_security29.c
 # (125/3699), its own one-concern module for
 # Connection hop-by-hop token POST refusal.
+# api-29 added
+# src/api/if_modified_since_api29.c
+# (243/7574) for the declared
+# If-Modified-Since judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -218,6 +222,7 @@ BUDGETS = {
     "src/api/format.c": (45, 1654),
     "src/api/head_method.c": (11, 300),
     "src/api/if_match_api20.c": (136, 3975),
+    "src/api/if_modified_since_api29.c": (243, 7574),
     "src/api/if_none_match_api21.c": (136, 4037),
     "src/api/if_unmodified_since_api26.c": (237, 7348),
     "src/api/id_parse.c": (16, 477),
