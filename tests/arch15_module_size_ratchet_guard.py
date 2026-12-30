@@ -461,6 +461,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (127/3587) for the
 # X-Auth-Request-Access-Token
 # refusal.
+# api-51 added
+# src/api/depth_api51.c
+# (82/2310) for the declared
+# Depth judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -480,6 +484,7 @@ BUDGETS = {
     "src/api/a_im_api48.c": (162, 4518),
     "src/api/delta_base_api49.c": (105, 2993),
     "src/api/lock_token_api50.c": (130, 3649),
+    "src/api/depth_api51.c": (82, 2310),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

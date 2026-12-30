@@ -412,6 +412,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_auth_request_access_token_security50.h
 # (134/4136) for the
 # X-Auth-Request-Access-Token
+# api-51 added
+# src/api/depth_api51.h
+# (59/1720) for the Depth
 # declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -432,6 +435,7 @@ BUDGETS = {
     "src/api/a_im_api48.h": (67, 2006),
     "src/api/delta_base_api49.h": (66, 1903),
     "src/api/lock_token_api50.h": (63, 1846),
+    "src/api/depth_api51.h": (59, 1720),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

@@ -736,12 +736,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # nul_text_guard_db51 include +
 # doctor nul_text line, logic
 # in src/db/nul_text_guard_db51.c.
+# api-51 raised teamserver.c to
+# 4555/249954 for its
+# depth_api51 include +
+# verdict + 400 arm, logic in
+# src/api (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1741, 80217, 500),
-    "teamserver.c": (4512, 248352, 900),
-    "teamserver.c": (4512, 248352, 900),
+    "teamserver.c": (4555, 249954, 900),
+    "teamserver.c": (4555, 249954, 900),
 }
 
 # How far an entry may shrink below budget before the budget
