@@ -35,6 +35,7 @@
 #include "src/api/wait_params.h"
 #include "src/api/message_time.h"
 #include "src/api/room_param.h"
+#include "src/api/room_name.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -708,21 +709,12 @@ static const char *PAGE =
 "body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();updateTitle();setInterval(updateTitle,1000);"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
-/* Plain-text API is line-oriented: control bytes in stored room/agent/body
-   would let one post forge extra message lines. Canonicalize at the API
-   boundary (UTF-8 bytes are preserved). */
-static void canonicalize(char *s){
-  for(unsigned char *p=(unsigned char*)s;*p;p++)
-    if(*p<0x20||*p==0x7f) *p=' ';
-}
-static int valid_room_name(const char *s){
-  size_t n=strlen(s); if(!n||n>63) return 0;
-  for(size_t i=0;i<n;i++){
-    char c=s[i];
-    if(!((c>='A'&&c<='Z')||(c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'||c=='_')) return 0;
-  }
-  return 1;
-}
+/* Room-name shape + boundary canonicalisation (api-06,
+   src/api/room_name): control bytes in stored room/agent/body
+   become spaces so one post cannot forge extra plain-text
+   lines, UTF-8 preserved; the configured default room must be
+   1..63 bytes of [A-Za-z0-9_-] before it is substituted into
+   the page. */
 /* Dynamic response buffer: fixed 64K buffers silently truncated the
    newest messages, and a single write() returned a partial count
    (65533 bytes through ngrok) whose remainder was dropped. */
@@ -958,7 +950,7 @@ int main(int argc,char **argv){
        ||route_ok(method,target,"/index","GET")
        ||route_ok(method,target,"/index.html","GET")){
       const char *dr=getenv("DEFAULT_ROOM");
-      if(!dr||!valid_room_name(dr)) dr="agi-lab";
+      if(!dr||!tc_api_valid_room_name(dr)) dr="agi-lab";
       dyn page={0};
       const char *cur=PAGE; const char *hit;
       while((hit=strstr(cur,"__ROOM__"))){ dyn_addn(&page,cur,(size_t)(hit-cur)); dyn_add(&page,dr); cur=hit+8; }
@@ -974,7 +966,7 @@ int main(int argc,char **argv){
          never a truncated prefix naming a different room. */
       char room[128]="agi-lab";
       int room_present=tc_api_room_param(target,room,sizeof room);
-      if(room_present>0) canonicalize(room);
+      if(room_present>0) tc_api_canonicalize_text(room);
       if(room_present<0){
         send_resp_status(c,400,"Bad Request",
                          "text/plain; charset=utf-8",
@@ -1027,7 +1019,7 @@ int main(int argc,char **argv){
          never a truncated prefix naming a different room. */
       char room[128]="agi-lab";
       int room_present=tc_api_room_param(target,room,sizeof room);
-      if(room_present>0) canonicalize(room);
+      if(room_present>0) tc_api_canonicalize_text(room);
       if(room_present<0){
         send_resp_status(c,400,"Bad Request",
                          "text/plain; charset=utf-8",
@@ -1095,7 +1087,7 @@ int main(int argc,char **argv){
          never a truncated prefix naming a different room. */
       char room[128]="agi-lab";
       int room_present=tc_api_room_param(target,room,sizeof room);
-      if(room_present>0) canonicalize(room);
+      if(room_present>0) tc_api_canonicalize_text(room);
       if(room_present<0){
         send_resp_status(c,400,"Bad Request",
                          "text/plain; charset=utf-8",
@@ -1159,7 +1151,7 @@ int main(int argc,char **argv){
          never a truncated prefix naming a different room. */
       char room[128]="agi-lab";
       int room_present=tc_api_room_param(target,room,sizeof room);
-      if(room_present>0) canonicalize(room);
+      if(room_present>0) tc_api_canonicalize_text(room);
       if(room_present<0){
         send_resp_status(c,400,"Bad Request",
                          "text/plain; charset=utf-8",
@@ -1204,7 +1196,7 @@ int main(int argc,char **argv){
                ||!tc_api_form_field(body,"body",text,sizeof text)){
         status=400; resp="missing room/agent/body\n";
       }else{
-        canonicalize(room); canonicalize(agent); canonicalize(text);
+        tc_api_canonicalize_text(room); tc_api_canonicalize_text(agent); tc_api_canonicalize_text(text);
         tc_api_form_field(body,"owner_token",presented,sizeof presented);
         /* security-02: coordinator/owner-role names are not
            claimable over the public endpoint (src/security).
