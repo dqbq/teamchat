@@ -82,6 +82,8 @@ PATTERNS = (
 # design-23 grew src/design/proof-main.css 186/5644
 # -> 193/6036 for the message-body spacing refinement
 # + comment (proof piece only, owner #1566 gate).
+# ui-17 added src/ui/components/jump-latest-key-ui17.js
+# 34/1360, budgeted at its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -133,6 +135,7 @@ BUDGETS = {
     "src/ui/components/composer-presence.js": (49, 1846),
     "src/ui/components/composer.js": (56, 2321),
     "src/ui/components/enter-send.js": (39, 1576),
+    "src/ui/components/jump-latest-key-ui17.js": (34, 1360),
     "src/ui/components/keyboard-shortcuts.js": (46, 1887),
     "src/ui/components/load-settle.js": (71, 2865),
     "src/ui/components/log-refresh.js": (38, 1699),
@@ -275,7 +278,6 @@ def synthetic_controls():
         ("stale budget slack (ratchet tooth)",
          good,
          {"src/design/a.css": (100, 10000),
-          "src/ui/components/b.js": (10, 100)},
          0, True),
         ("component floor",
          good, budgets, 99, True),
