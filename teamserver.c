@@ -675,6 +675,18 @@ static const char *PAGE =
    no raw hex, no markup/behaviour/polling change,
    no animation. */
 "@media screen and (prefers-contrast:more) and (forced-colors:none){:root{--tc-text-muted:color-mix(in srgb,var(--tc-text) 88%,var(--tc-bg));--tc-border:color-mix(in srgb,var(--tc-text) 55%,var(--tc-bg))}header .sub,.card h3,.room small,.item small,.empty{color:var(--tc-text)}:focus-visible{outline-width:3px}}"
+/* design-17: focus-scroll.css wired into PAGE (opinion 1396).
+   Focus rings draw 2px outline at 2px offset, but the
+   two scroll regions declared no scroll-padding, so
+   keyboard focus scrolling could park a room button or
+   message action flush against the scrollport edge and
+   clip half its ring. Both regions reserve one space
+   token of scroll padding on every side, more than
+   outline plus offset; forced-colors Highlight ring has
+   the same geometry and keeps the same padding. Token-
+   only, no raw hex, no markup/behaviour/polling change,
+   no animation. */
+"#log,.tc-room-list{scroll-padding:var(--tc-space-2)}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

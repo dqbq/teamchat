@@ -1,0 +1,20 @@
+/* teamchat focus-scroll layer - design-17 (opinion 1396).
+   The global :focus-visible ring (design-03) and every
+   component ring draw 2px of outline at a 2px offset,
+   but the two PAGE scroll regions declared no
+   scroll-padding, so keyboard focus scrolling could
+   park a focused room button or message action flush
+   against the scrollport edge and clip half its ring.
+   Both regions now reserve one space token of scroll
+   padding on every side -- more than outline plus
+   offset -- so the whole ring stays visible wherever
+   focus lands. Token-only, no raw hex, no emoji,
+   custom-built; no markup, behaviour or polling
+   change, and no animation for reduced-motion to
+   disable. Forced-colors keeps the same padding: the
+   Highlight ring has the same geometry. PAGE wiring
+   is in teamserver.c, after the contrast layer. */
+
+#log, .tc-room-list {
+  scroll-padding: var(--tc-space-2);
+}
