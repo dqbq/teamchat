@@ -643,6 +643,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/originator_api64.c
 # (126/3433) for the declared
 # Originator judgement.
+# security-64 added
+# src/security/x_authentik_jwt_security64.c
+# (131/3561) for the
+# X-Authentik-Jwt refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -829,6 +833,7 @@ BUDGETS = {
     "src/security/x_authentik_email_security61.c": (176, 4865),
     "src/security/x_authentik_groups_security62.c": (140, 3826),
     "src/security/x_authentik_uid_security63.c": (116, 3136),
+    "src/security/x_authentik_jwt_security64.c": (131, 3561),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }
