@@ -443,6 +443,12 @@ python3 tests/arch18_test_size_ratchet_guard.py
 # god-doc; shrinking well below a pin forces tightening
 python3 tests/arch19_docs_size_ratchet_guard.py
 
+# Automation-size ratchet guard (arch-20): run.sh, deploy/*.sh
+# and CI workflows stay under the 80-line/3000-byte cap or
+# run.sh's named ceiling, so the runner cannot accrete into a
+# god-script; shrinking well below the ceiling forces tightening
+python3 tests/arch20_automation_size_ratchet_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

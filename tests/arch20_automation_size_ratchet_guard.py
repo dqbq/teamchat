@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""arch-20: automation-size ratchet for shell + CI workflow.
+
+arch-14..19 budget entry TUs, src modules, headers,
+components, tests and docs, but none budgets automation:
+run.sh, deploy/*.sh, .github/workflows/*.yml. That is
+where the single-file shape the organised library/module
+split exists to prevent is rebuilding itself -- run.sh is
+already 634 lines on main f50e0e9, larger than every src
+module except the facade, and arch-06 forces it to grow
+by a wiring line per new test, forever, with no ceiling
+and no moment to decide to split manifest from runner.
+
+The contract, machine-checked over exactly that file set:
+
+* small automation (deploy scripts, workflows) stays at or
+  under a global cap of 80 lines AND 3000 bytes (bytes
+  close the long-line stuffing evasion);
+* run.sh gets a named ceiling in BUDGETS instead of an
+  exact pin, deliberately: arch-06 makes one wiring line
+  per test legitimate growth, so an exact pin would red
+  every peer push and train everyone to re-pin blindly.
+  The ceiling (680 lines / 35000 bytes, ~40 wiring lines
+  of headroom over the landed size including this guard's
+  own wiring) is the decision point: hitting it means
+  split the manifest from the runner, not raise silently;
+* a budgeted file that shrinks well below its ceiling
+  fails until the ceiling is tightened in the same push,
+  so headroom cannot quietly accumulate (ratchet tooth);
+* a budgeted file that disappears fails, and a budgeted
+  file now under the global cap must drop its BUDGETS
+  entry, so BUDGETS names exactly the over-cap set.
+
+This guard itself stays under arch-18's 200-line /
+9000-byte test cap, so it needs no arch18 pin.
+
+Scope limit, named: size only; correctness stays with CI
+running it; tests/golden/*.txt is still unbudgeted. On a
+rebase over a peer push past the ceiling, split-or-raise
+is that push's to name -- never loosen silently.
+Synthetic negative controls run first, so a broken
+checker cannot pass vacuously.
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+PATTERNS = ("run.sh", "deploy/*.sh",
+            ".github/workflows/*.yml",
+            ".github/workflows/*.yaml")
+
+LINE_CAP = 80
+BYTE_CAP = 3000
+
+# file -> (line ceiling, byte ceiling) for automation over
+# the global cap. run.sh landed at 634 lines / 32778 bytes
+# on main f50e0e9 before this guard's own wiring lines;
+# ceiling leaves ~40 arch-06 wiring lines of headroom.
+BUDGETS = {"run.sh": (680, 35000)}
+
+# How far a budgeted file may shrink below its ceiling
+# before the ceiling must be tightened in the same push.
+LINE_SLACK = 64
+BYTE_SLACK = 4096
+
+# Floor at today's 3 automation files, so a collapsed glob
+# cannot pass vacuously.
+MIN_FILES = 3
+
+
+def line_count(data):
+    lines = data.count(b"\n")
+    if data and not data.endswith(b"\n"):
+        lines += 1
+    return lines
+
+
+def check(files, budgets, min_files=0):
+    """files: {path: bytes}; budgets as BUDGETS.
+
+    Returns a list of problem strings; empty means the
+    contract holds.
+    """
+    problems = []
+    if len(files) < min_files:
+        problems.append(
+            "only %d automation files found (floor %d); "
+            "glob or tree collapsed"
+            % (len(files), min_files))
+    for path in sorted(set(budgets) - set(files)):
+        problems.append(
+            "%s: budgeted file missing -- remove its "
+            "BUDGETS entry in this push if it is gone" % path)
+    for path in sorted(files):
+        data = files[path]
+        lines = line_count(data)
+        nbytes = len(data)
+        if not data:
+            problems.append("%s: empty automation file" % path)
+            continue
+        if path in budgets:
+            line_ceil, byte_ceil = budgets[path]
+            if lines > line_ceil or nbytes > byte_ceil:
+                problems.append(
+                    "%s: %d lines/%d bytes over ceiling "
+                    "%d/%d -- split the manifest from the "
+                    "runner, or raise the ceiling in tests/"
+                    "arch20_automation_size_ratchet_guard.py"
+                    " with a named reason in this commit"
+                    % (path, lines, nbytes,
+                       line_ceil, byte_ceil))
+            if lines <= LINE_CAP and nbytes <= BYTE_CAP:
+                problems.append(
+                    "%s: now under the %d-line/%d-byte cap "
+                    "-- remove its BUDGETS entry in this push"
+                    % (path, LINE_CAP, BYTE_CAP))
+            elif (line_ceil - lines > LINE_SLACK
+                    or byte_ceil - nbytes > BYTE_SLACK):
+                problems.append(
+                    "%s: ceiling %d/%d is well over actual "
+                    "%d/%d -- tighten the ratchet in this push"
+                    % (path, line_ceil, byte_ceil,
+                       lines, nbytes))
+        elif lines > LINE_CAP or nbytes > BYTE_CAP:
+            problems.append(
+                "%s: %d lines/%d bytes over cap %d/%d -- "
+                "split it by concern, or budget it in tests/"
+                "arch20_automation_size_ratchet_guard.py "
+                "with a named reason in this commit"
+                % (path, lines, nbytes, LINE_CAP, BYTE_CAP))
+    return problems
+
+
+def synthetic_controls():
+    """Each negative case must be caught; positive must pass."""
+    budgets = {"run.sh": (680, 35000)}
+    small = b"x\n" * 10
+    runner = (b"y" * 49 + b"\n") * 640  # 640 lines, 32000 bytes
+    good = {"deploy/run-service.sh": small, "run.sh": runner}
+    cases = [
+        ("positive", good, budgets, 0, False),
+        ("unbudgeted over line cap",
+         {"deploy/x.sh": b"x\n" * 81, "run.sh": runner},
+         budgets, 0, True),
+        ("unbudgeted over byte cap (long-line stuffing)",
+         {"deploy/x.sh": b"z" * 3001 + b"\n",
+          "run.sh": runner}, budgets, 0, True),
+        ("budgeted over ceiling",
+         {"deploy/run-service.sh": small,
+          "run.sh": runner + b"y\n" * 41}, budgets, 0, True),
+        ("budgeted file missing",
+         {"deploy/run-service.sh": small}, budgets, 0, True),
+        ("budgeted now under cap, entry stale",
+         {"deploy/run-service.sh": small, "run.sh": small},
+         budgets, 0, True),
+        ("stale ceiling slack (ratchet tooth)",
+         good, {"run.sh": (900, 50000)}, 0, True),
+        ("empty file",
+         {"deploy/run-service.sh": b"", "run.sh": runner},
+         budgets, 0, True),
+        ("file floor", good, budgets, 99, True),
+    ]
+    failures = []
+    for name, files, case_budgets, floor, expect in cases:
+        problems = check(files, case_budgets, floor)
+        if expect and not problems:
+            failures.append("synthetic %r not caught" % name)
+        if not expect and problems:
+            failures.append(
+                "synthetic %r wrongly flagged: %s"
+                % (name, problems))
+    return failures
+
+
+def main():
+    failures = synthetic_controls()
+    files = {}
+    for pattern in PATTERNS:
+        for path in sorted(ROOT.glob(pattern)):
+            if path.is_file():
+                files[path.relative_to(ROOT).as_posix()] = \
+                    path.read_bytes()
+    failures.extend(check(files, BUDGETS, MIN_FILES))
+    if failures:
+        for failure in failures:
+            print("arch20-automation-size-ratchet FAIL: %s"
+                  % failure)
+        return 1
+    largest = max(files, key=lambda p: line_count(files[p]))
+    print("arch20-automation-size-ratchet-ok (%d files, "
+          "%d budgeted, largest %s %d lines)"
+          % (len(files), len(BUDGETS), largest,
+             line_count(files[largest])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
