@@ -83,7 +83,7 @@ cli('agent', 'db-73', 'database engineer')
 cli('room', 'lab', 'upgrade lab')
 cli('assign', 'lab', 'db-73',
     'wire object replacement guard')
-cli('post', 'lab', 'db-72', 'hello object replacement')
+cli('post', 'lab', 'db-73', 'hello object replacement')
 
 out = cli('doctor').stdout
 assert ('doctor: object_replacement_text agents=clean '
