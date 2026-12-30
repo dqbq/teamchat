@@ -36,8 +36,9 @@ assert(page.includes('<header class="tc-msg__head">' +
   `<span class="a tc-msg__agent" title="'+` +
   `esc(maTitle(m.a,m.id))+'">`),
   'agent not in tc-msg__head/__agent spans');
-assert(page.includes(`'<span class="tc-msg__id">#'+m.id+'</span>'`),
-  'message id not in tc-msg__id span');
+assert(page.includes(`'<span class="tc-msg__id" title="'+` +
+  `esc(miTitle(m.id))+'">#'+m.id+'</span>'`),
+  'message id not in titled tc-msg__id span (ui-45)');
 // reply-button class stays staged (body/quote wired by
 // design-07 in its own slice, not half-wired here)
 for (const cls of ['tc-msg__reply']) {
