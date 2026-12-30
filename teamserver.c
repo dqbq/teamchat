@@ -32,6 +32,7 @@
 #include "src/security/request_line.h"
 #include "src/security/host_header.h"
 #include "src/security/expect_header.h"
+#include "src/security/origin_guard.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -42,7 +43,6 @@
 #include "src/api/room_name.h"
 #include "src/api/status_reason.h"
 #include "src/api/allow_header.h"
-#include "src/api/date_header.h"
 static sqlite3 *db;
 static const char *PAGE =
 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
@@ -864,23 +864,17 @@ static int write_all(int c,const char *buf,size_t len){
    status and its phrase cannot drift apart. api-09: extra is
    one optional pre-formatted header line (the 405 Allow line
    from src/api/allow_header), NULL for every other response,
-   so the header block keeps one formatting truth. api-10:
-   every response also carries Date (RFC 9110 6.6.1 MUST,
-   src/api/date_header) from the entry point's clock; a
-   clock the module refuses formats as an empty line slot,
-   never a guessed date. */
+   so the header block keeps one formatting truth. */
 static void send_resp_status_extra(int c,int status,
                                    const char *type,const char *body,
                                    const char *extra){
   const char *reason=tc_api_status_reason(status);
   size_t blen=strlen(body);
-  char date[48];
-  tc_api_date_header((long long)time(NULL),date,sizeof date);
   if(!extra) extra="";
-  int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\n%sContent-Type: %s\r\nContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,type,blen,extra,tc_security_headers());
+  int hn=snprintf(NULL,0,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,type,blen,extra,tc_security_headers());
   if(hn<0) return;
   char *h=malloc((size_t)hn+1); if(!h) return;
-  snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\n%sContent-Type: %s\r\nContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,date,type,blen,extra,tc_security_headers());
+  snprintf(h,(size_t)hn+1,"HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%s%sConnection: close\r\n\r\n",status,reason,type,blen,extra,tc_security_headers());
   if(write_all(c,h,(size_t)hn)==0) write_all(c,body,blen);
   free(h); }
 static void send_resp_status(int c,int status,
@@ -1120,6 +1114,24 @@ int main(int argc,char **argv){
     else if(tc_security_expect_header_bad(buf,(size_t)n))
       send_resp_status(c,417,"text/plain",
                        "expectation failed\n");
+    /* Cross-site Origin refusal (security-10, src/security/
+       origin_guard): POST /api/post is a CORS-simple shape,
+       so any page the owner visits could form-POST as "you"
+       or any engineer from the owner's browser. Browsers
+       always attach Origin to such a POST and a cross-site
+       form cannot forge it, so an Origin authority that is
+       not this request's Host (or empty/null/duplicate/
+       malformed) is refused 403 before the handler. No
+       Origin (curl/CLI/agents) and a same-authority Origin
+       (the PAGE fetch, ngrok domain included) post exactly
+       as before; reads are untouched. Scanned by byte
+       count (n); the body is not scanned. Cross-site-drive
+       refusal only, not authentication -- owner
+       impersonation remains unsolved. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security_origin_bad(buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "cross-site origin refused\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
