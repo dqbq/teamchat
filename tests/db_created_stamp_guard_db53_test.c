@@ -136,15 +136,18 @@ int main(void) {
   CHECK(tc_db_created_stamp_guard_problems(&g) == 4);
   sqlite3_close(edge);
   /* Facet isolation: NULL created (notnull/
-     default) and non-text created (db-48) are
-     not this guard's verdict. */
+     default) and blob created (db-48; TEXT
+     affinity turns a bare integer into text
+     '20260101', which is a stamp verdict, so
+     only a blob proves the non-text skip)
+     are not this guard's verdict. */
   sqlite3 *iso = open_mem(CANONICAL);
   CHECK(iso != NULL);
   CHECK(sqlite3_exec(iso,
     "INSERT INTO agents(name,role,created)"
     " VALUES('db-53','engineer',NULL);"
     "INSERT INTO rooms(name,topic,created)"
-    " VALUES('lab','upgrade',20260101);"
+    " VALUES('lab','upgrade',x'3230323630313031');"
     "INSERT INTO tasks(room_id,agent_id,task,created)"
     " VALUES(1,1,'iso',x'32303236');"
     "INSERT INTO messages(room_id,agent_id,body,created)"
