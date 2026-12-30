@@ -68,8 +68,9 @@ assert(page.includes('<header class="tc-msg__head">' +
   `<span class="a tc-msg__agent" title="'+` +
   `esc(maTitle(m.a,m.id))+'">`),
   'agent head span lost');
-assert(page.includes(`'<span class="tc-msg__id">#'+m.id+'</span>'`),
-  'message id span lost');
+assert(page.includes(`'<span class="tc-msg__id" title="'+` +
+  `esc(miTitle(m.id))+'">#'+m.id+'</span>'`),
+  'titled message id span lost (ui-45)');
 assert(page.includes('onclick=setReply('+ "'+m.id+'" +')>reply</button>') ||
        page.includes('onclick=setReply('),
   'reply handler lost');

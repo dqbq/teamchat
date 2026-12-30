@@ -62,8 +62,9 @@ assert(page.includes(
   `esc(maTitle(m.a,m.id))+'">'+esc(m.a)+'</span>'`),
   'agent span must carry title, visible agent unchanged');
 assert(page.includes(
-  `'<span class="tc-msg__id">#'+m.id+'</span>'`),
-  'visible message id span must render the same id');
+  `'<span class="tc-msg__id" title="'+esc(miTitle(m.id))` +
+  `+'">#'+m.id+'</span>'`),
+  'visible message id span must render the same id, titled (ui-45)');
 // visible look untouched: no new CSS rule, no live region
 assert(!page.includes('.tc-msg__agent-title'),
   'new visible message-agent-title styling added');
