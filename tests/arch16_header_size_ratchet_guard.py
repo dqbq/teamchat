@@ -164,6 +164,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-27 added src/db/deferrable_guard.h
 # (82/3295) for the DEFERRABLE
 # declaration + doc.
+# api-28 added
+# src/api/prefer_api28.h
+# (72/2216) for the Prefer
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -189,6 +193,7 @@ BUDGETS = {
     "src/api/options_method.h": (36, 1508),
     "src/api/pagination.h": (43, 1815),
     "src/api/post_content_type.h": (54, 2445),
+    "src/api/prefer_api28.h": (72, 2216),
     "src/api/room_name.h": (33, 1648),
     "src/api/room_param.h": (32, 1635),
     "src/api/status_reason.h": (23, 1165),
