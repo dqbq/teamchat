@@ -59,6 +59,9 @@ LINE_CAP = 200
 BYTE_CAP = 9000
 
 # test file -> (line pin, byte pin), exact sizes on main
+# db-34 raised arch14/15/16/17 pins:
+# encoding-guard + api-34/ui-34 re-pin
+# comments/entries grew those guard files.
 # 66e37ef when this guard landed. Raising any entry needs
 # a named reason in the same commit. Rebased over
 # api-16 76a1c62, whose budget re-pins grew arch14
@@ -335,10 +338,10 @@ PINNED = {
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (508, 20536),
-    "tests/arch15_module_size_ratchet_guard.py": (490, 19618),
-    "tests/arch16_header_size_ratchet_guard.py": (472, 18483),
-    "tests/arch17_component_size_ratchet_guard.py": (387, 15648),
+    "tests/arch14_entry_size_ratchet_guard.py": (519, 20845),
+    "tests/arch15_module_size_ratchet_guard.py": (504, 20168),
+    "tests/arch16_header_size_ratchet_guard.py": (486, 18996),
+    "tests/arch17_component_size_ratchet_guard.py": (392, 15875),
     "tests/arch18_test_size_ratchet_guard.py": (494, 19880),
     "tests/arch20_automation_size_ratchet_guard.py": (416, 16008),
     "tests/db09_fk_migration.py": (217, 8363),
