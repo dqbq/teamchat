@@ -80,6 +80,7 @@
 #include "src/db/nul_text_guard_db51.h"
 #include "src/db/control_text_guard_db52.h"
 #include "src/db/created_stamp_guard_db53.h"
+#include "src/db/task_status_guard_db54.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -397,6 +398,13 @@ static const char *control_text_word(int v){
 static const char *created_stamp_word(int v){
   return v==TC_DB_CREATED_STAMP_CLEAN?"clean"
        : v==TC_DB_CREATED_STAMP_WRONG?"wrong":"missing";
+}
+/* db-54: doctor task-status verdict word, same
+   absence spelling as created-stamp: CLEAN,
+   never PRESENT. */
+static const char *task_status_word(int v){
+  return v==TC_DB_TASK_STATUS_CLEAN?"clean"
+       : v==TC_DB_TASK_STATUS_WRONG?"wrong":"missing";
 }
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
@@ -823,6 +831,7 @@ int main(int argc,char **argv){
     tc_db_nul_text_guard nul;
     tc_db_control_text_guard ctl;
     tc_db_created_stamp_guard cstamp;
+    tc_db_task_status_guard tstatus;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -900,7 +909,9 @@ int main(int argc,char **argv){
        ||tc_db_control_text_guard_check(db,&ctl)
            !=TC_DB_CONTROL_TEXT_GUARD_OK
        ||tc_db_created_stamp_guard_check(db,&cstamp)
-           !=TC_DB_CREATED_STAMP_GUARD_OK){
+           !=TC_DB_CREATED_STAMP_GUARD_OK
+       ||tc_db_task_status_guard_check(db,&tstatus)
+           !=TC_DB_TASK_STATUS_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -978,6 +989,8 @@ int main(int argc,char **argv){
         tc_db_control_text_guard_problems(&ctl);
     long created_stamp_problems=
         tc_db_created_stamp_guard_problems(&cstamp);
+    long task_status_problems=
+        tc_db_task_status_guard_problems(&tstatus);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1017,7 +1030,8 @@ int main(int argc,char **argv){
                 &&utf8_text_problems==0
                 &&nul_text_problems==0
                 &&control_text_problems==0
-                &&created_stamp_problems==0;
+                &&created_stamp_problems==0
+                &&task_status_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1298,6 +1312,10 @@ int main(int argc,char **argv){
            created_stamp_word(cstamp.tasks),
            created_stamp_word(cstamp.messages),
            created_stamp_problems);
+    printf("doctor: task_status tasks=%s "
+           "task_status_problems=%ld\n",
+           task_status_word(tstatus.tasks),
+           task_status_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

@@ -438,6 +438,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (246/7289), its own one-concern
 # module for created-stamp refusal
 # (calendar-real stored shape).
+# db-54 added
+# src/db/task_status_guard_db54.c
+# (161/4662), its own one-concern
+# module for task-status refusal
+# (closed status vocabulary).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -596,6 +601,7 @@ BUDGETS = {
     "src/db/nul_text_guard_db51.c": (196, 5769),
     "src/db/control_text_guard_db52.c": (217, 6461),
     "src/db/created_stamp_guard_db53.c": (246, 7289),
+    "src/db/task_status_guard_db54.c": (161, 4662),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

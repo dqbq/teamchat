@@ -803,10 +803,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/ui/components/task-text-
 # title-ui54.js (rebased over
 # peers).
+# db-54 raised teamchat.c to
+# 1803/82746 for its
+# task_status_guard_db54 include +
+# doctor task_status line, logic
+# in src/db/task_status_guard_db54.c
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1785, 82028, 500),
+    "teamchat.c": (1803, 82746, 500),
     "teamserver.c": (4872, 262359, 900),
     "teamserver.c": (4872, 262359, 900),
 }

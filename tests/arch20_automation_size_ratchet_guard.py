@@ -638,7 +638,11 @@ BYTE_CAP = 3000
 # task-text-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1402, 78717)}
+# db-54 NAMED RAISE -> 1406/79015 for
+# task_status_guard_db54 link + test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1406, 79015)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
