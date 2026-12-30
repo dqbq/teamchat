@@ -917,8 +917,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security58 include + verdict +
 # 400 arm, logic in src/security
 # (rebased over peers).
+# db-59 raised teamchat.c to
+# 1913/87430 for its
+# null_default_guard_db59
+# include + doctor null_default
+# line, logic in
+# src/db/null_default_guard_db59.c
+# (rebased over peers).
 BUDGETS = {
-    "teamchat.c": (1893, 86587, 500),
+    "teamchat.c": (1913, 87430, 500),
     "teamserver.c": (5422, 283164, 900),
     "teamserver.c": (5422, 283164, 900),
     "teamserver.c": (5422, 283164, 900),

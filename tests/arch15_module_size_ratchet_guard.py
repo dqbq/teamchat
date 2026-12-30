@@ -463,6 +463,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (171/5161), its own one-concern
 # module for null-created
 # refusal (stored NULL stamp).
+# db-59 added
+# src/db/null_default_guard_db59.c
+# (159/4729), its own one-concern
+# module for null-default
+# refusal (stored NULL status/
+# reply_to).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -671,6 +677,7 @@ BUDGETS = {
     "src/db/created_order_guard_db56.c": (234, 6893),
     "src/db/created_parent_guard_db57.c": (257, 7930),
     "src/db/null_created_guard_db58.c": (171, 5161),
+    "src/db/null_default_guard_db59.c": (159, 4729),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
