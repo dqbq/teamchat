@@ -162,7 +162,10 @@ BYTE_CAP = 3000
 # db-26 NAMED RAISE 811/43300 -> 815/43538 for
 # strict_guard link + test wiring: split
 # still owed to leader.
-BUDGETS = {"run.sh": (818, 43631)}  # torvalds NAMED RAISE: backoff wiring
+# security-27 NAMED RAISE 818/43631 -> 824/44035
+# for x_purpose_security27 link + test wiring:
+# split still owed to leader.
+BUDGETS = {"run.sh": (824, 44035)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

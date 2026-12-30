@@ -167,6 +167,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (178/5864), its own one-concern module for
 # unexpected STRICT refusal (stored-text
 # scan).
+# security-27 added
+# src/security/x_purpose_security27.c
+# (85/2597), its own one-concern module for
+# legacy X-Purpose POST refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -235,6 +239,7 @@ BUDGETS = {
     "src/security/origin_guard.c": (170, 5634),
     "src/security/purpose_security25.c": (84, 2557),
     "src/security/x_moz_security26.c": (84, 2547),
+    "src/security/x_purpose_security27.c": (85, 2597),
     "src/security/owner_token.c": (47, 1769),
     "src/security/reply_integrity.c": (40, 1275),
     "src/security/request_line.c": (38, 1541),

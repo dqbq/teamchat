@@ -153,6 +153,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # declaration + doc.
 # db-26 added src/db/strict_guard.h (83/3278)
 # for the STRICT declaration + doc.
+# security-27 added
+# src/security/x_purpose_security27.h (70/2585)
+# for the legacy X-Purpose refusal declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -222,6 +226,7 @@ BUDGETS = {
     "src/security/origin_guard.h": (58, 2656),
     "src/security/purpose_security25.h": (67, 2449),
     "src/security/x_moz_security26.h": (67, 2399),
+    "src/security/x_purpose_security27.h": (70, 2585),
     "src/security/owner_token.h": (57, 2743),
     "src/security/reply_integrity.h": (38, 1956),
     "src/security/request_line.h": (62, 2970),

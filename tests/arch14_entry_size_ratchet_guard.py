@@ -256,11 +256,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the strict_guard include, strict_word and
 # doctor strict wiring, logic in
 # src/db/strict_guard.c.
+# security-27 raised teamserver.c 2370/161571 ->
+# 2392/162559 for the x_purpose_security27
+# include + 403 dispatch arm, logic in
+# src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1186, 57514, 500),
-    "teamserver.c": (2370, 161571, 900),
+    "teamserver.c": (2392, 162559, 900),
 }
 
 # How far an entry may shrink below budget before the budget

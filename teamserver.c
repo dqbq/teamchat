@@ -43,6 +43,7 @@
 #include "src/security/sec_purpose_security24.h"
 #include "src/security/purpose_security25.h"
 #include "src/security/x_moz_security26.h"
+#include "src/security/x_purpose_security27.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1701,6 +1702,27 @@ int main(int argc,char **argv){
             &&tc_security26_x_moz_bad(buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "x-moz refused\n");
+    /* X-Purpose refusal (security-27,
+       src/security/x_purpose_security27):
+       security-24/25/26 judge Sec-Purpose/
+       Purpose/X-Moz, none judges old Chrome's
+       distinct X-Purpose prefetch/preview
+       claim, attached only to a speculative
+       fetch, never a fetch() or form POST, so
+       any field -- "prefetch"/"preview"
+       (modern metadata stripped), empty/
+       duplicate/unknown -- is refused 403
+       before the handler. No field (curl/
+       agents, the PAGE fetch) posts; reads
+       untouched. Scanned by byte count (n);
+       body not scanned. Forged-claim refusal
+       only, not authentication -- exact-name
+       "you" impersonation remains token-
+       dependent, not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security27_x_purpose_bad(buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "x-purpose refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form
