@@ -304,12 +304,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the without_rowid_guard_db29 include,
 # without_rowid_word and doctor wiring,
 # logic in src/db/without_rowid_guard_db29.c.
+# security-29 raised teamserver.c 2533/168327 ->
+# 2558/169412 for the
+# connection_security29 include +
+# 403 dispatch arm, logic in
+# src/security (rebased over ui-29/db-29).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1268, 60970, 500),
-    "teamserver.c": (2533, 168327, 900),
-    "teamserver.c": (2533, 168327, 900),
+    "teamserver.c": (2558, 169412, 900),
+    "teamserver.c": (2558, 169412, 900),
 }
 
 # How far an entry may shrink below budget before the budget

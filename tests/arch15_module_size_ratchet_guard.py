@@ -197,6 +197,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (192/6549), its own one-concern module
 # for unexpected WITHOUT ROWID refusal
 # (stored-text scan).
+# security-29 added
+# src/security/connection_security29.c
+# (125/3699), its own one-concern module for
+# Connection hop-by-hop token POST refusal.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -273,6 +277,7 @@ BUDGETS = {
     "src/security/x_moz_security26.c": (84, 2547),
     "src/security/x_purpose_security27.c": (85, 2597),
     "src/security/method_override_security28.c": (87, 2598),
+    "src/security/connection_security29.c": (125, 3699),
     "src/security/owner_token.c": (47, 1769),
     "src/security/reply_integrity.c": (40, 1275),
     "src/security/request_line.c": (38, 1541),

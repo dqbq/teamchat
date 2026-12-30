@@ -181,6 +181,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-29 added src/db/without_rowid_guard_db29.h
 # (85/3471) for the WITHOUT ROWID
 # declaration + doc.
+# security-29 added
+# src/security/connection_security29.h
+# (75/2592) for the Connection token
+# refusal declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -258,6 +262,7 @@ BUDGETS = {
     "src/security/x_moz_security26.h": (67, 2399),
     "src/security/x_purpose_security27.h": (70, 2585),
     "src/security/method_override_security28.h": (69, 2352),
+    "src/security/connection_security29.h": (75, 2592),
     "src/security/owner_token.h": (57, 2743),
     "src/security/reply_integrity.h": (38, 1956),
     "src/security/request_line.h": (62, 2970),

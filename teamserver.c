@@ -45,6 +45,7 @@
 #include "src/security/x_moz_security26.h"
 #include "src/security/x_purpose_security27.h"
 #include "src/security/method_override_security28.h"
+#include "src/security/connection_security29.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1800,6 +1801,30 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "method-override refused\n");
+    /* Connection strip-claim refusal
+       (security-29,
+       src/security/connection_security29):
+       no earlier guard judges the hop-by-hop
+       list that tells an intermediary which
+       fields to strip before forwarding, so
+       naming Authorization/Cookie/an
+       owner-token field/Host/a framing
+       field there asks a layer in front to
+       delete what this handler judges by,
+       while this server ignores the list.
+       Only absent or benign keep-alive/
+       close/upgrade/te tokens post; any
+       other, empty or repeated token is
+       refused 403 before the handler; reads
+       untouched. Scanned by byte count (n);
+       body not scanned. Forged-claim refusal
+       only, not authentication -- exact-name
+       "you" impersonation remains token-
+       dependent, not solved here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security29_connection_bad(buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "connection refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form
