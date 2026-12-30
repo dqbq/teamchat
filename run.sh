@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/db/index_guard.c src/db/pragma_guard.c src/db/notnull_guard.c src/db/unique_guard.c src/db/fk_guard.c src/core/core.c src/security/reply_integrity.c src/api/format.c src/api/id_parse.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/security/header_name_pad.c src/security/header_field_line.c src/security/header_name_token.c src/security/request_line.c src/security/host_header.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c src/api/room_name.c src/api/status_reason.c src/api/allow_header.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/security/header_name_pad.c src/security/header_field_line.c src/security/header_name_token.c src/security/request_line.c src/security/host_header.c src/security/expect_header.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c src/api/room_name.c src/api/status_reason.c src/api/allow_header.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -207,6 +207,13 @@ python3 tests/security07_request_line.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_host_header_test tests/security_host_header_test.c src/security/host_header.c
 /tmp/security_host_header_test
 python3 tests/security08_host_header.py
+# Expect header refusal (security-09): unknown/empty/duplicate/
+# list/parameterised Expect refused 417 before any handler,
+# nothing lands; exactly one 100-continue still posts and the
+# token inside another field value stays inert
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_expect_header_test tests/security_expect_header_test.c src/security/expect_header.c
+/tmp/security_expect_header_test
+python3 tests/security09_expect_header.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py

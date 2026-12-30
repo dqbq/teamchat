@@ -31,6 +31,7 @@
 #include "src/security/header_name_token.h"
 #include "src/security/request_line.h"
 #include "src/security/host_header.h"
+#include "src/security/expect_header.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -869,15 +870,6 @@ static void send_resp(int c,const char *type,const char *body){
    buffer), answering 100 Continue when asked. complete=0 when
    the declared body never fully arrived, so the POST handler
    can refuse truthfully instead of faking ok. */
-static int ascii_ieq(const char *a,const char *b,size_t n){
-  for(size_t i=0;i<n;i++){
-    int x=(unsigned char)a[i],y=(unsigned char)b[i];
-    if(x>='A'&&x<='Z') x+='a'-'A';
-    if(y>='A'&&y<='Z') y+='a'-'A';
-    if(x!=y) return 0;
-  }
-  return 1;
-}
 /* Strict length verdict (security-02, src/security/content_length):
    duplicate differing values, trailing junk, signs and empty
    values are -2 (invalid), never last-wins or prefix-parsed;
@@ -887,10 +879,14 @@ static int ascii_ieq(const char *a,const char *b,size_t n){
 static long header_content_length(const char *buf,size_t hlen){
   return tc_security_content_length(buf,hlen);
 }
+/* Expect verdict (security-09, src/security/expect_header):
+   only exactly one "Expect: 100-continue" field may trigger
+   the interim response -- the old substring scan fired on
+   the token inside any other field value. Unknown, empty,
+   duplicate, list or parameterised expectations are refused
+   417 in dispatch, before any handler. */
 static int header_expect_continue(const char *buf,size_t hlen){
-  for(size_t i=0;i+12<=hlen;i++)
-    if(ascii_ieq(buf+i,"100-continue",12)) return 1;
-  return 0;
+  return tc_security_expect_continue(buf,hlen);
 }
 static int read_request(int c,char *buf,size_t cap,
                         long *cl_out,int *complete_out){
@@ -1083,6 +1079,18 @@ int main(int argc,char **argv){
     else if(tc_security_host_header_bad(buf,(size_t)n))
       send_resp_status(c,400,"text/plain",
                        "invalid host header\n");
+    /* Expect refusal (security-09, src/security/
+       expect_header): 100-continue is the only expectation
+       this server understands; an empty, duplicate, list,
+       parameterised or unknown Expect was silently ignored
+       and posted before, though RFC 9110 requires 417 and
+       a proxy may honour or reject what this server
+       ignored. Refuse 417 before any handler, on any
+       route. Scanned by byte count (n); the body is not
+       scanned. Shape integrity only, not authentication. */
+    else if(tc_security_expect_header_bad(buf,(size_t)n))
+      send_resp_status(c,417,"text/plain",
+                       "expectation failed\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
