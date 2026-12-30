@@ -373,6 +373,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/empty_payload_guard_db49.h
 # (106/3272) for the empty-payload
 # declaration + doc.
+# db-50 added
+# src/db/utf8_text_guard_db50.h
+# (117/3426) for the utf8-text
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -487,6 +491,7 @@ BUDGETS = {
     "src/db/nonpositive_id_guard_db47.h": (106, 3294),
     "src/db/text_storage_guard_db48.h": (112, 3522),
     "src/db/empty_payload_guard_db49.h": (106, 3272),
+    "src/db/utf8_text_guard_db50.h": (117, 3426),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

@@ -708,10 +708,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security49 include + verdict + 400
 # arm, logic in src/security
 # (rebased over peers).
+# db-50 raised teamchat.c to
+# 1719/79404 for its
+# utf8_text_guard_db50 include +
+# doctor utf8_text line, logic
+# in src/db/utf8_text_guard_db50.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1697, 78562, 500),
+    "teamchat.c": (1719, 79404, 500),
     "teamserver.c": (4437, 245361, 900),
     "teamserver.c": (4437, 245361, 900),
 }

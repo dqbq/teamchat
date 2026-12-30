@@ -418,6 +418,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (165/5069), its own one-concern
 # module for empty-payload refusal
 # (payload column ='').
+# db-50 added
+# src/db/utf8_text_guard_db50.c
+# (236/6989), its own one-concern
+# module for utf8-text refusal
+# (RFC 3629 on TEXT values).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -533,6 +538,7 @@ BUDGETS = {
     "src/db/nonpositive_id_guard_db47.c": (162, 5035),
     "src/db/text_storage_guard_db48.c": (179, 5614),
     "src/db/empty_payload_guard_db49.c": (165, 5069),
+    "src/db/utf8_text_guard_db50.c": (236, 6989),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

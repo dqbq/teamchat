@@ -535,7 +535,11 @@ BYTE_CAP = 3000
 # workflow duplicate-key boundary guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1308, 73312)}
+# db-50 NAMED RAISE -> 1312/73596 for
+# utf8_text_guard_db50 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1312, 73596)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

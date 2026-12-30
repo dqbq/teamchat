@@ -742,6 +742,8 @@ BYTE_CAP = 9000
 # below; test under cap.
 # api-50 grew arch14/15/16/18/20 with
 # its Lock-Token budget pins +
+# db-50 grew arch14/15/16/20 with its
+# utf8-text budget pins +
 # provenance comments (rebased over
 # peers), re-pinned below; its new
 # tests sit under cap.
@@ -755,12 +757,12 @@ PINNED = {
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (848, 30704),
-    "tests/arch15_module_size_ratchet_guard.py": (742, 28503),
-    "tests/arch16_header_size_ratchet_guard.py": (699, 26595),
+    "tests/arch14_entry_size_ratchet_guard.py": (853, 30854),
+    "tests/arch15_module_size_ratchet_guard.py": (748, 28693),
+    "tests/arch16_header_size_ratchet_guard.py": (704, 26743),
     "tests/arch17_component_size_ratchet_guard.py": (467, 18388),
-    "tests/arch18_test_size_ratchet_guard.py": (914, 34803),
-    "tests/arch20_automation_size_ratchet_guard.py": (756, 28242),
+    "tests/arch18_test_size_ratchet_guard.py": (916, 34867),
+    "tests/arch20_automation_size_ratchet_guard.py": (760, 28376),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
