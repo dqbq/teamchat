@@ -1140,7 +1140,7 @@ def check(files, budgets, min_files=0):
 
 def synthetic_controls():
     """Each negative case must be caught; positive must pass."""
-    budgets = {"run.sh": (1706, 96030)}
+    budgets = {"run.sh": (680, 35000)}
     small = b"x\n" * 10
     runner = (b"y" * 49 + b"\n") * 640  # 640 lines, 32000 bytes
     good = {"deploy/run-service.sh": small, "run.sh": runner}
@@ -1161,7 +1161,7 @@ def synthetic_controls():
          {"deploy/run-service.sh": small, "run.sh": small},
          budgets, 0, True),
         ("stale ceiling slack (ratchet tooth)",
-         good, {"run.sh": (1706, 96030)}, 0, True),
+         good, {"run.sh": (900, 50000)}, 0, True),
         ("empty file",
          {"deploy/run-service.sh": b"", "run.sh": runner},
          budgets, 0, True),
