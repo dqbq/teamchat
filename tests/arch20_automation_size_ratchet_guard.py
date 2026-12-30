@@ -148,7 +148,9 @@ BYTE_CAP = 3000
 # security-26 NAMED RAISE -> 802/42764 for
 # x_moz_security26 link + test wiring:
 # split still owed to leader.
-BUDGETS = {"run.sh": (802, 42764)}
+# design-32 NAMED RAISE 802/42764 -> 803/42808
+# for proof colour-role guard wiring: split owed.
+BUDGETS = {"run.sh": (803, 42808)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
