@@ -119,10 +119,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-22 added src/db/check_guard.c (167/5923), its
 # own one-concern module for unexpected-CHECK
 # refusal (stored-declaration token scan).
+# api-22 added src/api/accept_encoding_api22.c
+# (174/5250) for the declared-Accept-Encoding
+# identity-exclusion judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/accept_api19.c": (208, 6374),
+    "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/allow_header.c": (79, 2379),
     "src/api/content_encoding_api18.c": (88, 2720),
     "src/api/content_type.c": (76, 2376),

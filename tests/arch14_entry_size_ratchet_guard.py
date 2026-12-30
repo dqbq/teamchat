@@ -186,11 +186,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 1057/51923 -> 1079/52952 for the check_guard
 # include, check_word and doctor checks wiring,
 # logic in src/db/check_guard.c.
+# api-22 (rebased over design-28/security-22/
+# ui-22/arch-24/db-22) raised teamserver.c
+# 2021/146414 -> 2066/148349 for its
+# accept_encoding_api22 include + verdict +
+# 406 arm, logic in src/api.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1079, 52952, 500),
-    "teamserver.c": (2021, 146414, 900),
+    "teamserver.c": (2066, 148349, 900),
 }
 
 # How far an entry may shrink below budget before the budget
