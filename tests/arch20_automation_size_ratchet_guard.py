@@ -256,7 +256,10 @@ BYTE_CAP = 3000
 # default_cache_size_guard_db37 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1030, 56643)}
+# arch-39 NAMED RAISE -> 1033/56773 for environment
+# boundary guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1033, 56773)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

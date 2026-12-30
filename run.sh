@@ -652,6 +652,9 @@ python3 tests/arch37_workflow_execution_context_boundary_guard.py
 # Workflow container boundary guard (arch-38): hosted image, no sidecars
 python3 tests/arch38_workflow_container_boundary_guard.py
 
+# Workflow environment boundary guard (arch-39): CI is no deployment
+python3 tests/arch39_workflow_environment_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
