@@ -448,6 +448,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (260/7858), its own one-concern
 # module for future-created
 # refusal (stamp after clock).
+# db-56 added
+# src/db/created_order_guard_db56.c
+# (234/6893), its own one-concern
+# module for created-order
+# refusal (stamp steps back).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -622,6 +627,7 @@ BUDGETS = {
     "src/db/created_stamp_guard_db53.c": (246, 7289),
     "src/db/task_status_guard_db54.c": (161, 4662),
     "src/db/future_created_guard_db55.c": (260, 7858),
+    "src/db/created_order_guard_db56.c": (234, 6893),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

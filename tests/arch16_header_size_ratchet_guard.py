@@ -397,6 +397,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/future_created_guard_db55.h
 # (112/3368) for the
 # future-created declaration + doc.
+# db-56 added
+# src/db/created_order_guard_db56.h
+# (119/3577) for the
+# created-order declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -569,6 +573,7 @@ BUDGETS = {
     "src/db/created_stamp_guard_db53.h": (113, 3391),
     "src/db/task_status_guard_db54.h": (107, 3338),
     "src/db/future_created_guard_db55.h": (112, 3368),
+    "src/db/created_order_guard_db56.h": (119, 3577),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
