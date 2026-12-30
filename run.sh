@@ -576,6 +576,9 @@ python3 tests/arch30_workflow_condition_boundary_guard.py
 # Workflow env-file boundary guard (arch-31): no cross-step state
 python3 tests/arch31_workflow_env_file_boundary_guard.py
 
+# Workflow artifact boundary guard (arch-32): binaries-only upload
+python3 tests/arch32_workflow_artifact_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
