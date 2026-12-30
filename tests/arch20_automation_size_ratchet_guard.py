@@ -580,7 +580,11 @@ BYTE_CAP = 3000
 # timeout_api52 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1345, 75435)}
+# design-57 NAMED RAISE -> 1346/75479 for
+# proof BEM class-name morphology guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1346, 75479)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
