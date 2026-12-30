@@ -27,6 +27,7 @@
      teamchat agent-messages <agent>
      teamchat message <message-id>
      teamchat room-activity
+     teamchat task <task-id>
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -135,6 +136,16 @@ static int message_show_cb(void *ctx,const tc_message_view *m){
   if(line){ printf("[room#%ld] %s",m->room_id,line); free(line); }
   return 0;
 }
+/* api-02: task printer -- borrowed view, so format inside
+   the callback through src/api/format, the same task line
+   bytes `tasks` / /api/tasks emit; the room id prefixes it
+   because the caller named a task, not a room. */
+static int task_show_cb(void *ctx,const tc_task_view *t){
+  (void)ctx;
+  char *line=tc_api_task_line(t->id,t->agent_name,t->status,t->task);
+  if(line){ printf("[room#%ld] %s",t->room_id,line); free(line); }
+  return 0;
+}
 /* arch-04: room-activity printer -- borrowed view, so print
    inside the callback. Empty rooms carry last_message_id 0
    and print "latest none", never a fake author/timestamp. */
@@ -159,7 +170,7 @@ static const char *index_word(int v){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -714,6 +725,37 @@ int main(int argc,char **argv){
     tc_close(h);
     if(e!=TC_OK){ fprintf(stderr,"error: room-activity: %s\n",tc_strerror(e)); return 1; }
   }
+  else if(!strcmp(cmd,"task")){
+    /* api-02: CLI wiring of tc_task_get (arch-01) as a read,
+       which was facade-only in that role: task-status uses it
+       only as an owner-order probe, so fetching one known
+       assignment/order by id still meant dumping `tasks` for
+       its room and grepping -- and the caller had to know the
+       room, which the getter does not need. Mirror of api-01
+       `message`: same tc_open pattern, line through
+       src/api/format tc_api_task_line prefixed with the room
+       id, absent id fails like task-status instead of printing
+       nothing, strict id parse (leading digit, nothing after
+       the number) and strict one-argument parsing. Read-only:
+       an owner order (status "order") prints truthfully --
+       refusing to move it is task-status's job, not hiding it. */
+    if(argc!=3){
+      fprintf(stderr,"usage: teamchat task <task-id>\n"); return 1;
+    }
+    char *end=NULL;
+    long tid=(argv[2][0]>='0'&&argv[2][0]<='9')?strtol(argv[2],&end,10):0;
+    if(tid<=0||!end||*end){
+      fprintf(stderr,"error: invalid task id %s\n",argv[2]); return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    tc_error e=tc_task_get(h,tid,task_show_cb,NULL);
+    tc_close(h);
+    if(e==TC_ERR_NOT_FOUND){
+      fprintf(stderr,"error: no task #%ld\n",tid); return 1;
+    }
+    if(e!=TC_OK){ fprintf(stderr,"error: task: %s\n",tc_strerror(e)); return 1; }
+  }
   else if(!strcmp(cmd,"backup")&&argc>=3){
     /* db-02: CLI wiring of the db backup module, which was
        module-tested only: an operator about to deploy or migrate
@@ -740,6 +782,6 @@ int main(int argc,char **argv){
     }
     printf("backup: %s (integrity ok)\n",argv[2]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|room-members|backup|totals|agent-tasks|agent-messages|message|room-activity|task ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }

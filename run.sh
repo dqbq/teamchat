@@ -177,6 +177,8 @@ python3 tests/arch10_member_check_cli.py
 python3 tests/arch01_member_remove_cli.py
 python3 tests/arch02_agent_tasks_cli.py
 python3 tests/api01_message_cli.py
+# Task CLI (api-02): one task by id via tc_task_get, src/api/format task line
+python3 tests/api02_task_cli.py
 python3 tests/arch03_agent_messages_cli.py
 python3 tests/arch04_room_activity_cli.py
 python3 tests/test02_wait_edge.py
