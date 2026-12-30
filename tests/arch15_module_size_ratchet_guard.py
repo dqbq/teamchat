@@ -532,6 +532,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/x_forwarded_name_security55.c
 # (139/3779) for the
 # X-Forwarded-Name refusal.
+# security-56 added
+# src/security/x_forwarded_roles_security56.c
+# (138/3774) for the
+# X-Forwarded-Roles refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -694,6 +698,7 @@ BUDGETS = {
     "src/security/remote_email_security53.c": (176, 4840),
     "src/security/remote_name_security54.c": (139, 3754),
     "src/security/x_forwarded_name_security55.c": (139, 3779),
+    "src/security/x_forwarded_roles_security56.c": (138, 3774),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

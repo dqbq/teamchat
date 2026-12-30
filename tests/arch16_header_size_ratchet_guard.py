@@ -479,6 +479,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (131/3596) for the
 # X-Forwarded-Name declaration
 # + doc.
+# security-56 added
+# src/security/x_forwarded_roles_security56.h
+# (125/3619) for the
+# X-Forwarded-Roles declaration
+# + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -642,6 +647,7 @@ BUDGETS = {
     "src/security/remote_email_security53.h": (119, 3444),
     "src/security/remote_name_security54.h": (130, 3531),
     "src/security/x_forwarded_name_security55.h": (131, 3596),
+    "src/security/x_forwarded_roles_security56.h": (125, 3619),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

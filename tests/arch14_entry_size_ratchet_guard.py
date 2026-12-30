@@ -865,14 +865,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/ui/components/order-card-
 # label-title-ui57.js (rebased
 # over peers).
+# security-56 raised teamserver.c to
+# 5157/273241 for its
+# x_forwarded_roles_security56
+# include + verdict + 400 arm,
+# logic in src/security (rebased
+# over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1847, 84633, 500),
-    "teamserver.c": (5103, 271180, 900),
-    "teamserver.c": (5103, 271180, 900),
-    "teamserver.c": (5103, 271180, 900),
-    "teamserver.c": (5103, 271180, 900),
+    "teamserver.c": (5157, 273241, 900),
+    "teamserver.c": (5157, 273241, 900),
+    "teamserver.c": (5157, 273241, 900),
+    "teamserver.c": (5157, 273241, 900),
 }
 
 # How far an entry may shrink below budget before the budget
