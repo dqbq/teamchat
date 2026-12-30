@@ -552,7 +552,11 @@ BYTE_CAP = 3000
 # security50 link + test wiring
 # (rebased over peers): split still
 # owed to leader.
-BUDGETS = {"run.sh": (1323, 74289)}
+# arch-52 NAMED RAISE -> 1326/74421 for
+# workflow key-spelling boundary guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1326, 74421)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
