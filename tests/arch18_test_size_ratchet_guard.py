@@ -580,6 +580,9 @@ BYTE_CAP = 9000
 # declaration-repetition guard wiring raise
 # (rebased over peers), re-pinned below;
 # test under cap.
+# arch-45 grew arch18/20 with its delegation
+# boundary guard wiring raise (rebased over
+# peers), re-pinned below; guard under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -590,8 +593,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (645, 25166),
     "tests/arch16_header_size_ratchet_guard.py": (611, 23539),
     "tests/arch17_component_size_ratchet_guard.py": (442, 17560),
-    "tests/arch18_test_size_ratchet_guard.py": (745, 28763),
-    "tests/arch20_automation_size_ratchet_guard.py": (616, 23358),
+    "tests/arch18_test_size_ratchet_guard.py": (748, 28896),
+    "tests/arch20_automation_size_ratchet_guard.py": (619, 23485),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

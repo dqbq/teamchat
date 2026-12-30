@@ -736,6 +736,9 @@ python3 tests/arch43_workflow_env_level_boundary_guard.py
 # Workflow cache boundary guard (arch-44): no stored-blob cache ingress
 python3 tests/arch44_workflow_cache_boundary_guard.py
 
+# Workflow delegation boundary guard (arch-45): no local/reusable delegation
+python3 tests/arch45_workflow_delegation_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
