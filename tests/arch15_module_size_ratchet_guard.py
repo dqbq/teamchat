@@ -616,6 +616,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/caldav_timezones_api62.c
 # (85/2376) for the declared
 # CalDAV-Timezones judgement.
+# security-62 added
+# src/security/x_authentik_groups_security62.c
+# (140/3826) for the
+# X-Authentik-Groups refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -796,6 +800,7 @@ BUDGETS = {
     "src/security/x_forwarded_subject_security59.c": (129, 3522),
     "src/security/x_authentik_username_security60.c": (128, 3496),
     "src/security/x_authentik_email_security61.c": (176, 4865),
+    "src/security/x_authentik_groups_security62.c": (140, 3826),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

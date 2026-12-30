@@ -561,6 +561,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/caldav_timezones_api62.h
 # (60/1829) for the CalDAV-
 # Timezones declaration + doc.
+# security-62 added
+# src/security/x_authentik_groups_security62.h
+# (158/4337) for the
+# X-Authentik-Groups
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -742,6 +747,7 @@ BUDGETS = {
     "src/security/x_forwarded_subject_security59.h": (153, 4389),
     "src/security/x_authentik_username_security60.h": (147, 4350),
     "src/security/x_authentik_email_security61.h": (150, 4427),
+    "src/security/x_authentik_groups_security62.h": (158, 4337),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

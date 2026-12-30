@@ -1018,30 +1018,36 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/ui/components/
 # mention-title-ui63.js
 # (rebased over peers).
+# security-62 raised teamserver.c to
+# 5841/298859 for its
+# x_authentik_groups_
+# security62 include + verdict +
+# 400 arm, logic in src/security
+# (rebased over peers).
 BUDGETS = {
     "teamchat.c": (1983, 90179, 500),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
-    "teamserver.c": (5785, 296803, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
+    "teamserver.c": (5841, 298859, 900),
 }
 
 # How far an entry may shrink below budget before the budget
