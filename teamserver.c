@@ -804,7 +804,7 @@ static const char *PAGE =
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
-"<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div></div>"
+"<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title title='Current room: __ROOM__'>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div></div>"
 "<div id=newpill></div>"
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' aria-describedby=composercount class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class='send tc-composer-send' onclick=send()>Send</button></div>"
@@ -875,7 +875,7 @@ static const char *PAGE =
    the draft/reply reset; a same-room pick is
    a refresh and preserves the count until
    the reader reaches the bottom or sends. */
-"function pick(n){if(n!=room){if(body.value)drafts[room]=body.value;else delete drafts[room];room=n;body.value=drafts[room]||'';clearReply();unseenNew=0}title.textContent=n;renderPill();load();loadRooms();loadTasks();updateCount()}"
+"function pick(n){if(n!=room){if(body.value)drafts[room]=body.value;else delete drafts[room];room=n;body.value=drafts[room]||'';clearReply();unseenNew=0}title.textContent=n;title.title=rhTitle(n);renderPill();load();loadRooms();loadTasks();updateCount()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
 "replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"
@@ -985,6 +985,17 @@ static const char *PAGE =
    time/body, CSS and layout are
    unchanged (owner #1566 gate). */
 "function maTitle(a,id){return a?(id>0?'Message #'+id+' from '+a:'Message from '+a):''}"
+/* ui-27: room-header-title (src/ui/
+   components/room-header-title-
+   ui27.js) wired into PAGE room
+   header. rhTitle mirrors the pure
+   roomHeaderTitle: full current
+   room name, '' when absent. It
+   lands solely in the heading
+   title, so the visible room
+   name, CSS and layout are
+   unchanged (owner #1566 gate). */
+"function rhTitle(n){return n?'Current room: '+n:''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the

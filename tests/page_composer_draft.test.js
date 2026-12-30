@@ -83,7 +83,8 @@ assert(page.includes(
   'function pick(n){if(n!=room){if(body.value)' +
   'drafts[room]=body.value;else delete drafts[room];room=n;' +
   "body.value=drafts[room]||'';clearReply();unseenNew=0}" +
-  'title.textContent=n;renderPill();load();' +
+  'title.textContent=n;title.title=rhTitle(n);' +
+  'renderPill();load();' +
   'loadRooms();loadTasks();updateCount()}'),
   'pick() must save/restore the per-room draft and clear reply');
 assert(!page.includes('function pick(n){room=n;'),

@@ -33,7 +33,8 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 // page_empty_state.test.js; header seam updated to match, not
 // weakened -- the loading child is asserted here too.
 assert(page.includes('<div class=tc-room-header>' +
-  '<h3 id=title class=tc-room-header__title>__ROOM__</h3></div>' +
+  '<h3 id=title class=tc-room-header__title ' +
+  "title='Current room: __ROOM__'>__ROOM__</h3></div>" +
   "<div id=log><div class='tc-empty-state " +
   "tc-empty-state--loading' data-state=loading aria-busy=true>"),
   'room header title markup missing');
@@ -41,7 +42,8 @@ assert(page.includes('<div class=tc-room-header>' +
 // per-room draft and clears reply before the title update;
 // title behaviour itself is unchanged and still pinned.
 assert(page.includes('function pick(n){if(n!=room){') &&
-       page.includes('unseenNew=0}title.textContent=n;'),
+       page.includes('unseenNew=0}title.textContent=n;' +
+                'title.title=rhTitle(n);'),
   'pick() title behaviour changed');
 // meta/actions stay staged, not half-wired with fake data
 for (const cls of ['tc-room-header__meta', 'tc-room-header__actions']) {

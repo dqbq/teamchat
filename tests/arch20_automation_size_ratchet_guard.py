@@ -169,7 +169,10 @@ BYTE_CAP = 3000
 # failure-boundary guard wiring: split owed.
 # design-33 NAMED RAISE 826/44165 -> 827/44209
 # for proof flat-surface guard wiring: split owed.
-BUDGETS = {"run.sh": (827, 44209)}  # design-33 NAMED RAISE: proof wiring
+# ui-27 NAMED RAISE -> 828/44256 for
+# page_room_header_title_ui27 test
+# wiring: split still owed to leader.
+BUDGETS = {"run.sh": (828, 44256)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

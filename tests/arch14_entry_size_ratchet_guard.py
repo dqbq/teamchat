@@ -260,11 +260,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 2392/162559 for the x_purpose_security27
 # include + 403 dispatch arm, logic in
 # src/security.
+# ui-27 raised teamserver.c to 2403/162997
+# for its room-header-title comment +
+# rhTitle/title wiring, logic in
+# src/ui/components/room-header-
+# title-ui27.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1186, 57514, 500),
-    "teamserver.c": (2392, 162559, 900),
+    "teamserver.c": (2403, 162997, 900),
 }
 
 # How far an entry may shrink below budget before the budget

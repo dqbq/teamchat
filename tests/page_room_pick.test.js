@@ -70,7 +70,8 @@ assert(page.includes(
   'function pick(n){if(n!=room){if(body.value)' +
   "drafts[room]=body.value;else delete drafts[room];" +
   "room=n;body.value=drafts[room]||'';clearReply();" +
-  'unseenNew=0}title.textContent=n;renderPill();' +
+  'unseenNew=0}title.textContent=n;' +
+  'title.title=rhTitle(n);renderPill();' +
   'load();loadRooms();loadTasks();updateCount()}'),
   'pick() must clear unseen only on a real switch');
 assert(!page.includes('title.textContent=n;unseenNew=0;'),
