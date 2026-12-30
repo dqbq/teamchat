@@ -5,9 +5,9 @@
 #include <string.h>
 
 /* Table and index names below are fixed literals from
-   db.c's schema. Names read back from the database under
-   audit are only compared, or passed through %Q quoting
-   when a pragma needs one, never interpolated raw. */
+   db.c's schema. A name read back from the database under
+   audit is only compared, or quote-escaped into a pragma
+   by pragma_quoted below, never interpolated raw. */
 
 /* One index db.c intends on a table. A named index
    (origin 'c') matches by name alone: its columns and
@@ -93,15 +93,41 @@ static int find_object(sqlite3 *db, const char *table,
    an expression key (NULL name), or an over-long column
    name yields a count no intended autoindex can match,
    which is the safe direction: it reads as extra. */
+/* Build "PRAGMA <pragma>('<name>')" into buf, doubling
+   any quote in name. Returns 0, or -1 when it cannot fit:
+   an over-long name is never an intended index, so the
+   caller treats that as extra, not as a query failure. */
+static int pragma_quoted(char *buf, size_t size,
+                         const char *pragma, const char *name) {
+    size_t at = 0;
+    const char *parts[3] = { "PRAGMA ", pragma, "('" };
+    for (int i = 0; i < 3; i++) {
+        size_t n = strlen(parts[i]);
+        if (at + n + 1 > size) return -1;
+        memcpy(buf + at, parts[i], n);
+        at += n;
+    }
+    for (const char *c = name; *c; c++) {
+        if (at + 4 > size) return -1;
+        buf[at++] = *c;
+        if (*c == '\'') buf[at++] = *c;
+    }
+    if (at + 3 > size) return -1;
+    buf[at++] = '\'';
+    buf[at++] = ')';
+    buf[at] = '\0';
+    return 0;
+}
+
 static int key_columns(sqlite3 *db, const char *index,
                        char cols[][32], int max_cols) {
-    char *sql = sqlite3_mprintf("PRAGMA index_xinfo(%Q)", index);
-    if (!sql) return -1;
+    char sql[192];
+    if (pragma_quoted(sql, sizeof sql, "index_xinfo", index))
+        return max_cols + 1;
     sqlite3_stmt *st = NULL;
-    int ok = sqlite3_prepare_v2(db, sql, -1, &st, NULL)
-             == SQLITE_OK;
-    sqlite3_free(sql);
-    if (!ok) return -1;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL)
+            != SQLITE_OK)
+        return -1;
     int count = 0, rc;
     while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
         if (sqlite3_column_int(st, 5) == 0) continue;
@@ -165,14 +191,14 @@ static int check_one(sqlite3 *db, const table_spec *spec,
         *verdict = TC_DB_EXTRA_INDEX_WRONG;
         return TC_DB_EXTRA_INDEX_GUARD_OK;
     }
-    char *sql = sqlite3_mprintf("PRAGMA index_list(%Q)",
-                                spec->table);
-    if (!sql) return TC_DB_EXTRA_INDEX_GUARD_ESQLITE;
+    char sql[64];
+    if (pragma_quoted(sql, sizeof sql, "index_list",
+                      spec->table))
+        return TC_DB_EXTRA_INDEX_GUARD_ESQLITE;
     sqlite3_stmt *st = NULL;
-    int ok = sqlite3_prepare_v2(db, sql, -1, &st, NULL)
-             == SQLITE_OK;
-    sqlite3_free(sql);
-    if (!ok) return TC_DB_EXTRA_INDEX_GUARD_ESQLITE;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL)
+            != SQLITE_OK)
+        return TC_DB_EXTRA_INDEX_GUARD_ESQLITE;
     int used[2] = { 0, 0 };
     int extra = 0, rc;
     while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
