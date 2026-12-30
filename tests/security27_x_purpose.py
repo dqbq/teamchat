@@ -119,7 +119,7 @@ try:
              b"X-Purpose: prefetch\r\n",
              "x-purpose-speculative-must-not-land"),
             (b"POST /api/post HTTP/1.1\r\nHost: x\r\n"
-             b"X-MOZ: prefetch\r\n",
+             b"X-PURPOSE: prefetch\r\n",
              "x-purpose-speculative-case-must-not-land"),
             (b"POST /api/post HTTP/1.1\r\nHost: 127.0.0.1\r\n"
              b"X-Purpose: prefetch\r\n",

@@ -39,7 +39,7 @@ int main(void) {
          "X-Purpose: prefetch;prerender\r\n\r\n", 1);
   checks("name case-insensitive",
          "POST /api/post HTTP/1.1\r\nHost: x\r\n"
-         "X-MOZ: prefetch\r\n\r\n", 1);
+         "X-PURPOSE: prefetch\r\n\r\n", 1);
   checks("no space after colon",
          "POST /api/post HTTP/1.1\r\nHost: x\r\n"
          "X-Purpose:prefetch\r\n\r\n", 1);
