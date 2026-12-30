@@ -30,6 +30,7 @@
 #include "src/security/header_field_line.h"
 #include "src/security/header_name_token.h"
 #include "src/security/request_line.h"
+#include "src/security/host_header.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -1022,6 +1023,18 @@ int main(int argc,char **argv){
     else if(tc_security_header_name_token_bad(buf,(size_t)n))
       send_resp_status(c,400,"text/plain",
                        "invalid header field name\n");
+    /* Host refusal (security-08, src/security/host_header):
+       HTTP/1.1 requires exactly one Host with a non-empty,
+       whitespace-free value (RFC 9112); a missing, duplicate
+       or empty Host served and posted before while a proxy
+       routes by the Host it sees or rejects the request.
+       HTTP/1.0 may omit Host; duplicate/empty is refused on
+       either version. Refuse 400 before any handler, on any
+       route. Scanned by byte count (n); the body is not
+       scanned. Shape integrity only, not authentication. */
+    else if(tc_security_host_header_bad(buf,(size_t)n))
+      send_resp_status(c,400,"Bad Request","text/plain",
+                       "invalid host header\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
