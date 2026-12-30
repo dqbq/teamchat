@@ -813,3 +813,6 @@ python3 tests/db25_doctor_autoincrement_cli.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_strict_guard_test tests/db_strict_guard_test.c src/db/strict_guard.c -lsqlite3
 /tmp/db_strict_guard_test
 python3 tests/db26_doctor_strict_cli.py
+
+# torvalds supervisor crash-loop backoff guard
+python3 tests/torvalds_supervisor_backoff.py
