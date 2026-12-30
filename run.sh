@@ -124,6 +124,7 @@ node tests/page_empty_state.test.js
 node tests/page_empty_state_error.test.js
 node tests/page_composer.test.js
 node tests/page_message_body.test.js
+node tests/page_new_messages_pill.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist
