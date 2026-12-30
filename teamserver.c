@@ -23,6 +23,7 @@
 #include "src/security/owner_token.h"
 #include "src/security/reply_integrity.h"
 #include "src/security/content_length.h"
+#include "src/security/transfer_encoding.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -730,7 +731,22 @@ int main(int argc,char **argv){
     if(n<=0){close(c); if(pid==0)_exit(0); continue;}
     char method[16],target[2048];
     parse_request_line(buf,method,sizeof method,target,sizeof target);
-    if(content_length==-2)
+    /* Transfer-Encoding refusal (security-01, src/security/
+       transfer_encoding): this server frames bodies by
+       Content-Length only, so any Transfer-Encoding header (or
+       near-miss spelling a proxy might normalise) is a framing
+       disagreement -- refuse 400 before any handler, on any
+       route, instead of letting two parsers disagree about
+       where this request ends. Only the header block is
+       scanned, never the body. */
+    size_t hlen=0;
+    { char *e=strstr(buf,"\r\n\r\n");
+      if(e) hlen=(size_t)(e-buf)+4;
+      else { e=strstr(buf,"\n\n"); if(e) hlen=(size_t)(e-buf)+2; } }
+    if(tc_security_transfer_encoding_present(buf,hlen))
+      send_resp_status(c,400,"Bad Request","text/plain",
+                       "transfer-encoding not supported\n");
+    else if(content_length==-2)
       /* Ambiguous/malformed declared length: refuse before any
          handler reads a body whose extent is a guess. */
       send_resp_status(c,400,"Bad Request","text/plain",

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/db/index_guard.c src/db/pragma_guard.c src/core/core.c src/security/reply_integrity.c src/api/format.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -141,6 +141,11 @@ python3 tests/security01_post_landing.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_content_length_test tests/security_content_length_test.c src/security/content_length.c
 /tmp/security_content_length_test
 python3 tests/security02_content_length.py
+# Transfer-Encoding refusal (security-01): chunked/near-miss
+# framing refused 400 before any handler, nothing lands
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_transfer_encoding_test tests/security_transfer_encoding_test.c src/security/transfer_encoding.c
+/tmp/security_transfer_encoding_test
+python3 tests/security01_transfer_encoding.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py
