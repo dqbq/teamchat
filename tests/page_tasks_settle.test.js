@@ -90,10 +90,12 @@ assert(!page.includes('tasksReqSeq!=tasksSeq){lastTasksHtml'),
 // order cards are labelled with the room the
 // tasks were fetched for, never the live room
 assert(page.includes(
-  'tc-order-card__room">' + "'+esc(tasksRoom)+'"),
+  'tc-order-card__room" title="' +
+  "'+esc(orTitle(tasksRoom))+'\">'+esc(tasksRoom)+'"),
   'order card room label must use the captured room');
 assert(!page.includes(
-  'tc-order-card__room">' + "'+esc(room)+'"),
+  'tc-order-card__room" title="' +
+  "'+esc(orTitle(room))+'\">'+esc(room)+'"),
   'order card room label must not read the live room');
 
 // prior wiring intact: ui-11 message load-settle,

@@ -520,12 +520,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/ui/components/order-
 # badge-title-ui41.js (rebased
 # over peers).
+# ui-42 raised teamserver.c to
+# 3622/212932 for its order-
+# room-title orTitle mirror +
+# room span title wiring,
+# logic in src/ui/components/
+# order-room-title-ui42.js
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1489, 70270, 500),
-    "teamserver.c": (3610, 212540, 900),
-    "teamserver.c": (3610, 212540, 900),
+    "teamserver.c": (3622, 212932, 900),
+    "teamserver.c": (3622, 212932, 900),
 }
 
 # How far an entry may shrink below budget before the budget

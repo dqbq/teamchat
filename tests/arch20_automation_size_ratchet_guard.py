@@ -345,7 +345,10 @@ BYTE_CAP = 3000
 # for x_forwarded_user_security41 link +
 # test wiring (rebased over peers):
 # split still owed.
-BUDGETS = {"run.sh": (1122, 62146)}
+# ui-42 NAMED RAISE -> 1123/62192 for order-
+# room-title test wiring (rebased over
+# peers): split still owed.
+BUDGETS = {"run.sh": (1123, 62192)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
