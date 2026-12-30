@@ -497,6 +497,17 @@ static const char *PAGE =
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
 "replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"
 "function clearReply(){replyTo=0;replybar.innerHTML='';updateCount()}"
+/* ui-01: title-badge (src/ui/components/title-badge.js)
+   wired into PAGE. The ui-02 pill counts unseen arrivals
+   below the fold, but only inside the page; tabs for
+   different rooms/hosts were identical and silent.
+   document.title now shows the room, plus the pill's
+   unseen count (same 99+ cap) only while unseen wait.
+   Refresh is a 1s timer plus startup, not renderPill():
+   its unchanged-count early return protects pill focus
+   across polls and stays untouched, and unseen only
+   changes on the 3s load poll. Title set only on change. */
+"function updateTitle(){let t=(unseenNew?'('+(unseenNew>99?'99+':unseenNew)+') ':'')+room+' - teamchat';if(document.title!=t)document.title=t}"
 "function renderPill(){if(pillShown==unseenNew)return;pillShown=unseenNew;let c=unseenNew>99?'99+':unseenNew;newpill.innerHTML=unseenNew?'<button type=\"button\" class=\"tc-new-messages-pill\" data-action=\"scroll-to-latest\" aria-label=\"'+c+(unseenNew==1?' new message':' new messages')+', jump to latest\" onclick=jumpLatest()><span class=\"tc-new-messages-pill__count\">'+c+'</span><span class=\"tc-new-messages-pill__label\">'+(unseenNew==1?'new message':'new messages')+'</span></button>':''}"
 "function jumpLatest(){unseenNew=0;renderPill();log.scrollTop=log.scrollHeight;body.focus()}"
 "function payloadText(){return new URLSearchParams({room:room,agent:agent.value,body:body.value,reply_to:replyTo,owner_token:ownertoken.value}).toString()}"
@@ -530,7 +541,7 @@ static const char *PAGE =
 "body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
 "body.addEventListener('keydown',e=>{if(e.key=='Enter')send()});"
 "log.addEventListener('scroll',()=>{if(unseenNew&&log.scrollHeight-log.scrollTop-log.clientHeight<80){unseenNew=0;renderPill()}});"
-"body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();"
+"body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();updateTitle();setInterval(updateTitle,1000);"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
 /* Plain-text API is line-oriented: control bytes in stored room/agent/body
