@@ -249,9 +249,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (39/1239), its own one-concern module
 # for unexpected-encoding refusal
 # (PRAGMA encoding value).
+# db-34 re-pin added src/api/sec_websocket_key_api34.c
+# (107/3227): api-34 module landed
+# without a size budget and blocked CI
+# for every later push.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
+    "src/api/sec_websocket_key_api34.c": (107, 3227),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),
