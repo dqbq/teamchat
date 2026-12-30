@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """arch-07: module boundary guard. Fails CI if layers leak."""
-import pathlib, sys
+import pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 def read(p):
     f = root / p
@@ -67,6 +67,24 @@ forbid("src/db", glob_text("src/db/*"),
        ["getenv", "../core/", "../api/", "../security/",
         "../ui/", "../design/", "../loss/"])
 forbid("include/teamchat.h", read("include/teamchat.h"), ["getenv"])
+# arch-09: entry points own stdio and the process. Root
+# teamchat.c/teamserver.c hold every printf/fprintf/exit/fork/
+# socket call; src modules are a library and must only return
+# values/verdicts to their caller - a module that prints or
+# exits would corrupt CLI/API output and kill its host. The
+# checks above only pinned printf( in src/db (as a substring,
+# which would also match snprintf). Word boundaries keep
+# snprintf/vsnprintf into caller buffers legal while forbidding
+# real stdio/process calls in every src layer.
+_stdio_process = re.compile(
+    r"\b(printf|fprintf|puts|fputs|putchar|perror|exit|_exit|"
+    r"abort|system|popen|fork|socket|fopen)\s*\(|\b(stdout|stderr)\b")
+for _layer in ("api", "core", "db", "loss", "security"):
+    for _m in sorted(set(_stdio_process.findall(
+            glob_text(f"src/{_layer}/*")))):
+        _name = _m[0] or _m[1]
+        fails.append(f"src/{_layer} must not use {_name} "
+                     "(entry points own stdio/process)")
 if fails:
     print("module-boundaries FAIL")
     for f in fails: print(" -", f)
