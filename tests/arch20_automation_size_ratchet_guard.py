@@ -597,7 +597,11 @@ BYTE_CAP = 3000
 # proof property-name morphology guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1360, 76387)}
+# ui-53 NAMED RAISE -> 1361/76438 for
+# order-card-text-title test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1361, 76438)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

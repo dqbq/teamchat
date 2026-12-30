@@ -763,12 +763,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # control_text_guard_db52 include +
 # doctor control_text line, logic
 # in src/db/control_text_guard_db52.c.
+# ui-53 raised teamserver.c to
+# 4673/254524 for its order-card-
+# text-title helper + paragraph
+# title wiring, logic in
+# src/ui/components/order-card-
+# text-title-ui53.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1763, 81101, 500),
-    "teamserver.c": (4661, 254089, 900),
-    "teamserver.c": (4661, 254089, 900),
+    "teamserver.c": (4673, 254524, 900),
+    "teamserver.c": (4673, 254524, 900),
 }
 
 # How far an entry may shrink below budget before the budget
