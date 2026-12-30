@@ -47,6 +47,7 @@
 #include "src/api/content_type.h"
 #include "src/api/post_content_type.h"
 #include "src/api/head_method.h"
+#include "src/api/options_method.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1595,9 +1596,19 @@ int main(int argc,char **argv){
     else {
       /* api-09: a 405 must name the valid method in Allow
          (RFC 9110 15.5.6); an unknown route stays a plain
-         404 with no Allow, so the header means exactly 405. */
+         404 with no Allow. api-14: exact OPTIONS on a
+         known route is not a 405 -- it answers 200 with
+         no body and the route's full Allow list
+         (src/api/options_method, RFC 9110 9.3.7), here
+         in the final arm so every security guard above
+         has already run unchanged. */
       const char *allowed=route_allowed_method(method,target);
-      if(allowed){
+      if(allowed&&tc_api_is_options(method)){
+        char allow[40];
+        tc_api_options_allow_header(allowed,allow,
+                                    sizeof allow);
+        send_resp_status_extra(c,200,"text/plain","",allow);
+      }else if(allowed){
         char allow[32];
         tc_api_allow_header(allowed,allow,sizeof allow);
         send_resp_status_extra(c,405,"text/plain",

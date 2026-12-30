@@ -64,6 +64,7 @@ BUDGETS = {
     "src/api/head_method.c": (11, 300),
     "src/api/id_parse.c": (16, 477),
     "src/api/message_time.c": (92, 2542),
+    "src/api/options_method.c": (24, 603),
     "src/api/pagination.c": (50, 1582),
     "src/api/post_content_type.c": (129, 3984),
     "src/api/room_name.c": (18, 446),

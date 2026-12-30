@@ -9,8 +9,11 @@ This guard pins the repaired contract at the HTTP boundary:
   with exactly one "Allow: GET", query string or not;
 - wrong method on the POST route is 405 with "Allow: POST" and
   still creates no message;
-- 404 (unknown route, any method) and 200 carry no Allow at all,
-  so Allow means 405 and names the one valid method.
+- 404 (unknown route, any method) and a served 200 carry no
+  Allow at all. api-14: exact OPTIONS on a known route is the
+  one 200 that does carry Allow (the full method list, pinned
+  in tests/api14_options_method.py); a 405 still names the one
+  primary method.
 """
 import os, socket, subprocess, time, signal
 DB = '/tmp/api09-allow-header.db'; PORT = 18209

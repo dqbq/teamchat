@@ -68,6 +68,7 @@ BUDGETS = {
     "src/api/head_method.h": (31, 1357),
     "src/api/id_parse.h": (22, 1117),
     "src/api/message_time.h": (42, 1941),
+    "src/api/options_method.h": (41, 1769),
     "src/api/pagination.h": (43, 1815),
     "src/api/post_content_type.h": (54, 2445),
     "src/api/room_name.h": (33, 1648),

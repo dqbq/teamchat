@@ -63,12 +63,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/ui/components/load-settle.js; security-14 raised
 # teamserver.c to 1610/121177 for its single-send-path
 # invariant comment, guard logic in
-# tests/security14_response_headers.py).
+# tests/security14_response_headers.py; api-14 raised
+# teamserver.c to 1621/121700 (rebased over ui-14 and
+# security-14) for its options_method include + OPTIONS
+# final-arm wiring, logic in src/api).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (980, 48233, 500),
-    "teamserver.c": (1610, 121177, 900),
+    "teamserver.c": (1621, 121700, 900),
 }
 
 # How far an entry may shrink below budget before the budget
