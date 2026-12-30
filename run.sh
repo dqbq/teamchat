@@ -588,6 +588,9 @@ python3 tests/arch31_workflow_env_file_boundary_guard.py
 # Workflow artifact boundary guard (arch-32): binaries-only upload
 python3 tests/arch32_workflow_artifact_boundary_guard.py
 
+# Workflow checkout-source boundary guard (arch-33): triggering commit only
+python3 tests/arch33_workflow_checkout_source_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
