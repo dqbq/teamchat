@@ -315,3 +315,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_table_guard_test tests/db_table_guard_t
 # read-only (room/agent parents, NO ACTION, no extras)
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_fk_guard_test tests/db_fk_guard_test.c src/db/fk_guard.c -lsqlite3
 /tmp/db_fk_guard_test
+# DB unique guard module (db-03): name UNIQUE NOT NULL exact,
+# read-only (origin-u only, BINARY, no separate unique index)
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_unique_guard_test tests/db_unique_guard_test.c src/db/unique_guard.c -lsqlite3
+/tmp/db_unique_guard_test
