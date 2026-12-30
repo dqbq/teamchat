@@ -765,24 +765,29 @@ BYTE_CAP = 3000
 # if_schedule_tag_match_api60 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1548, 87084)}
+# db-60 NAMED RAISE -> 1552/87403 for
+# null_reference_guard_db60 link +
+# test wiring (rebased over
+# peers): split still
+# owed to leader.
+BUDGETS = {"run.sh": (1552, 87403)}
 # security-59 NAMED RAISE ->
 # 1548/87084 for
 # x_forwarded_subject_
 # security59 link + test wiring
 # (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1548, 87084)}
+BUDGETS = {"run.sh": (1552, 87403)}
 # api-59 NAMED RAISE -> 1522/85589 for
 # schedule_reply_api59 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1548, 87084)}
+BUDGETS = {"run.sh": (1552, 87403)}
 # arch-61 NAMED RAISE -> 1530/86083 for
 # action-ref-exact guard test wiring
 # (after arch60): split still owed
 # to leader.
-BUDGETS = {"run.sh": (1548, 87084)}
+BUDGETS = {"run.sh": (1552, 87403)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased

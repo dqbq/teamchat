@@ -954,8 +954,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # include + verdict + dispatch
 # arm, logic in src/api
 # (rebased over peers).
+# db-60 raised teamchat.c to
+# 1937/88480 for its
+# null_reference_guard_db60
+# include + doctor null_reference
+# line, logic in
+# src/db/null_reference_guard_db60.c
+# (rebased over peers).
 BUDGETS = {
-    "teamchat.c": (1911, 87337, 500),
+    "teamchat.c": (1937, 88480, 500),
     "teamserver.c": (5549, 287966, 900),
     "teamserver.c": (5549, 287966, 900),
     "teamserver.c": (5549, 287966, 900),
