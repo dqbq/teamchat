@@ -949,6 +949,15 @@ static const char *PAGE =
    and layout are unchanged (owner
    #1566 design gate). */
 "function rmTitle(n,t,c){return n?'Room '+n+(t?': '+t:'')+(c?', current':''):''}"
+/* ui-24: agent-title (src/ui/components/
+   agent-title-ui24.js) wired into PAGE
+   agent row. agTitle mirrors the pure
+   agentTitle: full name/role, '' when
+   the name is absent. It lands solely
+   in the row title, so the aria-label,
+   visible name/role, CSS and layout
+   are unchanged (owner #1566 gate). */
+"function agTitle(n,r){return n?'Agent '+n+(r?', '+r:''):''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -995,7 +1004,7 @@ static const char *PAGE =
 "let agentsSeq=0;"
 "async function loadAgents(){let agentsReqSeq=++agentsSeq;let t=await txt('/api/agents')||'';if(agentsReqSeq!=agentsSeq)return;let ls=t.split('\\n').filter(x=>x);"
 "let nextAgentsHtml=ls.length?ls.map(l=>{let i=l.lastIndexOf(' (');let n=i>0&&l.endsWith(')')?l.slice(0,i):l;let r=i>0&&l.endsWith(')')?l.slice(i+2,-1):'';"
-"return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>';if(nextAgentsHtml!=lastAgentsHtml){lastAgentsHtml=nextAgentsHtml;agents.innerHTML=nextAgentsHtml}}"
+"return '<div class=\"tc-agent-row\" aria-label=\"'+esc(n+(r?', '+r:''))+'\" title=\"'+esc(agTitle(n,r))+'\"><span class=\"tc-agent-row__name\">'+esc(n)+'</span>'+(r?'<span class=\"tc-agent-row__role\">'+esc(r)+'</span>':'')+'</div>'}).join(''):'<span class=empty>no agents api yet</span>';if(nextAgentsHtml!=lastAgentsHtml){lastAgentsHtml=nextAgentsHtml;agents.innerHTML=nextAgentsHtml}}"
 /* ui-13: tasks-settle, reusing the ui-11
    load-settle decision (src/ui/components/
    load-settle.js) for the tasks panel.

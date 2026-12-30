@@ -25,7 +25,8 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 
 // live markup: row carries staged class, name/role spans,
 // aria-label from real name+role, both escaped
-assert(page.includes(`'<div class="tc-agent-row" aria-label="'+esc(n+(r?', '+r:''))+'">` +
+assert(page.includes(`'<div class="tc-agent-row" aria-label="'+esc(n+(r?', '+r:''))+'` +
+  `" title="'+esc(agTitle(n,r))+'">` +
   `<span class="tc-agent-row__name">'+esc(n)+'</span>'`),
   'agent row missing tc-agent-row/__name wiring');
 assert(page.includes(`'<span class="tc-agent-row__role">'+esc(r)+'</span>'`),

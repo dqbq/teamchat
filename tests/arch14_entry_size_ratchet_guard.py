@@ -208,11 +208,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # generated_guard include, generated_word and
 # doctor generated wiring, logic in
 # src/db/generated_guard.c.
+# ui-24 (rebased over security-24, whose
+# sec_purpose wiring grew teamserver.c)
+# raised teamserver.c to 2173/153132 for its
+# agent-title comment + agTitle/title wiring,
+# logic in src/ui/components/agent-title-ui24.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1105, 54072, 500),
-    "teamserver.c": (2143, 151732, 900),
+    "teamserver.c": (2173, 153132, 900),
 }
 
 # How far an entry may shrink below budget before the budget

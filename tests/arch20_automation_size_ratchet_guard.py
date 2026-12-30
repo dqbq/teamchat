@@ -113,7 +113,11 @@ BYTE_CAP = 3000
 # db-23 NAMED RAISE -> 758/40085 for
 # generated_guard link + test wiring: split owed.
 # generated_guard link + test wiring (rebased
-BUDGETS = {"run.sh": (758, 40085)}
+# ui-24 NAMED RAISE -> 766/40573 for
+# page_agent_title_ui24 test wiring
+# (rebased over security-24/design-30
+# run.sh growth): split owed to leader.
+BUDGETS = {"run.sh": (766, 40573)}
 # over design-29/ui-23/api-23): split owed.
 
 # How far a budgeted file may shrink below its ceiling
