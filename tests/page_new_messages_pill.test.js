@@ -133,7 +133,8 @@ assert(!page.includes('aria-live='),
 // near-bottom or own send clears, failed poll untouched
 assert(page.includes(
   'let near=forceScroll||' +
-  'log.scrollHeight-log.scrollTop-log.clientHeight<80;'),
+  'log.scrollHeight-log.scrollTop-log.clientHeight<80,' +
+  'ownSend=forceScroll;'),
   'near-bottom must honour own-send forceScroll at 80px');
 const errAt = page.indexOf('if(t===null){');
 const countAt = page.indexOf('let sameRoom=pillRoom==room;');
@@ -146,13 +147,14 @@ assert(page.includes(
   'fresh count must be same-room ids past the seen baseline');
 assert(page.includes(
   'if(!sameRoom){unseenNew=0;near=true}' +
-  'else if(near)unseenNew=0;else unseenNew+=fresh;'),
-  'switch baselines, near clears, scrolled-up accumulates');
+  'else if(ownSend||(near&&!document.hidden))unseenNew=0;' +
+  'else unseenNew+=fresh;'),
+  'switch baselines, visible near clears, hidden/scrolled-up accumulate (ui-12)');
 assert(page.includes(
   'seenMaxId=sameRoom?Math.max(seenMaxId,maxId):maxId;' +
   'pillRoom=room;'),
   'seen baseline must never move backwards within a room');
-assert(page.includes('renderPill();if(near)log.scrollTop=log.scrollHeight'),
+assert(page.includes('renderPill();if(near&&(!document.hidden||ownSend||!sameRoom))log.scrollTop=log.scrollHeight'),
   'pill renders before the autoscroll decision applies');
 assert(page.includes(
   'if(room==sentRoom)forceScroll=1;load();'),

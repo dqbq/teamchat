@@ -78,7 +78,7 @@ assert(page.includes(
   "!log.querySelector('[data-state=error]'))" +
   '{msgMap={};log.innerHTML=skeletonHtml()}'),
   'skeleton hook must stay intact');
-assert(page.includes('renderPill();if(near)log.scrollTop=log.scrollHeight'),
+assert(page.includes('renderPill();if(near&&(!document.hidden||ownSend||!sameRoom))log.scrollTop=log.scrollHeight'),
   'pill/scroll tail of load() must stay intact');
 assert(page.includes('setInterval(()=>{load();loadTasks()},3000)'),
   '3s poll must stay intact');
