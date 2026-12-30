@@ -89,6 +89,9 @@ PATTERNS = (
 # piece only, owner #1566 premium verdict gate).
 # ui-18 added src/ui/components/message-time-ui18.js
 # 36/1416, budgeted at its landed size.
+# ui-19 added src/ui/components/
+# mention-highlight-ui19.js 45/1761, budgeted
+# at its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -144,6 +147,7 @@ BUDGETS = {
     "src/ui/components/keyboard-shortcuts.js": (46, 1887),
     "src/ui/components/load-settle.js": (71, 2865),
     "src/ui/components/message-time-ui18.js": (36, 1416),
+    "src/ui/components/mention-highlight-ui19.js": (45, 1761),
     "src/ui/components/log-refresh.js": (38, 1699),
     "src/ui/components/message-list.js": (128, 4258),
     "src/ui/components/new-messages-pill.js": (65, 2525),

@@ -38,7 +38,7 @@ for (const cls of ['tc-msg', 'tc-msg--owner', 'tc-msg--order',
 // live markup: body paragraph escaped, quote spans escaped,
 // unknown-target fallback keeps its words, actions after body
 assert(page.includes(`+'</header>'+q+'<p class="tc-msg__body">` +
-  `'+esc(m.b)+'</p>'+(m.id?` +
+  `'+mentionHtml(m.b)+'</p>'+(m.id?` +
   `'<div class="tc-msg__actions">`),
   'message body not in tc-msg__body paragraph before actions');
 assert(page.includes(

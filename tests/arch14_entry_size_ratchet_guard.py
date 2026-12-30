@@ -137,11 +137,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-19 raised teamserver.c 1797/135089 ->
 # 1815/136031 for the fetch_mode_security19
 # include + 403 dispatch arm, logic in src/security.
+# ui-19 (rebased over security-19) raised it to
+# 1832/137140 for its mention-highlight comment
+# + token CSS + mentionHtml wiring, logic in
+# src/ui/components/mention-highlight-ui19.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1003, 49400, 500),
-    "teamserver.c": (1815, 136031, 900),
+    "teamserver.c": (1832, 137140, 900),
 }
 
 # How far an entry may shrink below budget before the budget
