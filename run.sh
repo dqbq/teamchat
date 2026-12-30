@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/db/index_guard.c src/db/pragma_guard.c src/core/core.c src/security/reply_integrity.c src/api/format.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -156,6 +156,12 @@ python3 tests/security01_transfer_encoding.py
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_header_bytes_test tests/security_header_bytes_test.c src/security/header_bytes.c
 /tmp/security_header_bytes_test
 python3 tests/security02_header_bytes.py
+# Obs-fold refusal (security-03): SP/HTAB at a header-line start
+# refused 400 before any handler, nothing lands; SP/HTAB inside
+# a header value still posts
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/security_header_fold_test tests/security_header_fold_test.c src/security/header_fold.c
+/tmp/security_header_fold_test
+python3 tests/security03_header_fold.py
 # Padded-name impersonation (security-03): space-padded/blank agent
 # names refuse 403 and land nothing; exact names still post
 python3 tests/security03_padded_name.py

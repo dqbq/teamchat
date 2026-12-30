@@ -25,6 +25,7 @@
 #include "src/security/content_length.h"
 #include "src/security/transfer_encoding.h"
 #include "src/security/header_bytes.h"
+#include "src/security/header_fold.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -810,6 +811,16 @@ int main(int argc,char **argv){
     if(tc_security_header_bytes_bad(buf,(size_t)n))
       send_resp_status(c,400,"Bad Request","text/plain",
                        "invalid header bytes\n");
+    /* Obs-fold refusal (security-03, src/security/header_fold):
+       a header line starting with SP/HTAB is a continuation
+       some parsers unfold into the previous value and others
+       treat as a separate header -- refuse 400 before any
+       handler, on any route. Scanned by byte count (n);
+       SP/HTAB inside a value, the request line and the body
+       are not scanned. */
+    else if(tc_security_header_fold_present(buf,(size_t)n))
+      send_resp_status(c,400,"Bad Request","text/plain",
+                       "folded header line not supported\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"Bad Request","text/plain",
                        "transfer-encoding not supported\n");
