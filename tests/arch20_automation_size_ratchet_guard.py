@@ -714,10 +714,20 @@ BYTE_CAP = 3000
 # proof outline morphology guard
 # wiring (rebased over peers):
 # split still owed to leader.
-# api-58 NAMED RAISE -> 1487/83612 for
+# api-58 NAMED RAISE -> 1497/84183 for
 # ordering_type_api58 link + test
 # wiring (rebased over peers):
 # split still owed to leader.
+# db-58 NAMED RAISE -> 1501/84488 for
+# null_created_guard_db58 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+# security-57 NAMED RAISE ->
+# 1492/83873 for
+# x_forwarded_access_token_
+# security57 link + test wiring
+# (rebased over peers): split
+# still owed to leader.
 # db-58 NAMED RAISE -> 1491/83917 for
 # null_created_guard_db58 link +
 # test wiring (rebased over peers):
@@ -726,7 +736,7 @@ BYTE_CAP = 3000
 # order-badge-label-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1492, 83970)}
+BUDGETS = {"run.sh": (1502, 84541)}
 # api-57 fix NAMED RAISE -> 1478/83128
 # restoring arch-58 wiring clobbered
 # by api-57 API push race (rebased

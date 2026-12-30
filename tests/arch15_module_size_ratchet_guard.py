@@ -550,6 +550,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/position_api57.c
 # (138/3759) for the declared
 # Position judgement.
+# security-57 added
+# src/security/x_forwarded_access_token_security57.c
+# (127/3572) for the
+# X-Forwarded-Access-Token refusal.
 # api-58 added
 # src/api/ordering_type_api58.c
 # (136/3615) for the declared
@@ -721,6 +725,7 @@ BUDGETS = {
     "src/security/remote_name_security54.c": (139, 3754),
     "src/security/x_forwarded_name_security55.c": (139, 3779),
     "src/security/x_forwarded_roles_security56.c": (138, 3774),
+    "src/security/x_forwarded_access_token_security57.c": (127, 3572),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

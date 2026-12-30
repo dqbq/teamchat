@@ -496,6 +496,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/position_api57.h
 # (64/1856) for the Position
 # declaration + doc.
+# security-57 added
+# src/security/x_forwarded_access_token_security57.h
+# (141/4176) for the
+# X-Forwarded-Access-Token
+# declaration + doc.
 # api-58 added
 # src/api/ordering_type_api58.h
 # (63/1844) for the Ordering-
@@ -668,6 +673,7 @@ BUDGETS = {
     "src/security/remote_name_security54.h": (130, 3531),
     "src/security/x_forwarded_name_security55.h": (131, 3596),
     "src/security/x_forwarded_roles_security56.h": (125, 3619),
+    "src/security/x_forwarded_access_token_security57.h": (141, 4176),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
