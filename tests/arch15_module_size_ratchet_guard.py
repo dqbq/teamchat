@@ -265,6 +265,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-35 added src/api/sec_websocket_version_api35.c
 # (90/2688) for the declared
 # Sec-WebSocket-Version judgement.
+# db-36 added
+# src/db/page_size_guard_db36.c
+# (35/1020), its own one-concern module
+# for unexpected-page-size refusal
+# (PRAGMA page_size value).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -325,6 +330,7 @@ BUDGETS = {
     "src/db/auto_vacuum_guard_db33.c": (32, 1022),
     "src/db/encoding_guard_db34.c": (39, 1239),
     "src/db/partial_index_guard_db30.c": (123, 4247),
+    "src/db/page_size_guard_db36.c": (35, 1020),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

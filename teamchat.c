@@ -62,6 +62,7 @@
 #include "src/db/auto_vacuum_guard_db33.h"
 #include "src/db/encoding_guard_db34.h"
 #include "src/db/application_id_guard_db35.h"
+#include "src/db/page_size_guard_db36.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -603,7 +604,14 @@ int main(int argc,char **argv){
         so a file stamped by another
         application passes every facet above
         while its identity claims a foreign
-        owner; doctor must name it instead. */
+        owner; doctor must name it instead.
+        db-36: the page-size guard joins
+        them -- db.c never sets page_size,
+        so a file created at another page
+        size passes every facet above while
+        its storage layout differs from any
+        database db.c creates; doctor must
+        name it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -622,6 +630,7 @@ int main(int argc,char **argv){
     tc_db_auto_vacuum_guard avac;
     tc_db_encoding_guard enc;
     tc_db_application_id_guard appid;
+    tc_db_page_size_guard pgsz;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -663,7 +672,9 @@ int main(int argc,char **argv){
        ||tc_db_encoding_guard_check(db,&enc)
            !=TC_DB_ENCODING_GUARD_OK
        ||tc_db_application_id_guard_check(db,&appid)
-           !=TC_DB_APPLICATION_ID_GUARD_OK){
+           !=TC_DB_APPLICATION_ID_GUARD_OK
+       ||tc_db_page_size_guard_check(db,&pgsz)
+           !=TC_DB_PAGE_SIZE_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -705,6 +716,8 @@ int main(int argc,char **argv){
         tc_db_encoding_guard_problems(&enc);
     long application_id_problems=
         tc_db_application_id_guard_problems(&appid);
+    long page_size_problems=
+        tc_db_page_size_guard_problems(&pgsz);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -726,7 +739,8 @@ int main(int argc,char **argv){
                 &&desc_index_problems==0
                 &&auto_vacuum_problems==0
                 &&encoding_problems==0
-                &&application_id_problems==0;
+                &&application_id_problems==0
+                &&page_size_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -891,6 +905,10 @@ int main(int argc,char **argv){
            "application_id_problems=%ld\n",
            appid.application_id,
            application_id_problems);
+    printf("doctor: page_size=%ld "
+           "page_size_problems=%ld\n",
+           pgsz.page_size,
+           page_size_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

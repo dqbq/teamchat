@@ -241,6 +241,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-35 added src/api/sec_websocket_version_api35.h
 # (97/2998) for the Sec-WebSocket-Version
 # declaration + doc.
+# db-36 added
+# src/db/page_size_guard_db36.h
+# (67/2294) for the page-size
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -301,6 +305,7 @@ BUDGETS = {
     "src/db/auto_vacuum_guard_db33.h": (72, 2610),
     "src/db/encoding_guard_db34.h": (69, 2481),
     "src/db/partial_index_guard_db30.h": (87, 3401),
+    "src/db/page_size_guard_db36.h": (67, 2294),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

@@ -393,10 +393,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 3073/191158 for its crTitle
 # PAGE mirror + Cancel title
 # wiring, logic in src/ui.
+# db-36 raised teamchat.c to
+# 1396/66282 for its
+# page_size_guard_db36 include +
+# doctor page_size line, logic in
+# src/db/page_size_guard_db36.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1378, 65592, 500),
+    "teamchat.c": (1396, 66282, 500),
     "teamserver.c": (3073, 191158, 900),
     "teamserver.c": (3073, 191158, 900),
 }

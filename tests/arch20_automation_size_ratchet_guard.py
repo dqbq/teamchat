@@ -214,7 +214,10 @@ BYTE_CAP = 3000
 # ui-35 NAMED RAISE -> 988/53966 for
 # cancel-reply-title test wiring:
 # split still owed to leader.
-BUDGETS = {"run.sh": (988, 53966)}
+# db-36 NAMED RAISE -> 992/54250 for
+# page_size_guard_db36 link + test
+# wiring: split still owed to leader.
+BUDGETS = {"run.sh": (992, 54250)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
