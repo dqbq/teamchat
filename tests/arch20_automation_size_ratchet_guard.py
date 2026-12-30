@@ -482,7 +482,11 @@ BYTE_CAP = 3000
 # a_im_api48 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1255, 69964)}
+# design-53 NAMED RAISE -> 1256/70008 for
+# proof signed-literal polarity guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1256, 70008)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

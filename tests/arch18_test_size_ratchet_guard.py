@@ -689,6 +689,10 @@ BYTE_CAP = 9000
 # provenance comments (rebased over
 # peers), re-pinned below; its new
 # tests sit under cap.
+# design-53 grew arch18/20 with its proof
+# signed-literal polarity guard wiring
+# raise (rebased over peers), re-pinned
+# below; test under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -699,8 +703,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (707, 27257),
     "tests/arch16_header_size_ratchet_guard.py": (667, 25425),
     "tests/arch17_component_size_ratchet_guard.py": (462, 18216),
-    "tests/arch18_test_size_ratchet_guard.py": (854, 32688),
-    "tests/arch20_automation_size_ratchet_guard.py": (703, 26403),
+    "tests/arch18_test_size_ratchet_guard.py": (858, 32834),
+    "tests/arch20_automation_size_ratchet_guard.py": (707, 26544),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
