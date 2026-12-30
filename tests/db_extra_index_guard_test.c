@@ -126,15 +126,17 @@ int main(void) {
   sqlite3_close(bad);
 
   /* Extra UNIQUE constraints mint autoindexes: agents(role)
-     beside name, and a twin UNIQUE(name) whose autoindex
-     matches the intended shape but is a second copy. */
+     beside name, rooms(topic), and members reversed-pair.
+     (An identical twin UNIQUE would mint nothing: SQLite
+     dedupes it into the intended autoindex, so it is not
+     a hole and must not read as extra.) */
   sqlite3 *autoix = open_mem(
     "CREATE TABLE agents(id INTEGER PRIMARY KEY,"
     "name TEXT UNIQUE,role TEXT UNIQUE);"
     "CREATE TABLE rooms(id INTEGER PRIMARY KEY,"
-    "name TEXT UNIQUE,topic TEXT,UNIQUE(name));"
+    "name TEXT UNIQUE,topic TEXT UNIQUE);"
     "CREATE TABLE members(room_id INTEGER,agent_id INTEGER,"
-    "PRIMARY KEY(room_id,agent_id),UNIQUE(room_id,agent_id));"
+    "PRIMARY KEY(room_id,agent_id),UNIQUE(agent_id,room_id));"
     "CREATE TABLE tasks(id INTEGER PRIMARY KEY,task TEXT);"
     "CREATE TABLE messages(id INTEGER PRIMARY KEY,body TEXT);");
   CHECK(autoix != NULL);

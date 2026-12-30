@@ -15,8 +15,8 @@
    shape here too would double-count one fault in doctor.
    An autoindex has no stable name to match, so it matches
    by origin plus exact key columns; each intended entry
-   can be consumed once, so a second UNIQUE(name) minting
-   a twin autoindex still reads as extra. */
+   can be consumed once, so no second autoindex can hide
+   behind the intended one's shape. */
 typedef struct {
     const char *name;    /* NULL for an autoindex        */
     const char *origin;  /* 'c', 'u', or 'pk'            */
