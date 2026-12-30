@@ -298,7 +298,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Sec-WebSocket-Accept judgement.
 # db-38 added
 # src/db/schema_format_guard_db38.c
-# (39/1205), its own one-concern module
+# (35/1180), its own one-concern module
 # for unexpected-schema-format
 # refusal (header offset 44,
 # rebased over peers).
@@ -367,7 +367,7 @@ BUDGETS = {
     "src/db/partial_index_guard_db30.c": (123, 4247),
     "src/db/page_size_guard_db36.c": (35, 1020),
     "src/db/default_cache_size_guard_db37.c": (36, 1158),
-    "src/db/schema_format_guard_db38.c": (39, 1205),
+    "src/db/schema_format_guard_db38.c": (35, 1180),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

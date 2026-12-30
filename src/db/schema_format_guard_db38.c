@@ -2,7 +2,6 @@
    (db-38): see schema_format_guard_db38.h. */
 #include "schema_format_guard_db38.h"
 #include <stddef.h>
-#include <stdio.h>
 #include <string.h>
 
 int tc_db_schema_format_guard_check(
@@ -11,19 +10,16 @@ int tc_db_schema_format_guard_check(
     if (!db || !out)
         return TC_DB_SCHEMA_FORMAT_GUARD_EINVAL;
     memset(out, 0, sizeof *out);
-    const char *path =
-        sqlite3_db_filename(db, "main");
-    if (!path || !*path)
+    sqlite3_file *file = NULL;
+    if (sqlite3_file_control(db, "main",
+            SQLITE_FCNTL_FILE_POINTER, &file)
+            != SQLITE_OK
+        || !file || !file->pMethods
+        || !file->pMethods->xRead)
         return TC_DB_SCHEMA_FORMAT_GUARD_ESQLITE;
-    FILE *f = fopen(path, "rb");
-    if (!f)
-        return TC_DB_SCHEMA_FORMAT_GUARD_ESQLITE;
-    unsigned char hdr[4];
-    int ok = fseek(f, 44, SEEK_SET) == 0
-        && fread(hdr, 1, sizeof hdr, f)
-               == sizeof hdr;
-    fclose(f);
-    if (!ok)
+    unsigned char hdr[4] = {0, 0, 0, 0};
+    if (file->pMethods->xRead(file, hdr,
+            (int)sizeof hdr, 44) != SQLITE_OK)
         return TC_DB_SCHEMA_FORMAT_GUARD_ESQLITE;
     out->schema_format =
         ((long)hdr[0] << 24) | ((long)hdr[1] << 16)

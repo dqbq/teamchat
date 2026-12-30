@@ -63,10 +63,11 @@ typedef struct {
    *out is zeroed first, so on failure it
    reads 0 rather than stale data, which
    the problems count then names. A
-   database with no main file (in-memory
-   or temporary) has no header to audit
-   and fails closed with ESQLITE.
-   Read-only: the file is opened "rb". */
+   database with no readable main file
+   header fails closed with ESQLITE.
+   Read-only: the bytes are read through
+   the SQLite VFS xRead method, so the
+   module needs no stdio of its own. */
 int tc_db_schema_format_guard_check(
         sqlite3 *db,
         tc_db_schema_format_guard *out);
