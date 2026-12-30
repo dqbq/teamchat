@@ -980,8 +980,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security60 include + verdict +
 # 400 arm, logic in src/security
 # (rebased over peers).
+# db-61 raised teamchat.c to
+# 1960/89308 for its
+# c1_text_guard_db61 include +
+# doctor c1_text line, logic in
+# src/db/c1_text_guard_db61.c
+# (rebased over peers).
 BUDGETS = {
-    "teamchat.c": (1937, 88480, 500),
+    "teamchat.c": (1960, 89308, 500),
     "teamserver.c": (5662, 292173, 900),
     "teamserver.c": (5662, 292173, 900),
     "teamserver.c": (5662, 292173, 900),

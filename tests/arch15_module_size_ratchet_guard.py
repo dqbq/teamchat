@@ -479,6 +479,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # module for null-reference
 # refusal (stored NULL room/agent
 # reference).
+# db-61 added
+# src/db/c1_text_guard_db61.c
+# (220/6393), its own one-concern
+# module for c1-text refusal
+# (stored C1 control in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -707,6 +712,7 @@ BUDGETS = {
     "src/db/null_created_guard_db58.c": (171, 5161),
     "src/db/null_default_guard_db59.c": (122, 3477),
     "src/db/null_reference_guard_db60.c": (189, 5929),
+    "src/db/c1_text_guard_db61.c": (220, 6393),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

@@ -421,6 +421,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/null_reference_guard_db60.h
 # (110/3197) for the
 # null-reference declaration + doc.
+# db-61 added
+# src/db/c1_text_guard_db61.h
+# (119/3562) for the c1-text
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -653,6 +657,7 @@ BUDGETS = {
     "src/db/null_created_guard_db58.h": (110, 3182),
     "src/db/null_default_guard_db59.h": (112, 3152),
     "src/db/null_reference_guard_db60.h": (110, 3197),
+    "src/db/c1_text_guard_db61.h": (119, 3562),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
