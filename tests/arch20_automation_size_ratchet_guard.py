@@ -402,7 +402,11 @@ BYTE_CAP = 3000
 # want_repr_digest_api44 link + test
 # db-44 NAMED RAISE -> 1180/65518 for
 # pk_desc_guard_db44 link + test
-BUDGETS = {"run.sh": (1180, 65518)}
+# design-50 NAMED RAISE -> 1181/65562 for
+# proof declaration value-form guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1181, 65562)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
