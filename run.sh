@@ -1036,6 +1036,9 @@ python3 tests/arch64_workflow_step_level_key_exact_boundary_guard.py
 # GitHub inventory-exact boundary guard (arch-65): exact .github tree only
 python3 tests/arch65_github_inventory_exact_boundary_guard.py
 
+# Root inventory-exact boundary guard (arch-66): exact repo root only
+python3 tests/arch66_root_inventory_exact_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
