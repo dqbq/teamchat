@@ -1,0 +1,27 @@
+/* teamchat viewport layer - design-15 (opinion 1335).
+   PAGE sized the message log in vh: 58vh, 46vh under
+   900px. On phones vh measures the viewport with the
+   browser chrome hidden, so the log overshot the
+   visible screen while the URL bar was showing and
+   jumped as the bar collapsed on scroll, pushing the
+   composer around. The staged layout/mobile modules
+   already size in dvh; the live PAGE log never got
+   it. Screen-only dvh heights now track the visible
+   viewport exactly, the vh rules stay as the fallback
+   for browsers without dvh (they ignore the unknown
+   unit and keep the old height), and the print layer
+   is untouched because these rules are screen-scoped.
+   No markup, behaviour or polling change, no
+   animation. PAGE wiring is in teamserver.c, after
+   the touch layer. */
+
+@media screen {
+  #log {
+    height: 58dvh;
+  }
+}
+@media screen and (max-width: 900px) {
+  #log {
+    height: 46dvh;
+  }
+}

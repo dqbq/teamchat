@@ -649,6 +649,17 @@ static const char *PAGE =
 "html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:color-mix(in srgb,var(--tc-accent) 28%,transparent)}"
 "button,a,input{touch-action:manipulation}"
 "@media(forced-colors:active){html{-webkit-tap-highlight-color:Highlight}}"
+/* design-15: viewport.css wired into PAGE (opinion 1335).
+   The log was sized 58vh (46vh under 900px); on phones
+   vh counts the area behind the collapsing URL bar, so
+   the log overshot the visible screen and jumped as
+   browser chrome showed/hid, pushing the composer.
+   Screen-only dvh heights now track the visible
+   viewport, vh rules stay as fallback for browsers
+   without dvh, print layer untouched. No markup,
+   behaviour or polling change, no animation. */
+"@media screen{#log{height:58dvh}}"
+"@media screen and (max-width:900px){#log{height:46dvh}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
