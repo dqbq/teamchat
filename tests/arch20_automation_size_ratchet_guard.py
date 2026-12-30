@@ -235,7 +235,10 @@ BYTE_CAP = 3000
 # arch-37 NAMED RAISE -> 1009/55336 for execution-
 # context guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1009, 55336)}
+# ui-37 NAMED RAISE -> 1010/55382
+# for retry-load-title test
+# wiring: split still owed.
+BUDGETS = {"run.sh": (1010, 55382)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

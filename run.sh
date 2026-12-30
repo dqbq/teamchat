@@ -199,6 +199,7 @@ node tests/page_message_draft_title_ui33.test.js
 node tests/page_send_button_title_ui34.test.js
 node tests/page_cancel_reply_title_ui35.test.js
 node tests/page_new_messages_pill_title_ui36.test.js
+node tests/page_retry_load_title_ui37.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

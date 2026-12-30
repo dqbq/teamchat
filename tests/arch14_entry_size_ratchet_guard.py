@@ -414,12 +414,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # npTitle PAGE mirror + pill
 # title wiring, logic in src/ui
 # (rebased over db-36/design-41/api-36).
+# ui-37 raised teamserver.c to
+# 3166/195027 for its rlTitle
+# PAGE mirror + Retry title/aria
+# wiring, logic in src/ui.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1396, 66282, 500),
-    "teamserver.c": (3156, 194589, 900),
-    "teamserver.c": (3156, 194589, 900),
+    "teamserver.c": (3166, 195027, 900),
+    "teamserver.c": (3166, 195027, 900),
 }
 
 # How far an entry may shrink below budget before the budget

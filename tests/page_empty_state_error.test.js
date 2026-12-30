@@ -114,7 +114,10 @@ assert(page.includes('<p class="tc-empty-state__title">' +
   'Could not load messages</p>'), 'error title missing');
 assert(page.includes(
   '<button type="button" class="tc-empty-state__action" ' +
-  'data-action="retry-load" onclick="load()">Retry</button>'),
+  'data-action="retry-load" ' +
+  'aria-label="\'+esc(rlTitle(\'error\'))+\'" ' +
+  'title="\'+esc(rlTitle(\'error\'))+\'" ' +
+  'onclick="load()">Retry</button>'),
   'Retry action must be a real button calling load()');
 
 // prior states and honest limits intact
