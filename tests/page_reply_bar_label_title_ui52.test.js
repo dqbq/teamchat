@@ -52,7 +52,7 @@ assert(page.includes(
   'PAGE rblTitle must mirror the module');
 assert(page.includes(
   "<span class=\"tc-reply-bar__label\" title=\"'+esc(rblTitle(id))" +
-  "+'\">Replying to #'+id+'</span>'"),
+  "+'\">Replying to #'+id+'</span>"),
   'reply label span must carry rblTitle title beside its label');
 assert(!page.includes('.tc-reply-bar-label-title'),
   'new visible reply-bar-label-title styling added');
