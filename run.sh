@@ -331,6 +331,12 @@ python3 tests/arch11_include_graph_guard.py
 # src/<layer>/<name>.h; every quoted include resolves
 python3 tests/arch12_layer_direction_guard.py
 
+# Link-closure guard (arch-13): each shipped binary's compile
+# line links exactly its entry's include-closure (transitively);
+# a linked-but-unreachable module or an included-but-unlinked
+# paired .c fails, header-only escape_js.h named exception
+python3 tests/arch13_link_closure_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 

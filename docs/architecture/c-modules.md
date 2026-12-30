@@ -90,6 +90,19 @@ include/      public header: version, errors, opaque handle; no sqlite/socket le
     legitimate arrow joins the guard's allowlist and this rule
     in the same push that creates it. Machine-checked by
     `tests/arch12_layer_direction_guard.py` (arch-12).
+14. Link closure is pinned, not just wiring: each shipped
+    binary's compile line in `run.sh` (`-o teamchat`,
+    `-o teamserver`) links exactly the include-closure from
+    its entry — entry includes resolve to their paired `.c`,
+    transitively through each reached module's includes, with
+    `"teamchat.h"` resolving to the facade
+    `src/core/teamchat.c`. A module linked but unreachable
+    (its include/call dropped) and a header included whose
+    paired `.c` is not linked both fail; the only header-only
+    exception is `src/security/escape_js.h`, named in the
+    guard and stale-proof. A new module joins a binary by
+    include + link line in the same push. Machine-checked by
+    `tests/arch13_link_closure_guard.py` (arch-13).
 
 ## Migration order
 
