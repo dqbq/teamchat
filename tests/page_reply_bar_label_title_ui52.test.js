@@ -20,7 +20,7 @@
    local build. */
 const assert = require('assert');
 const fs = require('fs');
-const page = fs.readFileSync('teamserver.c', 'utf8').replace(/\\\\"/g, '"');
+const page = fs.readFileSync('teamserver.c', 'utf8').replace(/\\"/g, '"');
 const renderer = fs.readFileSync(
   'src/ui/components/reply-bar-label-title-ui52.js', 'utf8');
 const rbl = require(
