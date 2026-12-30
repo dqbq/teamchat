@@ -34,7 +34,7 @@ its exit status:
   legacy spelling db-13 pins
   healthy) keeps it healthy, and
   neighbour code points U+D7FF,
-  U+F900, U+FFFC, variation
+  U+F900, U+20AC, variation
   selector U+E0100 and an emoji
   in a foreign agent role stay
   healthy;
@@ -106,7 +106,7 @@ assert 'doctor: healthy' in out, out
 
 # Neighbours stay clean: U+D7FF
 # below the BMP range, U+F900
-# past it, U+FFFC, variation
+# past it, U+20AC, variation
 # selector U+E0100 and an emoji
 # are ordinary text to every
 # facet, doctor included.
@@ -114,7 +114,7 @@ con = sqlite3.connect(DB)
 con.execute(
     'INSERT INTO agents(name,role)'
     " VALUES('neighbour','x'||char(55295)"
-    '||char(63744)||char(65532)'
+    '||char(63744)||char(8364)'
     '||char(917760)||char(128512))')
 con.commit()
 con.close()
