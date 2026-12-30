@@ -19,6 +19,7 @@ int main(void){
   eq(404, "Not Found");
   eq(405, "Method Not Allowed");
   eq(406, "Not Acceptable");
+  eq(412, "Precondition Failed");
   eq(413, "Payload Too Large");
   eq(415, "Unsupported Media Type");
   eq(417, "Expectation Failed");

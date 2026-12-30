@@ -58,7 +58,10 @@ BYTE_CAP = 3000
 # api-19 raise -> 692/36000 (688/35834); db-20 raise
 # -> 698/36500 (696/36250); security-20 NAMED RAISE
 # -> 704/36800 (702/36661): split owed to leader.
-BUDGETS = {"run.sh": (704, 36800)}
+# api-20 NAMED RAISE 704/36800 -> 707/36914 for
+# if_match_api20 link + test wiring (rebased over
+# security-20): split owed to leader.
+BUDGETS = {"run.sh": (707, 36914)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

@@ -102,6 +102,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-20 added src/security/fetch_dest_security20.c
 # (81/2643), its own one-concern module for Fetch-Metadata
 # destination POST refusal.
+# api-20 added src/api/if_match_api20.c
+# (136/3975) for the declared-If-Match judgement
+# and grew status_reason.c to 18/564 for 412.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -113,6 +116,7 @@ BUDGETS = {
     "src/api/form.c": (116, 3849),
     "src/api/format.c": (45, 1654),
     "src/api/head_method.c": (11, 300),
+    "src/api/if_match_api20.c": (136, 3975),
     "src/api/id_parse.c": (16, 477),
     "src/api/message_time.c": (92, 2542),
     "src/api/options_method.c": (12, 314),
@@ -120,7 +124,7 @@ BUDGETS = {
     "src/api/post_content_type.c": (129, 3984),
     "src/api/room_name.c": (18, 446),
     "src/api/room_param.c": (33, 1153),
-    "src/api/status_reason.c": (17, 520),
+    "src/api/status_reason.c": (18, 564),
     "src/api/wait_params.c": (26, 834),
     "src/core/core.c": (86, 4048),
     "src/core/teamchat.c": (891, 37482),
