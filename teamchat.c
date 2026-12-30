@@ -40,6 +40,7 @@
 #include "src/db/backup.h"
 #include "src/db/index_guard.h"
 #include "src/db/pragma_guard.h"
+#include "src/db/notnull_guard.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -179,6 +180,11 @@ static int room_activity_cb(void *ctx,
 static const char *index_word(int v){
   return v==TC_DB_INDEX_PRESENT?"present"
        : v==TC_DB_INDEX_WRONG?"wrong":"missing";
+}
+/* db-06: doctor not-null verdict word, same spelling. */
+static const char *notnull_word(int v){
+  return v==TC_DB_NOTNULL_PRESENT?"present"
+       : v==TC_DB_NOTNULL_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -352,18 +358,25 @@ int main(int argc,char **argv){
        ran weaker pragmas than db.c intends (foreign_keys off,
        no busy wait -- the config that lets orphan rows in).
        Read-only like the audits above: doctor reports, the
-       operator repairs. */
+       operator repairs. db-06: the not-null guard (db-05)
+       joins them -- a pre-existing table declaring a payload
+       column nullable is kept forever by CREATE TABLE IF NOT
+       EXISTS, so doctor must not call it healthy while a NULL
+       role/topic/task/body can land unnamed. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
+    tc_db_notnull_guard nn;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
-       ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK){
+       ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
+       ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
     long index_problems=tc_db_index_guard_problems(&idx);
     long pragma_problems=tc_db_pragma_guard_problems(&prag);
+    long notnull_problems=tc_db_notnull_guard_problems(&nn);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
-                &&pragma_problems==0;
+                &&pragma_problems==0&&notnull_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -384,6 +397,11 @@ int main(int argc,char **argv){
            "synchronous=%d foreign_keys=%d pragma_problems=%ld\n",
            prag.journal_mode,prag.busy_timeout_ms,prag.synchronous,
            prag.foreign_keys,pragma_problems);
+    printf("doctor: notnull agents_role=%s rooms_topic=%s "
+           "tasks_task=%s messages_body=%s notnull_problems=%ld\n",
+           notnull_word(nn.agents_role),notnull_word(nn.rooms_topic),
+           notnull_word(nn.tasks_task),notnull_word(nn.messages_body),
+           notnull_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
