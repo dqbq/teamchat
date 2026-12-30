@@ -57,6 +57,7 @@
 #include "src/db/deferrable_guard.h"
 #include "src/db/collate_guard_db28.h"
 #include "src/db/without_rowid_guard_db29.h"
+#include "src/db/partial_index_guard_db30.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -283,6 +284,13 @@ static const char *collate_word(int v){
 static const char *without_rowid_word(int v){
   return v==TC_DB_WITHOUT_ROWID_CLEAN?"clean"
        : v==TC_DB_WITHOUT_ROWID_WRONG?"wrong":"missing";
+}
+/* db-30: doctor partial-index verdict word, same
+   absence spelling as without-rowid: CLEAN, never
+   PRESENT. */
+static const char *partial_index_word(int v){
+  return v==TC_DB_PARTIAL_INDEX_CLEAN?"clean"
+       : v==TC_DB_PARTIAL_INDEX_WRONG?"wrong":"missing";
 }
 int main(int argc,char **argv){
   /* arch-05: version is answered from the public facade
@@ -548,7 +556,13 @@ int main(int argc,char **argv){
         tables, so a hand-added WITHOUT ROWID
         passes every facet above while the rowid
         and NULL-id auto-assign silently vanish;
-        doctor must name it instead. */
+        doctor must name it instead. db-30: the
+        partial-index guard joins them -- db.c
+        declares its three indexes plain, so a
+        hand-added WHERE predicate passes every
+        facet above while the planner silently
+        falls back to full table scans; doctor
+        must name it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -562,6 +576,7 @@ int main(int argc,char **argv){
     tc_db_deferrable_guard dfrb;
     tc_db_collate_guard cllt;
     tc_db_without_rowid_guard wrow;
+    tc_db_partial_index_guard pidx;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -593,7 +608,9 @@ int main(int argc,char **argv){
        ||tc_db_collate_guard_check(db,&cllt)
            !=TC_DB_COLLATE_GUARD_OK
        ||tc_db_without_rowid_guard_check(db,&wrow)
-           !=TC_DB_WITHOUT_ROWID_GUARD_OK){
+           !=TC_DB_WITHOUT_ROWID_GUARD_OK
+       ||tc_db_partial_index_guard_check(db,&pidx)
+           !=TC_DB_PARTIAL_INDEX_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -625,6 +642,8 @@ int main(int argc,char **argv){
         tc_db_collate_guard_problems(&cllt);
     long without_rowid_problems=
         tc_db_without_rowid_guard_problems(&wrow);
+    long partial_index_problems=
+        tc_db_partial_index_guard_problems(&pidx);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -641,7 +660,8 @@ int main(int argc,char **argv){
                 &&strict_problems==0
                 &&deferrable_problems==0
                 &&collate_problems==0
-                &&without_rowid_problems==0;
+                &&without_rowid_problems==0
+                &&partial_index_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -781,6 +801,13 @@ int main(int argc,char **argv){
            without_rowid_word(wrow.tasks),
            without_rowid_word(wrow.messages),
            without_rowid_problems);
+    printf("doctor: partial_indexes messages_room=%s "
+           "tasks_room=%s members_agent=%s "
+           "partial_index_problems=%ld\n",
+           partial_index_word(pidx.messages_room),
+           partial_index_word(pidx.tasks_room),
+           partial_index_word(pidx.members_agent),
+           partial_index_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

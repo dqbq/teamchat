@@ -192,7 +192,7 @@ BYTE_CAP = 3000
 # security-28 NAMED RAISE 848/45426 -> 855/45879
 # for method_override_security28 link +
 # test wiring: split still owed to leader.
-BUDGETS = {"run.sh": (891, 48069)}
+BUDGETS = {"run.sh": (895, 48381)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
@@ -208,6 +208,9 @@ BUDGETS = {"run.sh": (891, 48069)}
 # security-29 NAMED RAISE 865/46526 -> 872/46944
 # for connection_security29 link + test
 # wiring (rebased over ui-29/db-29):
+# db-30 NAMED RAISE -> 895/48381 for
+# partial_index_guard_db30 link + test
+# wiring (rebased over peers): split owed.
 # api-29 NAMED RAISE -> 877/47270 for
 # if_modified_since_api29 link + test
 # wiring (rebased over peers):

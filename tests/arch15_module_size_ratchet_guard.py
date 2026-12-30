@@ -212,6 +212,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-30 added src/api/range_api30.c
 # (160/5098) for the declared Range
 # judgement.
+# db-30 added src/db/partial_index_guard_db30.c
+# (123/4247), its own one-concern module
+# for unexpected partial-index refusal
+# (index_list partial flag).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -262,6 +266,7 @@ BUDGETS = {
     "src/db/health.c": (92, 3395),
     "src/db/index_guard.c": (131, 5090),
     "src/db/notnull_guard.c": (119, 4417),
+    "src/db/partial_index_guard_db30.c": (123, 4247),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

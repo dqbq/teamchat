@@ -196,6 +196,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-30 added src/api/range_api30.h
 # (83/2950) for the Range declaration
 # + doc.
+# db-30 added src/db/partial_index_guard_db30.h
+# (87/3401) for the partial-index
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -246,6 +249,7 @@ BUDGETS = {
     "src/db/health.h": (43, 1780),
     "src/db/index_guard.h": (45, 1958),
     "src/db/notnull_guard.h": (56, 2525),
+    "src/db/partial_index_guard_db30.h": (87, 3401),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

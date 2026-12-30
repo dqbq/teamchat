@@ -276,6 +276,8 @@ BYTE_CAP = 9000
 # test sits under cap.
 # api-30 grew arch14/15/16/18/20 likewise
 # (rebased over ui-30), re-pinned to true
+# db-30 grew arch14/15/16/18/20 likewise
+# (rebased over peers), re-pinned to true
 # sizes below; its new tests sit under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
@@ -283,12 +285,12 @@ PINNED = {
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (467, 19081),
-    "tests/arch15_module_size_ratchet_guard.py": (452, 18154),
-    "tests/arch16_header_size_ratchet_guard.py": (439, 17239),
+    "tests/arch14_entry_size_ratchet_guard.py": (471, 19251),
+    "tests/arch15_module_size_ratchet_guard.py": (457, 18365),
+    "tests/arch16_header_size_ratchet_guard.py": (443, 17395),
     "tests/arch17_component_size_ratchet_guard.py": (375, 15154),
-    "tests/arch18_test_size_ratchet_guard.py": (442, 17904),
-    "tests/arch20_automation_size_ratchet_guard.py": (364, 14224),
+    "tests/arch18_test_size_ratchet_guard.py": (444, 17987),
+    "tests/arch20_automation_size_ratchet_guard.py": (367, 14343),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
