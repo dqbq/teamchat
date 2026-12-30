@@ -438,6 +438,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (127/3935) for the
 # X-Forwarded-Preferred-Username
 # declaration + doc.
+# api-53 added
+# src/api/if_api53.h
+# (59/1729) for the If
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -459,6 +463,7 @@ BUDGETS = {
     "src/api/lock_token_api50.h": (63, 1846),
     "src/api/depth_api51.h": (59, 1720),
     "src/api/timeout_api52.h": (63, 1819),
+    "src/api/if_api53.h": (59, 1729),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),

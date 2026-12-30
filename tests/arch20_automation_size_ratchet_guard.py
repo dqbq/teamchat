@@ -614,7 +614,11 @@ BYTE_CAP = 3000
 # created_stamp_guard_db53 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1377, 77505)}
+# api-53 NAMED RAISE -> 1382/77729 for
+# if_api53 link + test wiring
+# (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1382, 77729)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
