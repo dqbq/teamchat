@@ -556,7 +556,11 @@ BYTE_CAP = 3000
 # workflow key-spelling boundary guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1326, 74421)}
+# design-56 NAMED RAISE -> 1327/74465 for
+# proof embedded-identifier guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1327, 74465)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

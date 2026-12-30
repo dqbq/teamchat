@@ -760,6 +760,10 @@ BYTE_CAP = 9000
 # spelling boundary guard wiring raise
 # (rebased over peers), re-pinned below;
 # guard under cap.
+# design-56 grew arch18/20 with its proof
+# embedded-identifier guard wiring raise
+# (rebased over peers), re-pinned below;
+# test under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -770,8 +774,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (754, 28905),
     "tests/arch16_header_size_ratchet_guard.py": (710, 26965),
     "tests/arch17_component_size_ratchet_guard.py": (477, 18736),
-    "tests/arch18_test_size_ratchet_guard.py": (925, 35187),
-    "tests/arch20_automation_size_ratchet_guard.py": (777, 28933),
+    "tests/arch18_test_size_ratchet_guard.py": (929, 35329),
+    "tests/arch20_automation_size_ratchet_guard.py": (781, 29070),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
