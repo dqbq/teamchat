@@ -490,12 +490,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # + doctor payload_fraction line, logic
 # in src/db/payload_fraction_guard_db40.c
 # (rebased over peers).
+# api-40 raised teamserver.c to
+# 3479/207652 for its
+# signature_input_api40 include
+# + verdict + 400 arm, logic in src/api
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1469, 69450, 500),
-    "teamserver.c": (3433, 205731, 900),
-    "teamserver.c": (3433, 205731, 900),
+    "teamserver.c": (3479, 207652, 900),
+    "teamserver.c": (3479, 207652, 900),
 }
 
 # How far an entry may shrink below budget before the budget

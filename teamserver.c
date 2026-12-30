@@ -94,6 +94,7 @@
 #include "src/api/sec_websocket_extensions_api37.h"
 #include "src/api/sec_websocket_accept_api38.h"
 #include "src/api/early_data_api39.h"
+#include "src/api/signature_input_api40.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1757,6 +1758,16 @@ int main(int argc,char **argv){
     int early_data_bad=
         tc_api_early_data_bad_api39(
             buf,(size_t)n);
+    /* Signature-Input verdict (api-40,
+       src/api/signature_input_api40):
+       pure header-byte judgement computed
+       once here; the dispatch arm after
+       Early-Data scopes it to known
+       routes and sends 400 before
+       any handler. */
+    int signature_input_bad=
+        tc_api_signature_input_bad_api40(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -3052,6 +3063,41 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported early-data\n");
+    /* Declared Signature-Input refusal
+       (api-40, src/api/signature_input_api40):
+       Signature-Input (RFC 9421) declares
+       the covered components and parameters
+       of an HTTP Message Signature, and this
+       origin holds no signing keys and
+       verifies no message signature -- yet
+       it was silently ignored, serving the
+       request as if a signature had been
+       checked. Refuse 400 before the
+       handler, so a refused POST lands
+       nothing; absent and empty shapes
+       answer as before. Unknown routes
+       keep 404/405. */
+    else if(signature_input_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported signature-input\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

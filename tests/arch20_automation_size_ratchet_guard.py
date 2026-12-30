@@ -314,7 +314,11 @@ BYTE_CAP = 3000
 # payload_fraction_guard_db40 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1087, 60084)}
+# api-40 NAMED RAISE -> 1092/60398 for
+# signature_input_api40 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1092, 60398)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

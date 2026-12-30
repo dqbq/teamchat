@@ -323,6 +323,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (45/1404), its own one-concern module
 # for unexpected-payload-fraction
 # refusal (header offsets 21..23).
+# api-40 added src/api/signature_input_api40.c
+# (81/2367) for the declared
+# Signature-Input judgement.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -332,6 +335,7 @@ BUDGETS = {
     "src/api/sec_websocket_extensions_api37.c": (167, 4833),
     "src/api/sec_websocket_accept_api38.c": (107, 3236),
     "src/api/early_data_api39.c": (83, 2459),
+    "src/api/signature_input_api40.c": (81, 2367),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

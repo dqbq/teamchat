@@ -290,6 +290,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/db/payload_fraction_guard_db40.h
 # (84/2886) for the payload-fraction
 # declaration + doc.
+# api-40 added src/api/signature_input_api40.h
+# (96/2837) for the Signature-Input
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -299,6 +302,7 @@ BUDGETS = {
     "src/api/sec_websocket_extensions_api37.h": (106, 3227),
     "src/api/sec_websocket_accept_api38.h": (105, 3154),
     "src/api/early_data_api39.h": (93, 2764),
+    "src/api/signature_input_api40.h": (96, 2837),
     "src/api/absolute_form_api17.h": (39, 1809),
     "src/api/accept_api19.h": (59, 2329),
     "src/api/accept_encoding_api22.h": (74, 2780),
