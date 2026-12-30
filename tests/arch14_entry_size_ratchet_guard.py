@@ -796,12 +796,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # remote_email_security53 include +
 # verdict + 400 arm, logic in
 # src/security (rebased over peers).
+# ui-54 raised teamserver.c to
+# 4872/262359 for its task-text-
+# title helper + task span
+# title wiring, logic in
+# src/ui/components/task-text-
+# title-ui54.js (rebased over
+# peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1785, 82028, 500),
-    "teamserver.c": (4861, 261928, 900),
-    "teamserver.c": (4861, 261928, 900),
+    "teamserver.c": (4872, 262359, 900),
+    "teamserver.c": (4872, 262359, 900),
 }
 
 # How far an entry may shrink below budget before the budget

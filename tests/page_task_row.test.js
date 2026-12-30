@@ -38,10 +38,10 @@ assert(page.includes(`"><span class="tc-task-row__agent" title="'+esc(taTitle(p.
   'task agent not in __agent span');
 assert(page.includes(`'<span class="tc-task-row__status" title="'+esc(tsTitle(p.s))+'">'+esc(p.s)+'</span>'`),
   'task status not in __status span');
-assert(page.includes(`+'<span class="tc-task-row__task">'+esc(p.x)+'</span></div>`),
+assert(page.includes(`+'<span class="tc-task-row__task" title="'+esc(ttxTitle(p.x))+'">'+esc(p.x)+'</span></div>`),
   'task text not in __task span');
 assert(page.includes(`:'<div class="tc-task-row">` +
-  `<span class="tc-task-row__task">'+esc(p.x)+'</span></div>'`),
+  `<span class="tc-task-row__task" title="'+esc(ttxTitle(p.x))+'">'+esc(p.x)+'</span></div>'`),
   'agentless task line lost __task fallback');
 // status is words, not the old badge-ish .st chip; day
 // divider landed in design-03's slice on real
