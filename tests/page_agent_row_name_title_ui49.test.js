@@ -52,7 +52,7 @@ assert(page.includes(
   "&&n.trim()?'Agent name: '+n.trim():''}"),
   'PAGE arnTitle must mirror the module');
 assert(page.includes(
-  "'<span class=\"tc-agent-row__name\" title=\"'+esc(arnTitle(n))" +
+  "<span class=\"tc-agent-row__name\" title=\"'+esc(arnTitle(n))" +
   "+'\">'+esc(n)+'</span>'"),
   'agent name span must carry arnTitle title beside its name');
 assert(!page.includes('.tc-agent-row-name-title'),
