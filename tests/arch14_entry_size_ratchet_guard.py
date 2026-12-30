@@ -1241,30 +1241,37 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/ui/components/task-
 # panel-section-title-ui79.js
 # (rebased over peers).
+# ui-81 raised teamserver.c to
+# 6246/314797 for its task-
+# panel-list-title helper +
+# list title wiring, logic
+# in src/ui/components/task-
+# panel-list-title-ui81.js
+# (rebased over peers).
 BUDGETS = {
     "teamchat.c": (2289, 103762, 500),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
-    "teamserver.c": (6234, 314172, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
+    "teamserver.c": (6246, 314797, 900),
 }
 
 # How far an entry may shrink below budget before the budget

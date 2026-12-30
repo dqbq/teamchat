@@ -288,6 +288,7 @@ node tests/page_order_card_head_title_ui73.test.js
 node tests/page_task_panel_head_title_ui76.test.js
 node tests/page_room_list_head_title_ui77.test.js
 node tests/page_task_panel_section_title_ui79.test.js
+node tests/page_task_panel_list_title_ui81.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

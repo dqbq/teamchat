@@ -1615,6 +1615,18 @@ static const char *PAGE =
    layout are unchanged
    (owner #1566). */
 "function tpsTitle(t,k,n){return typeof t=='string'&&t.trim()?'Task panel section: '+t.trim()+(((k=='orders'||k=='tasks')&&typeof n=='number'&&isFinite(n)&&Math.floor(n)==n&&n>=0)?' ('+n+(k=='orders'?(n==1?' owner order':' owner orders'):(n==1?' engineer task':' engineer tasks'))+')':''):''}"
+/* ui-81: task-panel-list-title
+   (src/ui/components/task-
+   panel-list-title-ui81.js)
+   wired into PAGE list
+   wrapper. tplTitle mirrors
+   the pure taskPanelListTitle:
+   heading/count only, in
+   the list title, so
+   visible text, CSS and
+   layout are unchanged
+   (owner #1566). */
+"function tplTitle(t,k,n){return typeof t=='string'&&t.trim()?'Task panel list: '+t.trim()+(((k=='orders'||k=='tasks')&&typeof n=='number'&&isFinite(n)&&Math.floor(n)==n&&n>=0)?' ('+n+(k=='orders'?(n==1?' owner order':' owner orders'):(n==1?' engineer task':' engineer tasks'))+')':''):''}"
 /* ui-62: quote-id-title
    (src/ui/components/quote-
    id-title-ui62.js) wired
@@ -1700,7 +1712,7 @@ static const char *PAGE =
 "+'<footer class=\"tc-order-card__meta\" title=\"'+esc(ocmTitle(p.a,tasksRoom))+'\"><span class=\"tc-order-card__agent\" title=\"'+esc(oaTitle(p.a))+'\">'+esc(p.a)+'</span>'"
 "+'<span class=\"tc-order-card__room\" title=\"'+esc(orTitle(tasksRoom))+'\">'+esc(tasksRoom)+'</span></footer></article>').join('');"
 "let th=tsk.map(p=>p.a?'<div class=\"tc-task-row\" aria-label=\"'+esc(p.a+', '+p.s+': '+p.x)+'\" title=\"'+esc(tkTitle(p.a,p.s,p.x))+'\"><span class=\"tc-task-row__agent\" title=\"'+esc(taTitle(p.a))+'\">'+esc(p.a)+'</span>'+(p.s?'<span class=\"tc-task-row__status\" title=\"'+esc(tsTitle(p.s))+'\">'+esc(p.s)+'</span>':'')+'<span class=\"tc-task-row__task\" title=\"'+esc(ttxTitle(p.x))+'\">'+esc(p.x)+'</span></div>':'<div class=\"tc-task-row\"><span class=\"tc-task-row__task\" title=\"'+esc(ttxTitle(p.x))+'\">'+esc(p.x)+'</span></div>').join('');"
-"let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\" title=\"'+esc(tpsTitle(title,kind,n))+'\"><div class=\"tc-task-panel__head\" title=\"'+esc(tphTitle(title,kind,n))+'\"><h4 class=\"tc-task-panel__title\" title=\"'+esc(tshTitle(title))+'\">'+title+'</h4><span title=\"'+esc(scTitle(kind,n))+'\" class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\">'+html+'</div></section>':'';"
+"let sec=(kind,title,n,html)=>html?'<section class=\"tc-task-panel__section tc-task-panel__section--'+kind+'\" title=\"'+esc(tpsTitle(title,kind,n))+'\"><div class=\"tc-task-panel__head\" title=\"'+esc(tphTitle(title,kind,n))+'\"><h4 class=\"tc-task-panel__title\" title=\"'+esc(tshTitle(title))+'\">'+title+'</h4><span title=\"'+esc(scTitle(kind,n))+'\" class=\"tc-task-panel__count\" aria-hidden=\"true\">'+n+'</span></div><div class=\"tc-task-panel__list\" title=\"'+esc(tplTitle(title,kind,n))+'\">'+html+'</div></section>':'';"
 "let nextTasksHtml=(sec('orders','Owner orders',ord.length,oh)+sec('tasks','Engineer tasks',tsk.length,th))||'<span class=\"tc-task-panel__empty\" title=\"'+esc(tpeTitle('no tasks'))+'\">no tasks</span>';if(nextTasksHtml!=lastTasksHtml){lastTasksHtml=nextTasksHtml;tasks.innerHTML=nextTasksHtml}}"
 /* ui-08: send-guard (src/ui/components/send-guard.js)
    wired into PAGE send(). send() had no in-flight
