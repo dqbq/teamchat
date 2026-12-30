@@ -1,0 +1,108 @@
+/* teamchat print layer - design-06.
+   Screen PAGE is a dark, three-column app with a
+   clipped 58vh scrolling log; printed as-is, the room
+   came out as dark panels, side columns, composer and
+   identity inputs, and only the messages inside the
+   scroll viewport -- the rest of the log was lost.
+   Print is a reading surface, not the app: one column,
+   the whole loaded log expanded, controls and side
+   columns gone, room title kept. Colours are the
+   system Canvas/CanvasText pair (white paper, black
+   text in print) rather than the dark screen tokens,
+   so no raw hex and no ink-heavy backgrounds; muted
+   meta reads GrayText. Long messages still break
+   across pages when taller than one page -- the
+   browser overrides break-inside then. No animation,
+   no emoji, no markup/behaviour/polling change, and
+   the screen look is untouched. PAGE wiring is in
+   teamserver.c, after the autofill layer. */
+
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body,
+  header,
+  .card,
+  .m,
+  .m.me,
+  .item,
+  .tc-order-card,
+  .tc-room-header,
+  .tc-day-divider__label,
+  .tc-msg__quote,
+  .tc-badge {
+    background: Canvas;
+    color: CanvasText;
+  }
+  header {
+    border-bottom: 1px solid CanvasText;
+  }
+  .tc-app-header__title,
+  .tc-app-header__sub,
+  .tc-room-header__title {
+    color: CanvasText;
+  }
+  main {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+  .card {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+  }
+  /* side columns and every control leave the page */
+  .tc-room-list,
+  main > section:last-child,
+  .tc-skip-link,
+  .tc-app-header__identity,
+  .tc-composer,
+  .tc-composer-meta,
+  .tc-send-error,
+  #newpill,
+  .tc-msg__actions,
+  .tc-skeleton {
+    display: none;
+  }
+  /* the whole loaded log, not the scroll viewport */
+  #log {
+    height: auto;
+    overflow: visible;
+    padding-right: 0;
+  }
+  .m {
+    max-width: 100%;
+    align-self: stretch;
+    border: 1px solid CanvasText;
+    break-inside: avoid;
+  }
+  .m.ord {
+    border-inline-start: 6px solid CanvasText;
+  }
+  .m .a,
+  .tc-msg__agent,
+  .tc-msg--owner .tc-msg__agent,
+  .tc-msg--order .tc-msg__agent,
+  .tc-msg__id,
+  .tc-empty-state,
+  .tc-empty-state__title,
+  .tc-empty-state__body {
+    color: CanvasText;
+  }
+  .tc-day-divider {
+    break-after: avoid;
+    color: CanvasText;
+  }
+  .tc-day-divider__label {
+    border-color: CanvasText;
+  }
+  a {
+    color: LinkText;
+  }
+}

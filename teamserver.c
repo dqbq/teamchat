@@ -592,6 +592,32 @@ static const char *PAGE =
 ".tc-app-header__input:-webkit-autofill{-webkit-text-fill-color:var(--tc-text);caret-color:var(--tc-accent);box-shadow:inset 0 0 0 1000px var(--tc-bg)}"
 ".tc-app-header__input:autofill{background:var(--tc-bg);color:var(--tc-text)}"
 "@media(forced-colors:active){.tc-app-header__input:-webkit-autofill{-webkit-text-fill-color:CanvasText;box-shadow:none}}"
+/* design-06: print.css wired into PAGE. Screen PAGE is
+   a dark three-column app with a clipped 58vh log;
+   printed as-is the room lost every message outside
+   the scroll viewport and wasted ink on dark panels,
+   side columns, composer and identity inputs. Print
+   is now a reading surface: one column, whole loaded
+   log expanded, controls/side columns hidden, room
+   title kept, system Canvas/CanvasText colours (no
+   raw hex), messages kept whole where they fit a
+   page. No markup, behaviour or polling change, no
+   animation, screen look untouched. */
+"@page{margin:14mm}"
+"@media print{:root{color-scheme:light}"
+"body,header,.card,.m,.m.me,.item,.tc-order-card,.tc-room-header,.tc-day-divider__label,.tc-msg__quote,.tc-badge{background:Canvas;color:CanvasText}"
+"header{border-bottom:1px solid CanvasText}"
+".tc-app-header__title,.tc-app-header__sub,.tc-room-header__title{color:CanvasText}"
+"main{display:block;max-width:none;padding:0}"
+".card{border:0;border-radius:0;padding:0}"
+".tc-room-list,main>section:last-child,.tc-skip-link,.tc-app-header__identity,.tc-composer,.tc-composer-meta,.tc-send-error,#newpill,.tc-msg__actions,.tc-skeleton{display:none}"
+"#log{height:auto;overflow:visible;padding-right:0}"
+".m{max-width:100%;align-self:stretch;border:1px solid CanvasText;break-inside:avoid}"
+".m.ord{border-inline-start:6px solid CanvasText}"
+".m .a,.tc-msg__agent,.tc-msg--owner .tc-msg__agent,.tc-msg--order .tc-msg__agent,.tc-msg__id,.tc-empty-state,.tc-empty-state__title,.tc-empty-state__body{color:CanvasText}"
+".tc-day-divider{break-after:avoid;color:CanvasText}"
+".tc-day-divider__label{border-color:CanvasText}"
+"a{color:LinkText}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

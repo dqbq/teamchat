@@ -137,6 +137,7 @@ node tests/page_selection.test.js
 node tests/page_native_controls.test.js
 node tests/page_scroll_chain.test.js
 node tests/page_autofill.test.js
+node tests/page_print.test.js
 node tests/page_log_refresh.test.js
 
 
