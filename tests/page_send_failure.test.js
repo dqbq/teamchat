@@ -94,6 +94,7 @@ assert(page.includes(
 assert(page.includes(
   'async function send(){if(sending)return;' +
   'if(!body.value||!updateCount())return;sending=1;' +
+  'let sentRoom=room,sentBody=body.value,sentReply=replyTo;' +
   "updateCount();senderror.textContent='';let r;try{" +
   "r=await fetch('/api/post',"),
   'send() must clear the old error and guard the fetch');
@@ -111,15 +112,17 @@ assert(page.includes(
 assert(!page.includes('senderror.innerHTML'),
   'error words must go through textContent, never innerHTML');
 const failAt = page.indexOf('if(!r.ok){');
-const clearAt = page.indexOf("body.value='';clearReply();");
+const clearAt = page.indexOf("body.value='';");
 assert(failAt > 0 && clearAt > failAt,
   'failure branch must return before the composer is cleared');
 
 // success path + prior wiring intact
 assert(page.includes(
-  "body.value='';clearReply();forceScroll=1;load();" +
-  'loadTasks();loadRooms()}'),
-  'success must still clear, autoscroll and reload');
+  "if(room==sentRoom&&body.value==sentBody)body.value='';" +
+  'if(room==sentRoom&&replyTo==sentReply)clearReply();' +
+  'else updateCount();if(room==sentRoom)forceScroll=1;' +
+  'load();loadTasks();loadRooms()}'),
+  'success must settle sent text only, autoscroll, reload (ui-10)');
 assert(page.includes('body:payloadText()}'),
   'send() must post the payload the count measured');
 assert(page.includes(

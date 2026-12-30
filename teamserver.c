@@ -789,10 +789,21 @@ static const char *PAGE =
    markup carries no aria-busy; it exists only
    while a real send is in flight. */
 "let sending=0;"
-"async function send(){if(sending)return;if(!body.value||!updateCount())return;sending=1;updateCount();senderror.textContent='';let r;try{r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
+/* ui-10: send-settle (src/ui/components/
+   send-settle.js) wired into PAGE send() success.
+   Success used to clear unconditionally after the
+   await, wiping text typed while the POST was in
+   flight and, after a mid-send room switch, the
+   new room's draft, restored composer and reply.
+   send() now captures sentRoom/sentBody/sentReply
+   up front; success settles only what still
+   equals what was sent, forceScroll stays in the
+   sent room, and updateCount() runs on every
+   success so Send re-enables either way. */
+"async function send(){if(sending)return;if(!body.value||!updateCount())return;sending=1;let sentRoom=room,sentBody=body.value,sentReply=replyTo;updateCount();senderror.textContent='';let r;try{r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','ngrok-skip-browser-warning':'true'},"
 "body:payloadText()})}catch(e){senderror.textContent='Not sent - connection failed. Your text is kept; try again.';sending=0;updateCount();body.focus();return}"
 "if(!r.ok){senderror.textContent='Not sent ('+r.status+'). Your text is kept; try again.';sending=0;updateCount();body.focus();return}"
-"sending=0;delete drafts[room];body.value='';clearReply();forceScroll=1;load();loadTasks();loadRooms()}"
+"sending=0;if(room==sentRoom||drafts[sentRoom]==sentBody)delete drafts[sentRoom];if(room==sentRoom&&body.value==sentBody)body.value='';if(room==sentRoom&&replyTo==sentReply)clearReply();else updateCount();if(room==sentRoom)forceScroll=1;load();loadTasks();loadRooms()}"
 /* ui-09: enter-send (src/ui/components/enter-send.js)
    wired into PAGE composer keydown. Enter-to-send
    had no IME guard, so Enter confirming an IME

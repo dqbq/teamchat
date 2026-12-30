@@ -89,9 +89,13 @@ assert(page.includes(
 assert(!page.includes('function pick(n){room=n;'),
   'old carry-over pick() must be gone');
 assert(page.includes(
-  "delete drafts[room];body.value='';clearReply();" +
-  'forceScroll=1;load();loadTasks();loadRooms()}'),
-  'successful send must delete the saved draft entry');
+  'if(room==sentRoom||drafts[sentRoom]==sentBody)' +
+  'delete drafts[sentRoom];' +
+  "if(room==sentRoom&&body.value==sentBody)body.value='';" +
+  'if(room==sentRoom&&replyTo==sentReply)clearReply();' +
+  'else updateCount();if(room==sentRoom)forceScroll=1;' +
+  'load();loadTasks();loadRooms()}'),
+  'successful send must delete the sent draft entry only (ui-10)');
 // memory-only: no persistence sneaks in with the draft
 assert(!page.includes('localStorage') &&
        !page.includes('sessionStorage'),

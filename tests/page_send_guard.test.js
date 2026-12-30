@@ -71,6 +71,7 @@ assert(page.includes('let sending=0;'),
 assert(page.includes(
   'async function send(){if(sending)return;' +
   'if(!body.value||!updateCount())return;sending=1;' +
+  'let sentRoom=room,sentBody=body.value,sentReply=replyTo;' +
   "updateCount();senderror.textContent='';let r;try{" +
   "r=await fetch('/api/post',"),
   'send() must claim the composer before the fetch');
@@ -93,9 +94,13 @@ assert(page.includes(
   'body.focus();return}'),
   'HTTP failure must release the send claim');
 assert(page.includes(
-  "sending=0;delete drafts[room];body.value='';clearReply();" +
-  'forceScroll=1;load();loadTasks();loadRooms()}'),
-  'success must release the claim and clear as before');
+  'sending=0;if(room==sentRoom||drafts[sentRoom]==sentBody)' +
+  'delete drafts[sentRoom];' +
+  "if(room==sentRoom&&body.value==sentBody)body.value='';" +
+  'if(room==sentRoom&&replyTo==sentReply)clearReply();' +
+  'else updateCount();if(room==sentRoom)forceScroll=1;' +
+  'load();loadTasks();loadRooms()}'),
+  'success must release the claim and settle sent text only (ui-10)');
 // the claim is set once and released on exactly the
 // three outcome paths, never left stuck on
 assert.strictEqual(page.split('sending=1;').length - 1, 1,

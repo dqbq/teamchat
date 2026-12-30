@@ -147,6 +147,7 @@ node tests/page_viewport.test.js
 node tests/page_contrast.test.js
 node tests/page_send_guard.test.js
 node tests/page_enter_send.test.js
+node tests/page_send_settle.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

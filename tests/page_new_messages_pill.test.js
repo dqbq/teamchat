@@ -155,8 +155,8 @@ assert(page.includes(
 assert(page.includes('renderPill();if(near)log.scrollTop=log.scrollHeight'),
   'pill renders before the autoscroll decision applies');
 assert(page.includes(
-  "body.value='';clearReply();forceScroll=1;load();"),
-  'own send must autoscroll (decideScroll ownMessage)');
+  'if(room==sentRoom)forceScroll=1;load();'),
+  'own send must autoscroll in its room (ui-10)');
 // ui-07 (ee69bf7) prepended draft save/restore to pick();
 // pill clear after title intact. Pin new exact prefix.
 assert(page.includes(
