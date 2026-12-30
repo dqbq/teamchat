@@ -926,7 +926,7 @@ static const char *PAGE =
 "function pick(n){if(n!=room){if(body.value)drafts[room]=body.value;else delete drafts[room];room=n;body.value=drafts[room]||'';clearReply();unseenNew=0}title.textContent=n;title.title=rhTitle(n);renderPill();load();loadRooms();loadTasks();updateCount()}"
 "function parseMsg(x){let id=0,rid=0,rest=x;if(rest[0]=='#'){let sp=rest.indexOf(' ');id=parseInt(rest.slice(1,sp))||0;rest=rest.slice(sp+1);if(rest[0]=='>'){let sp2=rest.indexOf(' ');rid=parseInt(rest.slice(1,sp2))||0;rest=rest.slice(sp2+1)}}let i=rest.indexOf(':');return{id:id,rid:rid,a:rest.slice(0,i),b:rest.slice(i+1)}}"
 "function setReply(id){replyTo=id;let m=msgMap[id];let a=m?m.a:'unknown';"
-"replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\" title=\"'+esc(rbaTitle(a))+'\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\" title=\"'+esc(rbqTitle(m.b))+'\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" title=\"'+esc(crTitle(id,a))+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"
+"replybar.innerHTML='<div class=\"tc-reply-bar tc-composer-reply\" role=\"status\" data-reply-to=\"'+id+'\"><span class=\"tc-reply-bar__label\" title=\"'+esc(rblTitle(id))+'\">Replying to #'+id+'</span><span class=\"tc-reply-bar__agent\" title=\"'+esc(rbaTitle(a))+'\">'+esc(a)+'</span>'+(m&&m.b?'<span class=\"tc-reply-bar__quote\" title=\"'+esc(rbqTitle(m.b))+'\">'+esc(m.b)+'</span>':'')+'<button type=\"button\" class=\"tc-reply-bar__cancel tc-composer-reply-clear\" data-action=\"cancel-reply\" aria-label=\"Cancel reply to message '+id+' from '+esc(a)+'\" title=\"'+esc(crTitle(id,a))+'\" onclick=\"clearReply()\">Cancel</button></div>';updateCount();body.focus()}"
 "function clearReply(){replyTo=0;replybar.innerHTML='';updateCount()}"
 /* ui-01: title-badge (src/ui/components/title-badge.js)
    wired into PAGE. The ui-02 pill counts unseen arrivals
@@ -1319,6 +1319,18 @@ static const char *PAGE =
    layout are unchanged
    (owner #1566). */
 "function rbqTitle(b){return typeof b=='string'&&b.trim()?'Quoted message: '+b.trim():''}"
+/* ui-52: reply-bar-label-
+   title (src/ui/components/
+   reply-bar-label-title-
+   ui52.js) wired into PAGE
+   reply bar. rblTitle mirrors
+   the pure replyBarLabelTitle:
+   reply label only, in the
+   label span title, so the
+   visible label, CSS and
+   layout are unchanged
+   (owner #1566). */
+"function rblTitle(id){return Number.isInteger(id)&&id>0?'Replying to message #'+id:''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the

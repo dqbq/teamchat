@@ -572,7 +572,11 @@ BYTE_CAP = 3000
 # workflow trigger/event boundary guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1339, 75125)}
+# ui-52 NAMED RAISE -> 1340/75176 for
+# reply-bar-label-title test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1340, 75176)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

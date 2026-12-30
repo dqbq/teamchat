@@ -741,12 +741,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # depth_api51 include +
 # verdict + 400 arm, logic in
 # src/api (rebased over peers).
+# ui-52 raised teamserver.c to
+# 4567/250375 for its reply-bar-
+# label-title helper + span
+# title wiring, logic in
+# src/ui/components/reply-bar-
+# label-title-ui52.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1741, 80217, 500),
-    "teamserver.c": (4555, 249954, 900),
-    "teamserver.c": (4555, 249954, 900),
+    "teamserver.c": (4567, 250375, 900),
+    "teamserver.c": (4567, 250375, 900),
 }
 
 # How far an entry may shrink below budget before the budget
