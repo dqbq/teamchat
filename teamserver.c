@@ -124,6 +124,7 @@
 #include "src/api/timeout_api52.h"
 #include "src/api/if_api53.h"
 #include "src/api/overwrite_api54.h"
+#include "src/api/destination_api55.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -2114,6 +2115,15 @@ int main(int argc,char **argv){
        before handler. */
     int overwrite_bad=
         tc_api_overwrite_bad_api54(
+            buf,(size_t)n);
+    /* Destination verdict (api-55,
+       src/api/destination_api55):
+       pure header-byte judgement;
+       dispatch arm after Overwrite
+       scopes it to known routes,
+       400 before handler. */
+    int destination_bad=
+        tc_api_destination_bad_api55(
             buf,(size_t)n);
     /* X-Forwarded-Email verdict
        (security-44, src/security/
@@ -4134,6 +4144,39 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported overwrite\n");
+    /* Declared Destination refusal
+       (api-55, src/api/
+       destination_api55):
+       Destination (RFC 4918) tells
+       COPY/MOVE where a resource
+       is to go -- no such resource
+       here, yet it was silently
+       ignored. Refuse 400 before
+       the handler, refused POST
+       lands nothing; absent/empty/
+       invalid as before, unknown
+       404. */
+    else if(destination_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported destination\n");
     /* X-Forwarded-Email refusal
        (security-44, src/security/
        x_forwarded_email_security44):

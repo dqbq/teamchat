@@ -510,6 +510,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/remote_name_security54.c
 # (139/3754) for the Remote-Name
 # refusal.
+# api-55 added
+# src/api/destination_api55.c
+# (129/3585) for the declared
+# Destination judgement.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -533,6 +537,7 @@ BUDGETS = {
     "src/api/timeout_api52.c": (100, 2820),
     "src/api/if_api53.c": (133, 3589),
     "src/api/overwrite_api54.c": (83, 2339),
+    "src/api/destination_api55.c": (129, 3585),
     "src/api/accept_api19.c": (208, 6374),
     "src/api/accept_encoding_api22.c": (174, 5250),
     "src/api/accept_charset_api24.c": (187, 5652),

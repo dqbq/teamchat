@@ -654,7 +654,11 @@ BYTE_CAP = 3000
 # proof spacing-scale morphology guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1421, 79722)}
+# api-55 NAMED RAISE -> 1426/80017 for
+# destination_api55 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1426, 80017)}
 # security-54 NAMED RAISE -> 1421/79722
 # for remote_name_security54 link +
 # test wiring (rebased over peers):
