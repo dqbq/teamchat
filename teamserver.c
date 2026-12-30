@@ -1073,6 +1073,18 @@ static const char *PAGE =
    layout are unchanged (owner
    #1566). */
 "function mdTitle(v){return v?'Message draft: '+v.length+(v.length==1?' character':' characters'):'No message draft'}"
+/* ui-34: send-button-title (src/ui/
+   components/send-button-title-
+   ui34.js) wired into PAGE Send
+   button. sbTitle mirrors the pure
+   sendButtonTitle: readiness label
+   only, the draft and token are
+   never echoed into the title. It
+   lands solely in the button
+   title, so the visible button,
+   CSS and layout are unchanged
+   (owner #1566). */
+"function sbTitle(s){return s=='ready'?'Send message':s=='over'?'Message too long to send':s=='empty'?'Write a message to send':''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1208,6 +1220,7 @@ static const char *PAGE =
 "agent.title=anTitle(agent.value);agent.addEventListener('input',function(){agent.title=anTitle(agent.value)});"
 "ownertoken.title=otTitle(ownertoken.value);ownertoken.addEventListener('input',function(){ownertoken.title=otTitle(ownertoken.value)});"
 "body.title=mdTitle(body.value);body.addEventListener('input',function(){body.title=mdTitle(body.value)});"
+"let sendbtn=document.querySelector('.tc-composer-send');function sbRefresh(){sendbtn.title=sbTitle(payloadText().length>8192?'over':body.value?'ready':'empty')}sbRefresh();body.addEventListener('input',sbRefresh);agent.addEventListener('input',sbRefresh);ownertoken.addEventListener('input',sbRefresh);"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"
 "</script>";
 /* Room-name shape + boundary canonicalisation (api-06,
