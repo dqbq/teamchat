@@ -275,6 +275,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # declaration + doc (rebased over peers).
 # api-39 added src/api/early_data_api39.h
 # (93/2764) for the Early-Data
+# db-39 added
+# src/db/reserved_header_guard_db39.h
+# (79/2709) for the reserved-header
 # declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
@@ -343,6 +346,7 @@ BUDGETS = {
     "src/db/page_size_guard_db36.h": (67, 2294),
     "src/db/default_cache_size_guard_db37.h": (70, 2548),
     "src/db/schema_format_guard_db38.h": (80, 2733),
+    "src/db/reserved_header_guard_db39.h": (79, 2709),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

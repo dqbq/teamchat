@@ -305,6 +305,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-39 added src/api/early_data_api39.c
 # (83/2459) for the declared
 # Early-Data judgement.
+# db-39 added
+# src/db/reserved_header_guard_db39.c
+# (37/1214), its own one-concern module
+# for unexpected-reserved-header
+# refusal (header offsets 72..91).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -372,6 +377,7 @@ BUDGETS = {
     "src/db/page_size_guard_db36.c": (35, 1020),
     "src/db/default_cache_size_guard_db37.c": (36, 1158),
     "src/db/schema_format_guard_db38.c": (35, 1180),
+    "src/db/reserved_header_guard_db39.c": (37, 1214),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

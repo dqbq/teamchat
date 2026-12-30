@@ -462,10 +462,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # early_data_api39 include
 # + verdict + 400 arm, logic in src/api
 # (rebased over db-38).
+# db-39 raised teamchat.c to
+# 1450/68617 for its
+# reserved_header_guard_db39 include
+# + doctor reserved_header line, logic
+# in src/db/reserved_header_guard_db39.c
+# (rebased over api-39).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1432, 67842, 500),
+    "teamchat.c": (1450, 68617, 500),
     "teamserver.c": (3367, 203251, 900),
     "teamserver.c": (3367, 203251, 900),
 }
