@@ -21,6 +21,7 @@
      teamchat replies <message-id>
      teamchat agent-rooms <agent>
      teamchat backup <dest>
+     teamchat totals
    Database: $TEAMCHAT_DB or teamchat.db */
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,7 +96,7 @@ static const char *index_word(int v){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|backup ...\n"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|backup|totals ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -479,6 +480,29 @@ int main(int argc,char **argv){
     tc_close(h);
     if(e!=TC_OK){ fprintf(stderr,"error: agent-rooms: %s\n",tc_strerror(e)); return 1; }
   }
+  else if(!strcmp(cmd,"totals")){
+    /* db-03: CLI wiring of tc_count_totals (arch-05), which was
+       facade-only: room-counts/agent-counts answer per room/agent,
+       but an operator checking the whole database (before backup,
+       deploy, or a rotation verdict) still needed raw SQL or
+       summing listings past their caps. Same tc_open pattern as
+       agent-counts/room-counts. Read-only census: counting
+       creates nothing. Extra arguments are refused rather than
+       ignored, so "totals lab" can never silently print global
+       numbers where room numbers were expected -- room-counts
+       is the per-room command. */
+    if(argc!=2){
+      fprintf(stderr,"usage: teamchat totals\n"); return 1;
+    }
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    tc_totals t;
+    tc_error e=tc_count_totals(h,&t);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: totals: %s\n",tc_strerror(e)); return 1; }
+    printf("totals: %ld rooms, %ld agents, %ld messages, %ld tasks\n",
+           t.rooms,t.agents,t.messages,t.tasks);
+  }
   else if(!strcmp(cmd,"backup")&&argc>=3){
     /* db-02: CLI wiring of the db backup module, which was
        module-tested only: an operator about to deploy or migrate
@@ -505,6 +529,6 @@ int main(int argc,char **argv){
     }
     printf("backup: %s (integrity ok)\n",argv[2]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|backup ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|backup|totals ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }

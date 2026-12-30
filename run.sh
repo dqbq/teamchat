@@ -157,6 +157,8 @@ python3 tests/arch03_doctor_cli.py
 python3 tests/db01_doctor_guards_cli.py
 # Backup CLI (db-02): consistent snapshot, verified, refuse-overwrite
 python3 tests/db02_backup_cli.py
+# Totals CLI (db-03): whole-database census via tc_count_totals
+python3 tests/db03_totals_cli.py
 python3 tests/arch10_task_status_cli.py
 python3 tests/arch10_member_check_cli.py
 python3 tests/arch01_member_remove_cli.py
