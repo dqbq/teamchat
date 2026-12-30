@@ -720,6 +720,16 @@ static const char *PAGE =
    forced-colors Highlight; token-only, no raw hex,
    no markup/behaviour/polling change, no animation. */
 "@media screen{.tc-composer:focus-within{outline:2px solid var(--tc-focus-ring);outline-offset:var(--tc-space-1);border-radius:var(--tc-radius-md)}}@media(forced-colors:active){.tc-composer:focus-within{outline-color:Highlight}}"
+/* design-21: badge.css forced-colors layer wired into
+   PAGE (opinion 1546, discussion 1556, leader brainGAS
+   1541). Staged badge.css had no forced-colors block and
+   the design-06 PAGE rule collapsed received/working/
+   done to identical Canvas/CanvasText solid, losing the
+   shape cue where colour is stripped. Received stays
+   solid, working dashes, done doubles at tripled token
+   width; label text always present. System colours and
+   tokens only, no raw hex, no markup/behaviour change. */
+"@media(forced-colors:active){.tc-badge{background:Canvas;border-color:CanvasText;color:CanvasText}.tc-badge--working{border-style:dashed}.tc-badge--done{border-style:double;border-width:calc(var(--tc-badge-border-width)*3)}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
