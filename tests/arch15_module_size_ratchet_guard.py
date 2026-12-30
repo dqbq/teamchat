@@ -413,6 +413,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (179/5614), its own one-concern
 # module for text-storage refusal
 # (typeof on canonical TEXT columns).
+# db-49 added
+# src/db/empty_payload_guard_db49.c
+# (165/5069), its own one-concern
+# module for empty-payload refusal
+# (payload column ='').
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -517,6 +522,7 @@ BUDGETS = {
     "src/db/extra_default_guard_db46.c": (208, 6415),
     "src/db/nonpositive_id_guard_db47.c": (162, 5035),
     "src/db/text_storage_guard_db48.c": (179, 5614),
+    "src/db/empty_payload_guard_db49.c": (165, 5069),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

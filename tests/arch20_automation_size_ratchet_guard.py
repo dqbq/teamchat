@@ -514,7 +514,11 @@ BYTE_CAP = 3000
 # workflow whitespace boundary guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1286, 71902)}
+# db-49 NAMED RAISE -> 1290/72214 for
+# empty_payload_guard_db49 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1290, 72214)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

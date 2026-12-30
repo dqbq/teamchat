@@ -692,10 +692,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # delta_base_api49 include +
 # verdict + 400 arm, logic in
 # src/api (rebased over peers).
+# db-49 raised teamchat.c to
+# 1697/78562 for its
+# empty_payload_guard_db49 include +
+# doctor empty_payloads line, logic
+# in src/db/empty_payload_guard_db49.c.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1675, 77648, 500),
+    "teamchat.c": (1697, 78562, 500),
     "teamserver.c": (4346, 241631, 900),
     "teamserver.c": (4346, 241631, 900),
 }
