@@ -225,6 +225,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/security/set_cookie_security33.h
 # (70/2356) for the Set-Cookie
 # declaration + doc.
+# db-34 added src/db/encoding_guard_db34.h
+# (69/2481) for the encoding
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -280,6 +283,7 @@ BUDGETS = {
     "src/db/notnull_guard.h": (56, 2525),
     "src/db/desc_index_guard_db32.h": (89, 3424),
     "src/db/auto_vacuum_guard_db33.h": (72, 2610),
+    "src/db/encoding_guard_db34.h": (69, 2481),
     "src/db/partial_index_guard_db30.h": (87, 3401),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
