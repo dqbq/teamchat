@@ -594,6 +594,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/schedule_tag_api61.c
 # (104/2885) for the declared
 # Schedule-Tag judgement.
+# security-60 added
+# src/security/x_authentik_username_security60.c
+# (128/3496) for the
+# X-Authentik-Username refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -769,6 +773,7 @@ BUDGETS = {
     "src/security/x_forwarded_access_token_security57.c": (127, 3572),
     "src/security/x_forwarded_id_token_security58.c": (131, 3613),
     "src/security/x_forwarded_subject_security59.c": (129, 3522),
+    "src/security/x_authentik_username_security60.c": (128, 3496),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }
