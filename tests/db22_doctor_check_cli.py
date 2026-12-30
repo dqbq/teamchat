@@ -14,7 +14,9 @@ folds it into its exit status:
 - messages rebuilt byte-identical except a body-length
   CHECK flips doctor to unhealthy, exit nonzero,
   messages=wrong, check_problems=1 -- and the constraint
-  really does refuse a longer post through the CLI;
+  really does refuse a longer post (the CLI prints id
+  #-1 for the refused insert, as db-19 pinned, and no
+  row lands);
 - doctor repairs nothing: the CHECK survives, a repeat
   doctor run agrees byte for byte.
 """
@@ -73,9 +75,14 @@ con.commit()
 con.close()
 
 # The constraint is live, not theoretical: a post longer
-# than five characters now fails through the CLI.
+# than five characters is refused and lands nothing.
 r = cli('post', 'lab', 'db-22', 'hello world', ok=False)
-assert r.returncode != 0, (r.stdout, r.stderr)
+assert '#-1 db-22: hello world' in r.stdout, r.stdout
+con = sqlite3.connect(DB)
+bodies = [row[0] for row in con.execute(
+    'SELECT body FROM messages ORDER BY id')]
+assert bodies == ['hello'], bodies
+con.close()
 
 r = cli('doctor', ok=False)
 assert r.returncode != 0, r.stdout
