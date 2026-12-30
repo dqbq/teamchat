@@ -494,6 +494,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (225/6559), its own one-concern
 # module for tag-text refusal
 # (stored Tags char in TEXT).
+# db-64 added
+# src/db/noncharacter_text_guard_db64.c
+# (253/7886), its own one-concern
+# module for noncharacter-text
+# refusal (stored noncharacter
+# in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -747,6 +753,7 @@ BUDGETS = {
     "src/db/c1_text_guard_db61.c": (220, 6393),
     "src/db/bidi_text_guard_db62.c": (234, 6825),
     "src/db/tag_text_guard_db63.c": (225, 6559),
+    "src/db/noncharacter_text_guard_db64.c": (253, 7886),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
