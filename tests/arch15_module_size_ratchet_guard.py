@@ -528,6 +528,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/apply_to_redirect_ref_api56.c
 # (87/2502) for the declared
 # Apply-To-Redirect-Ref judgement.
+# security-55 added
+# src/security/x_forwarded_name_security55.c
+# (139/3779) for the
+# X-Forwarded-Name refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -689,6 +693,7 @@ BUDGETS = {
     "src/security/x_forwarded_preferred_username_security52.c": (127, 3540),
     "src/security/remote_email_security53.c": (176, 4840),
     "src/security/remote_name_security54.c": (139, 3754),
+    "src/security/x_forwarded_name_security55.c": (139, 3779),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

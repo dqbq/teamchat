@@ -474,6 +474,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/apply_to_redirect_ref_api56.h
 # (62/1860) for the Apply-To-
 # Redirect-Ref declaration + doc.
+# security-55 added
+# src/security/x_forwarded_name_security55.h
+# (131/3596) for the
+# X-Forwarded-Name declaration
+# + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -636,6 +641,7 @@ BUDGETS = {
     "src/security/x_forwarded_preferred_username_security52.h": (127, 3935),
     "src/security/remote_email_security53.h": (119, 3444),
     "src/security/remote_name_security54.h": (130, 3531),
+    "src/security/x_forwarded_name_security55.h": (131, 3596),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

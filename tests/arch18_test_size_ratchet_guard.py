@@ -900,19 +900,25 @@ BYTE_CAP = 9000
 # provenance comments (rebased over
 # peers), re-pinned below; its new
 # tests sit under cap.
+# security-55 grew arch14/15/16/20
+# with its X-Forwarded-Name budget
+# pins + provenance comments
+# (rebased over peers), re-pinned
+# below; its new tests sit under
+# cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
     "tests/arch11_include_graph_guard.py": (231, 8747),
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
-    "tests/arch14_entry_size_ratchet_guard.py": (994, 34990),
-    "tests/arch15_module_size_ratchet_guard.py": (842, 31685),
-    "tests/arch16_header_size_ratchet_guard.py": (791, 29509),
+    "tests/arch14_entry_size_ratchet_guard.py": (1000, 35158),
+    "tests/arch15_module_size_ratchet_guard.py": (847, 31862),
+    "tests/arch16_header_size_ratchet_guard.py": (797, 29698),
     "tests/arch17_component_size_ratchet_guard.py": (502, 19604),
-    "tests/arch18_test_size_ratchet_guard.py": (1066, 39909),
-    "tests/arch18_test_size_ratchet_guard.py": (1061, 39744),
-    "tests/arch20_automation_size_ratchet_guard.py": (907, 33339),
+    "tests/arch18_test_size_ratchet_guard.py": (1072, 40083),
+    "tests/arch18_test_size_ratchet_guard.py": (1072, 40083),
+    "tests/arch20_automation_size_ratchet_guard.py": (913, 33490),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

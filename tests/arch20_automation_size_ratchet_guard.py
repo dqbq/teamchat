@@ -682,7 +682,13 @@ BYTE_CAP = 3000
 # created_order_guard_db56 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1444, 81254)}
+# security-55 NAMED RAISE ->
+# 1454/81771 for
+# x_forwarded_name_security55
+# link + test wiring (rebased
+# over peers): split still owed
+# to leader.
+BUDGETS = {"run.sh": (1454, 81771)}
 # api-56 NAMED RAISE -> 1440/80942 for
 # apply_to_redirect_ref_api56 link +
 # test wiring (rebased over peers):

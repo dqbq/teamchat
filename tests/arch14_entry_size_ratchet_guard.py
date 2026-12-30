@@ -852,14 +852,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # line, logic in
 # src/db/created_order_guard_db56.c
 # (rebased over peers).
+# security-55 raised teamserver.c to
+# 5091/270742 for its
+# x_forwarded_name_security55
+# include + verdict + 400 arm,
+# logic in src/security (rebased
+# over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1847, 84633, 500),
-    "teamserver.c": (5039, 268706, 900),
-    "teamserver.c": (5039, 268706, 900),
-    "teamserver.c": (5039, 268706, 900),
-    "teamserver.c": (5039, 268706, 900),
+    "teamserver.c": (5091, 270742, 900),
+    "teamserver.c": (5091, 270742, 900),
+    "teamserver.c": (5091, 270742, 900),
+    "teamserver.c": (5091, 270742, 900),
 }
 
 # How far an entry may shrink below budget before the budget
