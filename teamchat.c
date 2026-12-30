@@ -17,6 +17,7 @@
      teamchat task-status <task-id> <assigned|working|blocked|done>
      teamchat search <room> <needle...>
      teamchat member-check <room> <agent>
+     teamchat member-remove <room> <agent>
      teamchat replies <message-id>
      teamchat agent-rooms <agent>
      teamchat backup <dest>
@@ -86,8 +87,7 @@ static int agent_room_cb(void *ctx,const tc_room_view *r){
 int main(int argc,char **argv){
   const char *path=getenv("TEAMCHAT_DB"); if(!path||!*path) path="teamchat.db";
   if(tc_db_open(path,&db)!=0) die("open");
-  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies|agent-rooms|backup ...
-"); return 1; }
+  if(argc<2){ fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|backup ...\n"); return 1; }
   const char *cmd=argv[1];
   if(!strcmp(cmd,"init")){ printf("database ready: %s\n",path); }
   else if(!strcmp(cmd,"agent")&&argc>=4){
@@ -351,6 +351,39 @@ int main(int argc,char **argv){
     printf("%s in %s: %s\n",argv[3],argv[2],member?"member":"not member");
     if(!member){ sqlite3_close(db); return 1; }
   }
+  else if(!strcmp(cmd,"member-remove")&&argc>=4){
+    /* arch-01: CLI wiring of tc_member_remove (0.22.0, arch-09
+       #1007), which was facade-only: proven by header_test.c but
+       unreachable from the shipped CLI, so rotating an agent out
+       of a room still needed raw SQL -- the half-shipped state
+       arch-10 #1005 named for member-check. Same tc_open pattern
+       as member-check: the facade is idempotent for absent ids,
+       but the CLI names both room and agent, so an unknown name
+       fails like every other CLI command and removes nothing.
+       tc_member_check runs first only so the line can truthfully
+       distinguish "removed" from "already not member"; both exit
+       0, because goal-state idempotence is the facade contract
+       and the CLI must not invent a failure the library defines
+       as success. Only the members row is deleted: messages,
+       tasks and sibling-room membership are untouched, a later
+       post is refused as for any non-member, and assign re-joins. */
+    tc_handle *h=NULL;
+    if(tc_open(path,&h)!=TC_OK){ fprintf(stderr,"error: open\n"); return 1; }
+    long rid=0,aid=0;
+    if(tc_room_id_of(h,argv[2],&rid)!=TC_OK){
+      fprintf(stderr,"error: no room %s\n",argv[2]); tc_close(h); return 1;
+    }
+    if(tc_agent_id_of(h,argv[3],&aid)!=TC_OK){
+      fprintf(stderr,"error: no agent %s\n",argv[3]); tc_close(h); return 1;
+    }
+    int member=0;
+    tc_error e=tc_member_check(h,rid,aid,&member);
+    if(e==TC_OK) e=tc_member_remove(h,rid,aid);
+    tc_close(h);
+    if(e!=TC_OK){ fprintf(stderr,"error: member-remove: %s\n",tc_strerror(e)); return 1; }
+    if(member) printf("%s removed from %s\n",argv[3],argv[2]);
+    else printf("%s not in %s: already not member\n",argv[3],argv[2]);
+  }
   else if(!strcmp(cmd,"replies")&&argc>=3){
     /* api-01: CLI wiring of tc_replies_to_message (arch-09),
        which was facade-only: proven by header_test.c but
@@ -437,6 +470,6 @@ int main(int argc,char **argv){
     }
     printf("backup: %s (integrity ok)\n",argv[2]);
   }
-  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|replies|agent-rooms|backup ...\n"); return 1; }
+  else { fprintf(stderr,"usage: teamchat init|agent|room|assign|post|read|agents|rooms|tasks|evolve|agent-counts|room-cursor|room-counts|doctor|task-status|search|member-check|member-remove|replies|agent-rooms|backup ...\n"); return 1; }
   sqlite3_close(db); return 0;
 }
