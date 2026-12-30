@@ -489,6 +489,10 @@ BYTE_CAP = 9000
 # provenance comments, re-pinned
 # to true sizes below; its new
 # test sits under cap.
+# design-46 grew arch18/20 with its proof
+# pair layer-incidence guard wiring raise
+# (rebased over peers), re-pinned below;
+# test under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -499,8 +503,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (595, 23472),
     "tests/arch16_header_size_ratchet_guard.py": (565, 21969),
     "tests/arch17_component_size_ratchet_guard.py": (422, 16885),
-    "tests/arch18_test_size_ratchet_guard.py": (654, 25575),
-    "tests/arch20_automation_size_ratchet_guard.py": (542, 20652),
+    "tests/arch18_test_size_ratchet_guard.py": (658, 25718),
+    "tests/arch20_automation_size_ratchet_guard.py": (545, 20778),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

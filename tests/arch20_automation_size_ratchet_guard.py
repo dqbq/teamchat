@@ -321,7 +321,10 @@ BYTE_CAP = 3000
 # ui-40 NAMED RAISE -> 1093/60431 for day-
 # divider-title test wiring (rebased over
 # peers): split still owed.
-BUDGETS = {"run.sh": (1093, 60431)}
+# design-46 NAMED RAISE -> 1094/60475 for
+# proof pair layer-incidence guard wiring
+# (rebased over peers): split still owed.
+BUDGETS = {"run.sh": (1094, 60475)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
