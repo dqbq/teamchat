@@ -5,7 +5,12 @@
 #define TEAMCHAT_DB_H
 #include <sqlite3.h>
 /* Open path, apply WAL/busy_timeout/synchronous/foreign_keys,
-   create schema+indexes if absent, run migrations (reply_to).
+   create schema+indexes if absent, run migrations (reply_to,
+   plus db-09: rebuild legacy members/tasks/messages tables
+   lacking the REFERENCES declarations when provably safe --
+   exact columns, no orphan/NULL/duplicate blocker rows --
+   preserving rows/ids in one transaction; a blocked table
+   is left untouched for doctor to report).
    Migration guard (db-02): PRAGMA user_version is checked
    before any schema write -- 0 (legacy/pre-versioning)
    migrates then stamps the supported version, the supported

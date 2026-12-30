@@ -245,9 +245,14 @@ python3 tests/db06_doctor_notnull_cli.py
 # Doctor unique wiring (db-07): legacy non-unique rooms.name flips
 # doctor unhealthy, repairs nothing, repeat agrees
 python3 tests/db07_doctor_unique_cli.py
-# Doctor fk wiring (db-08): legacy tasks without REFERENCES flips
-# doctor unhealthy, repairs nothing, repeat agrees
+# Doctor fk wiring (db-08): legacy tasks without REFERENCES is
+# rebuilt on open (db-09), doctor healthy, repeat agrees
 python3 tests/db08_doctor_fk_cli.py
+# FK rebuild migration (db-09): clean legacy members/tasks/
+# messages gain exact REFERENCES with rows/ids preserved,
+# idempotent; orphan/NULL-blocked table left untouched,
+# doctor unhealthy, nothing lost
+python3 tests/db09_fk_migration.py
 # Backup CLI (db-02): consistent snapshot, verified, refuse-overwrite
 python3 tests/db02_backup_cli.py
 # Totals CLI (db-03): whole-database census via tc_count_totals

@@ -17,12 +17,15 @@ its own database through the CLI and pins:
   present, fk_problems=0, healthy, exit 0;
 - a legacy tasks table rebuilt without REFERENCES (the exact
   shape IF NOT EXISTS would keep, columns/defaults retained)
-  flips doctor to unhealthy, exit nonzero, tasks=wrong,
-  fk_problems=1, while members/messages and the
-  index/notnull/unique guards still read clean and
-  integrity/orphans/fk_violations stay zero;
-- doctor repairs nothing: tasks still declares no foreign
-  keys afterwards and a repeat run agrees byte for byte.
+  is rebuilt by the db-09 FK migration on the next open, so
+  doctor -- which opens through tc_db_open -- reports
+  tasks=present, fk_problems=0, healthy, exit 0, with the
+  index/notnull/unique guards still clean and
+  integrity/orphans/fk_violations zero (db-09's own fixture
+  pins the migration itself, incl. the orphan case where
+  no rebuild happens and doctor stays unhealthy);
+- the repair is idempotent: tasks declares both references
+  afterwards and a repeat doctor run agrees byte for byte.
 """
 import os
 import sqlite3
@@ -88,25 +91,22 @@ con.commit()
 con.close()
 assert tasks_fk_count() == 0
 
-r = cli('doctor', ok=False)
-assert r.returncode != 0, (r.returncode, r.stdout)
-assert 'members=present' in r.stdout, r.stdout
-assert 'tasks=wrong' in r.stdout, r.stdout
-assert 'messages=present' in r.stdout, r.stdout
-assert 'fk_problems=1' in r.stdout, r.stdout
-assert 'doctor: unhealthy' in r.stdout, r.stdout
-# Only the reference verdict flips; data itself is sound and
-# no declared reference exists for fk_violations to count.
-assert 'integrity_errors=0' in r.stdout, r.stdout
-assert 'fk_violations=0' in r.stdout, r.stdout
-assert 'orphans=0' in r.stdout, r.stdout
-assert 'index_problems=0' in r.stdout, r.stdout
-assert 'notnull_problems=0' in r.stdout, r.stdout
-assert 'unique_problems=0' in r.stdout, r.stdout
+out = cli('doctor').stdout
+assert 'members=present' in out, out
+assert 'tasks=present' in out, out
+assert 'messages=present' in out, out
+assert 'fk_problems=0' in out, out
+assert 'doctor: healthy' in out, out
+assert 'integrity_errors=0' in out, out
+assert 'fk_violations=0' in out, out
+assert 'orphans=0' in out, out
+assert 'index_problems=0' in out, out
+assert 'notnull_problems=0' in out, out
+assert 'unique_problems=0' in out, out
 
-# Doctor repairs nothing: still no references, repeat agrees.
-assert tasks_fk_count() == 0
-r2 = cli('doctor', ok=False)
-assert r2.returncode != 0 and r2.stdout == r.stdout, (r2.stdout, r.stdout)
+# The db-09 migration repaired the declaration on open and
+# is idempotent: both references present, repeat agrees.
+assert tasks_fk_count() == 2
+assert cli('doctor').stdout == out
 
 print('db08-doctor-fk-cli-ok')
