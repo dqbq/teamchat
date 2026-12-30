@@ -328,3 +328,7 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_fk_guard_test tests/db_fk_guard_test.c 
 # read-only (origin-u only, BINARY, no separate unique index)
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_unique_guard_test tests/db_unique_guard_test.c src/db/unique_guard.c -lsqlite3
 /tmp/db_unique_guard_test
+# DB default guard module (db-04): declared column defaults exact,
+# read-only (CURRENT_TIMESTAMP/'assigned'/reply_to 0, no-default WRONG)
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/db_default_guard_test tests/db_default_guard_test.c src/db/default_guard.c -lsqlite3
+/tmp/db_default_guard_test
