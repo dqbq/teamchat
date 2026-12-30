@@ -469,6 +469,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/timeout_api52.c
 # (100/2820) for the declared
 # Timeout judgement.
+# security-51 added
+# src/security/x_auth_request_id_token_security51.c
+# (131/3628) for the
+# X-Auth-Request-Id-Token
+# refusal.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
     "src/api/sec_websocket_key_api34.c": (107, 3227),
@@ -617,6 +622,7 @@ BUDGETS = {
     "src/security/x_auth_request_groups_security48.c": (138, 3803),
     "src/security/x_auth_request_preferred_username_security49.c": (127, 3555),
     "src/security/x_auth_request_access_token_security50.c": (127, 3587),
+    "src/security/x_auth_request_id_token_security51.c": (131, 3628),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

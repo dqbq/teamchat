@@ -67,6 +67,7 @@
 #include "src/security/x_auth_request_groups_security48.h"
 #include "src/security/x_auth_request_preferred_username_security49.h"
 #include "src/security/x_auth_request_access_token_security50.h"
+#include "src/security/x_auth_request_id_token_security51.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2130,6 +2131,17 @@ int main(int argc,char **argv){
        before any handler. */
     int x_auth_request_access_token_bad=
         tc_security50_x_auth_request_access_token_bad(
+            buf,(size_t)n);
+    /* X-Auth-Request-Id-Token
+       verdict (security-51, src/security/
+       x_auth_request_id_token_
+       security51): pure header-byte
+       judgement; dispatch arm after
+       X-Auth-Request-Access-Token
+       scopes it to known routes, 400
+       before any handler. */
+    int x_auth_request_id_token_bad=
+        tc_security51_x_auth_request_id_token_bad(
             buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
@@ -4228,6 +4240,46 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "x-auth-request-access-token refused\n");
+    /* X-Auth-Request-Id-Token
+       refusal (security-51, src/security/
+       x_auth_request_id_token_
+       security51): the OIDC ID token
+       oauth2-proxy stamps beside
+       X-Auth-Request-User/-Email/-Groups/
+       -Preferred-Username/-Access-Token,
+       never origin request state; a
+       readable ID token here claims an
+       authenticated identity it did not
+       prove and leaks a credential.
+       Refuse 400 before the handler,
+       refused POST lands nothing;
+       absent/empty/invalid as before,
+       unknown routes 404, tunnel
+       forwarded-for/proto/host
+       untouched. Fixed answer, value
+       never echoed. Forged-claim
+       refusal only, not authentication. */
+    else if(x_auth_request_id_token_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "x-auth-request-id-token refused\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");

@@ -584,7 +584,12 @@ BYTE_CAP = 3000
 # proof BEM class-name morphology guard
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1346, 75479)}
+# security-51 NAMED RAISE -> 1355/76038
+# for x_auth_request_id_token_
+# security51 link + test wiring
+# (rebased over peers): split still
+# owed to leader.
+BUDGETS = {"run.sh": (1355, 76038)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

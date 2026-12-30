@@ -420,6 +420,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # src/api/timeout_api52.h
 # (63/1819) for the Timeout
 # declaration + doc.
+# security-51 added
+# src/security/x_auth_request_id_token_security51.h
+# (142/4257) for the
+# X-Auth-Request-Id-Token
+# declaration + doc.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
     "src/api/sec_websocket_key_api34.h": (90, 3000),
@@ -569,6 +574,7 @@ BUDGETS = {
     "src/security/x_auth_request_groups_security48.h": (127, 4078),
     "src/security/x_auth_request_preferred_username_security49.h": (130, 3969),
     "src/security/x_auth_request_access_token_security50.h": (134, 4136),
+    "src/security/x_auth_request_id_token_security51.h": (142, 4257),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
