@@ -211,6 +211,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # db-32 added src/db/desc_index_guard_db32.h
 # (89/3424) for the DESC-index
 # declaration + doc.
+# security-32 added
+# src/security/proxy_authorization_security32.h
+# (66/2267) for the Proxy-Authorization
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -297,6 +301,7 @@ BUDGETS = {
     "src/security/connection_security29.h": (75, 2592),
     "src/security/proxy_connection_security30.h": (65, 2338),
     "src/security/keep_alive_security31.h": (62, 2210),
+    "src/security/proxy_authorization_security32.h": (66, 2267),
     "src/security/owner_token.h": (57, 2743),
     "src/security/reply_integrity.h": (38, 1956),
     "src/security/request_line.h": (62, 2970),

@@ -354,12 +354,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # mdTitle/title wiring, logic in
 # src/ui/components/message-draft-
 # title-ui33.js.
+# security-32 (rebased over ui-33) raised
+# teamserver.c to 2866/182290 for its
+# proxy_authorization_security32 include
+# + 403 dispatch arm, logic in
+# src/security.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1322, 63271, 500),
-    "teamserver.c": (2841, 181247, 900),
-    "teamserver.c": (2841, 181247, 900),
+    "teamserver.c": (2866, 182290, 900),
+    "teamserver.c": (2866, 182290, 900),
 }
 
 # How far an entry may shrink below budget before the budget
