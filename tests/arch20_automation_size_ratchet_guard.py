@@ -355,7 +355,10 @@ BYTE_CAP = 3000
 # stat_table_guard_db42 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1128, 62527)}
+# arch-43 NAMED RAISE -> 1131/62653 for env-
+# level boundary guard wiring (rebased over
+# peers): split still owed to leader.
+BUDGETS = {"run.sh": (1131, 62653)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

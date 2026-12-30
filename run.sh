@@ -710,6 +710,9 @@ python3 tests/arch41_workflow_run_name_boundary_guard.py
 # Workflow needs boundary guard (arch-42): empty job graph
 python3 tests/arch42_workflow_needs_boundary_guard.py
 
+# Workflow env-level boundary guard (arch-43): step-level env only
+python3 tests/arch43_workflow_env_level_boundary_guard.py
+
 # Parallel-writers regression (test-02): concurrent posts, WAL + busy_timeout
 python3 tests/parallel_writers.py
 
