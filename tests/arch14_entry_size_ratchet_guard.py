@@ -501,12 +501,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # divider title wiring, logic
 # in src/ui/components/day-
 # divider-title-ui40.js.
+# api-41 raised teamserver.c to
+# 3540/209908 for its te_api41
+# include + verdict + 400 arm,
+# logic in src/api (rebased
+# over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1469, 69393, 500),
-    "teamserver.c": (3491, 208033, 900),
-    "teamserver.c": (3491, 208033, 900),
+    "teamserver.c": (3540, 209908, 900),
+    "teamserver.c": (3540, 209908, 900),
 }
 
 # How far an entry may shrink below budget before the budget

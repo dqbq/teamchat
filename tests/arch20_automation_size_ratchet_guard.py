@@ -327,7 +327,10 @@ BYTE_CAP = 3000
 # arch-42 NAMED RAISE -> 1097/60589 for needs
 # boundary guard wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1097, 60589)}
+# api-41 NAMED RAISE -> 1102/60812 for
+# te_api41 link + test wiring (rebased
+# over peers): split still owed to leader.
+BUDGETS = {"run.sh": (1102, 60812)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

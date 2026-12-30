@@ -95,6 +95,7 @@
 #include "src/api/sec_websocket_accept_api38.h"
 #include "src/api/early_data_api39.h"
 #include "src/api/signature_input_api40.h"
+#include "src/api/te_api41.h"
 static sqlite3 *db;
 /* api-13: set per request in main (one request per
    forked child); send_resp_status_extra consults it. */
@@ -1780,6 +1781,16 @@ int main(int argc,char **argv){
     int signature_input_bad=
         tc_api_signature_input_bad_api40(
             buf,(size_t)n);
+    /* TE verdict (api-41,
+       src/api/te_api41): pure
+       header-byte judgement computed
+       once here; the dispatch arm after
+       Signature-Input scopes it to
+       known routes and sends 400 before
+       any handler. */
+    int te_bad=
+        tc_api_te_bad_api41(
+            buf,(size_t)n);
     /* Request-line refusal (security-07, src/security/
        request_line): the first line must be exactly
        METHOD SP TARGET SP HTTP/1.0|HTTP/1.1 -- a garbage,
@@ -3110,6 +3121,44 @@ int main(int argc,char **argv){
                           "/api/tasks","GET")))
       send_resp_status(c,400,"text/plain",
                        "unsupported signature-input\n");
+    /* Declared TE refusal
+       (api-41, src/api/te_api41):
+       TE (RFC 9110 10.1.4) lists the
+       transfer codings the sender will
+       accept in the response, and this
+       origin applies no transfer coding
+       and sends no trailer section --
+       yet a TE naming gzip or another
+       coding was silently ignored,
+       serving the request as if that
+       framing negotiation had been
+       honoured. Refuse 400 before the
+       handler, so a refused POST lands
+       nothing; absent, empty and
+       trailers-only shapes answer as
+       before. Unknown routes keep
+       404/405. */
+    else if(te_bad
+            &&(route_ok(method,target,"/","GET")
+               ||route_ok(method,target,"/index","GET")
+               ||route_ok(method,target,
+                          "/index.html","GET")
+               ||route_ok(method,target,
+                          "/api/post","POST")
+               ||route_ok(method,target,
+                          "/api/wait","GET")
+               ||route_ok(method,target,
+                          "/api/messages","GET")
+               ||route_ok(method,target,
+                          "/api/message-times","GET")
+               ||route_ok(method,target,
+                          "/api/rooms","GET")
+               ||route_ok(method,target,
+                          "/api/agents","GET")
+               ||route_ok(method,target,
+                          "/api/tasks","GET")))
+      send_resp_status(c,400,"text/plain",
+                       "unsupported te\n");
     else if(tc_security_transfer_encoding_present(buf,hlen))
       send_resp_status(c,400,"text/plain",
                        "transfer-encoding not supported\n");
