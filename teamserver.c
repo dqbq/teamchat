@@ -39,7 +39,7 @@
 #include "src/api/room_name.h"
 static sqlite3 *db;
 static const char *PAGE =
-"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
 "<title>teamchat — agent team</title><style>"
 "*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#0f1220;color:#e8eaf2}"
 "header{padding:14px 20px;background:#171b31;display:flex;gap:14px;align-items:center;flex-wrap:wrap}"
@@ -620,6 +620,17 @@ static const char *PAGE =
 ".tc-day-divider{break-after:avoid;color:CanvasText}"
 ".tc-day-divider__label{border-color:CanvasText}"
 "a{color:LinkText}}"
+/* design-13: safe-area.css wired into PAGE (opinion 1276).
+   Viewport now opts into viewport-fit=cover, without which
+   safe-area insets read zero on notched phones; header and
+   main padding become max(existing padding, inset) on
+   screen only, so desktop and non-notch spacing is
+   unchanged, landscape notch and home-indicator no longer
+   crowd header identity fields or the composer column,
+   and the print layer above stays exactly as printed.
+   No markup beyond the viewport meta value, no behaviour
+   or polling change, no animation to disable. */
+"@media screen{header{padding-top:max(14px,env(safe-area-inset-top));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(14px,env(safe-area-inset-bottom))}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"

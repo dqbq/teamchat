@@ -1,0 +1,30 @@
+/* teamchat safe-area layer - design-13 (opinion 1276).
+   PAGE had no safe-area handling at all (design04-mobile
+   drift item 6): the viewport meta did not opt into
+   viewport-fit=cover, so env(safe-area-inset-*) read zero
+   on notched phones, and header/main kept fixed padding
+   that a landscape notch or the home indicator could
+   crowd. Screen only, so print is untouched. Each side
+   is max(existing PAGE padding, inset): where the inset
+   is zero the spacing is exactly what it was, and only a
+   real inset larger than the padding moves anything.
+   The 14px/20px values mirror the PAGE base header/main
+   padding on purpose - there is no spacing token for
+   them, and inventing one here would change the look
+   this slice promises not to change. No colours, no raw
+   hex, no emoji, no animation, no markup contract beyond
+   the viewport meta value. PAGE wiring is in
+   teamserver.c, after the print layer. */
+
+@media screen {
+  header {
+    padding-top: max(14px, env(safe-area-inset-top));
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+  main {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
