@@ -179,7 +179,11 @@ BYTE_CAP = 3000
 # db-27 deferrable_guard link + test wiring:
 # run.sh to 837/44820, ceiling to match:
 # split still owed to leader.
-BUDGETS = {"run.sh": (837, 44820)}
+# ui-28 NAMED RAISE -> 842/45136 for
+# page_room_count_title_ui28 test
+# wiring (rebased over db-28 run.sh
+# growth): split still owed.
+BUDGETS = {"run.sh": (842, 45136)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.

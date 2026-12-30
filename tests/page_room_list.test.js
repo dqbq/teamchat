@@ -27,7 +27,7 @@ assert(page.includes("<section class='card tc-room-list' tabindex=0 " +
 assert(page.includes('<div class=tc-room-list__head>' +
   '<h3 class=tc-room-list__title>Rooms</h3>' +
   '<span class=tc-room-list__count id=roomcount ' +
-  "aria-label='Room count'>0</span></div>"),
+  "aria-label='Room count' title='0 rooms'>0</span></div>"),
   'room-list head/title/count markup missing');
 assert(page.includes('<div id=rooms class=tc-room-list__items>'),
   'rooms mount missing tc-room-list__items');

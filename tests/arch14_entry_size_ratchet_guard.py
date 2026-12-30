@@ -274,11 +274,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # for the deferrable_guard include,
 # deferrable_word and doctor deferrable wiring,
 # logic in src/db/deferrable_guard.c.
+# ui-28 raised teamserver.c to 2456/165180
+# for its room-count-title comment +
+# rcTitle/title wiring, logic in
+# src/ui/components/room-count-
+# title-ui28.js.
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1213, 58645, 500),
-    "teamserver.c": (2446, 164767, 900),
+    "teamserver.c": (2456, 165180, 900),
 }
 
 # How far an entry may shrink below budget before the budget

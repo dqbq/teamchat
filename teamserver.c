@@ -804,7 +804,7 @@ static const char *PAGE =
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
-"<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
+"<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms'><div class=tc-room-list__head><h3 class=tc-room-list__title>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count' title='0 rooms'>0</span></div><div id=rooms class=tc-room-list__items><span class=empty>loading…</span></div></section>"
 "<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title title='Current room: __ROOM__'>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div></div>"
 "<div id=newpill></div>"
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' aria-describedby=composercount class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
@@ -846,7 +846,7 @@ static const char *PAGE =
    returns touching no panel state. */
 "let roomsSeq=0;"
 "async function loadRooms(){let roomsRoom=room,roomsReqSeq=++roomsSeq;let t=await txt('/api/rooms')||'';if(roomsRoom!=room||roomsReqSeq!=roomsSeq)return;let ls=t.split('\\n').filter(x=>x);"
-"roomcount.textContent=ls.length;let nextRoomsHtml=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();let tp=l.slice(n.length+1).trim();"
+"roomcount.textContent=ls.length;roomcount.title=rcTitle(ls.length);let nextRoomsHtml=ls.length?ls.map(l=>{let n=l.split(':')[0].trim();let tp=l.slice(n.length+1).trim();"
 "return '<button type=\"button\" class=\"room tc-room-row'+(n==room?' on tc-room-row--active':'')+'\" data-n=\"'+esc(n)+'\"'+(n==room?' aria-current=\"true\"':'')+' aria-label=\"Room '+esc(n)+(n==room?', current':'')+'\" title=\"'+esc(rmTitle(n,tp,n==room))+'\" onclick=\"pick(this.dataset.n)\"><span class=\"tc-room-row__main\"><span class=\"tc-room-row__name\"># '+esc(n)+'</span><span class=\"tc-room-row__topic\">'+esc(tp)+'</span></span></button>'}).join(''):'<span class=empty>no rooms api yet</span>';if(nextRoomsHtml!=lastRoomsHtml){lastRoomsHtml=nextRoomsHtml;rooms.innerHTML=nextRoomsHtml}}"
 /* ui-07: composer-draft (src/ui/components/
    composer-draft.js) wired into PAGE pick().
@@ -997,6 +997,16 @@ static const char *PAGE =
    name, CSS and layout are
    unchanged (owner #1566 gate). */
 "function rhTitle(n){return n?'Current room: '+n:''}"
+/* ui-28: room-count-title (src/ui/
+   components/room-count-title-
+   ui28.js) wired into PAGE Rooms
+   head. rcTitle mirrors the pure
+   roomCountTitle: singular/plural
+   count label. It lands solely in
+   the count span title, so the
+   visible number, CSS and layout
+   are unchanged (owner #1566). */
+"function rcTitle(n){return n==1?'1 room':n+' rooms'}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
