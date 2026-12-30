@@ -295,6 +295,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # declaration + doc.
 # api-41 added src/api/te_api41.h
 # (104/3023) for the TE
+# security-40 added
+# src/security/x_remote_user_security40.h
+# (93/2776) for the X-Remote-User
 # declaration + doc.
 # db-41 added
 # src/db/incremental_vacuum_guard_db41.h
@@ -419,6 +422,7 @@ BUDGETS = {
     "src/security/proxy_security37.h": (80, 2507),
     "src/security/x_original_url_security38.h": (86, 2582),
     "src/security/x_rewrite_url_security39.h": (87, 2607),
+    "src/security/x_remote_user_security40.h": (93, 2776),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }

@@ -334,7 +334,11 @@ BYTE_CAP = 3000
 # incremental_vacuum_guard_db41 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1106, 61159)}
+# security-40 NAMED RAISE -> 1113/61594
+# for x_remote_user_security40 link +
+# test wiring (rebased over peers):
+# split still owed.
+BUDGETS = {"run.sh": (1113, 61594)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

@@ -506,6 +506,10 @@ BYTE_CAP = 9000
 # provenance comments (rebased over
 # peers), re-pinned to true sizes below;
 # its new tests sit under cap.
+# security-40 grew arch14/15/16/18/20
+# likewise (rebased over peers),
+# re-pinned to true sizes below; its
+# new tests sit under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -513,11 +517,11 @@ PINNED = {
     "tests/arch12_layer_direction_guard.py": (280, 12027),
     "tests/arch13_link_closure_guard.py": (354, 14724),
     "tests/arch14_entry_size_ratchet_guard.py": (653, 24852),
-    "tests/arch15_module_size_ratchet_guard.py": (605, 23815),
-    "tests/arch16_header_size_ratchet_guard.py": (574, 22260),
+    "tests/arch15_module_size_ratchet_guard.py": (610, 23977),
+    "tests/arch16_header_size_ratchet_guard.py": (578, 22415),
     "tests/arch17_component_size_ratchet_guard.py": (422, 16885),
-    "tests/arch18_test_size_ratchet_guard.py": (671, 26191),
-    "tests/arch20_automation_size_ratchet_guard.py": (555, 21164),
+    "tests/arch18_test_size_ratchet_guard.py": (675, 26326),
+    "tests/arch20_automation_size_ratchet_guard.py": (559, 21298),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),

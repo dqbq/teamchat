@@ -517,8 +517,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1489, 70270, 500),
-    "teamserver.c": (3540, 209908, 900),
-    "teamserver.c": (3540, 209908, 900),
+    "teamserver.c": (3567, 210948, 900),
+    "teamserver.c": (3567, 210948, 900),
 }
 
 # How far an entry may shrink below budget before the budget
