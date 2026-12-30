@@ -71,13 +71,14 @@ int main(void) {
     fclose(f); return 1;
   }
   fclose(f); css[size] = '\0';
-  /* Census: 2 shorthand + 1 longhand = 3, and
-     no other margin-named text in the proof. */
+  /* Census: 2 shorthand + 1 longhand = 3; the
+     fourth margin word is the header comment
+     naming the design-23 body top margin. */
   check(count_of("margin:") == 2,
         "margin shorthand census drifted");
   check(count_of("margin-top:") == 1,
         "margin-top census drifted");
-  check(count_of("margin") == 3,
+  check(count_of("margin") == 4,
         "margin family census drifted");
   narrow = strstr(css, "@media screen and (max-width: 900px)");
   contrast = strstr(css, "@media (prefers-contrast: more)");
