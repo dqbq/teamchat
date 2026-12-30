@@ -25,7 +25,7 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 assert(page.includes("<section class='card tc-room-list' tabindex=0 " +
   "aria-label='Rooms'>"), 'rooms section missing tc-room-list wiring');
 assert(page.includes("<div class=tc-room-list__head title='Room list header: Rooms'>" +
-  '<h3 class=tc-room-list__title>Rooms</h3>' +
+  "<h3 class=tc-room-list__title title='Room list title: Rooms'>Rooms</h3>" +
   '<span class=tc-room-list__count id=roomcount ' +
   "aria-label='Room count' title='0 rooms'>0</span></div>"),
   'room-list head/title/count markup missing');

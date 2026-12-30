@@ -62,7 +62,7 @@ assert(page.includes(
   'PAGE rlhTitle must mirror the module');
 assert(page.includes(
   "<div class=tc-room-list__head title='Room list header: Rooms'>" +
-  '<h3 class=tc-room-list__title>Rooms</h3>'),
+  "<h3 class=tc-room-list__title title='Room list title: Rooms'>Rooms</h3>"),
   'head must carry static rlhTitle label beside its pieces');
 assert(page.includes(
   'roomcount.title=rcTitle(ls.length);' +
