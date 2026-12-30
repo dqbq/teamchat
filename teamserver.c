@@ -1390,6 +1390,18 @@ static const char *PAGE =
    CSS and layout are unchanged
    (owner #1566). */
 "function tpeTitle(x){return typeof x=='string'&&x.trim()?'Task panel: '+x.trim():''}"
+/* ui-57: order-card-label-
+   title (src/ui/components/
+   order-card-label-title-
+   ui57.js) wired into PAGE
+   order card label span.
+   oclTitle mirrors the pure
+   orderCardLabelTitle: label
+   only, in the span title, so
+   the visible text, CSS and
+   layout are unchanged
+   (owner #1566). */
+"function oclTitle(x){return typeof x=='string'&&x.trim()?'Order card label: '+x.trim():''}"
 /* ui-05: log-refresh (src/ui/components/log-refresh.js)
    wired into PAGE. load() polls every 3s and used to
    reassign log.innerHTML wholesale even when the
@@ -1458,7 +1470,7 @@ static const char *PAGE =
 "let badge=s=>({order:'Order received',received:'Order received',working:'Working',done:'Done'}[s]||s);"
 "let bmod=s=>({order:'received',received:'received',working:'working',done:'done'}[s]||'');"
 "let oh=ord.map(p=>'<article class=\"tc-order-card\" aria-label=\"'+esc('Owner order: '+p.x)+'\" title=\"'+esc(ocTitle(p.x,badge(p.s)))+'\">'"
-"+'<header class=\"tc-order-card__head\"><span class=\"tc-order-card__label\">Owner order</span>'"
+"+'<header class=\"tc-order-card__head\"><span class=\"tc-order-card__label\" title=\"'+esc(oclTitle('Owner order'))+'\">Owner order</span>'"
 "+'<span class=\"tc-badge'+(bmod(p.s)?' tc-badge--'+bmod(p.s):'')+'\" title=\"'+esc(obTitle(badge(p.s)))+'\"><span class=\"tc-badge__label\">'+esc(badge(p.s))+'</span></span></header>'"
 "+'<p class=\"tc-order-card__text\" title=\"'+esc(octTitle(p.x))+'\">'+esc(p.x)+'</p>'"
 "+'<footer class=\"tc-order-card__meta\"><span class=\"tc-order-card__agent\" title=\"'+esc(oaTitle(p.a))+'\">'+esc(p.a)+'</span>'"

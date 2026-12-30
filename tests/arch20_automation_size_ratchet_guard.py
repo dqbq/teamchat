@@ -688,7 +688,11 @@ BYTE_CAP = 3000
 # link + test wiring (rebased
 # over peers): split still owed
 # to leader.
-BUDGETS = {"run.sh": (1454, 81771)}
+# ui-57 NAMED RAISE -> 1455/81823 for
+# order-card-label-title test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1455, 81823)}
 # api-56 NAMED RAISE -> 1440/80942 for
 # apply_to_redirect_ref_api56 link +
 # test wiring (rebased over peers):

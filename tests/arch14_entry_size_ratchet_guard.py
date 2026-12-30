@@ -858,14 +858,21 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # include + verdict + 400 arm,
 # logic in src/security (rebased
 # over peers).
+# ui-57 raised teamserver.c to
+# 5103/271180 for its order-card-
+# label-title helper + label span
+# title wiring, logic in
+# src/ui/components/order-card-
+# label-title-ui57.js (rebased
+# over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1847, 84633, 500),
-    "teamserver.c": (5091, 270742, 900),
-    "teamserver.c": (5091, 270742, 900),
-    "teamserver.c": (5091, 270742, 900),
-    "teamserver.c": (5091, 270742, 900),
+    "teamserver.c": (5103, 271180, 900),
+    "teamserver.c": (5103, 271180, 900),
+    "teamserver.c": (5103, 271180, 900),
+    "teamserver.c": (5103, 271180, 900),
 }
 
 # How far an entry may shrink below budget before the budget
