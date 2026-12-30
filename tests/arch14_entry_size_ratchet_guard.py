@@ -697,12 +697,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # empty_payload_guard_db49 include +
 # doctor empty_payloads line, logic
 # in src/db/empty_payload_guard_db49.c.
+# security-49 raised teamserver.c to
+# 4395/243728 for its
+# x_auth_request_preferred_username_
+# security49 include + verdict + 400
+# arm, logic in src/security
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
     "teamchat.c": (1697, 78562, 500),
-    "teamserver.c": (4346, 241631, 900),
-    "teamserver.c": (4346, 241631, 900),
+    "teamserver.c": (4395, 243728, 900),
+    "teamserver.c": (4395, 243728, 900),
 }
 
 # How far an entry may shrink below budget before the budget

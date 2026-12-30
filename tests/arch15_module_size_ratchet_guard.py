@@ -433,6 +433,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # security-48 added src/security/x_auth_request_groups_security48.c
 # (138/3803) for X-Auth-Request-Groups
 # refusal.
+# security-49 added
+# src/security/x_auth_request_preferred_username_security49.c
+# (127/3555) for the
+# X-Auth-Request-Preferred-Username
+# refusal.
 # api-49 added
 # src/api/delta_base_api49.c
 # (105/2993) for the declared
@@ -578,6 +583,7 @@ BUDGETS = {
     "src/security/x_auth_request_user_security46.c": (127, 3448),
     "src/security/x_auth_request_email_security47.c": (176, 4876),
     "src/security/x_auth_request_groups_security48.c": (138, 3803),
+    "src/security/x_auth_request_preferred_username_security49.c": (127, 3555),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

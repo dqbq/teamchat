@@ -387,6 +387,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # declaration + doc.
 # security-48 added src/security/x_auth_request_groups_security48.h
 # (127/4078) for the X-Auth-Request-Groups
+# security-49 added
+# src/security/x_auth_request_preferred_username_security49.h
+# (130/3969) for the
+# X-Auth-Request-Preferred-Username
+# declaration + doc.
 # api-49 added
 # src/api/delta_base_api49.h
 # (66/1903) for the Delta-Base
@@ -533,6 +538,7 @@ BUDGETS = {
     "src/security/x_auth_request_user_security46.h": (123, 3789),
     "src/security/x_auth_request_email_security47.h": (131, 4009),
     "src/security/x_auth_request_groups_security48.h": (127, 4078),
+    "src/security/x_auth_request_preferred_username_security49.h": (130, 3969),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
