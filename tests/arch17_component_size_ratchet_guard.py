@@ -202,6 +202,10 @@ PATTERNS = (
 # reply-bar-agent-title-ui50.js
 # 35/1057, budgeted at its
 # landed size.
+# ui-51 added src/ui/components/
+# reply-bar-quote-title-ui51.js
+# 33/1002, budgeted at its
+# landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -222,6 +226,7 @@ BUDGETS = {
     "src/ui/components/agent-role-title-ui48.js": (34, 1016),
     "src/ui/components/agent-row-name-title-ui49.js": (35, 1056),
     "src/ui/components/reply-bar-agent-title-ui50.js": (35, 1057),
+    "src/ui/components/reply-bar-quote-title-ui51.js": (33, 1002),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

@@ -543,7 +543,11 @@ BYTE_CAP = 3000
 # reply-bar-agent-title test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1313, 73647)}
+# ui-51 NAMED RAISE -> 1314/73698 for
+# reply-bar-quote-title test
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1314, 73698)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
