@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 time cc -O2 -std=c11 -Wall -Wextra -Iinclude -o teamchat teamchat.c src/core/teamchat.c src/db/db.c src/db/backup.c src/db/index_guard.c src/db/pragma_guard.c src/db/notnull_guard.c src/db/unique_guard.c src/db/fk_guard.c src/db/table_guard.c src/core/core.c src/security/reply_integrity.c src/api/format.c src/api/id_parse.c -lsqlite3
-time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/security/header_name_pad.c src/security/header_field_line.c src/security/header_name_token.c src/security/request_line.c src/security/host_header.c src/security/expect_header.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c src/api/room_name.c src/api/status_reason.c src/api/allow_header.c -lsqlite3
+time cc -O2 -std=c11 -Wall -Wextra -o teamserver teamserver.c src/db/db.c src/core/core.c src/security/security.c src/security/route_guard.c src/security/owner_token.c src/security/consttime.c src/security/reply_integrity.c src/security/content_length.c src/security/transfer_encoding.c src/security/header_bytes.c src/security/header_fold.c src/security/header_name_pad.c src/security/header_field_line.c src/security/header_name_token.c src/security/request_line.c src/security/host_header.c src/security/expect_header.c src/api/format.c src/api/pagination.c src/api/form.c src/api/wait_params.c src/api/message_time.c src/api/room_param.c src/api/room_name.c src/api/status_reason.c src/api/allow_header.c src/api/date_header.c -lsqlite3
 # Public header contract (arch-01): consumer compiles against
 # include/teamchat.h only, links src/core, stable version/errors.
 rm -f /tmp/header-test.db
@@ -348,6 +348,12 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_status_reason_test tests/api_status_re
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_allow_header_test tests/api_allow_header_test.c src/api/allow_header.c
 /tmp/api_allow_header_test
 python3 tests/api09_allow_header.py
+
+# API date-header module (api-10): every response carries an
+# IMF-fixdate Date (RFC 9110 6.6.1), fail-closed formatting
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/api_date_header_test tests/api_date_header_test.c src/api/date_header.c
+/tmp/api_date_header_test
+python3 tests/api10_date_header.py
 
 # DB backup module (db-02): WAL checkpoint + consistent snapshot
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/backup_test tests/backup_test.c src/db/backup.c -lsqlite3
