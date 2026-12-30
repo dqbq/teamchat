@@ -642,7 +642,11 @@ BYTE_CAP = 3000
 # task_status_guard_db54 link + test
 # wiring (rebased over peers): split
 # still owed to leader.
-BUDGETS = {"run.sh": (1406, 79015)}
+# arch-56 NAMED RAISE -> 1409/79145 for
+# workflow step-sequence boundary
+# guard wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1409, 79145)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

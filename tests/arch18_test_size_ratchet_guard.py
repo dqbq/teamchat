@@ -841,6 +841,11 @@ BYTE_CAP = 9000
 # provenance comments (rebased over
 # peers), re-pinned below; its new
 # test sits under cap.
+# arch-56 grew arch18/20 with its
+# step-sequence budget pins +
+# provenance comments (rebased
+# over peers), re-pinned below;
+# its new guard sits under cap.
 PINNED = {
     "tests/arch04_internal_header_completeness.py": (285, 11749),
     "tests/arch07_entry_sql_guard.py": (249, 10175),
@@ -851,8 +856,8 @@ PINNED = {
     "tests/arch15_module_size_ratchet_guard.py": (815, 30805),
     "tests/arch16_header_size_ratchet_guard.py": (766, 28693),
     "tests/arch17_component_size_ratchet_guard.py": (492, 19244),
-    "tests/arch18_test_size_ratchet_guard.py": (1006, 37907),
-    "tests/arch20_automation_size_ratchet_guard.py": (863, 31819),
+    "tests/arch18_test_size_ratchet_guard.py": (1011, 38066),
+    "tests/arch20_automation_size_ratchet_guard.py": (867, 31960),
     "tests/db09_fk_migration.py": (217, 8363),
     "tests/header_test.c": (735, 47630),
     "tests/security14_response_headers.py": (211, 7781),
