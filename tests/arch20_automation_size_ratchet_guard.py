@@ -391,7 +391,11 @@ BYTE_CAP = 3000
 # for remote_groups_security43 link +
 # test wiring (rebased over peers):
 # split still owed to leader.
-BUDGETS = {"run.sh": (1167, 64751)}
+# design-49 NAMED RAISE -> 1168/64795 for
+# proof declaration-repetition guard
+# wiring (rebased over peers): split
+# still owed to leader.
+BUDGETS = {"run.sh": (1168, 64795)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.
