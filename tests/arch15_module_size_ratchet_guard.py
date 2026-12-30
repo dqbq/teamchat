@@ -273,6 +273,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-36 added src/api/sec_websocket_protocol_api36.c
 # (113/3159) for the declared
 # Sec-WebSocket-Protocol judgement.
+# security-35 added
+# src/security/proxy_authenticate_security35.c
+# (83/2446) for Proxy-Authenticate
+# refusal (rebased over peers).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -376,6 +380,7 @@ BUDGETS = {
     "src/security/security.c": (117, 4864),
     "src/security/set_cookie_security33.c": (81, 2381),
     "src/security/www_authenticate_security34.c": (83, 2431),
+    "src/security/proxy_authenticate_security35.c": (83, 2446),
     "src/security/transfer_encoding.c": (45, 1586),
     "src/security/upgrade_insecure_requests_security23.c": (85, 2616),
 }

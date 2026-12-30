@@ -51,6 +51,7 @@
 #include "src/security/proxy_authorization_security32.h"
 #include "src/security/set_cookie_security33.h"
 #include "src/security/www_authenticate_security34.h"
+#include "src/security/proxy_authenticate_security35.h"
 #include "src/security/escape_js.h"
 #include "src/api/format.h"
 #include "src/api/pagination.h"
@@ -2108,6 +2109,29 @@ int main(int argc,char **argv){
                 buf,(size_t)n))
       send_resp_status(c,403,"text/plain",
                        "www-authenticate refused\n");
+    /* Proxy-Authenticate refusal
+       (security-35, src/security/
+       proxy_authenticate_security35):
+       Proxy-Authenticate is a response-only
+       challenge a proxy issues with 407,
+       never origin request state; one here
+       probes forged proxy-challenge or
+       proxy/origin confusion. No legal
+       client sends it, so any field --
+       Basic/Bearer, empty, duplicate,
+       junk -- is refused 403 before the
+       handler; absent posts, reads
+       untouched. Scanned by byte count
+       (n); body not scanned. Forged-claim
+       refusal only, not authentication --
+       exact-name "you" impersonation
+       remains token-dependent, not solved
+       here. */
+    else if(route_ok(method,target,"/api/post","POST")
+            &&tc_security35_proxy_authenticate_bad(
+                buf,(size_t)n))
+      send_resp_status(c,403,"text/plain",
+                       "proxy-authenticate refused\n");
     /* Declared media-type refusal (api-12,
        src/api/post_content_type): a body declared as
        JSON/plain/multipart was silently misread as form

@@ -248,6 +248,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-36 added src/api/sec_websocket_protocol_api36.h
 # (101/3092) for the Sec-WebSocket-Protocol
 # declaration + doc.
+# security-35 added
+# src/security/proxy_authenticate_security35.h
+# (75/2626) for the Proxy-Authenticate
+# declaration + doc (rebased over peers).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -352,6 +356,7 @@ BUDGETS = {
     "src/security/security.h": (71, 3267),
     "src/security/set_cookie_security33.h": (70, 2356),
     "src/security/www_authenticate_security34.h": (72, 2473),
+    "src/security/proxy_authenticate_security35.h": (75, 2626),
     "src/security/transfer_encoding.h": (37, 1800),
     "src/security/upgrade_insecure_requests_security23.h": (64, 2438),
 }
