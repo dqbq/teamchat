@@ -185,7 +185,11 @@ BYTE_CAP = 3000
 # growth): split still owed.
 # design-34 NAMED RAISE -> 843/45180 for
 # proof typography guard wiring: split owed.
-BUDGETS = {"run.sh": (843, 45180)}
+# api-28 NAMED RAISE -> 848/45426 for
+# prefer_api28 link + test
+# wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (848, 45426)}
 
 # How far a budgeted file may shrink below its ceiling
 # before the ceiling must be tightened in the same push.
