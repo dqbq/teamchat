@@ -67,6 +67,7 @@
 #include "src/db/schema_format_guard_db38.h"
 #include "src/db/reserved_header_guard_db39.h"
 #include "src/db/reserved_space_guard_db40.h"
+#include "src/db/incremental_vacuum_guard_db41.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -644,7 +645,16 @@ int main(int argc,char **argv){
         facet above while reserving page
         bytes no teamchat database
         reserves; doctor must name it
-        instead. */
+        instead. db-41: the incremental-
+        vacuum guard joins them -- header
+        bytes 64..67 must be zero, so a
+        file stamped with a lone
+        incremental-vacuum flag passes
+        every facet above (the db-33
+        pragma derives from the largest-
+        root field) while claiming a
+        vacuum mode db.c never enables;
+        doctor must name it instead. */
     tc_db_index_guard idx; tc_db_pragma_guard prag;
     tc_db_notnull_guard nn; tc_db_unique_guard uq;
     tc_db_fk_guard fk; tc_db_table_guard tbl;
@@ -668,6 +678,7 @@ int main(int argc,char **argv){
     tc_db_schema_format_guard sfmt;
     tc_db_reserved_header_guard rhdr;
     tc_db_reserved_space_guard rspc;
+    tc_db_incremental_vacuum_guard ivac;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -719,7 +730,9 @@ int main(int argc,char **argv){
        ||tc_db_reserved_header_guard_check(db,&rhdr)
            !=TC_DB_RESERVED_HEADER_GUARD_OK
        ||tc_db_reserved_space_guard_check(db,&rspc)
-           !=TC_DB_RESERVED_SPACE_GUARD_OK){
+           !=TC_DB_RESERVED_SPACE_GUARD_OK
+       ||tc_db_incremental_vacuum_guard_check(db,&ivac)
+           !=TC_DB_INCREMENTAL_VACUUM_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -771,6 +784,8 @@ int main(int argc,char **argv){
         tc_db_reserved_header_guard_problems(&rhdr);
     long reserved_space_problems=
         tc_db_reserved_space_guard_problems(&rspc);
+    long incremental_vacuum_problems=
+        tc_db_incremental_vacuum_guard_problems(&ivac);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -797,7 +812,8 @@ int main(int argc,char **argv){
                 &&default_cache_size_problems==0
                 &&schema_format_problems==0
                 &&reserved_header_problems==0
-                &&reserved_space_problems==0;
+                &&reserved_space_problems==0
+                &&incremental_vacuum_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -982,6 +998,10 @@ int main(int argc,char **argv){
            "reserved_space_problems=%ld\n",
            rspc.reserved_space,
            reserved_space_problems);
+    printf("doctor: incremental_vacuum=%ld "
+           "incremental_vacuum_problems=%ld\n",
+           ivac.incremental_vacuum,
+           incremental_vacuum_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }

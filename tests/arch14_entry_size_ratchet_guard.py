@@ -506,10 +506,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # include + verdict + 400 arm,
 # logic in src/api (rebased
 # over peers).
+# db-41 raised teamchat.c to
+# 1489/70270 for its
+# incremental_vacuum_guard_db41
+# include + doctor
+# incremental_vacuum line, logic in
+# src/db/incremental_vacuum_guard_db41.c
+# (rebased over peers).
 # Floors sit well below today's counts so ordinary
 # extraction passes, but a collapsed read cannot.
 BUDGETS = {
-    "teamchat.c": (1469, 69393, 500),
+    "teamchat.c": (1489, 70270, 500),
     "teamserver.c": (3540, 209908, 900),
     "teamserver.c": (3540, 209908, 900),
 }

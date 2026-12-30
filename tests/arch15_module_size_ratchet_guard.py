@@ -329,6 +329,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-41 added src/api/te_api41.c
 # (120/3455) for the declared
 # TE judgement.
+# db-41 added
+# src/db/incremental_vacuum_guard_db41.c
+# (37/1268), its own one-concern module
+# for unexpected-incremental-vacuum
+# refusal (header offsets 64..67).
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/api/absolute_form_api17.c": (57, 1739),
@@ -400,6 +405,7 @@ BUDGETS = {
     "src/db/schema_format_guard_db38.c": (35, 1180),
     "src/db/reserved_header_guard_db39.c": (37, 1214),
     "src/db/reserved_space_guard_db40.c": (35, 1113),
+    "src/db/incremental_vacuum_guard_db41.c": (37, 1268),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

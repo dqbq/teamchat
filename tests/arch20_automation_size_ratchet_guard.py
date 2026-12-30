@@ -330,7 +330,11 @@ BYTE_CAP = 3000
 # api-41 NAMED RAISE -> 1102/60812 for
 # te_api41 link + test wiring (rebased
 # over peers): split still owed to leader.
-BUDGETS = {"run.sh": (1102, 60812)}
+# db-41 NAMED RAISE -> 1106/61159 for
+# incremental_vacuum_guard_db41 link +
+# test wiring (rebased over peers):
+# split still owed to leader.
+BUDGETS = {"run.sh": (1106, 61159)}
 # arch-30 NAMED RAISE -> 857/46000 for
 # condition-boundary guard wiring (rebased
 # over peers): split still owed.

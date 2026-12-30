@@ -296,6 +296,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # api-41 added src/api/te_api41.h
 # (104/3023) for the TE
 # declaration + doc.
+# db-41 added
+# src/db/incremental_vacuum_guard_db41.h
+# (92/2927) for the incremental-vacuum
+# declaration + doc.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "include/teamchat.h": (510, 25310),
@@ -367,6 +371,7 @@ BUDGETS = {
     "src/db/schema_format_guard_db38.h": (80, 2733),
     "src/db/reserved_header_guard_db39.h": (79, 2709),
     "src/db/reserved_space_guard_db40.h": (81, 2591),
+    "src/db/incremental_vacuum_guard_db41.h": (92, 2927),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
