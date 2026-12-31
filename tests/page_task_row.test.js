@@ -93,7 +93,7 @@ assert(page.includes(`txt('/api/tasks?room='+encodeURIComponent(tasksRoom))`),
 assert(page.includes(`let ord=ps.filter(p=>p.a=='brainGAS'),` +
   `tsk=ps.filter(p=>p.a!='brainGAS')`),
   'orders/tasks split changed');
-assert(page.includes('<div id=tasks class=tc-task-panel title='Task panel: 0 orders, 0 tasks'>'),
+assert(page.includes('<div id=tasks class=tc-task-panel title=\'Task panel: 0 orders, 0 tasks\'>'),
   'task-panel wiring lost');
 assert(page.includes('<article class="tc-order-card"'),
   'order-card wiring lost');

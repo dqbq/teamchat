@@ -86,7 +86,7 @@ assert(page.includes('<div class="tc-reply-bar tc-composer-reply" '),
   'composer-reply wiring lost');
 assert(page.includes("<section class='card tc-room-list'"),
   'room-list wiring lost');
-assert(page.includes('<div id=tasks class=tc-task-panel title='Task panel: 0 orders, 0 tasks'>'),
+assert(page.includes('<div id=tasks class=tc-task-panel title=\'Task panel: 0 orders, 0 tasks\'>'),
   'task-panel wiring lost');
 assert(page.includes('class="room tc-room-row'),
   'room-row wiring lost');
