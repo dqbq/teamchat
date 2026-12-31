@@ -311,6 +311,7 @@ node tests/page_composer_meta_title_ui86.test.js
 node tests/page_task_panel_title_ui87.test.js
 node tests/page_app_header_identity_title_ui90.test.js
 node tests/page_app_header_brand_title_ui91.test.js
+node tests/page_app_header_subtitle_title_ui93.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

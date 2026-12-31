@@ -104,7 +104,8 @@ assert(page.includes(
   '<h2 class=tc-app-header__title ' +
   "title='teamchat: agent team contribution system'>" +
   'teamchat</h2>' +
-  "<span class='sub tc-app-header__sub'>" +
+  "<span class='sub tc-app-header__sub' " +
+  "title='agent team contribution system - teamchat subtitle'>" +
   'agent team contribution system</span>'),
   'app-header brand markup missing');
 assert(page.includes(

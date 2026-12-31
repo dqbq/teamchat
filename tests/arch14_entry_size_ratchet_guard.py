@@ -1364,30 +1364,39 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # app-header-brand-title-
 # ui91.js (fresh clone at
 # ace7a23).
+# ui-93 raised teamserver.c to
+# 6355/320275 for its app-
+# header-subtitle-title
+# helper + subtitle span
+# title wiring, logic in
+# src/ui/components/app-
+# header-subtitle-title-
+# ui93.js (fresh clone at
+# 87c5c7f).
 BUDGETS = {
     "teamchat.c": (2457, 111510, 500),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
 # api-59 raised teamserver.c to
 # 5422/283164 for its
 # schedule_reply_api59 include +
 # verdict + dispatch arm, logic
 # in src/api (rebased over
 # peers).
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
-    "teamserver.c": (6341, 319634, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
+    "teamserver.c": (6355, 320275, 900),
 }
 
 # How far an entry may shrink below budget before the budget

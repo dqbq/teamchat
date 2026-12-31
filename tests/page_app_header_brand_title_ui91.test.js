@@ -68,7 +68,8 @@ assert(page.includes(
   "'agent team contribution system')"),
   'brand title must be set through ahbTitle');
 assert(page.includes(
-  "<span class='sub tc-app-header__sub'>" +
+  "<span class='sub tc-app-header__sub' " +
+  "title='agent team contribution system - teamchat subtitle'>" +
   'agent team contribution system</span>'),
   'visible subtitle markup must stay intact');
 assert(!page.includes('.tc-app-header-brand-title'),
