@@ -326,6 +326,10 @@ PATTERNS = (
 # composer-meta-title-ui86.js
 # 40/1197, budgeted at
 # its landed size.
+# ui-87 added src/ui/components/
+# task-panel-title-ui87.js
+# 46/1351, budgeted at
+# its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -377,6 +381,7 @@ BUDGETS = {
     "src/ui/components/room-list-section-title-ui84.js": (43, 1358),
     "src/ui/components/agent-list-title-ui85.js": (43, 1326),
     "src/ui/components/composer-meta-title-ui86.js": (40, 1197),
+    "src/ui/components/task-panel-title-ui87.js": (46, 1351),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),

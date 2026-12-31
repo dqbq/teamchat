@@ -25,7 +25,7 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 }
 
 // live markup: #tasks is the panel shell with staged empty state
-assert(page.includes('<div id=tasks class=tc-task-panel>' +
+assert(page.includes('<div id=tasks class=tc-task-panel title='Task panel: 0 orders, 0 tasks'>' +
   '<span class=tc-task-panel__empty>'),
   'tasks mount missing tc-task-panel shell/empty');
 
