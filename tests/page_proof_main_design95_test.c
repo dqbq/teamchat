@@ -49,12 +49,13 @@ static int count_of(const char *needle) {
 static const char *const rules[4] = {
   "  .m:focus-within {\n"
   "    outline: 2px solid var(--tc-focus-ring);",
-  "    outline: 2px solid var(--tc-focus-ring);\n"
-  "    outline-offset: 2px;",
+  "    outline-offset: 2px;\n"
+  "  }\n"
+  "  .tc-msg__agent {",
   "  .room.on {\n"
   "    outline: 2px solid Highlight;",
-  "    outline: 2px solid Highlight;\n"
-  "    outline-offset: -2px;",
+  "    outline-offset: -2px;\n"
+  "    box-shadow: none;",
 };
 int main(void) {
   FILE *f = fopen("src/design/proof-main.css", "rb");
