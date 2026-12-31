@@ -604,6 +604,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # module for syriac-
 # abbreviation-text refusal
 # (stored U+070F in TEXT).
+# db-99 added
+# src/db/brahmi_number_joiner_
+# text_guard_db99.c
+# (223/6896), its own one-concern
+# module for brahmi-number-
+# joiner-text refusal
+# (stored U+110CD in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -890,6 +897,7 @@ BUDGETS = {
     "src/db/arabic_currency_mark_text_guard_db90.c": (239, 7311),
     "src/db/arabic_end_of_ayah_text_guard_db91.c": (221, 6754),
     "src/db/syriac_abbreviation_text_guard_db95.c": (221, 6783),
+    "src/db/brahmi_number_joiner_text_guard_db99.c": (223, 6896),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

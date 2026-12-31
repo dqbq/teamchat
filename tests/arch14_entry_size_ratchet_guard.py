@@ -1179,6 +1179,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # syriac_abbreviation_text_
 # guard_db95.c (fresh clone
 # at b7696c9).
+# db-99 raised teamchat.c to
+# 2505/113905 for its
+# brahmi_number_joiner_text_
+# guard_db99 include + doctor
+# brahmi_number_joiner_text line,
+# logic in src/db/
+# brahmi_number_joiner_text_
+# guard_db99.c (fresh clone
+# at a3ad34b).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1383,7 +1392,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # ui93.js (fresh clone at
 # 87c5c7f).
 BUDGETS = {
-    "teamchat.c": (2481, 112691, 500),
+    "teamchat.c": (2505, 113905, 500),
     "teamserver.c": (6355, 320275, 900),
     "teamserver.c": (6355, 320275, 900),
     "teamserver.c": (6355, 320275, 900),

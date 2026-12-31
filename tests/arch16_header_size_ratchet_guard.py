@@ -613,6 +613,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (182/5083) for the syriac-
 # abbreviation-text
 # declaration + doc.
+# db-99 added
+# src/db/brahmi_number_joiner_
+# text_guard_db99.h
+# (183/5129) for the brahmi-
+# number-joiner-text
+# declaration + doc.
 # security-56 added
 # src/security/x_forwarded_roles_security56.h
 # (125/3619) for the
@@ -830,6 +836,7 @@ BUDGETS = {
     "src/db/arabic_currency_mark_text_guard_db90.h": (180, 5046),
     "src/db/arabic_end_of_ayah_text_guard_db91.h": (181, 5016),
     "src/db/syriac_abbreviation_text_guard_db95.h": (182, 5083),
+    "src/db/brahmi_number_joiner_text_guard_db99.h": (183, 5129),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
