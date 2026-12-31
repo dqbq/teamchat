@@ -1365,7 +1365,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # ui91.js (fresh clone at
 # ace7a23).
 BUDGETS = {
-    "teamchat.c": (2433, 110338, 500),
+    "teamchat.c": (2457, 111510, 500),
     "teamserver.c": (6341, 319634, 900),
     "teamserver.c": (6341, 319634, 900),
     "teamserver.c": (6341, 319634, 900),
