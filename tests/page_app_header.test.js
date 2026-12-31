@@ -100,7 +100,9 @@ for (const tok of ['--tc-text', '--tc-text-muted', '--tc-bg',
 // markup: classes wired, inline style gone, pinned strings
 // and identity semantics byte-preserved
 assert(page.includes(
-  'Skip to message input</a><header>' +
+  'Skip to message input</a>' +
+  "<header title='App header: teamchat - " +
+  "agent team contribution system'>" +
   '<h2 class=tc-app-header__title ' +
   "title='teamchat: agent team contribution system'>" +
   'teamchat</h2>' +

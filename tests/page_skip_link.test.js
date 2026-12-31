@@ -25,7 +25,9 @@ for (const marker of fs.readFileSync('tests/golden/page-markers.txt', 'utf8')
 // live markup: skip link is the first element after </style>,
 // before the header, targeting the real composer input
 assert(page.includes('</style><a class=tc-skip-link href=#body>' +
-  'Skip to message input</a><header>'),
+  'Skip to message input</a>' +
+  "<header title='App header: teamchat - " +
+  "agent team contribution system'>"),
   'skip link markup missing or not first');
 assert(page.includes("id=body aria-label='Message'"),
   'skip link target #body lost its accessible name');
