@@ -877,7 +877,7 @@ static const char *PAGE =
 "@media screen and (max-width:900px){header{padding:var(--tc-space-3) var(--tc-space-4)}main{grid-template-columns:minmax(0,1fr);gap:var(--tc-space-3);padding:var(--tc-space-3)}.card{padding:var(--tc-space-3)}.m{max-width:100%;padding:var(--tc-space-3)}.tc-msg--owner .tc-msg__body{font-size:calc(var(--tc-font-size-md) + 1px)}}"
 "@media(prefers-contrast:more){.card h3,.tc-app-header__sub,.tc-msg__id{color:var(--tc-text)}}@media(prefers-reduced-motion:reduce){.room,.m{transition:none}}@media(forced-colors:active){header,.card,.m,.item,.tc-order-card{border-color:CanvasText;box-shadow:none}.room.on{outline:2px solid Highlight;outline-offset:-2px;box-shadow:none}.tc-msg--owner{border-inline-start-color:Highlight}.tc-msg--order{border-inline-start-color:CanvasText}.m:focus-within{outline-color:Highlight}}"
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
-"<span class=tc-app-header__identity><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
+"<span class=tc-app-header__identity title='Identity: posting as you, no owner token set'><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms' title='Room list section: Rooms'><div class=tc-room-list__head title='Room list header: Rooms'><h3 class=tc-room-list__title title='Room list title: Rooms'>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count' title='0 rooms'>0</span></div><div id=rooms class=tc-room-list__items title='Room list items: Rooms'><span class=empty>loading…</span></div></section>"
 "<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title title='Current room: __ROOM__'>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div></div>"
@@ -1237,6 +1237,19 @@ static const char *PAGE =
    layout are unchanged (owner
    #1566). */
 "function otTitle(v){return v?'Owner token set':'No owner token set'}"
+/* ui-90: app-header-identity-
+   title (src/ui/components/
+   app-header-identity-title-
+   ui90.js) wired into PAGE
+   identity wrapper. ahiTitle
+   mirrors the pure
+   appHeaderIdentityTitle: name
+   plus token-set flag only,
+   in the wrapper title, so
+   visible text, CSS and
+   layout are unchanged
+   (owner #1566). */
+"function ahiTitle(n,s){if(typeof n!='string'||typeof s!='boolean')return '';let t=n.trim();return 'Identity: '+(t?'posting as '+t:'no name set')+', '+(s?'owner token set':'no owner token set')}"
 /* ui-33: message-draft-title (src/ui/
    components/message-draft-title-
    ui33.js) wired into PAGE message
@@ -1840,6 +1853,7 @@ static const char *PAGE =
 "body.addEventListener('input',updateCount);agent.addEventListener('input',updateCount);ownertoken.addEventListener('input',updateCount);updateCount();updateTitle();setInterval(updateTitle,1000);"
 "agent.title=anTitle(agent.value);agent.addEventListener('input',function(){agent.title=anTitle(agent.value)});"
 "ownertoken.title=otTitle(ownertoken.value);ownertoken.addEventListener('input',function(){ownertoken.title=otTitle(ownertoken.value)});"
+"let identityEl=document.querySelector('.tc-app-header__identity');function ahiRefresh(){identityEl.title=ahiTitle(agent.value,!!ownertoken.value)}ahiRefresh();agent.addEventListener('input',ahiRefresh);ownertoken.addEventListener('input',ahiRefresh);"
 "body.title=mdTitle(body.value);body.addEventListener('input',function(){body.title=mdTitle(body.value)});"
 "let sendbtn=document.querySelector('.tc-composer-send');function sbRefresh(){sendbtn.title=sbTitle(payloadText().length>8192?'over':body.value?'ready':'empty')}sbRefresh();body.addEventListener('input',sbRefresh);agent.addEventListener('input',sbRefresh);ownertoken.addEventListener('input',sbRefresh);"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"

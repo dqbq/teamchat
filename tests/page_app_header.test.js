@@ -106,7 +106,8 @@ assert(page.includes(
   'agent team contribution system</span>'),
   'app-header brand markup missing');
 assert(page.includes(
-  '<span class=tc-app-header__identity>' +
+  '<span class=tc-app-header__identity ' +
+  "title='Identity: posting as you, no owner token set'>" +
   '<label>Name <input id=agent class=tc-app-header__input ' +
   'value=you size=10 autocomplete=username></label>'),
   'app-header name input markup missing');
