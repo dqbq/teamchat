@@ -1197,6 +1197,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # braille_blank_text_
 # guard_db103.c (fresh clone
 # at ab96a58).
+# db-105 raised teamchat.c to
+# 2553/116005 for its
+# arabic_end_text_
+# guard_db105 include + doctor
+# arabic_end_text line,
+# logic in src/db/
+# arabic_end_text_
+# guard_db105.c (fresh clone
+# at 675d1bc).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1409,7 +1418,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # header-title-ui104.js
 # (fresh clone at 9e0c0aa).
 BUDGETS = {
-    "teamchat.c": (2529, 114989, 500),
+    "teamchat.c": (2553, 116005, 500),
     "teamserver.c": (6368, 320886, 900),
     "teamserver.c": (6368, 320886, 900),
     "teamserver.c": (6368, 320886, 900),

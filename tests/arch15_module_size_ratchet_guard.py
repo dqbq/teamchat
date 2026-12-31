@@ -618,6 +618,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # module for braille-blank-
 # text refusal
 # (stored U+2800 in TEXT).
+# db-105 added
+# src/db/arabic_end_
+# text_guard_db105.c
+# (223/6497), its own one-concern
+# module for arabic-end-
+# text refusal
+# (stored U+061D in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -906,6 +913,7 @@ BUDGETS = {
     "src/db/syriac_abbreviation_text_guard_db95.c": (221, 6783),
     "src/db/brahmi_number_joiner_text_guard_db99.c": (223, 6896),
     "src/db/braille_blank_text_guard_db103.c": (222, 6596),
+    "src/db/arabic_end_text_guard_db105.c": (223, 6497),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

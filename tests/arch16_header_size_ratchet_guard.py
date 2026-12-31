@@ -625,6 +625,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (184/5019) for the braille-
 # blank-text
 # declaration + doc.
+# db-105 added
+# src/db/arabic_end_
+# text_guard_db105.h
+# (187/5048) for the arabic-
+# end-text
+# declaration + doc.
 # security-56 added
 # src/security/x_forwarded_roles_security56.h
 # (125/3619) for the
@@ -844,6 +850,7 @@ BUDGETS = {
     "src/db/syriac_abbreviation_text_guard_db95.h": (182, 5083),
     "src/db/brahmi_number_joiner_text_guard_db99.h": (183, 5129),
     "src/db/braille_blank_text_guard_db103.h": (184, 5019),
+    "src/db/arabic_end_text_guard_db105.h": (187, 5048),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
