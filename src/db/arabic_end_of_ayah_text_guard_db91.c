@@ -77,7 +77,7 @@ static int find_object(sqlite3 *db,
    no-break space), tab/LF/CR
    bytes, Bangla text and
    F0-led emoji. */
-static int value_arabic_end_of_ayah_text_free(
+static int value_arabic_end_of_ayah_free(
         const unsigned char *text,
         int bytes) {
     for (int i = 0; i + 1 < bytes; i++) {

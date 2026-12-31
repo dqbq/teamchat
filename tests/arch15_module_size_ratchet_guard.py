@@ -881,7 +881,7 @@ BUDGETS = {
     "src/db/mongolian_format_text_guard_db87.c": (238, 7156),
     "src/db/arabic_format_text_guard_db89.c": (235, 6946),
     "src/db/arabic_currency_mark_text_guard_db90.c": (239, 7311),
-    "src/db/arabic_end_of_ayah_text_guard_db91.c": (221, 6759),
+    "src/db/arabic_end_of_ayah_text_guard_db91.c": (221, 6754),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
