@@ -109,6 +109,7 @@
 #include "src/db/arabic_format_text_guard_db89.h"
 #include "src/db/arabic_currency_mark_text_guard_db90.h"
 #include "src/db/arabic_end_of_ayah_text_guard_db91.h"
+#include "src/db/syriac_abbreviation_text_guard_db95.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -644,6 +645,14 @@ static const char *arabic_end_of_ayah_text_word(int v){
   return v==TC_DB_ARABIC_END_OF_AYAH_TEXT_CLEAN?"clean"
        : v==TC_DB_ARABIC_END_OF_AYAH_TEXT_WRONG?"wrong":"missing";
 }
+/* db-95: doctor syriac-abbreviation-text
+   verdict word, same absence spelling
+   as arabic-end-of-ayah-text: CLEAN,
+   never PRESENT. */
+static const char *syriac_abbreviation_text_word(int v){
+  return v==TC_DB_SYRIAC_ABBREVIATION_TEXT_CLEAN?"clean"
+       : v==TC_DB_SYRIAC_ABBREVIATION_TEXT_WRONG?"wrong":"missing";
+}
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
   return v==TC_DB_AUTO_VACUUM_NONE?"none"
@@ -1098,6 +1107,7 @@ int main(int argc,char **argv){
     tc_db_arabic_format_text_guard arabtxt;
     tc_db_arabic_currency_mark_text_guard arabcurtxt;
     tc_db_arabic_end_of_ayah_text_guard arabayahtxt;
+    tc_db_syriac_abbreviation_text_guard syrabbrtxt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -1233,7 +1243,9 @@ int main(int argc,char **argv){
        ||tc_db_arabic_currency_mark_text_guard_check(db,&arabcurtxt)
            !=TC_DB_ARABIC_CURRENCY_MARK_TEXT_GUARD_OK
        ||tc_db_arabic_end_of_ayah_text_guard_check(db,&arabayahtxt)
-           !=TC_DB_ARABIC_END_OF_AYAH_TEXT_GUARD_OK){
+           !=TC_DB_ARABIC_END_OF_AYAH_TEXT_GUARD_OK
+       ||tc_db_syriac_abbreviation_text_guard_check(db,&syrabbrtxt)
+           !=TC_DB_SYRIAC_ABBREVIATION_TEXT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1369,6 +1381,8 @@ int main(int argc,char **argv){
         tc_db_arabic_currency_mark_text_guard_problems(&arabcurtxt);
     long arabic_end_of_ayah_text_problems=
         tc_db_arabic_end_of_ayah_text_guard_problems(&arabayahtxt);
+    long syriac_abbreviation_text_problems=
+        tc_db_syriac_abbreviation_text_guard_problems(&syrabbrtxt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1437,7 +1451,8 @@ int main(int argc,char **argv){
                 &&mongolian_format_text_problems==0
                 &&arabic_format_text_problems==0
                 &&arabic_currency_mark_text_problems==0
-                &&arabic_end_of_ayah_text_problems==0;
+                &&arabic_end_of_ayah_text_problems==0
+                &&syriac_abbreviation_text_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -1970,6 +1985,15 @@ int main(int argc,char **argv){
            arabic_end_of_ayah_text_word(arabayahtxt.tasks),
            arabic_end_of_ayah_text_word(arabayahtxt.messages),
            arabic_end_of_ayah_text_problems);
+    printf("doctor: syriac_abbreviation_text agents=%s "
+           "rooms=%s tasks=%s "
+           "messages=%s "
+           "syriac_abbreviation_text_problems=%ld\n",
+           syriac_abbreviation_text_word(syrabbrtxt.agents),
+           syriac_abbreviation_text_word(syrabbrtxt.rooms),
+           syriac_abbreviation_text_word(syrabbrtxt.tasks),
+           syriac_abbreviation_text_word(syrabbrtxt.messages),
+           syriac_abbreviation_text_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
