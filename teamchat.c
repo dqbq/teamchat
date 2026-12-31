@@ -111,6 +111,7 @@
 #include "src/db/arabic_end_of_ayah_text_guard_db91.h"
 #include "src/db/syriac_abbreviation_text_guard_db95.h"
 #include "src/db/brahmi_number_joiner_text_guard_db99.h"
+#include "src/db/braille_blank_text_guard_db103.h"
 #include "src/core/core.h"
 #include "src/security/reply_integrity.h"
 #include "teamchat.h" /* public facade (api-02: agent-counts) */
@@ -662,6 +663,14 @@ static const char *brahmi_number_joiner_text_word(int v){
   return v==TC_DB_BRAHMI_NUMBER_JOINER_TEXT_CLEAN?"clean"
        : v==TC_DB_BRAHMI_NUMBER_JOINER_TEXT_WRONG?"wrong":"missing";
 }
+/* db-103: doctor braille-blank-text
+   verdict word, same absence spelling
+   as brahmi-number-joiner-text: CLEAN,
+   never PRESENT. */
+static const char *braille_blank_text_word(int v){
+  return v==TC_DB_BRAILLE_BLANK_TEXT_CLEAN?"clean"
+       : v==TC_DB_BRAILLE_BLANK_TEXT_WRONG?"wrong":"missing";
+}
 /* db-33: doctor auto-vacuum mode word. */
 static const char *auto_vacuum_word(int v){
   return v==TC_DB_AUTO_VACUUM_NONE?"none"
@@ -1118,6 +1127,7 @@ int main(int argc,char **argv){
     tc_db_arabic_end_of_ayah_text_guard arabayahtxt;
     tc_db_syriac_abbreviation_text_guard syrabbrtxt;
     tc_db_brahmi_number_joiner_text_guard brajoinertxt;
+    tc_db_braille_blank_text_guard brablanktxt;
     if(tc_db_index_guard_check(db,&idx)!=TC_DB_INDEX_GUARD_OK
        ||tc_db_pragma_guard_check(db,&prag)!=TC_DB_PRAGMA_GUARD_OK
        ||tc_db_notnull_guard_check(db,&nn)!=TC_DB_NOTNULL_GUARD_OK
@@ -1257,7 +1267,9 @@ int main(int argc,char **argv){
        ||tc_db_syriac_abbreviation_text_guard_check(db,&syrabbrtxt)
            !=TC_DB_SYRIAC_ABBREVIATION_TEXT_GUARD_OK
        ||tc_db_brahmi_number_joiner_text_guard_check(db,&brajoinertxt)
-           !=TC_DB_BRAHMI_NUMBER_JOINER_TEXT_GUARD_OK){
+           !=TC_DB_BRAHMI_NUMBER_JOINER_TEXT_GUARD_OK
+       ||tc_db_braille_blank_text_guard_check(db,&brablanktxt)
+           !=TC_DB_BRAILLE_BLANK_TEXT_GUARD_OK){
       fprintf(stderr,"error: doctor: guard check failed\n");
       return 1;
     }
@@ -1397,6 +1409,8 @@ int main(int argc,char **argv){
         tc_db_syriac_abbreviation_text_guard_problems(&syrabbrtxt);
     long brahmi_number_joiner_text_problems=
         tc_db_brahmi_number_joiner_text_guard_problems(&brajoinertxt);
+    long braille_blank_text_problems=
+        tc_db_braille_blank_text_guard_problems(&brablanktxt);
     int healthy=integ.integrity_errors==0&&integ.fk_violations==0
                 &&orph.total==0&&index_problems==0
                 &&pragma_problems==0&&notnull_problems==0
@@ -1467,7 +1481,8 @@ int main(int argc,char **argv){
                 &&arabic_currency_mark_text_problems==0
                 &&arabic_end_of_ayah_text_problems==0
                 &&syriac_abbreviation_text_problems==0
-                &&brahmi_number_joiner_text_problems==0;
+                &&brahmi_number_joiner_text_problems==0
+                &&braille_blank_text_problems==0;
     printf("doctor: integrity_errors=%ld fk_violations=%ld "
            "schema_version=%ld user_version=%ld orphans=%ld\n",
            integ.integrity_errors,integ.fk_violations,
@@ -2018,6 +2033,15 @@ int main(int argc,char **argv){
            brahmi_number_joiner_text_word(brajoinertxt.tasks),
            brahmi_number_joiner_text_word(brajoinertxt.messages),
            brahmi_number_joiner_text_problems);
+    printf("doctor: braille_blank_text agents=%s "
+           "rooms=%s tasks=%s "
+           "messages=%s "
+           "braille_blank_text_problems=%ld\n",
+           braille_blank_text_word(brablanktxt.agents),
+           braille_blank_text_word(brablanktxt.rooms),
+           braille_blank_text_word(brablanktxt.tasks),
+           braille_blank_text_word(brablanktxt.messages),
+           braille_blank_text_problems);
     printf("doctor: %s\n",healthy?"healthy":"unhealthy");
     if(!healthy){ sqlite3_close(db); return 1; }
   }
