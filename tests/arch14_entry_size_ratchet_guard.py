@@ -1145,6 +1145,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/db/
 # mongolian_format_text_guard_db87.c
 # (rebased over ui-87/design-92).
+# db-89 raised teamchat.c to
+# 2409/109144 for its
+# arabic_format_text_guard_db89
+# include + doctor
+# arabic_format_text line, logic
+# in src/db/
+# arabic_format_text_guard_db89.c
+# (fresh clone at 59b9eb5).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1323,7 +1331,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # panel-title-ui87.js (fresh
 # clone at d5a7923).
 BUDGETS = {
-    "teamchat.c": (2385, 108094, 500),
+    "teamchat.c": (2409, 109144, 500),
     "teamserver.c": (6314, 318200, 900),
     "teamserver.c": (6314, 318200, 900),
     "teamserver.c": (6314, 318200, 900),

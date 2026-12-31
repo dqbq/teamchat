@@ -513,6 +513,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (177/4949) for the
 # mongolian-format-text declaration
 # + doc.
+# db-89 added
+# src/db/arabic_format_text_guard_db89.h
+# (179/4904) for the
+# arabic-format-text declaration
+# + doc.
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.h
@@ -804,6 +809,7 @@ BUDGETS = {
     "src/db/musical_format_text_guard_db82.h": (169, 4716),
     "src/db/egyptian_format_text_guard_db84.h": (175, 4894),
     "src/db/mongolian_format_text_guard_db87.h": (177, 4949),
+    "src/db/arabic_format_text_guard_db89.h": (179, 4904),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),
