@@ -83,7 +83,8 @@ for (const tok of ['--tc-space-1', '--tc-space-3',
 
 // mount: under the composer meta, empty by default
 assert(page.includes(
-  '<div class=tc-composer-meta>' +
+  '<div class=tc-composer-meta ' +
+  "title='Composer meta: 0 / 8192 characters'>" +
   '<span id=composercount class=tc-composer-count>0 / 8192</span>' +
   '</div><div id=senderror class=tc-send-error role=alert></div>'),
   'send error mount missing under composer meta');

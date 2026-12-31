@@ -79,7 +79,8 @@ for (const tok of ['--tc-space-1', '--tc-space-3', '--tc-font-sans',
 // live markup: count under the composer, input described by
 // it, no maxlength truncation, no per-keystroke live region
 assert(page.includes(
-  "<div class=tc-composer-meta>" +
+  "<div class=tc-composer-meta " +
+  "title='Composer meta: 0 / 8192 characters'>" +
   "<span id=composercount class=tc-composer-count>0 / 8192</span>" +
   "</div>"), 'composer meta/count markup missing');
 assert(page.includes("aria-describedby=composercount"),

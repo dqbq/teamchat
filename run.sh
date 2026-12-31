@@ -297,6 +297,7 @@ node tests/page_room_list_items_title_ui82.test.js
 node tests/page_room_list_title_ui83.test.js
 node tests/page_room_list_section_title_ui84.test.js
 node tests/page_agent_list_title_ui85.test.js
+node tests/page_composer_meta_title_ui86.test.js
 
 
 # Security regression (security-01): newline line-forging + DEFAULT_ROOM allowlist

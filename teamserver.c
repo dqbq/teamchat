@@ -884,7 +884,7 @@ static const char *PAGE =
 "<div id=newpill></div>"
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' aria-describedby=composercount class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
 "<button type=button class='send tc-composer-send' onclick=send()>Send</button></div>"
-"<div class=tc-composer-meta><span id=composercount class=tc-composer-count>0 / 8192</span></div><div id=senderror class=tc-send-error role=alert></div></section>"
+"<div class=tc-composer-meta title='Composer meta: 0 / 8192 characters'><span id=composercount class=tc-composer-count>0 / 8192</span></div><div id=senderror class=tc-send-error role=alert></div></section>"
 "<section class=card><h3 id=agentshead title='0 agents'>Agents</h3><div id=agents title='Agent list: Agents'><span class=empty>loading…</span></div>"
 "<h3 id=taskshead style='margin-top:16px' title='0 orders, 0 tasks'>Tasks / Orders</h3><div id=tasks class=tc-task-panel><span class=tc-task-panel__empty>loading…</span></div></section></main>"
 "<script>let room='__ROOM__',replyTo=0,msgMap={},logRoom='',seenMaxId=0,unseenNew=0,pillRoom='',pillShown=-1,forceScroll=0;" TC_ESCAPE_JS
@@ -982,7 +982,7 @@ static const char *PAGE =
    layer, and Send is enabled only when ready.
    Whitespace stays ready (ui-08); aria-busy only
    while sending; the over verdict is unchanged. */
-"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.title=ccTitle(n);composercount.classList.toggle('is-over',over);let btn=document.querySelector('.tc-composer-send');let state=sending?'sending':over?'over':body.value?'ready':'empty';document.querySelector('.tc-composer').dataset.state=state;btn.disabled=state!='ready';if(sending)btn.setAttribute('aria-busy','true');else btn.removeAttribute('aria-busy');return !over}"
+"function updateCount(){let n=payloadText().length;let over=n>8192;composercount.textContent=n+' / 8192'+(over?' - too long to send, shorten it':'');composercount.title=ccTitle(n);document.querySelector('.tc-composer-meta').title=cmTitle(n);composercount.classList.toggle('is-over',over);let btn=document.querySelector('.tc-composer-send');let state=sending?'sending':over?'over':body.value?'ready':'empty';document.querySelector('.tc-composer').dataset.state=state;btn.disabled=state!='ready';if(sending)btn.setAttribute('aria-busy','true');else btn.removeAttribute('aria-busy');return !over}"
 "function dayKeyOf(iso){let d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}"
 "function dayLabel(iso){let d=new Date(iso);if(isNaN(d))return '';let now=new Date();let y=new Date(now);y.setDate(y.getDate()-1);let k=dayKeyOf(iso);if(k==dayKeyOf(now.toISOString()))return 'Today';if(k==dayKeyOf(y.toISOString()))return 'Yesterday';return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}"
 /* ui-19: mention-highlight (src/ui/components/
@@ -1318,6 +1318,17 @@ static const char *PAGE =
    layout are unchanged (owner
    #1566). */
 "function ccTitle(n){return n>8192?(n-8192)+((n-8192)==1?' character':' characters')+' over the 8192 limit':(8192-n)+((8192-n)==1?' character':' characters')+' remaining'}"
+/* ui-86: composer-meta-title
+   (src/ui/components/composer-
+   meta-title-ui86.js) wired
+   into PAGE composer meta.
+   cmTitle mirrors the pure
+   composerMetaTitle: length
+   only, in the wrapper
+   title, so visible text,
+   CSS and layout are
+   unchanged (owner #1566). */
+"function cmTitle(n){return typeof n=='number'&&isFinite(n)&&Math.floor(n)==n&&n>=0?'Composer meta: '+n+' / 8192 '+(n==1?'character':'characters'):''}"
 /* ui-39: order-card-title
    (src/ui/components/order-
    card-title-ui39.js) wired
