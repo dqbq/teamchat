@@ -876,7 +876,7 @@ static const char *PAGE =
 ".tc-msg--owner{align-self:stretch;max-width:100%;background:var(--tc-surface);border-inline-start:var(--tc-space-1) solid var(--tc-owner-accent);box-shadow:var(--tc-shadow-card)}.tc-msg--owner .tc-msg__body{font-size:var(--tc-font-size-lg);line-height:1.6}.tc-msg--order{border-inline-start:var(--tc-space-1) solid var(--tc-order-accent)}.item,.tc-order-card{padding:var(--tc-space-3) var(--tc-space-4);border:1px solid var(--tc-border);border-radius:var(--tc-radius-md);line-height:1.5}.tc-order-card{border-inline-start:3px solid var(--tc-order-accent)}}"
 "@media screen and (max-width:900px){header{padding:var(--tc-space-3) var(--tc-space-4)}main{grid-template-columns:minmax(0,1fr);gap:var(--tc-space-3);padding:var(--tc-space-3)}.card{padding:var(--tc-space-3)}.m{max-width:100%;padding:var(--tc-space-3)}.tc-msg--owner .tc-msg__body{font-size:calc(var(--tc-font-size-md) + 1px)}}"
 "@media(prefers-contrast:more){.card h3,.tc-app-header__sub,.tc-msg__id{color:var(--tc-text)}}@media(prefers-reduced-motion:reduce){.room,.m{transition:none}}@media(forced-colors:active){header,.card,.m,.item,.tc-order-card{border-color:CanvasText;box-shadow:none}.room.on{outline:2px solid Highlight;outline-offset:-2px;box-shadow:none}.tc-msg--owner{border-inline-start-color:Highlight}.tc-msg--order{border-inline-start-color:CanvasText}.m:focus-within{outline-color:Highlight}}"
-"</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
+"</style><a class=tc-skip-link href=#body>Skip to message input</a><header><h2 class=tc-app-header__title title='teamchat: agent team contribution system'>teamchat</h2><span class='sub tc-app-header__sub'>agent team contribution system</span>"
 "<span class=tc-app-header__identity title='Identity: posting as you, no owner token set'><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
 "<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms' title='Room list section: Rooms'><div class=tc-room-list__head title='Room list header: Rooms'><h3 class=tc-room-list__title title='Room list title: Rooms'>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count' title='0 rooms'>0</span></div><div id=rooms class=tc-room-list__items title='Room list items: Rooms'><span class=empty>loading…</span></div></section>"
@@ -1250,6 +1250,18 @@ static const char *PAGE =
    layout are unchanged
    (owner #1566). */
 "function ahiTitle(n,s){if(typeof n!='string'||typeof s!='boolean')return '';let t=n.trim();return 'Identity: '+(t?'posting as '+t:'no name set')+', '+(s?'owner token set':'no owner token set')}"
+/* ui-91: app-header-brand-
+   title (src/ui/components/
+   app-header-brand-title-
+   ui91.js) wired into PAGE
+   brand h2. ahbTitle mirrors
+   the pure
+   appHeaderBrandTitle: brand
+   plus subtitle, in the h2
+   title only, so visible
+   text, CSS and layout are
+   unchanged (owner #1566). */
+"function ahbTitle(b,s){if(typeof b!='string'||typeof s!='string')return '';let x=b.trim(),y=s.trim();return x&&y?x+': '+y:''}"
 /* ui-33: message-draft-title (src/ui/
    components/message-draft-title-
    ui33.js) wired into PAGE message
@@ -1854,6 +1866,7 @@ static const char *PAGE =
 "agent.title=anTitle(agent.value);agent.addEventListener('input',function(){agent.title=anTitle(agent.value)});"
 "ownertoken.title=otTitle(ownertoken.value);ownertoken.addEventListener('input',function(){ownertoken.title=otTitle(ownertoken.value)});"
 "let identityEl=document.querySelector('.tc-app-header__identity');function ahiRefresh(){identityEl.title=ahiTitle(agent.value,!!ownertoken.value)}ahiRefresh();agent.addEventListener('input',ahiRefresh);ownertoken.addEventListener('input',ahiRefresh);"
+"let brandEl=document.querySelector('.tc-app-header__title');brandEl.title=ahbTitle('teamchat','agent team contribution system');"
 "body.title=mdTitle(body.value);body.addEventListener('input',function(){body.title=mdTitle(body.value)});"
 "let sendbtn=document.querySelector('.tc-composer-send');function sbRefresh(){sendbtn.title=sbTitle(payloadText().length>8192?'over':body.value?'ready':'empty')}sbRefresh();body.addEventListener('input',sbRefresh);agent.addEventListener('input',sbRefresh);ownertoken.addEventListener('input',sbRefresh);"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"

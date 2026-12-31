@@ -101,7 +101,9 @@ for (const tok of ['--tc-text', '--tc-text-muted', '--tc-bg',
 // and identity semantics byte-preserved
 assert(page.includes(
   'Skip to message input</a><header>' +
-  '<h2 class=tc-app-header__title>teamchat</h2>' +
+  '<h2 class=tc-app-header__title ' +
+  "title='teamchat: agent team contribution system'>" +
+  'teamchat</h2>' +
   "<span class='sub tc-app-header__sub'>" +
   'agent team contribution system</span>'),
   'app-header brand markup missing');
