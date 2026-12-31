@@ -602,6 +602,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (131/3596) for the
 # X-Forwarded-Name declaration
 # + doc.
+# db-91 added
+# src/db/arabic_end_of_ayah_
+# text_guard_db91.h for the
+# arabic-end-of-ayah-text
+# declaration + doc.
 # security-56 added
 # src/security/x_forwarded_roles_security56.h
 # (125/3619) for the
@@ -817,6 +822,7 @@ BUDGETS = {
     "src/db/mongolian_format_text_guard_db87.h": (177, 4949),
     "src/db/arabic_format_text_guard_db89.h": (179, 4904),
     "src/db/arabic_currency_mark_text_guard_db90.h": (180, 5046),
+    "src/db/arabic_end_of_ayah_text_guard_db91.h": (181, 5016),
     "src/db/pragma_guard.h": (55, 2354),
     "src/db/strict_guard.h": (83, 3278),
     "src/db/table_guard.h": (48, 2115),

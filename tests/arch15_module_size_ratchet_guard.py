@@ -590,6 +590,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # module for arabic-currency-mark-
 # text refusal (stored
 # U+0890-U+0891 in TEXT).
+# db-91 added
+# src/db/arabic_end_of_ayah_
+# text_guard_db91.c, its own
+# one-concern module for
+# arabic-end-of-ayah-text
+# refusal (stored U+06DD
+# in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -874,6 +881,7 @@ BUDGETS = {
     "src/db/mongolian_format_text_guard_db87.c": (238, 7156),
     "src/db/arabic_format_text_guard_db89.c": (235, 6946),
     "src/db/arabic_currency_mark_text_guard_db90.c": (239, 7311),
+    "src/db/arabic_end_of_ayah_text_guard_db91.c": (221, 6759),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),

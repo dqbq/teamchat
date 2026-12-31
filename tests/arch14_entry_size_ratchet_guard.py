@@ -1162,6 +1162,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # arabic_currency_mark_text_
 # guard_db90.c (fresh clone
 # at b463ff7).
+# db-91 raised teamchat.c for its
+# arabic_end_of_ayah_text_
+# guard_db91 include + doctor
+# arabic_end_of_ayah_text line,
+# logic in src/db/
+# arabic_end_of_ayah_text_
+# guard_db91.c (fresh clone
+# at ace7a23).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
