@@ -1153,6 +1153,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # in src/db/
 # arabic_format_text_guard_db89.c
 # (fresh clone at 59b9eb5).
+# db-90 raised teamchat.c to
+# 2433/110338 for its
+# arabic_currency_mark_text_
+# guard_db90 include + doctor
+# arabic_currency_mark_text line,
+# logic in src/db/
+# arabic_currency_mark_text_
+# guard_db90.c (fresh clone
+# at b463ff7).
 # ui-63 raised teamserver.c to
 # 5785/296803 for its mention-
 # title helper + mention
@@ -1340,7 +1349,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # ui90.js (fresh clone at
 # b463ff7).
 BUDGETS = {
-    "teamchat.c": (2409, 109144, 500),
+    "teamchat.c": (2433, 110338, 500),
     "teamserver.c": (6328, 319029, 900),
     "teamserver.c": (6328, 319029, 900),
     "teamserver.c": (6328, 319029, 900),
