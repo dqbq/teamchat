@@ -879,7 +879,7 @@ static const char *PAGE =
 "</style><a class=tc-skip-link href=#body>Skip to message input</a><header title='App header: teamchat - agent team contribution system'><h2 class=tc-app-header__title title='teamchat: agent team contribution system'>teamchat</h2><span class='sub tc-app-header__sub' title='agent team contribution system - teamchat subtitle'>agent team contribution system</span>"
 "<span class=tc-app-header__identity title='Identity: posting as you, no owner token set'><label>Name <input id=agent class=tc-app-header__input value=you size=10 autocomplete=username></label> "
 "<input id=ownertoken type=password class=tc-app-header__input size=14 autocomplete=off aria-label='Owner token (if set)' placeholder='owner token (if set)'></span></header>"
-"<main><section class='card tc-room-list' tabindex=0 aria-label='Rooms' title='Room list section: Rooms'><div class=tc-room-list__head title='Room list header: Rooms'><h3 class=tc-room-list__title title='Room list title: Rooms'>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count' title='0 rooms'>0</span></div><div id=rooms class=tc-room-list__items title='Room list items: Rooms'><span class=empty>loading…</span></div></section>"
+"<main title='App main: teamchat - Rooms, messages, agents and tasks'><section class='card tc-room-list' tabindex=0 aria-label='Rooms' title='Room list section: Rooms'><div class=tc-room-list__head title='Room list header: Rooms'><h3 class=tc-room-list__title title='Room list title: Rooms'>Rooms</h3><span class=tc-room-list__count id=roomcount aria-label='Room count' title='0 rooms'>0</span></div><div id=rooms class=tc-room-list__items title='Room list items: Rooms'><span class=empty>loading…</span></div></section>"
 "<section class=card><div class=tc-room-header><h3 id=title class=tc-room-header__title title='Current room: __ROOM__'>__ROOM__</h3></div><div id=log><div class='tc-empty-state tc-empty-state--loading' data-state=loading aria-busy=true><svg class='tc-empty-state__icon tc-empty-state__icon--spin' viewBox='0 0 24 24' aria-hidden=true focusable=false><circle cx=12 cy=12 r=8.5 fill=none stroke=currentColor stroke-width=1.6 opacity=0.35/><path d='M20.5 12a8.5 8.5 0 0 0-8.5-8.5' fill=none stroke=currentColor stroke-width=1.6 stroke-linecap=round/></svg><p class=tc-empty-state__title>Loading messages</p><p class=tc-empty-state__body>Please wait a moment.</p></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div><div class=tc-skeleton aria-hidden=true><div class='tc-skeleton__bar tc-skeleton__bar--author'></div><div class='tc-skeleton__bar tc-skeleton__bar--line'></div><div class='tc-skeleton__bar tc-skeleton__bar--line-short'></div></div></div>"
 "<div id=newpill></div>"
 "<div class='row tc-composer'><div id=replybar></div><input id=body aria-label='Message' aria-describedby=composercount class=tc-composer-input placeholder='message… @brainGAS mention kore order dao'>"
@@ -1287,6 +1287,18 @@ static const char *PAGE =
    layout are unchanged
    (owner #1566). */
 "function ahTitle(b,s){if(typeof b!='string'||typeof s!='string')return '';let x=b.trim(),y=s.trim();return x&&y?'App header: '+x+' - '+y:''}"
+/* ui-106: app-main-title
+   (src/ui/components/app-
+   main-title-ui106.js)
+   wired into PAGE main
+   wrapper. amTitle mirrors
+   the pure appMainTitle:
+   brand plus section list,
+   in the main title only,
+   so visible text, CSS and
+   layout are unchanged
+   (owner #1566). */
+"function amTitle(b,s){if(typeof b!='string'||typeof s!='string')return '';let x=b.trim(),y=s.trim();return x&&y?'App main: '+x+' - '+y:''}"
 /* ui-33: message-draft-title (src/ui/
    components/message-draft-title-
    ui33.js) wired into PAGE message
@@ -1894,6 +1906,7 @@ static const char *PAGE =
 "let brandEl=document.querySelector('.tc-app-header__title');brandEl.title=ahbTitle('teamchat','agent team contribution system');"
 "let subEl=document.querySelector('.tc-app-header__sub');subEl.title=ahsTitle('agent team contribution system','teamchat');"
 "let headerEl=document.querySelector('header');headerEl.title=ahTitle('teamchat','agent team contribution system');"
+"let mainEl=document.querySelector('main');mainEl.title=amTitle('teamchat','Rooms, messages, agents and tasks');"
 "body.title=mdTitle(body.value);body.addEventListener('input',function(){body.title=mdTitle(body.value)});"
 "let sendbtn=document.querySelector('.tc-composer-send');function sbRefresh(){sendbtn.title=sbTitle(payloadText().length>8192?'over':body.value?'ready':'empty')}sbRefresh();body.addEventListener('input',sbRefresh);agent.addEventListener('input',sbRefresh);ownertoken.addEventListener('input',sbRefresh);"
 "load();loadRooms();loadAgents();loadTasks();setInterval(()=>{load();loadTasks()},3000);setInterval(()=>{loadRooms();loadAgents()},15000);"

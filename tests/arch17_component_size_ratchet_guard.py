@@ -349,6 +349,10 @@ PATTERNS = (
 # app-header-title-ui104.js
 # 43/1234, budgeted at
 # its landed size.
+# ui-106 added src/ui/components/
+# app-main-title-ui106.js
+# 45/1256, budgeted at
+# its landed size.
 # Raising any entry needs a named reason in the same commit.
 BUDGETS = {
     "src/design/accessibility.css": (60, 1417),
@@ -405,6 +409,7 @@ BUDGETS = {
     "src/ui/components/app-header-brand-title-ui91.js": (42, 1201),
     "src/ui/components/app-header-subtitle-title-ui93.js": (42, 1226),
     "src/ui/components/app-header-title-ui104.js": (43, 1234),
+    "src/ui/components/app-main-title-ui106.js": (45, 1256),
     "src/design/agent-row.css": (141, 4550),
     "src/design/app-header.css": (110, 3037),
     "src/design/autofill.css": (38, 1515),
