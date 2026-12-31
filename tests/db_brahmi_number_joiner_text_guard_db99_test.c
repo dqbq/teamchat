@@ -21,8 +21,7 @@
    egyptian (db-84), mongolian (db-87)
    arabic-format (db-89),
    arabic-currency (db-90), arabic-end-of-ayah
-   (db-91) or syriac-abbreviation (db-95); only this
-   scan names it; held db-68/70/77/78/83/86 kept. */
+   (db-91) or syriac-abbreviation (db-95); only this scan names it; held kept. */
 #include <stdio.h>
 #include <string.h>
 #include "../src/db/brahmi_number_joiner_text_guard_db99.h"
@@ -112,9 +111,8 @@ int main(void) {
      no C1, bidi, Tags, noncharacter,
      private-use, zero-width, separator,
      replacement, invisible-operator,
-     deprecated-format, object-replacement,
-     soft-hyphen, grapheme-joiner, unassigned-Specials,
-     unassigned/shorthand/musical/egyptian/mongolian/arabic point. */
+     deprecated/object/soft-hyphen/grapheme/
+     unassigned/shorthand/musical/egyptian/mongolian point. */
   sqlite3 *bad = open_mem(CANONICAL);
   CHECK(bad != NULL);
   CHECK(sqlite3_exec(bad,
