@@ -573,6 +573,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (237/7093), its own one-concern
 # module for egyptian-format-text
 # refusal (stored U+13430-U+1343F in TEXT).
+# db-87 added
+# src/db/mongolian_format_text_guard_db87.c
+# (238/7156), its own one-concern
+# module for mongolian-format-text
+# refusal (stored U+180B-U+180F in TEXT).
 # Raising any entry needs a named reason in the same commit.
 # api-47 added
 # src/api/want_digest_api47.c
@@ -854,6 +859,7 @@ BUDGETS = {
     "src/db/shorthand_format_text_guard_db81.c": (234, 7085),
     "src/db/musical_format_text_guard_db82.c": (236, 7049),
     "src/db/egyptian_format_text_guard_db84.c": (237, 7093),
+    "src/db/mongolian_format_text_guard_db87.c": (238, 7156),
     "src/db/pragma_guard.c": (72, 2717),
     "src/db/strict_guard.c": (178, 5864),
     "src/db/table_guard.c": (173, 6594),
