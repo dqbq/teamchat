@@ -230,6 +230,8 @@ cc -O2 -std=c11 -Wall -Wextra -o /tmp/page_proof_main_design92_test tests/page_p
 /tmp/page_proof_main_design92_test
 cc -O2 -std=c11 -Wall -Wextra -o /tmp/page_proof_main_design94_test tests/page_proof_main_design94_test.c
 /tmp/page_proof_main_design94_test
+cc -O2 -std=c11 -Wall -Wextra -o /tmp/page_proof_main_design95_test tests/page_proof_main_design95_test.c
+/tmp/page_proof_main_design95_test
 node tests/page_send_guard.test.js
 node tests/page_enter_send.test.js
 node tests/page_send_settle.test.js
